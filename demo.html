@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArduBlocks Demo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+        }
+        
+        .tagline {
+            font-size: 1.5rem;
+            opacity: 0.9;
+        }
+        
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+        
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .feature-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature h3 {
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+        
+        .getting-started {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 2rem;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+        
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #27ae60;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">🔧 ArduBlocks</div>
+            <div class="tagline">Visual Arduino Programming Environment</div>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🎯</div>
+                <h3>Visual Programming</h3>
+                <p>Drag-and-drop blocks instead of complex code syntax. Perfect for beginners and educational institutions.</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>Arduino Integration</h3>
+                <p>Direct board detection, code compilation and upload. Supports all common Arduino boards.</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">📱</div>
+                <h3>Cross-Platform</h3>
+                <p>Runs on Windows, macOS, Linux. Web and mobile versions are in development.</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">🔧</div>
+                <h3>Comprehensive Blocks</h3>
+                <p>Sensors, actuators, digital/analog I/O, serial communication and many other Arduino functions.</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">💾</div>
+                <h3>Project Management</h3>
+                <p>Save and load your projects. Export as Arduino sketch for the Arduino IDE.</p>
+            </div>
+            
+            <div class="feature">
+                <div class="feature-icon">🌐</div>
+                <h3>Available Offline</h3>
+                <p>Fully usable offline - no internet connection required.</p>
+            </div>
+        </div>
+        
+        <div class="getting-started">
+            <h2>🚀 Getting Started</h2>
+            <p>Start with ArduBlocks in a few steps:</p>
+            
+            <div class="code-block">
+# Clone repository
+git clone https://github.com/StrableD/ardublocks.git
+cd ardublocks
+
+# Install dependencies
+npm install
+
+# Start development version
+npm run dev
+            </div>
+            
+            <h3>📋 Project Structure</h3>
+            <ul>
+                <li><strong>src/main/</strong> - Electron Main Process (Arduino Integration)</li>
+                <li><strong>src/renderer/</strong> - Frontend (TypeScript + Blockly)</li>
+                <li><strong>src/shared/</strong> - Shared Types and Utilities</li>
+                <li><strong>src/web/</strong> - Web Version (Vite)</li>
+                <li><strong>mobile/</strong> - Mobile App (Ionic, planned)</li>
+            </ul>
+            
+            <div class="status">
+                <div class="status-indicator"></div>
+                <div>
+                    <strong>Project Status:</strong> In active development<br>
+                    <small>Basic architecture implemented, Arduino integration in progress</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>🎓 <strong>ArduBlocks</strong> - Making Arduino programming accessible for everyone!</p>
+            <p>MIT License • Open Source • Made with ❤️ for Education</p>
+        </div>
+    </div>
+    
+    <script>
+        // Simple interactivity for demo
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🔧 ArduBlocks Demo loaded!')
+            
+            // Simple feature hover effect
+            const features = document.querySelectorAll('.feature')
+            features.forEach(feature => {
+                feature.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)'
+                    this.style.transition = 'transform 0.3s ease'
+                })
+                
+                feature.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)'
+                })
+            })
+            
+            // Status update simulation
+            const statusText = document.querySelector('.status small')
+            const updates = [
+                'Basic architecture implemented, Arduino integration in progress',
+                'Blockly integration successful',
+                'TypeScript frontend set up',
+                'Electron desktop app configured',
+                'TypeScript setup completed'
+            ]
+            
+            let currentUpdate = 0
+            setInterval(() => {
+                if (statusText) {
+                    statusText.textContent = updates[currentUpdate]
+                    currentUpdate = (currentUpdate + 1) % updates.length
+                }
+            }, 3000)
+        })
+    </script>
+</body>
+</html>

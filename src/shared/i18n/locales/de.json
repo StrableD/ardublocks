@@ -1,0 +1,174 @@
+{
+  "app": {
+    "title": "ArduBlocks",
+    "description": "Visuelle Programmierumgebung für Arduino"
+  },
+  "menu": {
+    "file": "Datei",
+    "edit": "Bearbeiten",
+    "view": "Ansicht",
+    "tools": "Werkzeuge",
+    "help": "Hilfe",
+    "new": "Neues Projekt",
+    "open": "Projekt öffnen",
+    "save": "Projekt speichern",
+    "saveAs": "Speichern unter...",
+    "export": "Arduino-Code exportieren",
+    "quit": "Beenden",
+    "undo": "Rückgängig",
+    "redo": "Wiederholen",
+    "cut": "Ausschneiden",
+    "copy": "Kopieren",
+    "paste": "Einfügen",
+    "selectAll": "Alles auswählen",
+    "preferences": "Einstellungen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "resetZoom": "Zoom zurücksetzen",
+    "fullscreen": "Vollbild umschalten",
+    "compile": "Code kompilieren",
+    "upload": "Auf Board hochladen",
+    "serialMonitor": "Serieller Monitor",
+    "about": "Über ArduBlocks",
+    "documentation": "Dokumentation"
+  },
+  "toolbar": {
+    "newProject": "Neues Projekt",
+    "openProject": "Projekt öffnen",
+    "saveProject": "Projekt speichern",
+    "compile": "Kompilieren",
+    "upload": "Hochladen",
+    "serialMonitor": "Serieller Monitor",
+    "language": "Sprache"
+  },
+  "blocks": {
+    "categories": {
+      "arduino": "Arduino",
+      "control": "Steuerung",
+      "operators": "Operatoren",
+      "variables": "Variablen",
+      "functions": "Funktionen",
+      "sensors": "Sensoren",
+      "actuators": "Aktoren",
+      "communication": "Kommunikation"
+    },
+    "arduino": {
+      "setup": "setup",
+      "loop": "loop",
+      "pinMode": "setze Pin %1 auf %2",
+      "digitalWrite": "setze digitalen Pin %1 auf %2",
+      "digitalRead": "lese digitalen Pin %1",
+      "analogWrite": "setze analogen Pin %1 auf %2",
+      "analogRead": "lese analogen Pin %1",
+      "delay": "warte %1 Millisekunden",
+      "delayMicroseconds": "warte %1 Mikrosekunden",
+      "serialBegin": "starte serielle Kommunikation mit %1 Baud",
+      "serialPrint": "seriell ausgeben %1",
+      "serialPrintln": "seriell ausgeben Zeile %1",
+      "serialRead": "seriell lesen",
+      "serialAvailable": "seriell verfügbar"
+    },
+    "control": {
+      "if": "wenn %1",
+      "ifElse": "wenn %1 sonst",
+      "while": "solange %1",
+      "for": "für %1 von %2 bis %3 um %4",
+      "repeat": "wiederhole %1 mal",
+      "break": "schleife verlassen",
+      "continue": "mit nächstem Durchlauf fortfahren"
+    },
+    "operators": {
+      "add": "%1 + %2",
+      "subtract": "%1 - %2",
+      "multiply": "%1 × %2",
+      "divide": "%1 ÷ %2",
+      "modulo": "%1 mod %2",
+      "equals": "%1 = %2",
+      "notEquals": "%1 ≠ %2",
+      "lessThan": "%1 < %2",
+      "lessEquals": "%1 ≤ %2",
+      "greaterThan": "%1 > %2",
+      "greaterEquals": "%1 ≥ %2",
+      "and": "%1 und %2",
+      "or": "%1 oder %2",
+      "not": "nicht %1"
+    },
+    "variables": {
+      "get": "%1",
+      "set": "setze %1 auf %2",
+      "change": "ändere %1 um %2"
+    }
+  },
+  "status": {
+    "ready": "Bereit",
+    "compiling": "Kompiliert...",
+    "uploading": "Lädt hoch...",
+    "loading": "Arduino-Umgebung wird initialisiert...",
+    "connected": "Verbunden",
+    "disconnected": "Getrennt",
+    "error": "Fehler"
+  },
+  "error": {
+    "title": "Fehler",
+    "newProject": "Fehler beim Erstellen eines neuen Projekts",
+    "openProject": "Fehler beim Öffnen des Projekts",
+    "saveProject": "Fehler beim Speichern des Projekts",
+    "compile": "Kompilierungsfehler",
+    "upload": "Upload-Fehler",
+    "serialMonitor": "Serieller Monitor Fehler",
+    "generateCode": "Code-Generierungsfehler",
+    "invalidFile": "Ungültiges Dateiformat",
+    "fileNotFound": "Datei nicht gefunden",
+    "permissionDenied": "Zugriff verweigert",
+    "unknownError": "Unbekannter Fehler"
+  },
+  "success": {
+    "title": "Erfolg",
+    "projectSaved": "Projekt erfolgreich gespeichert",
+    "projectOpened": "Projekt erfolgreich geöffnet",
+    "compiled": "Code erfolgreich kompiliert",
+    "uploaded": "Code erfolgreich hochgeladen"
+  },
+  "dialog": {
+    "unsavedChanges": "Ungespeicherte Änderungen",
+    "saveBeforeClose": "Möchten Sie Ihre Änderungen vor dem Schließen speichern?",
+    "save": "Speichern",
+    "dontSave": "Nicht speichern",
+    "cancel": "Abbrechen",
+    "yes": "Ja",
+    "no": "Nein",
+    "ok": "OK",
+    "close": "Schließen"
+  },
+  "project": {
+    "untitled": "Unbenannt",
+    "newProject": "Neues Projekt",
+    "openProject": "Projekt öffnen",
+    "saveProject": "Projekt speichern",
+    "exportCode": "Arduino-Code exportieren",
+    "projectFiles": "ArduBlocks Projektdateien",
+    "arduinoFiles": "Arduino Sketch Dateien",
+    "allFiles": "Alle Dateien",
+    "recent": "Zuletzt verwendet"
+  },
+  "board": {
+    "selectBoard": "Board auswählen",
+    "noBoard": "Kein Board ausgewählt",
+    "detectBoards": "Boards erkennen",
+    "refreshPorts": "Ports aktualisieren",
+    "port": "Port",
+    "baudRate": "Baudrate"
+  },
+  "serialMonitor": {
+    "title": "Serieller Monitor",
+    "send": "Senden",
+    "clear": "Löschen",
+    "timestamp": "Zeitstempel",
+    "autoscroll": "Auto-Scroll",
+    "lineEnding": "Zeilenendezeichen",
+    "none": "Kein Zeilenendezeichen",
+    "newline": "Neue Zeile",
+    "carriageReturn": "Zeilenschaltung",
+    "both": "Beide NL & CR"
+  }
+}
