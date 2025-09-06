@@ -1,5 +1,5 @@
 import * as ScratchBlocks from 'scratch-blocks/shim/vertical'
-import { i18n } from '@shared/i18n'
+import { i18n } from '../../../shared/i18n'
 
 // Use ScratchBlocks instead of Blockly
 const Blockly = ScratchBlocks
@@ -59,7 +59,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Digital Write (stack block)
   arduino_digital_write: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(i18n.t('blocks.arduino.pins.digitalWrite'))
         .appendField(new Blockly.FieldNumber(13, 0, 53, 1), "PIN")
@@ -74,7 +74,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Digital Read (reporter block)
   arduino_digital_read: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(i18n.t('blocks.arduino.pins.digitalRead'))
         .appendField(new Blockly.FieldNumber(2, 0, 53, 1), "PIN")
@@ -88,7 +88,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Analog Write (PWM)
   arduino_analog_write: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(i18n.t('blocks.arduino.pins.analogWrite'))
         .appendField(new Blockly.FieldNumber(9, 0, 53, 1), "PIN")
@@ -104,7 +104,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Analog Read
   arduino_analog_read: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(i18n.t('blocks.arduino.pins.analogRead'))
         .appendField(new Blockly.FieldDropdown([
@@ -121,7 +121,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Delay (stack block with rounded edges)
   arduino_delay: {
-    init: function() {
+    init: function(this: any) {
       this.appendValueInput("TIME")
         .setCheck("Number")
         .appendField(i18n.t('blocks.arduino.control.delay'))
@@ -135,7 +135,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Serial Begin
   arduino_serial_begin: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(i18n.t('blocks.arduino.communication.serialBegin'))
         .appendField(new Blockly.FieldDropdown([
@@ -152,7 +152,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Serial Print
   arduino_serial_print: {
-    init: function() {
+    init: function(this: any) {
       this.appendValueInput("TEXT")
         .setCheck(null)
         .appendField(i18n.t('blocks.arduino.communication.serialPrint'))
@@ -166,7 +166,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Serial Print Line
   arduino_serial_println: {
-    init: function() {
+    init: function(this: any) {
       this.appendValueInput("TEXT")
         .setCheck(null)
         .appendField(i18n.t('blocks.arduino.communication.serialPrintln'))
@@ -180,7 +180,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // LED Control
   arduino_led: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(i18n.t('blocks.arduino.actuators.led'))
         .appendField(new Blockly.FieldNumber(13, 0, 53, 1), "PIN")
@@ -195,7 +195,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Servo Motor
   arduino_servo: {
-    init: function() {
+    init: function(this: any) {
       this.appendValueInput("ANGLE")
         .setCheck("Number")
         .appendField(i18n.t('blocks.arduino.actuators.servo'))
@@ -210,7 +210,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Ultrasonic Sensor
   arduino_ultrasonic: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(i18n.t('blocks.arduino.sensors.ultrasonic'))
         .appendField(new Blockly.FieldNumber(7, 0, 53, 1), "TRIG")
@@ -225,7 +225,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Button
   arduino_button: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(i18n.t('blocks.arduino.sensors.button'))
         .appendField(new Blockly.FieldNumber(2, 0, 53, 1), "PIN")
@@ -239,7 +239,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Potentiometer
   arduino_potentiometer: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(i18n.t('blocks.arduino.sensors.potentiometer'))
         .appendField(new Blockly.FieldDropdown([
@@ -256,7 +256,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Buzzer/Tone
   arduino_buzzer: {
-    init: function() {
+    init: function(this: any) {
       this.appendValueInput("FREQUENCY")
         .setCheck("Number")
         .appendField(i18n.t('blocks.arduino.actuators.buzzer'))
@@ -273,7 +273,7 @@ export const scratchArduinoBlocks: Record<string, any> = {
 
   // Pin Mode
   arduino_pin_mode: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(i18n.t('blocks.arduino.pins.pinMode'))
         .appendField(new Blockly.FieldNumber(2, 0, 53, 1), "PIN")
