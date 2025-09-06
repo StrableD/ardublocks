@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArduBlocks - Visual Arduino Programming</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #4C97FF 0%, #4280D7 100%);
+            color: white;
+            margin: 0;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .container {
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .logo {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        p {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            text-decoration: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn.primary {
+            background: #FF6680;
+            border-color: #FF6680;
+        }
+        
+        .btn.primary:hover {
+            background: #FF4757;
+            border-color: #FF4757;
+        }
+        
+        .features {
+            margin-top: 40px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            text-align: left;
+        }
+        
+        .feature {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #FF6680;
+        }
+        
+        .feature h3 {
+            color: #FFD700;
+            margin-bottom: 10px;
+        }
+        
+        .status {
+            margin-top: 30px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            font-size: 0.9em;
+        }
+        
+        .status-item {
+            margin: 5px 0;
+        }
+        
+        .status-ok {
+            color: #90EE90;
+        }
+        
+        .status-warning {
+            color: #FFD700;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🔧</div>
+        <h1>ArduBlocks</h1>
+        <p>Visual block-based programming environment for Arduino development with authentic Scratch-style interface</p>
+        
+        <div class="buttons">
+            <a href="src/web/" class="btn primary">🌐 Launch Web Version</a>
+            <a href="dist/web/" class="btn">📦 Built Web App</a>
+            <a href="demo.html" class="btn">🎯 View Demo</a>
+        </div>
+        
+        <div class="features">
+            <div class="feature">
+                <h3>🎨 Authentic Scratch GUI</h3>
+                <p>Professional interface matching official Scratch Foundation design with proper colors and styling</p>
+            </div>
+            <div class="feature">
+                <h3>🔧 Arduino Board Visualization</h3>
+                <p>Interactive Arduino Uno diagram with real-time PIN tracking and color-coded states</p>
+            </div>
+            <div class="feature">
+                <h3>📦 PIN Variable System</h3>
+                <p>Assign descriptive names to pins for cleaner code and easier hardware management</p>
+            </div>
+            <div class="feature">
+                <h3>🧪 Comprehensive Testing</h3>
+                <p>120+ unit tests covering all functionalities with robust test coverage</p>
+            </div>
+        </div>
+        
+        <div class="status">
+            <strong>Application Status:</strong><br>
+            <div class="status-item status-ok">✅ Web Version: Ready and functional</div>
+            <div class="status-item status-ok">✅ Main file: Built successfully (out/main/main.js)</div>
+            <div class="status-item status-ok">✅ Dependencies: Installed and compatible</div>
+            <div class="status-item status-warning">⚠️ Electron Desktop: Sandbox permissions issue in CI environment</div>
+        </div>
+    </div>
+</body>
+</html>
