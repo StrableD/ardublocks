@@ -1,5 +1,8 @@
-import * as Blockly from 'blockly'
+import * as ScratchBlocks from 'scratch-blocks/shim/vertical'
 import { i18n } from '@shared/i18n'
+
+// Use ScratchBlocks instead of Blockly
+const Blockly = ScratchBlocks
 
 /**
  * Scratch-style Arduino blocks for ArduBlocks
@@ -21,10 +24,10 @@ export const SCRATCH_COLORS = {
 }
 
 // Arduino-specific blocks with Scratch styling
-export const scratchArduinoBlocks = {
+export const scratchArduinoBlocks: Record<string, any> = {
   // Setup Block (hat block style)
   arduino_setup: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(new Blockly.FieldImage("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEwIDJMMTggNlYxNEwxMCAxOEwyIDEyVjZMMTAgMloiIGZpbGw9IndoaXRlIi8+CjwvcmVjdD4KPC9zdmc+", 20, 20, "*"))
         .appendField(i18n.t('blocks.arduino.control.setup'))
@@ -40,7 +43,7 @@ export const scratchArduinoBlocks = {
 
   // Loop Block (hat block style)
   arduino_loop: {
-    init: function() {
+    init: function(this: any) {
       this.appendDummyInput()
         .appendField(new Blockly.FieldImage("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTAiIGN5PSIxMCIgcj0iOCIgZmlsbD0id2hpdGUiLz4KPC9zdmc+", 20, 20, "*"))
         .appendField(i18n.t('blocks.arduino.control.loop'))

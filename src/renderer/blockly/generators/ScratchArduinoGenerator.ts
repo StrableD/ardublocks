@@ -1,10 +1,12 @@
-import * as Blockly from 'blockly'
-import { Order } from 'blockly/javascript'
+import * as ScratchBlocks from 'scratch-blocks/shim/vertical'
 
 /**
- * Arduino code generator for Scratch-style blocks
+ * Arduino code generator for Scratch blocks
  * Converts visual blocks to Arduino C++ code
  */
+
+// Use ScratchBlocks instead of Blockly
+const Blockly = ScratchBlocks
 
 // Create Arduino code generator
 export const arduinoGenerator = new Blockly.Generator('Arduino')

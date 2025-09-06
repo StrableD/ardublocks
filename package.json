@@ -49,18 +49,19 @@
     "vitest": "^1.0.0"
   },
   "dependencies": {
-    "blockly": "^10.0.0",
-    "vue": "^3.3.0",
-    "vue-router": "^4.2.0",
-    "pinia": "^2.1.0",
-    "chokidar": "^3.5.0",
     "axios": "^1.6.0",
+    "blockly": "^10.0.0",
+    "chokidar": "^3.5.0",
     "electron-store": "^8.1.0",
-    "fs-extra": "^11.0.0"
+    "fs-extra": "^11.0.0",
+    "pinia": "^2.1.0",
+    "scratch-blocks": "^1.1.215",
+    "vue": "^3.3.0",
+    "vue-router": "^4.2.0"
   },
   "optionalDependencies": {
-    "serialport": "^12.0.0",
-    "node-pty": "^1.0.0"
+    "node-pty": "^1.0.0",
+    "serialport": "^12.0.0"
   },
   "build": {
     "appId": "com.strabler.ardublocks",

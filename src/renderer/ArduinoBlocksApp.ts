@@ -1,20 +1,20 @@
-import { BlocklyManager } from './blockly/BlocklyManager'
+import { ScratchBlocksManager } from './blockly/ScratchBlocksManager'
 import { t, setLanguage } from '../shared/i18n'
 import type { SupportedLanguage } from '../shared/i18n'
 import type { ProjectData, ArduinoBoard } from '../shared/types'
 
 /**
  * Main class for the ArduBlocks application
- * Coordinates UI, Blockly and Arduino integration
+ * Coordinates UI, Scratch Blocks and Arduino integration
  */
 export class ArduinoBlocksApp {
-  private blocklyManager: BlocklyManager
+  private scratchBlocksManager: ScratchBlocksManager
   private currentLanguage: 'en' | 'de' = 'de'
   private projectPath: string = ''
   private isArduinoConnected: boolean = false
 
   constructor() {
-    this.blocklyManager = new BlocklyManager()
+    this.scratchBlocksManager = new ScratchBlocksManager()
     this.initializeApp()
   }
 
@@ -31,8 +31,8 @@ export class ArduinoBlocksApp {
       // Initialize UI
       this.initializeUI()
 
-      // Initialize Blockly
-      await this.blocklyManager.initialize()
+      // Initialize Scratch Blocks
+      await this.scratchBlocksManager.initialize()
 
       // Setup Event Listeners
       this.setupEventListeners()
@@ -219,9 +219,9 @@ export class ArduinoBlocksApp {
     document.getElementById('serialMonitor')?.addEventListener('click', () => this.openSerialMonitor())
     
     // Zoom Events
-    document.getElementById('zoomIn')?.addEventListener('click', () => this.blocklyManager.zoom('in'))
-    document.getElementById('zoomOut')?.addEventListener('click', () => this.blocklyManager.zoom('out'))
-    document.getElementById('zoomReset')?.addEventListener('click', () => this.blocklyManager.zoom('reset'))
+    document.getElementById('zoomIn')?.addEventListener('click', () => this.scratchBlocksManager.zoom('in'))
+    document.getElementById('zoomOut')?.addEventListener('click', () => this.scratchBlocksManager.zoom('out'))
+    document.getElementById('zoomReset')?.addEventListener('click', () => this.scratchBlocksManager.zoom('reset'))
     
     // Language Change
     document.getElementById('languageSelect')?.addEventListener('change', (e) => {
@@ -229,8 +229,8 @@ export class ArduinoBlocksApp {
       this.changeLanguage(target.value)
     })
 
-    // Blockly Change Listener
-    this.blocklyManager.setChangeListener(() => {
+    // Scratch Blocks Change Listener
+    this.scratchBlocksManager.setChangeListener(() => {
       this.onBlocklyChanged()
     })
 
@@ -276,7 +276,7 @@ export class ArduinoBlocksApp {
         }
       }
 
-      this.blocklyManager.clearWorkspace()
+      this.scratchBlocksManager.clearWorkspace()
       this.projectPath = ''
       this.updateStatusbar()
       
@@ -295,7 +295,7 @@ export class ArduinoBlocksApp {
       if (window.electronAPI) {
         const result = await window.electronAPI.project.openProject()
         if (result.success && result.project) {
-          this.blocklyManager.importWorkspace(result.project.blocks)
+          this.scratchBlocksManager.importWorkspace(result.project.blocks)
           this.projectPath = 'opened-project' // You might want to track this differently
           this.updateStatusbar()
           console.log('Project opened:', this.projectPath)
@@ -312,7 +312,7 @@ export class ArduinoBlocksApp {
             reader.onload = (e) => {
               try {
                 const content = JSON.parse(e.target?.result as string)
-                this.blocklyManager.importWorkspace(content.xml)
+                this.scratchBlocksManager.importWorkspace(content.xml)
                 this.projectPath = file.name
                 this.updateStatusbar()
               } catch (error) {
@@ -335,8 +335,8 @@ export class ArduinoBlocksApp {
    */
   private async saveProject(): Promise<void> {
     try {
-      const xml = this.blocklyManager.exportWorkspace()
-      const code = this.blocklyManager.generateArduinoCode()
+      const xml = this.scratchBlocksManager.exportWorkspace()
+      const code = this.scratchBlocksManager.generateArduinoCode()
       
       const projectData: ProjectData = {
         name: 'Untitled Project',
@@ -387,7 +387,7 @@ export class ArduinoBlocksApp {
    */
   private generateCode(): void {
     try {
-      const code = this.blocklyManager.generateArduinoCode()
+      const code = this.scratchBlocksManager.generateArduinoCode()
       
       // Show code in separate window or panel
       this.showGeneratedCode(code)
@@ -404,7 +404,7 @@ export class ArduinoBlocksApp {
    */
   private async compileCode(): Promise<void> {
     try {
-      const code = this.blocklyManager.generateArduinoCode()
+      const code = this.scratchBlocksManager.generateArduinoCode()
       
       if (window.electronAPI) {
         const result = await window.electronAPI.arduino.compileCode(code)
@@ -427,7 +427,7 @@ export class ArduinoBlocksApp {
    */
   private async uploadCode(): Promise<void> {
     try {
-      const code = this.blocklyManager.generateArduinoCode()
+      const code = this.scratchBlocksManager.generateArduinoCode()
       
       if (window.electronAPI) {
         const result = await window.electronAPI.arduino.uploadCode(code)
@@ -485,7 +485,7 @@ export class ArduinoBlocksApp {
    */
   private onBlocklyChanged(): void {
     // Update Block Count
-    const stats = this.blocklyManager.getStats()
+    const stats = this.scratchBlocksManager.getStats()
     const blockCountElement = document.getElementById('blockCount')
     if (blockCountElement) {
       blockCountElement.textContent = `${t('status.blocks')}: ${stats.blocks}`
@@ -527,11 +527,11 @@ export class ArduinoBlocksApp {
           break
         case 'z':
           e.preventDefault()
-          this.blocklyManager.undo()
+          this.scratchBlocksManager.undo()
           break
         case 'y':
           e.preventDefault()
-          this.blocklyManager.redo()
+          this.scratchBlocksManager.redo()
           break
       }
     }
@@ -557,7 +557,7 @@ export class ArduinoBlocksApp {
    */
   private hasUnsavedChanges(): boolean {
     // Simple implementation - could be extended
-    return this.blocklyManager.getStats().blocks > 2 // Mehr als Setup + Loop
+    return this.scratchBlocksManager.getStats().blocks > 2 // Mehr als Setup + Loop
   }
 
   /**
@@ -594,7 +594,7 @@ export class ArduinoBlocksApp {
    */
   private cleanup(): void {
     try {
-      this.blocklyManager.dispose()
+      this.scratchBlocksManager.dispose()
       console.log('App cleanup completed')
     } catch (error) {
       console.error('Error during cleanup:', error)
