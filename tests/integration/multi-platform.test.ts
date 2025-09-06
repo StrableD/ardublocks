@@ -3,7 +3,7 @@ import fs from 'fs'
 import path from 'path'
 
 describe('Mobile App Structure', () => {
-  const mobileDir = path.join(__dirname, '../../mobile')
+  const mobileDir = path.join(__dirname, '../../src/mobile')
 
   test('should have mobile directory with proper structure', () => {
     expect(fs.existsSync(mobileDir)).toBe(true)
@@ -53,7 +53,7 @@ describe('Mobile App Structure', () => {
 })
 
 describe('Build Scripts', () => {
-  const scriptsDir = path.join(__dirname, '../../scripts')
+  const scriptsDir = path.join(__dirname, '../../src/scripts')
 
   test('should have build server script', () => {
     const buildServerPath = path.join(scriptsDir, 'build-server.js')
@@ -104,7 +104,7 @@ describe('Build Scripts', () => {
 })
 
 describe('Arduino CLI Bundle', () => {
-  const arduinoCliDir = path.join(__dirname, '../../arduino-cli')
+  const arduinoCliDir = path.join(__dirname, '../../src/arduino-cli')
 
   test('should have Arduino CLI directory structure', () => {
     expect(fs.existsSync(arduinoCliDir)).toBe(true)
@@ -224,7 +224,7 @@ describe('Package.json Enhancements', () => {
 
     expect(packageJson.build.extraResources).toBeDefined()
     const hasArduinoCli = packageJson.build.extraResources.some((resource: any) => 
-      resource.from === 'arduino-cli'
+      resource.from === 'src/arduino-cli'
     )
     expect(hasArduinoCli).toBe(true)
   })

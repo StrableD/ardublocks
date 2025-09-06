@@ -35,11 +35,11 @@ export class ArduinoManager {
     // Bundled CLI paths (for different build contexts)
     const bundledPaths = [
       // Development context
-      join(__dirname, '../../arduino-cli', platform, executable),
+      join(__dirname, '../../../src/arduino-cli', platform, executable),
       // Built electron app context
       join(process.resourcesPath, 'arduino-cli', platform, executable),
       // Standalone context
-      join(process.cwd(), 'arduino-cli', platform, executable),
+      join(process.cwd(), 'src/arduino-cli', platform, executable),
     ];
     
     // Check bundled paths first

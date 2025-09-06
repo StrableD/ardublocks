@@ -167,7 +167,7 @@ jobs:
         npm install -g @ionic/cli @capacitor/cli
     
     - name: Install mobile dependencies
-      working-directory: mobile
+      working-directory: src/mobile
       run: npm ci
     
     - name: Setup Android SDK
@@ -186,7 +186,7 @@ jobs:
     
     - name: Build Android
       if: matrix.platform == 'android'
-      working-directory: mobile
+      working-directory: src/mobile
       run: |
         npm run ionic:build
         npm run capacitor:sync
@@ -200,7 +200,7 @@ jobs:
     
     - name: Build iOS
       if: matrix.platform == 'ios'
-      working-directory: mobile
+      working-directory: src/mobile
       run: |
         npm run ionic:build
         npm run capacitor:sync
@@ -211,14 +211,14 @@ jobs:
       uses: actions/upload-artifact@v4
       with:
         name: android-build
-        path: mobile/android/app/build/outputs/apk/release/*.apk
+        path: src/mobile/android/app/build/outputs/apk/release/*.apk
     
     - name: Upload iOS artifacts
       if: matrix.platform == 'ios'
       uses: actions/upload-artifact@v4
       with:
         name: ios-build
-        path: mobile/ios/App/build/Release-iphoneos/*.ipa
+        path: src/mobile/ios/App/build/Release-iphoneos/*.ipa
 
   release:
     name: Create Release
@@ -239,6 +239,7 @@ jobs:
           linux-builds/*
           windows-builds/*
           macos-builds/*
+          web-builds/*
           android-build/*
           ios-build/*
         body: |

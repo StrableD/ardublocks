@@ -14,9 +14,9 @@
     "build:web": "npm run build:web:integration && npm run build:web:standalone",
     "build:web:integration": "vite build src/web --outDir ../../dist/web-integration",
     "build:web:standalone": "npm run build:web:integration && npm run build:server && npm run package:web:standalone",
-    "build:server": "node scripts/build-server.js",
-    "build:android": "cd mobile && ionic capacitor build android",
-    "build:ios": "cd mobile && ionic capacitor build ios",
+    "build:server": "node src/scripts/build-server.js",
+    "build:android": "cd src/mobile && ionic capacitor build android",
+    "build:ios": "cd src/mobile && ionic capacitor build ios",
     "package:linux:deb": "electron-builder --linux deb",
     "package:linux:rpm": "electron-builder --linux rpm", 
     "package:linux:tar.gz": "electron-builder --linux tar.gz",
@@ -24,7 +24,7 @@
     "package:windows:portable": "electron-builder --windows portable",
     "package:macos:dmg": "electron-builder --mac dmg",
     "package:macos:zip": "electron-builder --mac zip",
-    "package:web:standalone": "node scripts/package-web-standalone.js",
+    "package:web:standalone": "node src/scripts/package-web-standalone.js",
     "test": "vitest",
     "test:coverage": "vitest --coverage",
     "lint": "eslint src/ --ext .js,.ts,.vue",
@@ -42,7 +42,7 @@
     "education"
   ],
   "author": "StrableD",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "devDependencies": {
     "@types/node": "^22.10.1",
     "@typescript-eslint/eslint-plugin": "^6.21.0",
@@ -93,7 +93,7 @@
     ],
     "extraResources": [
       {
-        "from": "arduino-cli",
+        "from": "src/arduino-cli",
         "to": "arduino-cli",
         "filter": ["**/*"]
       }

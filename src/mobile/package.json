@@ -42,5 +42,5 @@
     "typescript": "^5.7.2"
   },
   "author": "StrableD",
-  "license": "MIT"
+  "license": "Apache-2.0"
 }
