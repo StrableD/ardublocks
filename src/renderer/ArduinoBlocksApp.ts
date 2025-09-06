@@ -1,20 +1,21 @@
-import { BlocklyManager } from './blockly/BlocklyManager'
+import { ScratchBlocksManager } from './blockly/ScratchBlocksManager'
 import { t, setLanguage } from '../shared/i18n'
 import type { SupportedLanguage } from '../shared/i18n'
 import type { ProjectData, ArduinoBoard } from '../shared/types'
 
 /**
  * Main class for the ArduBlocks application
- * Coordinates UI, Blockly and Arduino integration
+ * Coordinates UI, Scratch Blocks and Arduino integration
  */
 export class ArduinoBlocksApp {
-  private blocklyManager: BlocklyManager
+  private scratchBlocksManager: ScratchBlocksManager
   private currentLanguage: 'en' | 'de' = 'de'
   private projectPath: string = ''
   private isArduinoConnected: boolean = false
+  private pinVariables: Map<string, number> = new Map() // Track PIN variables
 
   constructor() {
-    this.blocklyManager = new BlocklyManager()
+    this.scratchBlocksManager = new ScratchBlocksManager()
     this.initializeApp()
   }
 
@@ -31,8 +32,8 @@ export class ArduinoBlocksApp {
       // Initialize UI
       this.initializeUI()
 
-      // Initialize Blockly
-      await this.blocklyManager.initialize()
+      // Initialize Scratch Blocks
+      await this.scratchBlocksManager.initialize()
 
       // Setup Event Listeners
       this.setupEventListeners()
@@ -70,18 +71,18 @@ export class ArduinoBlocksApp {
    */
   private initializeUI(): void {
     try {
-      // Update Titel und Labels
+      // Update document title
       document.title = t('app.title')
       
-      // Toolbar
-      this.updateToolbar()
+      // Initialize panel tabs functionality
+      this.initializePanelTabs()
       
-      // Statusbar
-      this.updateStatusbar()
+      // Initialize code window modal
+      this.initializeCodeWindow()
       
-      console.log("UI initialized")
-      this.updateMenus()
-
+      // Update UI text with current language
+      this.updateUIText()
+      
       console.log('UI initialized')
     } catch (error) {
       console.error('Error initializing UI:', error)
@@ -89,125 +90,138 @@ export class ArduinoBlocksApp {
   }
 
   /**
-   * Updates the toolbar
+   * Initialize panel tabs functionality
    */
-  private updateToolbar(): void {
-    const toolbar = document.getElementById('toolbar')
-    if (!toolbar) return
+  private initializePanelTabs(): void {
+    const boardTab = document.getElementById('boardTab')
+    const codeTab = document.getElementById('codeTab')
+    const boardPanel = document.getElementById('boardPanel')
+    const codePanel = document.getElementById('codePanel')
 
-    toolbar.innerHTML = `
-      <div class="toolbar-group">
-        <button id="newProject" class="toolbar-btn" title="${t('toolbar.new')}">
-          <span class="icon">📄</span>
-          ${t('toolbar.new')}
-        </button>
-        <button id="openProject" class="toolbar-btn" title="${t('toolbar.open')}">
-          <span class="icon">📁</span>
-          ${t('toolbar.open')}
-        </button>
-        <button id="saveProject" class="toolbar-btn" title="${t('toolbar.save')}">
-          <span class="icon">💾</span>
-          ${t('toolbar.save')}
-        </button>
-      </div>
-      
-      <div class="toolbar-group">
-        <button id="generateCode" class="toolbar-btn" title="${t('toolbar.generate')}">
-          <span class="icon">⚡</span>
-          ${t('toolbar.generate')}
-        </button>
-        <button id="compileCode" class="toolbar-btn" title="${t('toolbar.compile')}">
-          <span class="icon">🔧</span>
-          ${t('toolbar.compile')}
-        </button>
-        <button id="uploadCode" class="toolbar-btn primary" title="${t('toolbar.upload')}">
-          <span class="icon">📤</span>
-          ${t('toolbar.upload')}
-        </button>
-      </div>
-      
-      <div class="toolbar-group">
-        <button id="serialMonitor" class="toolbar-btn" title="${t('toolbar.monitor')}">
-          <span class="icon">📺</span>
-          ${t('toolbar.monitor')}
-        </button>
-      </div>
-      
-      <div class="toolbar-group right">
-        <button id="zoomIn" class="toolbar-btn" title="${t('toolbar.zoomIn')}">
-          <span class="icon">🔍+</span>
-        </button>
-        <button id="zoomOut" class="toolbar-btn" title="${t('toolbar.zoomOut')}">
-          <span class="icon">🔍-</span>
-        </button>
-        <button id="zoomReset" class="toolbar-btn" title="${t('toolbar.zoomReset')}">
-          <span class="icon">🏠</span>
-        </button>
-      </div>
-      
-      <div class="toolbar-group right">
-        <select id="languageSelect" class="toolbar-select">
-          <option value="de" ${this.currentLanguage === 'de' ? 'selected' : ''}>Deutsch</option>
-          <option value="en" ${this.currentLanguage === 'en' ? 'selected' : ''}>English</option>
-        </select>
-      </div>
-    `
+    boardTab?.addEventListener('click', () => {
+      boardTab.classList.add('active')
+      codeTab?.classList.remove('active')
+      boardPanel?.style.setProperty('display', 'block')
+      codePanel?.style.setProperty('display', 'none')
+    })
+
+    codeTab?.addEventListener('click', () => {
+      codeTab.classList.add('active')
+      boardTab?.classList.remove('active')
+      codePanel?.style.setProperty('display', 'block')
+      boardPanel?.style.setProperty('display', 'none')
+    })
   }
+
+  /**
+   * Initialize code window modal
+   */
+  private initializeCodeWindow(): void {
+    const closeBtn = document.getElementById('closeCodeWindow')
+    const codeWindow = document.getElementById('codeWindow')
+
+    closeBtn?.addEventListener('click', () => {
+      if (codeWindow) {
+        codeWindow.style.display = 'none'
+      }
+    })
+
+    // Close modal when clicking outside
+    codeWindow?.addEventListener('click', (e) => {
+      if (e.target === codeWindow) {
+        codeWindow.style.display = 'none'
+      }
+    })
+  }
+
+  /**
+   * Update UI text with current language
+   */
+  private updateUIText(): void {
+    // Update language selector
+    const languageSelect = document.getElementById('languageSelect') as HTMLSelectElement
+    if (languageSelect) {
+      languageSelect.value = this.currentLanguage
+    }
+
+    // Update palette header
+    const paletteHeader = document.querySelector('.palette-header')
+    if (paletteHeader) {
+      paletteHeader.textContent = t('palette.title')
+    }
+
+    // Update panel tabs
+    const boardTab = document.getElementById('boardTab')
+    const codeTab = document.getElementById('codeTab')
+    if (boardTab) boardTab.textContent = t('panel.board')
+    if (codeTab) codeTab.textContent = t('panel.code')
+
+    // Update board selectors
+    const boardLabels = document.querySelectorAll('.board-selector label')
+    if (boardLabels.length >= 2) {
+      boardLabels[0].textContent = t('board.select') + ':'
+      boardLabels[1].textContent = t('port.select') + ':'
+    }
+
+    // Update buttons
+    this.updateButtonText()
+  }
+
+  /**
+   * Update button text
+   */
+  private updateButtonText(): void {
+    const buttons = {
+      'newProject': t('toolbar.new'),
+      'openProject': t('toolbar.open'),
+      'saveProject': t('toolbar.save'),
+      'generateCode': t('toolbar.generate'),
+      'compileCode': t('toolbar.compile'),
+      'uploadCode': t('toolbar.upload'),
+      'serialMonitor': t('toolbar.monitor'),
+      'refreshPorts': t('button.refresh'),
+      'copyCode': t('button.copy'),
+      'exportSketch': t('button.export')
+    }
+
+    Object.entries(buttons).forEach(([id, text]) => {
+      const button = document.getElementById(id)
+      if (button) button.textContent = text
+    })
+  }
+
+
 
   /**
    * Updates the status bar
    */
   private updateStatusbar(): void {
-    const statusbar = document.getElementById('statusbar')
-    if (!statusbar) return
+    const connectionIndicator = document.getElementById('connectionIndicator')
+    const connectionStatus = document.getElementById('connectionStatus')
+    const projectStatus = document.getElementById('projectStatus')
 
-    statusbar.innerHTML = `
-      <div class="status-item">
-        <span id="connectionStatus" class="status-indicator ${this.isArduinoConnected ? 'connected' : 'disconnected'}">
-          ${this.isArduinoConnected ? '🟢' : '🔴'}
-        </span>
-        <span id="connectionText">
-          ${this.isArduinoConnected ? t('status.connected') : t('status.disconnected')}
-        </span>
-      </div>
-      
-      <div class="status-item">
-        <span id="projectPath">
-          ${this.projectPath || t('status.noProject')}
-        </span>
-      </div>
-      
-      <div class="status-item right">
-        <span id="blockCount">
-          ${t('status.blocks')}: 0
-        </span>
-      </div>
-    `
-  }
+    if (connectionIndicator && connectionStatus) {
+      if (this.isArduinoConnected) {
+        connectionIndicator.classList.add('connected')
+        connectionStatus.textContent = t('status.connected')
+      } else {
+        connectionIndicator.classList.remove('connected')
+        connectionStatus.textContent = t('status.disconnected')
+      }
+    }
 
-  /**
-   * Updates the menus
-   */
-  private updateMenus(): void {
-    const contextMenu = document.getElementById('contextMenu')
-    if (contextMenu) {
-      contextMenu.innerHTML = `
-        <div class="context-item" data-action="copy">${t('menu.copy')}</div>
-        <div class="context-item" data-action="paste">${t('menu.paste')}</div>
-        <div class="context-separator"></div>
-        <div class="context-item" data-action="duplicate">${t('menu.duplicate')}</div>
-        <div class="context-item" data-action="delete">${t('menu.delete')}</div>
-        <div class="context-separator"></div>
-        <div class="context-item" data-action="help">${t('menu.help')}</div>
-      `
+    if (projectStatus) {
+      projectStatus.textContent = this.projectPath || t('status.noProject')
     }
   }
+
+
 
   /**
    * Setup Event Listeners
    */
   private setupEventListeners(): void {
-    // Toolbar Events
+    // Header navigation events
     document.getElementById('newProject')?.addEventListener('click', () => this.newProject())
     document.getElementById('openProject')?.addEventListener('click', () => this.openProject())
     document.getElementById('saveProject')?.addEventListener('click', () => this.saveProject())
@@ -216,12 +230,11 @@ export class ArduinoBlocksApp {
     document.getElementById('compileCode')?.addEventListener('click', () => this.compileCode())
     document.getElementById('uploadCode')?.addEventListener('click', () => this.uploadCode())
     
+    // Right panel events
     document.getElementById('serialMonitor')?.addEventListener('click', () => this.openSerialMonitor())
-    
-    // Zoom Events
-    document.getElementById('zoomIn')?.addEventListener('click', () => this.blocklyManager.zoom('in'))
-    document.getElementById('zoomOut')?.addEventListener('click', () => this.blocklyManager.zoom('out'))
-    document.getElementById('zoomReset')?.addEventListener('click', () => this.blocklyManager.zoom('reset'))
+    document.getElementById('refreshPorts')?.addEventListener('click', () => this.refreshPorts())
+    document.getElementById('copyCode')?.addEventListener('click', () => this.copyCode())
+    document.getElementById('exportSketch')?.addEventListener('click', () => this.exportSketch())
     
     // Language Change
     document.getElementById('languageSelect')?.addEventListener('change', (e) => {
@@ -229,8 +242,8 @@ export class ArduinoBlocksApp {
       this.changeLanguage(target.value)
     })
 
-    // Blockly Change Listener
-    this.blocklyManager.setChangeListener(() => {
+    // Scratch Blocks Change Listener
+    this.scratchBlocksManager.setChangeListener(() => {
       this.onBlocklyChanged()
     })
 
@@ -276,7 +289,7 @@ export class ArduinoBlocksApp {
         }
       }
 
-      this.blocklyManager.clearWorkspace()
+      this.scratchBlocksManager.clearWorkspace()
       this.projectPath = ''
       this.updateStatusbar()
       
@@ -295,7 +308,7 @@ export class ArduinoBlocksApp {
       if (window.electronAPI) {
         const result = await window.electronAPI.project.openProject()
         if (result.success && result.project) {
-          this.blocklyManager.importWorkspace(result.project.blocks)
+          this.scratchBlocksManager.importWorkspace(result.project.blocks)
           this.projectPath = 'opened-project' // You might want to track this differently
           this.updateStatusbar()
           console.log('Project opened:', this.projectPath)
@@ -312,7 +325,7 @@ export class ArduinoBlocksApp {
             reader.onload = (e) => {
               try {
                 const content = JSON.parse(e.target?.result as string)
-                this.blocklyManager.importWorkspace(content.xml)
+                this.scratchBlocksManager.importWorkspace(content.xml)
                 this.projectPath = file.name
                 this.updateStatusbar()
               } catch (error) {
@@ -335,8 +348,8 @@ export class ArduinoBlocksApp {
    */
   private async saveProject(): Promise<void> {
     try {
-      const xml = this.blocklyManager.exportWorkspace()
-      const code = this.blocklyManager.generateArduinoCode()
+      const xml = this.scratchBlocksManager.exportWorkspace()
+      const code = this.scratchBlocksManager.generateArduinoCode()
       
       const projectData: ProjectData = {
         name: 'Untitled Project',
@@ -387,7 +400,7 @@ export class ArduinoBlocksApp {
    */
   private generateCode(): void {
     try {
-      const code = this.blocklyManager.generateArduinoCode()
+      const code = this.scratchBlocksManager.generateArduinoCode()
       
       // Show code in separate window or panel
       this.showGeneratedCode(code)
@@ -404,7 +417,7 @@ export class ArduinoBlocksApp {
    */
   private async compileCode(): Promise<void> {
     try {
-      const code = this.blocklyManager.generateArduinoCode()
+      const code = this.scratchBlocksManager.generateArduinoCode()
       
       if (window.electronAPI) {
         const result = await window.electronAPI.arduino.compileCode(code)
@@ -427,7 +440,7 @@ export class ArduinoBlocksApp {
    */
   private async uploadCode(): Promise<void> {
     try {
-      const code = this.blocklyManager.generateArduinoCode()
+      const code = this.scratchBlocksManager.generateArduinoCode()
       
       if (window.electronAPI) {
         const result = await window.electronAPI.arduino.uploadCode(code)
@@ -471,8 +484,8 @@ export class ArduinoBlocksApp {
       await setLanguage(validLanguage)
       localStorage.setItem('ardublocks-language', validLanguage)
       
-      // UI neu initialisieren
-      this.initializeUI()
+      // Update UI text
+      this.updateUIText()
       
       console.log('Language changed to:', language)
     } catch (error) {
@@ -485,119 +498,186 @@ export class ArduinoBlocksApp {
    */
   private onBlocklyChanged(): void {
     // Update Block Count
-    const stats = this.blocklyManager.getStats()
+    const stats = this.scratchBlocksManager.getStats()
     const blockCountElement = document.getElementById('blockCount')
     if (blockCountElement) {
       blockCountElement.textContent = `${t('status.blocks')}: ${stats.blocks}`
     }
+
+    // Update PIN variables
+    this.updatePinVariables()
   }
 
   /**
-   * Window Resize Handler
+   * Updates PIN variables from workspace analysis
    */
-  private onWindowResize(): void {
-    // Blockly will automatically adjust via its own event listener
-  }
-
-  /**
-   * Keyboard Shortcuts Handler
-   */
-  private handleKeyboardShortcuts(e: KeyboardEvent): void {
-    if (e.ctrlKey || e.metaKey) {
-      switch (e.key) {
-        case 'n':
-          e.preventDefault()
-          this.newProject()
-          break
-        case 'o':
-          e.preventDefault()
-          this.openProject()
-          break
-        case 's':
-          e.preventDefault()
-          this.saveProject()
-          break
-        case 'r':
-          e.preventDefault()
-          this.compileCode()
-          break
-        case 'u':
-          e.preventDefault()
-          this.uploadCode()
-          break
-        case 'z':
-          e.preventDefault()
-          this.blocklyManager.undo()
-          break
-        case 'y':
-          e.preventDefault()
-          this.blocklyManager.redo()
-          break
-      }
-    }
-  }
-
-  /**
-   * Show generated code
-   */
-  private showGeneratedCode(code: string): void {
-    // Create code window
-    const codeWindow = document.getElementById('codeWindow')
-    if (codeWindow) {
-      codeWindow.style.display = 'block'
-      const codeContent = document.getElementById('codeContent')
-      if (codeContent) {
-        codeContent.textContent = code
-      }
-    }
-  }
-
-  /**
-   * Checks for unsaved changes
-   */
-  private hasUnsavedChanges(): boolean {
-    // Simple implementation - could be extended
-    return this.blocklyManager.getStats().blocks > 2 // Mehr als Setup + Loop
-  }
-
-  /**
-   * Shows success message
-   */
-  private showSuccess(message: string): void {
-    this.showNotification(message, 'success')
-  }
-
-  /**
-   * Show error message
-   */
-  private showError(title: string, message: string): void {
-    this.showNotification(`${title}: ${message}`, 'error')
-  }
-
-  /**
-   * Shows notification
-   */
-  private showNotification(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const notification = document.createElement('div')
-    notification.className = `notification ${type}`
-    notification.textContent = message
-    
-    document.body.appendChild(notification)
-    
-    setTimeout(() => {
-      notification.remove()
-    }, 5000)
-  }
-
-  /**
-   * Cleanup on exit
-   */
-  private cleanup(): void {
+  private updatePinVariables(): void {
     try {
-      this.blocklyManager.dispose()
-      console.log('App cleanup completed')
+      const workspace = this.scratchBlocksManager.getWorkspace()
+      if (!workspace) return
+
+      // Clear current pin variables
+      this.pinVariables.clear()
+
+      // Find all arduino_pin_variable blocks
+      const pinVariableBlocks = workspace.getBlocksByType('arduino_pin_variable')
+      
+      pinVariableBlocks.forEach((block: any) => {
+        const varName = block.getFieldValue('VAR_NAME')
+        const pinNumber = parseInt(block.getFieldValue('PIN_NUMBER'))
+        
+        if (varName && !isNaN(pinNumber)) {
+          this.pinVariables.set(varName, pinNumber)
+        }
+      })
+
+      // Update the board visualization
+      this.updateBoardVisualization()
+      this.updatePinVariablesList()
     } catch (error) {
-      console.error('Error during cleanup:', error)
+      console.error('Error updating PIN variables:', error)
+    }
+  }
+
+  /**
+   * Updates the board visualization to show assigned pins
+   */
+  private updateBoardVisualization(): void {
+    try {
+      // Reset all pin sockets
+      const pinSockets = document.querySelectorAll('.pin-socket')
+      pinSockets.forEach(socket => {
+        socket.classList.remove('assigned', 'used')
+      })
+
+      // Highlight assigned pins
+      this.pinVariables.forEach((pinNumber, varName) => {
+        const pinSocket = document.querySelector(`[data-pin="${pinNumber}"]`)
+        if (pinSocket) {
+          pinSocket.classList.add('assigned')
+          pinSocket.setAttribute('title', `${varName} → Pin ${pinNumber}`)
+        }
+      })
+
+      // Find used pins (pins referenced in other blocks)
+      const workspace = this.scratchBlocksManager.getWorkspace()
+      if (workspace) {
+        const usedPins = this.findUsedPins(workspace)
+        usedPins.forEach(pin => {
+          const pinSocket = document.querySelector(`[data-pin="${pin}"]`)
+          if (pinSocket && !pinSocket.classList.contains('assigned')) {
+            pinSocket.classList.add('used')
+          }
+        })
+      }
+    } catch (error) {
+      console.error('Error updating board visualization:', error)
+    }
+  }
+
+  /**
+   * Finds all pins used in blocks (not variables)
+   */
+  private findUsedPins(workspace: any): Set<string> {
+    const usedPins = new Set<string>()
+
+    try {
+      // Get blocks that use pins directly
+      const pinBlocks = [
+        'arduino_digital_write',
+        'arduino_digital_read', 
+        'arduino_analog_write',
+        'arduino_pin_mode',
+        'arduino_led',
+        'arduino_servo',
+        'arduino_buzzer'
+      ]
+
+      pinBlocks.forEach(blockType => {
+        const blocks = workspace.getBlocksByType(blockType)
+        blocks.forEach((block: any) => {
+          const pin = block.getFieldValue('PIN')
+          if (pin) {
+            usedPins.add(pin.toString())
+          }
+        })
+      })
+
+      // Handle analog pins specially
+      const analogBlocks = workspace.getBlocksByType('arduino_analog_read')
+      analogBlocks.forEach((block: any) => {
+        const pin = block.getFieldValue('PIN')
+        if (pin) {
+          usedPins.add(pin)
+        }
+      })
+    } catch (error) {
+      console.error('Error finding used pins:', error)
+    }
+
+    return usedPins
+  }
+
+  /**
+   * Updates the PIN variables list display
+   */
+  private updatePinVariablesList(): void {
+    try {
+      const pinVariablesList = document.getElementById('pinVariablesList')
+      if (!pinVariablesList) return
+
+      // Clear current list
+      pinVariablesList.innerHTML = ''
+
+      if (this.pinVariables.size === 0) {
+        pinVariablesList.innerHTML = '<div class="no-variables">No PIN variables defined yet</div>'
+        return
+      }
+
+      // Add each PIN variable
+      this.pinVariables.forEach((pinNumber, varName) => {
+        const item = document.createElement('div')
+        item.className = 'pin-variable-item'
+        
+        item.innerHTML = `
+          <span class="pin-variable-name">${varName}</span>
+          <span class="pin-variable-pin">Pin ${pinNumber}</span>
+        `
+        
+        // Add click handler to highlight pin on board
+        item.addEventListener('click', () => {
+          this.highlightPin(pinNumber.toString())
+        })
+        
+        pinVariablesList.appendChild(item)
+      })
+    } catch (error) {
+      console.error('Error updating PIN variables list:', error)
+    }
+  }
+
+  /**
+   * Highlights a specific pin on the board
+   */
+  private highlightPin(pin: string): void {
+    try {
+      // Remove previous highlights
+      document.querySelectorAll('.pin-socket.highlighted').forEach(socket => {
+        socket.classList.remove('highlighted')
+      })
+
+      // Highlight selected pin
+      const pinSocket = document.querySelector(`[data-pin="${pin}"]`)
+      if (pinSocket) {
+        pinSocket.classList.add('highlighted')
+        
+        // Remove highlight after 2 seconds
+        setTimeout(() => {
+          pinSocket.classList.remove('highlighted')
+        }, 2000)
+      }
+    } catch (error) {
+      console.error('Error highlighting pin:', error)
     }
   }
 }

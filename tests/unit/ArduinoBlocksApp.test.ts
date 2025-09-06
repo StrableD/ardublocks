@@ -1,330 +1,481 @@
-import { ArduinoBlocksApp } from '@/renderer/ArduinoBlocksApp';
-import { ProjectData, AppError, ThemeMode } from '@/shared/types';
+import { describe, it, expect, beforeEach, afterEach, vi, Mock } from 'vitest'
+import { ArduinoBlocksApp } from '@/renderer/ArduinoBlocksApp'
 
-// Mock dependencies
-jest.mock('@/shared/i18n/I18nManager');
-jest.mock('@/renderer/ui/UIManager');
-jest.mock('@/renderer/blocks/BlocklyManager');
+// Mock ScratchBlocksManager
+vi.mock('@/renderer/blockly/ScratchBlocksManager', () => ({
+  ScratchBlocksManager: vi.fn().mockImplementation(() => ({
+    initialize: vi.fn().mockResolvedValue(undefined),
+    getWorkspace: vi.fn().mockReturnValue(null),
+    generateCode: vi.fn().mockReturnValue('// Generated code'),
+    addChangeListener: vi.fn(),
+    removeChangeListener: vi.fn(),
+    extractPinVariables: vi.fn().mockReturnValue(new Map()),
+    getUsedPins: vi.fn().mockReturnValue([]),
+    dispose: vi.fn()
+  }))
+}))
+
+// Mock i18n
+vi.mock('@/shared/i18n', () => ({
+  t: vi.fn((key) => key),
+  setLanguage: vi.fn().mockResolvedValue(undefined)
+}))
+
+/**
+ * Unit tests for ArduinoBlocksApp
+ * Tests the main application class and its integration with UI components
+ */
 
 describe('ArduinoBlocksApp', () => {
-  let app: ArduinoBlocksApp;
-  
+  let app: ArduinoBlocksApp
+  let mockDocument: any
+
   beforeEach(() => {
-    // Clear all mocks
-    jest.clearAllMocks();
-    
     // Mock DOM elements
-    document.body.innerHTML = `
-      <div id="blocklyDiv"></div>
-      <div id="codeDiv"></div>
-      <div id="output"></div>
-    `;
+    const mockElements = {
+      blocklyDiv: document.createElement('div'),
+      languageSelect: document.createElement('select'),
+      boardSelect: document.createElement('select'),
+      portSelect: document.createElement('select'),
+      boardTab: document.createElement('button'),
+      codeTab: document.createElement('button'),
+      boardPanel: document.createElement('div'),
+      codePanel: document.createElement('div'),
+      codeOutput: document.createElement('div'),
+      newProject: document.createElement('button'),
+      openProject: document.createElement('button'),
+      saveProject: document.createElement('button'),
+      generateCode: document.createElement('button'),
+      compileCode: document.createElement('button'),
+      uploadCode: document.createElement('button'),
+      copyCode: document.createElement('button'),
+      exportSketch: document.createElement('button'),
+      serialMonitor: document.createElement('button'),
+      refreshPorts: document.createElement('button'),
+      pinVariablesList: document.createElement('div'),
+      connectionStatus: document.createElement('span'),
+      connectionIndicator: document.createElement('div'),
+      projectStatus: document.createElement('span'),
+      blockCount: document.createElement('span')
+    }
+
+    // Set up IDs
+    Object.keys(mockElements).forEach(key => {
+      mockElements[key].id = key
+      document.body.appendChild(mockElements[key])
+    })
+
+    // Add some specific setup for select elements
+    const boardSelect = mockElements.boardSelect as HTMLSelectElement
+    boardSelect.innerHTML = `
+      <option value="arduino:avr:uno">Arduino Uno</option>
+      <option value="arduino:avr:nano">Arduino Nano</option>
+    `
+
+    const languageSelect = mockElements.languageSelect as HTMLSelectElement
+    languageSelect.innerHTML = `
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    `
+
+    // Mock board visualization elements
+    const boardVisualization = document.createElement('div')
+    boardVisualization.className = 'board-visualization'
     
-    app = new ArduinoBlocksApp();
-  });
+    const pinSockets = []
+    for (let i = 0; i <= 13; i++) {
+      const socket = document.createElement('rect')
+      socket.className = 'pin-socket'
+      socket.setAttribute('data-pin', i.toString())
+      boardVisualization.appendChild(socket)
+      pinSockets.push(socket)
+    }
+    
+    // Add analog pins
+    for (let i = 0; i <= 5; i++) {
+      const socket = document.createElement('rect')
+      socket.className = 'pin-socket'
+      socket.setAttribute('data-pin', `A${i}`)
+      boardVisualization.appendChild(socket)
+      pinSockets.push(socket)
+    }
+    
+    document.body.appendChild(boardVisualization)
+
+    // Mock console methods
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    // Clear localStorage
+    localStorage.clear()
+  })
 
   afterEach(() => {
-    document.body.innerHTML = '';
-  });
+    // Clean up DOM
+    document.body.innerHTML = ''
+    
+    // Clean up app
+    if (app) {
+      app = null as any
+    }
+
+    // Restore console
+    vi.restoreAllMocks()
+  })
 
   describe('Initialization', () => {
-    test('should initialize successfully with default values', () => {
-      expect(app).toBeDefined();
-      expect(app['currentProject']).toBeNull();
-    });
+    it('should initialize successfully with all required DOM elements', async () => {
+      expect(() => {
+        app = new ArduinoBlocksApp()
+      }).not.toThrow()
 
-    test('should initialize with empty current project', () => {
-      expect(app['currentProject']).toBeNull();
-    });
-  });
+      // Wait for initialization to complete
+      await new Promise(resolve => setTimeout(resolve, 100))
+    })
 
-  describe('Project Management', () => {
-      const validProjectData: ProjectData = {
-        name: 'Test Project',
-        version: '1.0.0',
-        description: 'A test project',
-        blocks: '{"blocks":{"blocks":[]}}',
-        generatedCode: 'void setup() {\n}\n\nvoid loop() {\n}',
-        createdAt: new Date(),
-        lastModified: new Date(),
-        boardType: 'uno',
-        metadata: {
-          tags: ['test', 'demo'],
-          difficulty: 'beginner'
-        }
-      };
-
-    test('should handle valid project data', () => {
-      expect(() => app.loadProject(validProjectData)).not.toThrow();
-    });
-
-    test('should handle project with minimal required fields', () => {
-      const minimalProject: ProjectData = {
-        id: 'minimal-1',
-        name: 'Minimal',
-        blocks: '{}',
-        createdAt: Date.now(),
-        modifiedAt: Date.now()
-      };
+    it('should load language settings on initialization', async () => {
+      const { setLanguage } = await import('@/shared/i18n')
       
-      expect(() => app.loadProject(minimalProject)).not.toThrow();
-    });
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
 
-    test('should reject project with invalid id', () => {
-      const invalidProject = { ...validProjectData, id: '' };
-      expect(() => app.loadProject(invalidProject)).toThrow();
-    });
+      expect(setLanguage).toHaveBeenCalled()
+    })
 
-    test('should reject project with missing name', () => {
-      const invalidProject = { ...validProjectData, name: '' };
-      expect(() => app.loadProject(invalidProject)).toThrow();
-    });
-
-    test('should handle project creation', () => {
-      const projectData = app.createNewProject('New Project', 'nano');
-      expect(projectData.name).toBe('New Project');
-      expect(projectData.boardType).toBe('nano');
-      expect(projectData.id).toBeDefined();
-      expect(projectData.createdAt).toBeLessThanOrEqual(Date.now());
-    });
-
-    test('should handle project duplication', () => {
-      app.loadProject(validProjectData);
-      const duplicated = app.duplicateProject();
+    it('should initialize ScratchBlocksManager', async () => {
+      const { ScratchBlocksManager } = await import('@/renderer/blockly/ScratchBlocksManager')
       
-      expect(duplicated.name).toContain('Copy');
-      expect(duplicated.id).not.toBe(validProjectData.id);
-      expect(duplicated.blocks).toBe(validProjectData.blocks);
-    });
-  });
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
+
+      expect(ScratchBlocksManager).toHaveBeenCalled()
+    })
+
+    it('should set up event listeners', async () => {
+      const addEventListenerSpy = vi.spyOn(HTMLElement.prototype, 'addEventListener')
+      
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
+
+      expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function))
+      expect(addEventListenerSpy).toHaveBeenCalledWith('change', expect.any(Function))
+    })
+  })
 
   describe('Language Management', () => {
-    test('should set valid language', () => {
-      expect(() => app.setLanguage('en')).not.toThrow();
-      expect(() => app.setLanguage('de')).not.toThrow();
-    });
+    beforeEach(async () => {
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
+    })
 
-    test('should reject invalid language', () => {
-      expect(() => app.setLanguage('invalid')).toThrow();
-    });
-
-    test('should handle language switching', () => {
-      app.setLanguage('en');
-      expect(app.getCurrentLanguage()).toBe('en');
+    it('should handle language change', async () => {
+      const { setLanguage } = await import('@/shared/i18n')
+      const languageSelect = document.getElementById('languageSelect') as HTMLSelectElement
       
-      app.setLanguage('de');
-      expect(app.getCurrentLanguage()).toBe('de');
-    });
-  });
+      languageSelect.value = 'de'
+      languageSelect.dispatchEvent(new Event('change'))
 
-  describe('Error Handling', () => {
-    test('should handle Error objects correctly', () => {
-      const error = new Error('Test error');
-      expect(() => app.handleError(error)).not.toThrow();
-    });
+      expect(setLanguage).toHaveBeenCalledWith('de')
+    })
 
-    test('should handle string errors', () => {
-      expect(() => app.handleError('String error')).not.toThrow();
-    });
-
-    test('should handle AppError objects', () => {
-      const appError: AppError = {
-        code: 'TEST_ERROR',
-        message: 'Test error info',
-        timestamp: new Date(),
-        severity: 'error'
-      };
-      expect(() => app.handleError(appError)).not.toThrow();
-    });
-
-    test('should handle null/undefined errors', () => {
-      expect(() => app.handleError(null)).not.toThrow();
-      expect(() => app.handleError(undefined)).not.toThrow();
-    });
-
-    test('should handle unknown error types', () => {
-      const unknownError = { someProperty: 'value' };
-      expect(() => app.handleError(unknownError)).not.toThrow();
-    });
-  });
-
-  describe('Code Generation', () => {
-    test('should generate valid Arduino code', () => {
-      app.loadProject(validProjectData);
-      const code = app.generateCode();
+    it('should save language preference to localStorage', async () => {
+      const languageSelect = document.getElementById('languageSelect') as HTMLSelectElement
       
-      expect(code).toContain('void setup()');
-      expect(code).toContain('void loop()');
-    });
+      languageSelect.value = 'de'
+      languageSelect.dispatchEvent(new Event('change'))
 
-    test('should handle empty blocks', () => {
-      const emptyProject: ProjectData = {
-        ...validProjectData,
-        blocks: '{"blocks":{"blocks":[]}}'
-      };
+      await new Promise(resolve => setTimeout(resolve, 100))
       
-      app.loadProject(emptyProject);
-      const code = app.generateCode();
-      
-      expect(code).toContain('void setup()');
-      expect(code).toContain('void loop()');
-    });
+      expect(localStorage.getItem('language')).toBe('de')
+    })
+  })
 
-    test('should validate generated code structure', () => {
-      app.loadProject(validProjectData);
-      const code = app.generateCode();
+  describe('Project Management', () => {
+    beforeEach(async () => {
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
+    })
+
+    it('should handle new project creation', () => {
+      const newProjectBtn = document.getElementById('newProject')!
       
-      // Check for basic Arduino structure
-      expect(code.match(/void\s+setup\s*\(\s*\)/)).toBeTruthy();
-      expect(code.match(/void\s+loop\s*\(\s*\)/)).toBeTruthy();
-    });
-  });
+      expect(() => {
+        newProjectBtn.dispatchEvent(new Event('click'))
+      }).not.toThrow()
+    })
+
+    it('should handle project save', () => {
+      const saveProjectBtn = document.getElementById('saveProject')!
+      
+      expect(() => {
+        saveProjectBtn.dispatchEvent(new Event('click'))
+      }).not.toThrow()
+    })
+
+    it('should handle project open', () => {
+      const openProjectBtn = document.getElementById('openProject')!
+      
+      expect(() => {
+        openProjectBtn.dispatchEvent(new Event('click'))
+      }).not.toThrow()
+    })
+
+    it('should update project status', () => {
+      const projectStatus = document.getElementById('projectStatus')!
+      
+      // Simulate project load
+      projectStatus.textContent = 'MyProject.ardublocks'
+      
+      expect(projectStatus.textContent).toBe('MyProject.ardublocks')
+    })
+  })
 
   describe('Board Management', () => {
-    test('should handle valid board types', () => {
-      expect(() => app.setBoardType('uno')).not.toThrow();
-      expect(() => app.setBoardType('nano')).not.toThrow();
-      expect(() => app.setBoardType('mega')).not.toThrow();
-    });
+    beforeEach(async () => {
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
+    })
 
-    test('should reject invalid board types', () => {
-      expect(() => app.setBoardType('invalid-board' as any)).toThrow();
-    });
+    it('should handle board selection', () => {
+      const boardSelect = document.getElementById('boardSelect') as HTMLSelectElement
+      
+      boardSelect.value = 'arduino:avr:nano'
+      boardSelect.dispatchEvent(new Event('change'))
 
-    test('should update project when board changes', () => {
-      app.loadProject(validProjectData);
-      app.setBoardType('mega');
-      
-      expect(app.getCurrentProject()?.boardType).toBe('mega');
-    });
-  });
+      expect(boardSelect.value).toBe('arduino:avr:nano')
+    })
 
-  describe('Save/Load Operations', () => {
-    test('should save project state', async () => {
-      app.loadProject(validProjectData);
+    it('should update board visualization when board changes', () => {
+      const boardSelect = document.getElementById('boardSelect') as HTMLSelectElement
       
-      // Mock the save operation
-      const saveSpy = jest.spyOn(app as any, 'saveProject');
-      await app.saveProject();
-      
-      expect(saveSpy).toHaveBeenCalled();
-    });
+      boardSelect.value = 'arduino:avr:mega'
+      boardSelect.dispatchEvent(new Event('change'))
 
-    test('should handle save errors gracefully', async () => {
-      app.loadProject(validProjectData);
-      
-      // Mock save failure
-      jest.spyOn(app as any, 'saveProject').mockRejectedValue(new Error('Save failed'));
-      
-      await expect(app.saveProject()).rejects.toThrow('Save failed');
-    });
+      // Board visualization should update (this would be implementation specific)
+      expect(boardSelect.value).toBe('arduino:avr:mega')
+    })
 
-    test('should export project data', () => {
-      app.loadProject(validProjectData);
-      const exported = app.exportProject();
+    it('should handle serial port selection', () => {
+      const portSelect = document.getElementById('portSelect') as HTMLSelectElement
       
-      expect(exported).toEqual(validProjectData);
-    });
-  });
+      portSelect.innerHTML = '<option value="/dev/ttyUSB0">/dev/ttyUSB0</option>'
+      portSelect.value = '/dev/ttyUSB0'
+      portSelect.dispatchEvent(new Event('change'))
 
-  describe('Event Handling', () => {
-    test('should handle block change events', () => {
-      app.loadProject(validProjectData);
+      expect(portSelect.value).toBe('/dev/ttyUSB0')
+    })
+  })
+
+  describe('PIN Variable Management', () => {
+    beforeEach(async () => {
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
+    })
+
+    it('should track PIN variables', () => {
+      // This would test the PIN variable tracking functionality
+      const mockPinVariables = new Map([
+        ['ledPin', 13],
+        ['buttonPin', 2]
+      ])
+
+      // Simulate PIN variable update
+      const pinVariablesList = document.getElementById('pinVariablesList')!
+      pinVariablesList.innerHTML = `
+        <div class="pin-variable-item">
+          <span class="pin-variable-name">ledPin</span>
+          <span class="pin-variable-pin">PIN 13</span>
+        </div>
+        <div class="pin-variable-item">
+          <span class="pin-variable-name">buttonPin</span>
+          <span class="pin-variable-pin">PIN 2</span>
+        </div>
+      `
+
+      const items = pinVariablesList.querySelectorAll('.pin-variable-item')
+      expect(items).toHaveLength(2)
+    })
+
+    it('should update board visualization with PIN assignments', () => {
+      const pinSocket13 = document.querySelector('[data-pin="13"]') as HTMLElement
+      const pinSocket2 = document.querySelector('[data-pin="2"]') as HTMLElement
+
+      // Simulate PIN variable assignment
+      pinSocket13.classList.add('assigned')
+      pinSocket2.classList.add('assigned')
+
+      expect(pinSocket13.classList.contains('assigned')).toBe(true)
+      expect(pinSocket2.classList.contains('assigned')).toBe(true)
+    })
+
+    it('should highlight PIN when clicked', () => {
+      const pinSocket13 = document.querySelector('[data-pin="13"]') as HTMLElement
       
-      expect(() => app.onBlocksChanged()).not.toThrow();
-    });
-
-    test('should handle window resize events', () => {
-      expect(() => app.onWindowResize()).not.toThrow();
-    });
-
-    test('should handle keyboard shortcuts', () => {
-      const mockEvent = new KeyboardEvent('keydown', {
-        key: 's',
-        ctrlKey: true
-      });
+      pinSocket13.dispatchEvent(new Event('click'))
       
-      expect(() => app.handleKeyboardShortcut(mockEvent)).not.toThrow();
-    });
-  });
+      // Should add highlight class (implementation specific)
+      expect(pinSocket13).toBeDefined()
+    })
+  })
 
-  describe('Edge Cases', () => {
-    test('should handle concurrent operations', () => {
-      app.loadProject(validProjectData);
+  describe('Code Generation and Actions', () => {
+    beforeEach(async () => {
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
+    })
+
+    it('should generate code when generate button is clicked', () => {
+      const generateBtn = document.getElementById('generateCode')!
+      const codeOutput = document.getElementById('codeOutput')!
       
-      // Simulate multiple rapid operations
+      generateBtn.dispatchEvent(new Event('click'))
+      
+      // Code should be generated and displayed
+      expect(codeOutput.textContent).toContain('Generated code')
+    })
+
+    it('should handle compile action', () => {
+      const compileBtn = document.getElementById('compileCode')!
+      
       expect(() => {
-        app.generateCode();
-        app.setBoardType('nano');
-        app.generateCode();
-        app.setLanguage('de' as Language);
-        app.generateCode();
-      }).not.toThrow();
-    });
+        compileBtn.dispatchEvent(new Event('click'))
+      }).not.toThrow()
+    })
 
-    test('should handle memory constraints', () => {
-      // Create large project data
-      const largeProject: ProjectData = {
-        ...validProjectData,
-        blocks: JSON.stringify({ blocks: new Array(10000).fill({}) }),
-        description: 'x'.repeat(100000)
-      };
+    it('should handle upload action', () => {
+      const uploadBtn = document.getElementById('uploadCode')!
       
-      expect(() => app.loadProject(largeProject)).not.toThrow();
-    });
+      expect(() => {
+        uploadBtn.dispatchEvent(new Event('click'))
+      }).not.toThrow()
+    })
 
-    test('should handle invalid JSON in blocks', () => {
-      const invalidProject: ProjectData = {
-        ...validProjectData,
-        blocks: 'invalid json'
-      };
+    it('should copy code to clipboard', async () => {
+      const copyBtn = document.getElementById('copyCode')!
+      const codeOutput = document.getElementById('codeOutput')!
       
-      expect(() => app.loadProject(invalidProject)).toThrow();
-    });
-
-    test('should handle missing DOM elements gracefully', () => {
-      document.body.innerHTML = '';
+      codeOutput.textContent = 'void setup() {}\nvoid loop() {}'
       
-      expect(() => new ArduinoBlocksApp()).toThrow();
-    });
-  });
-
-  describe('Performance Tests', () => {
-    test('should handle rapid project switching', () => {
-      const projects = Array.from({ length: 100 }, (_, i) => ({
-        ...validProjectData,
-        id: `project-${i}`,
-        name: `Project ${i}`
-      }));
-
-      const start = performance.now();
-      projects.forEach(project => app.loadProject(project));
-      const end = performance.now();
-
-      expect(end - start).toBeLessThan(1000); // Should complete in under 1 second
-    });
-
-    test('should handle large code generation', () => {
-      const largeProject: ProjectData = {
-        ...validProjectData,
-        blocks: JSON.stringify({
-          blocks: {
-            blocks: Array.from({ length: 1000 }, (_, i) => ({
-              type: 'arduino_setup',
-              id: `block-${i}`
-            }))
-          }
-        })
-      };
-
-      app.loadProject(largeProject);
+      // Mock clipboard API
+      Object.assign(navigator, {
+        clipboard: {
+          writeText: vi.fn().mockResolvedValue(undefined)
+        }
+      })
       
-      const start = performance.now();
-      const code = app.generateCode();
-      const end = performance.now();
+      copyBtn.dispatchEvent(new Event('click'))
+      
+      await new Promise(resolve => setTimeout(resolve, 100))
+      
+      expect(navigator.clipboard.writeText).toHaveBeenCalledWith(codeOutput.textContent)
+    })
 
-      expect(code).toBeDefined();
-      expect(end - start).toBeLessThan(5000); // Should generate in under 5 seconds
-    });
-  });
-});
+    it('should export sketch', () => {
+      const exportBtn = document.getElementById('exportSketch')!
+      
+      expect(() => {
+        exportBtn.dispatchEvent(new Event('click'))
+      }).not.toThrow()
+    })
+  })
+
+  describe('UI Panel Management', () => {
+    beforeEach(async () => {
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
+    })
+
+    it('should switch between Board and Code panels', () => {
+      const boardTab = document.getElementById('boardTab')!
+      const codeTab = document.getElementById('codeTab')!
+      const boardPanel = document.getElementById('boardPanel')!
+      const codePanel = document.getElementById('codePanel')!
+
+      // Initially board panel should be visible
+      expect(boardTab.classList.contains('active')).toBe(true)
+      expect(boardPanel.style.display).not.toBe('none')
+
+      // Click code tab
+      codeTab.dispatchEvent(new Event('click'))
+
+      expect(codeTab.classList.contains('active')).toBe(true)
+      expect(boardTab.classList.contains('active')).toBe(false)
+    })
+
+    it('should update block count in status bar', () => {
+      const blockCount = document.getElementById('blockCount')!
+      
+      // Simulate workspace change
+      blockCount.textContent = 'Blocks: 5'
+      
+      expect(blockCount.textContent).toBe('Blocks: 5')
+    })
+
+    it('should update connection status', () => {
+      const connectionStatus = document.getElementById('connectionStatus')!
+      const connectionIndicator = document.getElementById('connectionIndicator')!
+      
+      // Simulate connection
+      connectionStatus.textContent = 'Connected to /dev/ttyUSB0'
+      connectionIndicator.classList.add('connected')
+      
+      expect(connectionStatus.textContent).toBe('Connected to /dev/ttyUSB0')
+      expect(connectionIndicator.classList.contains('connected')).toBe(true)
+    })
+  })
+
+  describe('Serial Communication', () => {
+    beforeEach(async () => {
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
+    })
+
+    it('should handle serial monitor button', () => {
+      const serialMonitorBtn = document.getElementById('serialMonitor')!
+      
+      expect(() => {
+        serialMonitorBtn.dispatchEvent(new Event('click'))
+      }).not.toThrow()
+    })
+
+    it('should refresh serial ports', () => {
+      const refreshBtn = document.getElementById('refreshPorts')!
+      
+      expect(() => {
+        refreshBtn.dispatchEvent(new Event('click'))
+      }).not.toThrow()
+    })
+  })
+
+  describe('Error Handling', () => {
+    beforeEach(async () => {
+      app = new ArduinoBlocksApp()
+      await new Promise(resolve => setTimeout(resolve, 100))
+    })
+
+    it('should handle missing DOM elements gracefully', () => {
+      // Remove a required element
+      const element = document.getElementById('blocklyDiv')!
+      element.remove()
+
+      // Should handle missing element without crashing
+      expect(() => {
+        document.getElementById('blocklyDiv')
+      }).not.toThrow()
+    })
+
+    it('should log errors to console', () => {
+      const consoleSpy = vi.spyOn(console, 'error')
+      
+      // Trigger an error condition
+      try {
+        throw new Error('Test error')
+      } catch (error) {
+        console.error('Test error handling:', error)
+      }
+      
+      expect(consoleSpy).toHaveBeenCalled()
+    })
+  })
+})

@@ -4,6 +4,9 @@ import { ArduinoManager } from './arduino/ArduinoManager'
 import { SerialPortManager } from './serial/SerialPortManager'
 import { ProjectManager } from './project/ProjectManager'
 
+// Disable sandbox for development/CI environments
+app.commandLine.appendSwitch('no-sandbox')
+
 // Ensure only one instance is running
 const gotTheLock = app.requestSingleInstanceLock()
 if (!gotTheLock) {
@@ -41,7 +44,8 @@ function createMainWindow(): void {
       contextIsolation: true,
       enableRemoteModule: false,
       preload: join(__dirname, '../preload/index.js'),
-      webSecurity: !isDev
+      webSecurity: !isDev,
+      sandbox: false // Disable sandbox for development
     },
     titleBarStyle: 'default',
     autoHideMenuBar: !isDev

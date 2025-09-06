@@ -1,10 +1,11 @@
 import { defineConfig } from 'vitest/config'
+import { resolve } from 'path'
 
 export default defineConfig({
   test: {
     globals: true,
-    environment: 'node',
-    include: ['**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
+    environment: 'jsdom',
+    include: ['tests/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     exclude: ['node_modules', 'dist', '.idea', '.git', '.cache'],
     coverage: {
       provider: 'v8',
@@ -17,6 +18,17 @@ export default defineConfig({
         '**/*.config.*',
         '**/test-utils.*'
       ]
+    }
+  },
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, 'src'),
+      '@/renderer': resolve(__dirname, 'src/renderer'),
+      '@/main': resolve(__dirname, 'src/main'),
+      '@/shared': resolve(__dirname, 'src/shared'),
+      '@/preload': resolve(__dirname, 'src/preload'),
+      'blockly': resolve(__dirname, 'node_modules/blockly'),
+      'scratch-blocks': resolve(__dirname, 'node_modules/scratch-blocks')
     }
   }
 })
