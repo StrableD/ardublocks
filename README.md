@@ -1,49 +1,73 @@
 # ArduBlocks - Visual Arduino Programming Environment
 
-ArduBlocks is a comprehensive, offline-installable development environment that represents Arduino commands as visual blocks and can compile and upload code directly to Arduino boards from the environment.
+ArduBlocks is a comprehensive, cross-platform development environment that represents Arduino commands as visual blocks and can compile and upload code directly to Arduino boards. Available for desktop, mobile, and web platforms with offline Arduino CLI integration.
 
-## Features
+## 🚀 Platform Availability
+
+### 🖥️ Desktop Applications
+- **Windows**: NSIS installer (.exe) and portable version
+- **macOS**: DMG installer and ZIP archive (Intel & Apple Silicon)
+- **Linux**: DEB packages, RPM packages, and TAR.GZ archives
+
+### 📱 Mobile Applications
+- **Android**: APK for tablets (Android 7.0+)
+- **iOS**: App for tablets (iOS 11.0+)
+- *Note: Optimized for tablets only - smartphone screens not supported*
+
+### 🌐 Web Versions
+- **Integration Version**: Embeddable in existing web servers
+- **Standalone Version**: Complete package with built-in server
+- **Online Demo**: Try without installation at [demo link]
+
+## ✨ Features
 
 ### 🎨 Scratch-Style Visual Programming
-
 - **Intuitive Block-Based Interface**: Drag-and-drop programming blocks similar to Scratch
 - **Color-Coded Categories**: Organized blocks by functionality with distinctive colors
 - **Real-Time Code Generation**: Instant Arduino C++ code generation from blocks
 - **Multi-Language Support**: Available in German and English
 
 ### 🔧 Arduino Integration
-
+- **Bundled Arduino CLI**: No external dependencies required
 - **Direct Compilation**: Compile Arduino code directly within the environment
-- **Board Upload**: Upload compiled code to Arduino boards via USB
+- **Board Upload**: Upload compiled code to Arduino boards via USB (desktop only)
 - **Board Detection**: Automatic detection of connected Arduino boards
-- **Serial Monitor**: Built-in serial communication monitoring
+- **Serial Monitor**: Built-in serial communication monitoring (desktop only)
+- **Library Management**: Install and manage Arduino libraries
+- **Core Management**: Support for AVR, megaAVR, ESP32, and more
 
 ### 💻 Cross-Platform Support
-
-- **Desktop Application**: Electron-based app for Windows, macOS, and Linux
-- **Web Version**: Browser-based version for online use
-- **Mobile Ready**: Responsive design for tablets and mobile devices
+- **Desktop Application**: Full-featured Electron app with hardware integration
+- **Mobile Apps**: Touch-optimized interface for tablet programming
+- **Web Versions**: Browser-based programming with compilation support
+- **Offline Capability**: Works without internet connection
 
 ### 🌐 Internationalization
-
 - **German Interface**: Complete German language support
 - **English Interface**: Full English localization
 - **Easy Language Switching**: Runtime language change capability
 
-## Installation
+## 📦 Installation
 
 ### Desktop Application (Recommended)
 
-#### Prerequisites
+#### Quick Install
+Download the appropriate installer for your operating system from the [Releases](https://github.com/StrableD/ardublocks/releases) page:
 
+- **Windows**: Download `.exe` installer or portable `.zip`
+- **macOS**: Download `.dmg` installer or `.zip` archive
+- **Linux**: Download `.deb`, `.rpm`, or `.tar.gz` package
+
+#### From Source
+
+##### Prerequisites
 - Node.js 18+
-- Arduino CLI (automatically installed if not present)
+- Arduino CLI (automatically bundled)
 
-#### Installation Steps
-
+##### Installation Steps
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/ardublocks.git
+git clone https://github.com/StrableD/ardublocks.git
 cd ardublocks
 
 # Install dependencies
@@ -56,8 +80,7 @@ npm run build
 npm start
 ```
 
-#### Development Mode
-
+##### Development Mode
 ```bash
 # Start in development mode with hot reload
 npm run dev
@@ -69,16 +92,57 @@ npm test
 npm run lint
 ```
 
-### Web Version
+### Mobile Applications
 
-The web version can be deployed to any static hosting service:
+#### Android
+1. Download the APK from [Releases](https://github.com/StrableD/ardublocks/releases)
+2. Enable "Install from unknown sources" in your tablet settings
+3. Install the APK file
+
+#### iOS
+1. Download from TestFlight (beta) or App Store (when available)
+2. Requires iOS 11.0+ and tablet device
+
+### Web Versions
+
+#### Integration Version
+For embedding in existing web servers:
 
 ```bash
-# Build for web
-npm run build:web
+# Download and extract web-integration package
+# Serve the files from your web server
+```
 
-# Serve locally
-npm run serve:web
+#### Standalone Version
+Complete package with built-in server:
+
+```bash
+# Download and extract web-standalone package
+cd ardublocks-standalone
+
+# Windows
+install.bat
+
+# Linux/macOS
+./install.sh
+
+# Start server
+npm start
+# Open browser to http://localhost:3000
+```
+
+### Arduino CLI Setup
+
+ArduBlocks includes a bundled Arduino CLI, but you can also use system-installed versions:
+
+```bash
+# Install Arduino CLI (optional - bundled version is recommended)
+curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh | sh
+
+# Core libraries are automatically installed:
+# - arduino:avr (Uno, Nano, Pro Mini, etc.)
+# - arduino:megaavr (Uno WiFi Rev2, Nano Every)
+# Additional cores can be installed from within the application
 ```
 
 ## Usage
@@ -191,24 +255,118 @@ ardublocks/
 ### Technology Stack
 
 #### Frontend
-
 - **Blockly**: Visual programming blocks
 - **TypeScript**: Type-safe development
 - **Custom CSS**: Scratch-inspired design
 - **HTML5**: Modern web standards
 
 #### Backend (Electron)
-
 - **Node.js**: JavaScript runtime
 - **Arduino CLI**: Arduino compilation and upload
 - **SerialPort**: Hardware communication
 - **Electron**: Cross-platform desktop app
 
-#### Build Tools
+#### Mobile (Ionic/Capacitor)
+- **Ionic Angular**: Mobile framework
+- **Capacitor**: Native bridge
+- **Cordova Plugins**: Hardware access
 
+#### Build Tools
 - **Vite**: Fast development and building
 - **ESLint**: Code quality
 - **TypeScript Compiler**: Type checking
+- **Electron Builder**: Desktop packaging
+- **GitHub Actions**: CI/CD pipeline
+
+## 🏗️ Building & Deployment
+
+### Build All Platforms
+
+```bash
+# Install dependencies
+npm install
+
+# Build all versions
+npm run build                    # Desktop (Electron)
+npm run build:web:integration   # Web integration
+npm run build:web:standalone    # Web standalone
+cd mobile && npm run ionic:build # Mobile apps
+```
+
+### Platform-Specific Builds
+
+#### Desktop Packaging
+```bash
+# Windows
+npm run package:windows:nsis    # NSIS installer
+npm run package:windows:portable # Portable ZIP
+
+# macOS  
+npm run package:macos:dmg       # DMG installer
+npm run package:macos:zip       # ZIP archive
+
+# Linux
+npm run package:linux:deb       # Debian package
+npm run package:linux:rpm       # RPM package
+npm run package:linux:tar.gz    # TAR.GZ archive
+```
+
+#### Mobile Builds
+```bash
+cd mobile
+
+# Android
+npm run android:build           # Build APK
+npm run android:run             # Run on device
+
+# iOS (macOS only)
+npm run ios:build               # Build iOS app
+npm run ios:run                 # Run on simulator
+```
+
+#### Web Deployment
+```bash
+# Integration version (for existing servers)
+npm run build:web:integration
+# Deploy contents of dist/web-integration/
+
+# Standalone version (with server)
+npm run build:web:standalone
+# Deploy contents of dist/web-standalone/
+# Run: npm install && npm start
+```
+
+### Continuous Integration
+
+The project uses GitHub Actions for automated building and testing:
+
+- **On Push/PR**: Run tests and linting
+- **On Release**: Build all platform versions automatically
+- **Artifacts**: All builds available as downloadable artifacts
+
+#### Manual Release Process
+1. Update version in `package.json`
+2. Create and push git tag: `git tag v1.x.x && git push --tags`
+3. Create GitHub release
+4. Builds are triggered automatically
+5. Download artifacts and attach to release
+
+### Arduino CLI Integration
+
+#### Bundled CLI Download
+```bash
+cd arduino-cli
+node download-arduino-cli.js     # Download latest CLI for all platforms
+```
+
+#### Core Management
+```bash
+# Essential cores are auto-installed:
+# - arduino:avr (Uno, Nano, etc.)
+# - arduino:megaavr (Uno WiFi Rev2, etc.)
+
+# Additional cores can be installed via the UI or programmatically
+```
 
 ## Contributing
 
