@@ -1,0 +1,46 @@
+{
+  "name": "ardublocks-mobile",
+  "version": "1.0.0",
+  "description": "ArduBlocks Mobile - Visual Arduino Programming for Tablets",
+  "main": "index.js",
+  "scripts": {
+    "ionic:build": "ionic build",
+    "ionic:serve": "ionic serve",
+    "android:build": "ionic capacitor build android",
+    "android:run": "ionic capacitor run android",
+    "ios:build": "ionic capacitor build ios",
+    "ios:run": "ionic capacitor run ios",
+    "capacitor:sync": "ionic capacitor sync",
+    "capacitor:update": "ionic capacitor update",
+    "prepare": "npm run ionic:build && npm run capacitor:sync"
+  },
+  "dependencies": {
+    "@ionic/angular": "^8.4.0",
+    "@ionic/core": "^8.4.0",
+    "@angular/core": "^18.2.0",
+    "@angular/common": "^18.2.0",
+    "@angular/forms": "^18.2.0",
+    "@angular/platform-browser": "^18.2.0",
+    "@angular/platform-browser-dynamic": "^18.2.0",
+    "@angular/router": "^18.2.0",
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/ios": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.1",
+    "@capacitor/device": "^6.0.1",
+    "@capacitor/status-bar": "^6.0.1",
+    "@capacitor/splash-screen": "^6.0.2",
+    "rxjs": "^7.8.1",
+    "zone.js": "^0.15.0"
+  },
+  "devDependencies": {
+    "@ionic/cli": "^7.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@angular/cli": "^18.2.0",
+    "@angular/compiler": "^18.2.0",
+    "@angular/compiler-cli": "^18.2.0",
+    "typescript": "^5.7.2"
+  },
+  "author": "StrableD",
+  "license": "MIT"
+}

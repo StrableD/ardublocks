@@ -1,52 +1,52 @@
-// Global test setup
-import 'jest-environment-jsdom'
+// Global test setup for Vitest
+import { vi } from 'vitest'
 
 // Mock Electron APIs for testing
 global.window = Object.create(window)
 global.window.electronAPI = {
-  invoke: jest.fn(),
-  on: jest.fn(),
-  removeAllListeners: jest.fn(),
-  log: jest.fn(),
-  error: jest.fn(),
-  warn: jest.fn(),
+  invoke: vi.fn(),
+  on: vi.fn(),
+  removeAllListeners: vi.fn(),
+  log: vi.fn(),
+  error: vi.fn(),
+  warn: vi.fn(),
   arduino: {
-    getAvailableBoards: jest.fn(),
-    compileCode: jest.fn(),
-    uploadCode: jest.fn()
+    getAvailableBoards: vi.fn(),
+    compileCode: vi.fn(),
+    uploadCode: vi.fn()
   },
   project: {
-    newProject: jest.fn(),
-    openProject: jest.fn(),
-    saveProject: jest.fn(),
-    exportProject: jest.fn()
+    newProject: vi.fn(),
+    openProject: vi.fn(),
+    saveProject: vi.fn(),
+    exportProject: vi.fn()
   },
   serial: {
-    listPorts: jest.fn(),
-    openMonitor: jest.fn(),
-    closeMonitor: jest.fn(),
-    sendData: jest.fn(),
-    onData: jest.fn(),
-    offData: jest.fn()
+    listPorts: vi.fn(),
+    openMonitor: vi.fn(),
+    closeMonitor: vi.fn(),
+    sendData: vi.fn(),
+    onData: vi.fn(),
+    offData: vi.fn()
   },
   settings: {
-    get: jest.fn(),
-    set: jest.fn(),
-    getAll: jest.fn()
+    get: vi.fn(),
+    set: vi.fn(),
+    getAll: vi.fn()
   },
   system: {
-    getVersion: jest.fn(),
-    showMessageBox: jest.fn(),
-    openExternal: jest.fn()
+    getVersion: vi.fn(),
+    showMessageBox: vi.fn(),
+    openExternal: vi.fn()
   }
 }
 
 // Mock localStorage
 const localStorageMock = {
-  getItem: jest.fn(),
-  setItem: jest.fn(),
-  removeItem: jest.fn(),
-  clear: jest.fn(),
+  getItem: vi.fn(),
+  setItem: vi.fn(),
+  removeItem: vi.fn(),
+  clear: vi.fn(),
 }
 global.localStorage = localStorageMock
 
@@ -60,14 +60,14 @@ Object.defineProperty(window, 'navigator', {
 })
 
 // Mock fetch for i18n
-global.fetch = jest.fn()
+global.fetch = vi.fn()
 
 // Console suppression for tests
 global.console = {
   ...console,
-  log: jest.fn(),
-  error: jest.fn(),
-  warn: jest.fn(),
-  info: jest.fn(),
-  debug: jest.fn(),
+  log: vi.fn(),
+  error: vi.fn(),
+  warn: vi.fn(),
+  info: vi.fn(),
+  debug: vi.fn(),
 }

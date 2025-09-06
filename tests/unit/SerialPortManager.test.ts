@@ -1,27 +1,28 @@
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { SerialPortManager } from '@/main/serial/SerialPortManager';
 import { SerialPortInfo, SerialMessage } from '@/shared/types';
 
 // Mock SerialPort
 const mockSerialPort = {
-  write: jest.fn(),
-  close: jest.fn(),
-  pipe: jest.fn(),
-  on: jest.fn(),
-  removeAllListeners: jest.fn(),
+  write: vi.fn(),
+  close: vi.fn(),
+  pipe: vi.fn(),
+  on: vi.fn(),
+  removeAllListeners: vi.fn(),
   isOpen: false,
   path: '/dev/ttyUSB0'
 };
 
-jest.mock('serialport', () => ({
-  SerialPort: jest.fn().mockImplementation(() => mockSerialPort),
-  SerialPortMock: jest.fn()
+vi.mock('serialport', () => ({
+  SerialPort: vi.fn().mockImplementation(() => mockSerialPort),
+  SerialPortMock: vi.fn()
 }));
 
 describe('SerialPortManager', () => {
   let serialManager: SerialPortManager;
 
   beforeEach(() => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
     serialManager = new SerialPortManager();
   });
 
@@ -46,7 +47,7 @@ describe('SerialPortManager', () => {
 
       // Mock SerialPort.list
       const { SerialPort } = require('serialport');
-      SerialPort.list = jest.fn().mockResolvedValue(mockPorts);
+      SerialPort.list = vi.fn().mockResolvedValue(mockPorts);
 
       const ports = await serialManager.listPorts();
       expect(ports).toEqual(mockPorts);
@@ -55,7 +56,7 @@ describe('SerialPortManager', () => {
 
     test('should handle errors when listing ports', async () => {
       const { SerialPort } = require('serialport');
-      SerialPort.list = jest.fn().mockRejectedValue(new Error('Port listing failed'));
+      SerialPort.list = vi.fn().mockRejectedValue(new Error('Port listing failed'));
 
       await expect(serialManager.listPorts()).rejects.toThrow('Port listing failed');
     });
@@ -68,7 +69,7 @@ describe('SerialPortManager', () => {
       ];
 
       const { SerialPort } = require('serialport');
-      SerialPort.list = jest.fn().mockResolvedValue(mockPorts);
+      SerialPort.list = vi.fn().mockResolvedValue(mockPorts);
 
       const ports = await serialManager.listPorts();
       expect(ports).toHaveLength(1);
@@ -139,7 +140,7 @@ describe('SerialPortManager', () => {
     test('should start monitoring serial data', async () => {
       await serialManager.connect('/dev/ttyUSB0', 9600);
       
-      const dataHandler = jest.fn();
+      const dataHandler = vi.fn();
       serialManager.on('data', dataHandler);
       serialManager.startMonitoring();
 
@@ -162,7 +163,7 @@ describe('SerialPortManager', () => {
     test('should handle monitoring errors', async () => {
       await serialManager.connect('/dev/ttyUSB0', 9600);
       
-      const errorHandler = jest.fn();
+      const errorHandler = vi.fn();
       serialManager.on('error', errorHandler);
       serialManager.startMonitoring();
 
@@ -229,7 +230,7 @@ describe('SerialPortManager', () => {
     test('should handle large data bursts', async () => {
       await serialManager.connect('/dev/ttyUSB0', 9600);
       
-      const dataHandler = jest.fn();
+      const dataHandler = vi.fn();
       serialManager.on('data', dataHandler);
       serialManager.startMonitoring();
 
@@ -244,7 +245,7 @@ describe('SerialPortManager', () => {
     test('should handle binary data', async () => {
       await serialManager.connect('/dev/ttyUSB0', 9600);
       
-      const dataHandler = jest.fn();
+      const dataHandler = vi.fn();
       serialManager.on('data', dataHandler);
       serialManager.startMonitoring();
 

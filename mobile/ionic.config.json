@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/@ionic/angular-toolkit/collection.json",
+  "name": "ardublocks-mobile",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

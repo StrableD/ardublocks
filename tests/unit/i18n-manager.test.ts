@@ -1,3 +1,4 @@
+import { describe, test, expect, beforeEach, vi } from 'vitest'
 import { i18nManager, setLanguage, getCurrentLanguage, t, hasTranslation } from '../../src/shared/i18n/I18nManager'
 
 describe('I18nManager', () => {
@@ -16,7 +17,7 @@ describe('I18nManager', () => {
     })
 
     test('should handle invalid language gracefully', () => {
-      const consoleSpy = jest.spyOn(console, 'warn').mockImplementation()
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
       
       // Should fallback to English for invalid language
       setLanguage('fr' as any)
@@ -36,7 +37,7 @@ describe('I18nManager', () => {
     test('should translate simple keys', () => {
       setLanguage('en')
       // Mock fetch for translations
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           app: { title: 'ArduBlocks' },
@@ -54,7 +55,7 @@ describe('I18nManager', () => {
     })
 
     test('should handle nested translations', () => {
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           menu: {
@@ -71,7 +72,7 @@ describe('I18nManager', () => {
     })
 
     test('should interpolate parameters', () => {
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           messages: {
@@ -86,7 +87,7 @@ describe('I18nManager', () => {
     test('should fallback to English if translation missing in current language', () => {
       setLanguage('de')
       
-      global.fetch = jest.fn()
+      global.fetch = vi.fn()
         .mockResolvedValueOnce({
           ok: true,
           json: async () => ({
@@ -108,7 +109,7 @@ describe('I18nManager', () => {
 
   describe('Translation Checking', () => {
     test('should check if translation exists', () => {
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           app: { title: 'ArduBlocks' }
@@ -120,7 +121,7 @@ describe('I18nManager', () => {
     })
 
     test('should check translation existence for specific language', () => {
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
         json: async () => ({
           app: { title: 'ArduBlocks' }
@@ -134,9 +135,9 @@ describe('I18nManager', () => {
 
   describe('Error Handling', () => {
     test('should handle fetch errors gracefully', async () => {
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation()
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation()
       
-      global.fetch = jest.fn().mockRejectedValue(new Error('Network error'))
+      global.fetch = vi.fn().mockRejectedValue(new Error('Network error'))
       
       // Should use fallback translations
       expect(t('app.title')).toBe('ArduBlocks')
@@ -145,9 +146,9 @@ describe('I18nManager', () => {
     })
 
     test('should handle invalid JSON gracefully', async () => {
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation()
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation()
       
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: true,
         json: async () => { throw new Error('Invalid JSON') }
       })
@@ -159,7 +160,7 @@ describe('I18nManager', () => {
     })
 
     test('should handle 404 responses gracefully', async () => {
-      global.fetch = jest.fn().mockResolvedValue({
+      global.fetch = vi.fn().mockResolvedValue({
         ok: false,
         status: 404
       })

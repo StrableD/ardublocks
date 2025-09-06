@@ -1,0 +1,271 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+  release:
+    types: [ published ]
+
+jobs:
+  test:
+    name: Run Tests
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci --ignore-scripts
+    
+    - name: Run linter
+      run: npm run lint
+    
+    - name: Run tests
+      run: npm run test:coverage
+    
+    - name: Upload coverage reports
+      uses: codecov/codecov-action@v4
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}
+        file: ./coverage/lcov.info
+        fail_ci_if_error: false
+
+  build-desktop:
+    name: Build Desktop Apps
+    needs: test
+    runs-on: ${{ matrix.os }}
+    
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci --ignore-scripts
+    
+    - name: Build Electron app
+      run: npm run build:electron
+    
+    - name: Package for Linux (no AppImage)
+      if: matrix.os == 'ubuntu-latest'
+      run: |
+        npm run package:linux:deb
+        npm run package:linux:rpm
+        npm run package:linux:tar.gz
+    
+    - name: Package for Windows
+      if: matrix.os == 'windows-latest'
+      run: |
+        npm run package:windows:nsis
+        npm run package:windows:portable
+    
+    - name: Package for macOS
+      if: matrix.os == 'macos-latest'
+      run: |
+        npm run package:macos:dmg
+        npm run package:macos:zip
+    
+    - name: Upload Linux artifacts
+      if: matrix.os == 'ubuntu-latest'
+      uses: actions/upload-artifact@v4
+      with:
+        name: linux-builds
+        path: |
+          dist/electron/*.deb
+          dist/electron/*.rpm
+          dist/electron/*.tar.gz
+    
+    - name: Upload Windows artifacts
+      if: matrix.os == 'windows-latest'
+      uses: actions/upload-artifact@v4
+      with:
+        name: windows-builds
+        path: |
+          dist/electron/*.exe
+          dist/electron/*.zip
+    
+    - name: Upload macOS artifacts
+      if: matrix.os == 'macos-latest'
+      uses: actions/upload-artifact@v4
+      with:
+        name: macos-builds
+        path: |
+          dist/electron/*.dmg
+          dist/electron/*.zip
+
+  build-web:
+    name: Build Web Versions
+    needs: test
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install dependencies
+      run: npm ci --ignore-scripts
+    
+    - name: Build web integration version
+      run: npm run build:web:integration
+    
+    - name: Build web standalone version
+      run: npm run build:web:standalone
+    
+    - name: Upload web artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: web-builds
+        path: |
+          dist/web-integration/
+          dist/web-standalone/
+
+  build-mobile:
+    name: Build Mobile Apps
+    needs: test
+    runs-on: ${{ matrix.os }}
+    
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: android
+          - os: macos-latest
+            platform: ios
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Install global dependencies
+      run: |
+        npm install -g @ionic/cli @capacitor/cli
+    
+    - name: Install mobile dependencies
+      working-directory: mobile
+      run: npm ci
+    
+    - name: Setup Android SDK
+      if: matrix.platform == 'android'
+      uses: android-actions/setup-android@v3
+      with:
+        api-level: 34
+        build-tools-version: 34.0.0
+    
+    - name: Setup Java
+      if: matrix.platform == 'android'
+      uses: actions/setup-java@v4
+      with:
+        distribution: 'temurin'
+        java-version: '17'
+    
+    - name: Build Android
+      if: matrix.platform == 'android'
+      working-directory: mobile
+      run: |
+        npm run ionic:build
+        npm run capacitor:sync
+        npm run android:build
+    
+    - name: Setup Xcode
+      if: matrix.platform == 'ios'
+      uses: maxim-lobanov/setup-xcode@v1
+      with:
+        xcode-version: latest-stable
+    
+    - name: Build iOS
+      if: matrix.platform == 'ios'
+      working-directory: mobile
+      run: |
+        npm run ionic:build
+        npm run capacitor:sync
+        npm run ios:build
+    
+    - name: Upload Android artifacts
+      if: matrix.platform == 'android'
+      uses: actions/upload-artifact@v4
+      with:
+        name: android-build
+        path: mobile/android/app/build/outputs/apk/release/*.apk
+    
+    - name: Upload iOS artifacts
+      if: matrix.platform == 'ios'
+      uses: actions/upload-artifact@v4
+      with:
+        name: ios-build
+        path: mobile/ios/App/build/Release-iphoneos/*.ipa
+
+  release:
+    name: Create Release
+    needs: [build-desktop, build-web, build-mobile]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'release'
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    - name: Download all artifacts
+      uses: actions/download-artifact@v4
+    
+    - name: Release assets
+      uses: softprops/action-gh-release@v1
+      with:
+        files: |
+          linux-builds/*
+          windows-builds/*
+          macos-builds/*
+          android-build/*
+          ios-build/*
+        body: |
+          ## ArduBlocks Release ${{ github.ref_name }}
+          
+          ### Desktop Applications
+          - **Linux**: .deb, .rpm, and .tar.gz packages
+          - **Windows**: .exe installer and portable .zip
+          - **macOS**: .dmg installer and .zip archive
+          
+          ### Mobile Applications
+          - **Android**: APK for tablets (Android 7.0+)
+          - **iOS**: IPA for tablets (iOS 11.0+)
+          
+          ### Web Versions
+          - **Integration**: Available for download as static files
+          - **Standalone**: Complete package with built-in server
+          
+          ### Installation
+          
+          #### Desktop
+          Download the appropriate package for your OS and run the installer.
+          
+          #### Mobile
+          Install the APK on Android tablets or use TestFlight for iOS.
+          
+          #### Web
+          Deploy the integration version to your web server, or run the standalone version.
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

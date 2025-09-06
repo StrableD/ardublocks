@@ -28,17 +28,42 @@ export class ArduinoManager {
    * Findet den Arduino CLI Pfad
    */
   private findArduinoCli(): string {
-    // Try various possible paths for Arduino CLI
-    const possiblePaths = [
-      'arduino-cli', // Globaler PATH
-      join(__dirname, '../../tools/arduino-cli'),
-      join(process.cwd(), 'tools', 'arduino-cli'),
+    // First try bundled Arduino CLI
+    const platform = process.platform;
+    const executable = platform === 'win32' ? 'arduino-cli.exe' : 'arduino-cli';
+    
+    // Bundled CLI paths (for different build contexts)
+    const bundledPaths = [
+      // Development context
+      join(__dirname, '../../arduino-cli', platform, executable),
+      // Built electron app context
+      join(process.resourcesPath, 'arduino-cli', platform, executable),
+      // Standalone context
+      join(process.cwd(), 'arduino-cli', platform, executable),
+    ];
+    
+    // Check bundled paths first
+    for (const path of bundledPaths) {
+      if (existsSync(path)) {
+        console.log(`Found bundled Arduino CLI at: ${path}`);
+        return path;
+      }
+    }
+    
+    // Fallback to system-installed Arduino CLI
+    const systemPaths = [
+      'arduino-cli', // Global PATH
       '/usr/local/bin/arduino-cli',
-      '/usr/bin/arduino-cli'
-    ]
-
-    // TODO: Implementiere eine richtige Erkennung
-    return 'arduino-cli'
+      '/usr/bin/arduino-cli',
+      '/opt/homebrew/bin/arduino-cli', // macOS Homebrew ARM
+      'C:\\Program Files\\Arduino CLI\\arduino-cli.exe', // Windows default
+    ];
+    
+    console.log('Bundled Arduino CLI not found, trying system paths...');
+    
+    // For now, return the first system path as fallback
+    // TODO: Actually test if the CLI exists and works
+    return systemPaths[0];
   }
 
   /**
@@ -54,17 +79,139 @@ export class ArduinoManager {
       // Initialize Arduino CLI configuration
       await this.runArduinoCommand(['config', 'init', '--dest-file', this.configFile])
       
-      // Aktualisiere Board-Index
+      // Update Board-Index
       await this.runArduinoCommand(['core', 'update-index'])
       
-      // Install Arduino AVR Boards (for Uno, Nano, etc.)
-      await this.runArduinoCommand(['core', 'install', 'arduino:avr'])
+      // Install essential Arduino cores
+      await this.installEssentialCores()
       
       this.isInitialized = true
       console.log('Arduino CLI successfully initialized')
     } catch (error) {
       console.error('Error during Arduino CLI initialization:', error)
       this.isInitialized = false
+    }
+  }
+
+  /**
+   * Install essential Arduino cores for basic functionality
+   */
+  private async installEssentialCores(): Promise<void> {
+    const essentialCores = [
+      'arduino:avr',        // Arduino Uno, Nano, Pro Mini, etc.
+      'arduino:megaavr',    // Arduino Uno WiFi Rev2, Nano Every
+    ];
+
+    for (const core of essentialCores) {
+      try {
+        console.log(`Installing core: ${core}`)
+        await this.runArduinoCommand(['core', 'install', core])
+        console.log(`✓ Core ${core} installed successfully`)
+      } catch (error) {
+        console.warn(`Failed to install core ${core}:`, error)
+        // Continue with other cores even if one fails
+      }
+    }
+  }
+
+  /**
+   * Install additional board core
+   */
+  async installBoardCore(core: string): Promise<boolean> {
+    try {
+      await this.runArduinoCommand(['core', 'install', core])
+      console.log(`Core ${core} installed successfully`)
+      return true
+    } catch (error) {
+      console.error(`Failed to install core ${core}:`, error)
+      return false
+    }
+  }
+
+  /**
+   * List installed cores
+   */
+  async getInstalledCores(): Promise<string[]> {
+    try {
+      const output = await this.runArduinoCommand(['core', 'list'])
+      const lines = output.split('\n').filter(line => line.trim() && !line.startsWith('ID'))
+      return lines.map(line => {
+        const parts = line.split(/\s+/)
+        return parts[0] // Core ID
+      }).filter(id => id && id !== 'ID')
+    } catch (error) {
+      console.error('Error listing cores:', error)
+      return []
+    }
+  }
+
+  /**
+   * Install Arduino library
+   */
+  async installLibrary(library: string): Promise<boolean> {
+    try {
+      await this.runArduinoCommand(['lib', 'install', library])
+      console.log(`Library ${library} installed successfully`)
+      return true
+    } catch (error) {
+      console.error(`Failed to install library ${library}:`, error)
+      return false
+    }
+  }
+
+  /**
+   * Search for Arduino libraries
+   */
+  async searchLibraries(query: string): Promise<Array<{name: string, version: string, description: string}>> {
+    try {
+      const output = await this.runArduinoCommand(['lib', 'search', query, '--format', 'json'])
+      const result = JSON.parse(output)
+      
+      if (result.libraries && Array.isArray(result.libraries)) {
+        return result.libraries.map((lib: any) => ({
+          name: lib.name,
+          version: lib.latest?.version || 'unknown',
+          description: lib.description || ''
+        }))
+      }
+      
+      return []
+    } catch (error) {
+      console.error('Error searching libraries:', error)
+      return []
+    }
+  }
+
+  /**
+   * Get board configuration details
+   */
+  async getBoardDetails(fqbn: string): Promise<any> {
+    try {
+      const output = await this.runArduinoCommand(['board', 'details', '--fqbn', fqbn, '--format', 'json'])
+      return JSON.parse(output)
+    } catch (error) {
+      console.error(`Error getting board details for ${fqbn}:`, error)
+      return null
+    }
+  }
+
+  /**
+   * Verify Arduino CLI installation and functionality
+   */
+  async verifyInstallation(): Promise<{isWorking: boolean, version?: string, error?: string}> {
+    try {
+      const output = await this.runArduinoCommand(['version'])
+      const versionMatch = output.match(/arduino-cli\s+version\s+([^\s]+)/)
+      
+      return {
+        isWorking: true,
+        version: versionMatch ? versionMatch[1] : 'unknown'
+      }
+    } catch (error) {
+      return {
+        isWorking: false,
+        error: error instanceof Error ? error.message : 'Unknown error'
+      }
     }
   }
 

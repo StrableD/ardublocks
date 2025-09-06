@@ -1,0 +1,1 @@
+@echo off\necho Arduino CLI placeholder for development\necho Please run: node download-arduino-cli.js
