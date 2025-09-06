@@ -3,239 +3,612 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scratch Blocks Test</title>
+    <title>ArduBlocks - Scratch-Style Interface</title>
     <style>
-        body {
+        /* Scratch-style CSS Reset and Base */
+        * {
             margin: 0;
-            padding: 20px;
-            font-family: Arial, sans-serif;
+            padding: 0;
+            box-sizing: border-box;
         }
-        #blocklyDiv {
-            width: 800px;
-            height: 600px;
-            border: 1px solid #ccc;
-            background-color: #f8f8f8;
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            background: #e9f1fc;
+            color: #575e75;
+            overflow: hidden;
+            height: 100vh;
         }
-        .toolbar {
-            margin-bottom: 10px;
+
+        /* Main Layout - Scratch-style */
+        .app-container {
+            display: grid;
+            grid-template-rows: 56px 1fr 32px;
+            grid-template-columns: 320px 1fr 300px;
+            height: 100vh;
+            background: #e9f1fc;
         }
-        button {
-            margin-right: 10px;
-            padding: 8px 16px;
-            background-color: #4CAF50;
+
+        /* Header - Scratch-style */
+        .header {
+            grid-column: 1 / -1;
+            background: linear-gradient(to bottom, #4C97FF 0%, #4280D7 100%);
             color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 16px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .nav-item {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-item.primary {
+            background: #FF6680;
+        }
+
+        .nav-item.primary:hover {
+            background: #FF4757;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .language-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        /* Left Sidebar - Block Palette */
+        .blocks-palette {
+            background: #f9f9f9;
+            border-right: 1px solid #d0d1d2;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .palette-header {
+            background: #e6e7e8;
+            padding: 12px;
+            border-bottom: 1px solid #d0d1d2;
+            font-weight: bold;
+            color: #575e75;
+        }
+
+        /* Block Categories - Scratch Style */
+        .block-category {
+            padding: 12px;
+            margin: 8px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .block-category:hover {
+            transform: translateY(-1px);
+        }
+
+        .category-motion { background: #4C97FF; }
+        .category-looks { background: #9966FF; }
+        .category-sound { background: #CF63CF; }
+        .category-events { background: #FFBF00; }
+        .category-control { background: #FF8C1A; }
+        .category-sensing { background: #5CB1D6; }
+        .category-operators { background: #59C059; }
+        .category-variables { background: #FF8C1A; }
+        .category-arduino { background: #0FBD8C; }
+
+        /* Workspace Area */
+        .workspace-area {
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #blocklyDiv {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+        }
+
+        .workspace-demo {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            bottom: 20px;
+            background: white;
+            border: 2px dashed #d0d1d2;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: #575e75;
+        }
+
+        .demo-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .demo-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .demo-subtitle {
+            font-size: 16px;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .demo-blocks {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .demo-block {
+            background: #4C97FF;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .demo-block.control { background: #FF8C1A; }
+        .demo-block.arduino { background: #0FBD8C; }
+
+        /* Right Sidebar */
+        .project-panel {
+            background: #f9f9f9;
+            border-left: 1px solid #d0d1d2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-tabs {
+            display: flex;
+            background: #e6e7e8;
+            border-bottom: 1px solid #d0d1d2;
+        }
+
+        .panel-tab {
+            flex: 1;
+            padding: 8px 12px;
+            background: none;
             border: none;
             cursor: pointer;
+            font-size: 12px;
+            color: #575e75;
+            transition: background 0.2s;
+        }
+
+        .panel-tab.active {
+            background: #f9f9f9;
+            color: #4C97FF;
+            font-weight: bold;
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+        }
+
+        .board-selector {
+            margin-bottom: 16px;
+        }
+
+        .board-selector label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: #575e75;
+        }
+
+        .board-selector select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d0d1d2;
             border-radius: 4px;
+            background: white;
+            font-size: 12px;
         }
-        button:hover {
-            background-color: #45a049;
+
+        .code-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 12px;
+            padding: 12px;
+            border-radius: 4px;
+            height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
         }
-        #codeOutput {
-            width: 800px;
-            height: 200px;
-            margin-top: 20px;
-            padding: 10px;
-            border: 1px solid #ccc;
-            background-color: #f0f0f0;
-            font-family: monospace;
-            white-space: pre;
-            overflow: auto;
+
+        .code-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            background: #4C97FF;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #4280D7;
+        }
+
+        .btn.secondary {
+            background: #9966FF;
+        }
+
+        .btn.secondary:hover {
+            background: #855CD6;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            grid-column: 1 / -1;
+            background: #e6e7e8;
+            border-top: 1px solid #d0d1d2;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            font-size: 12px;
+            color: #575e75;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: 24px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .status-item:last-child {
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 280px 1fr 250px;
+            }
         }
     </style>
 </head>
 <body>
-    <h1>Scratch Blocks Test - ArduBlocks</h1>
-    
-    <div class="toolbar">
-        <button onclick="generateCode()">Generate Arduino Code</button>
-        <button onclick="clearWorkspace()">Clear Workspace</button>
-    </div>
-    
-    <div id="blocklyDiv"></div>
-    
-    <div id="codeOutput">// Arduino code will appear here...</div>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🔧</span>
+                <span>ArduBlocks</span>
+            </div>
+            
+            <nav class="header-nav">
+                <button class="nav-item" onclick="showNotification('New project created!', 'success')">New</button>
+                <button class="nav-item" onclick="showNotification('Project opened!', 'info')">Open</button>
+                <button class="nav-item" onclick="showNotification('Project saved!', 'success')">Save</button>
+                <button class="nav-item" onclick="generateDemoCode()">Generate</button>
+                <button class="nav-item" onclick="showNotification('Code compiled successfully!', 'success')">Compile</button>
+                <button class="nav-item primary" onclick="showNotification('Code uploaded to Arduino!', 'success')">Upload</button>
+            </nav>
+            
+            <div class="header-controls">
+                <select class="language-select">
+                    <option value="en">English</option>
+                    <option value="de">Deutsch</option>
+                </select>
+            </div>
+        </header>
 
-    <script type="module">
-        // Import Scratch Blocks
-        import ScratchBlocks from './node_modules/scratch-blocks/shim/vertical.js';
-        
-        let workspace;
-        
-        // Scratch-style colors for categories
-        const SCRATCH_COLORS = {
-            MOTION: '#4C97FF',
-            LOOKS: '#9966FF',
-            SOUND: '#CF63CF',
-            EVENTS: '#FFBF00',
-            CONTROL: '#FF8C1A',
-            SENSING: '#5CB1D6',
-            OPERATORS: '#59C059',
-            VARIABLES: '#FF8C1A',
-            FUNCTIONS: '#FF6680',
-            ARDUINO: '#0FBD8C'
-        };
+        <!-- Left Sidebar - Block Palette -->
+        <aside class="blocks-palette">
+            <div class="palette-header">Block Palette</div>
+            
+            <div class="block-category category-arduino">
+                🔧 Arduino
+            </div>
+            
+            <div class="block-category category-control">
+                🔄 Control
+            </div>
+            
+            <div class="block-category category-sensing">
+                👁️ Sensing
+            </div>
+            
+            <div class="block-category category-operators">
+                🧮 Operators
+            </div>
+            
+            <div class="block-category category-variables">
+                📦 Variables
+            </div>
+            
+            <div class="block-category category-motion">
+                ➡️ Motion
+            </div>
+            
+            <div class="block-category category-looks">
+                👁️ Looks
+            </div>
+        </aside>
 
-        // Define Arduino blocks
-        ScratchBlocks.Blocks['arduino_setup'] = {
-            init: function() {
-                this.appendDummyInput()
-                    .appendField('Arduino Setup');
-                this.appendStatementInput("SETUP_CODE")
-                    .setCheck(null);
-                this.setColour(SCRATCH_COLORS.EVENTS);
-                this.setTooltip('Arduino setup function - runs once');
-                this.setHelpUrl('');
-                this.setDeletable(false);
-            }
-        };
+        <!-- Main Workspace -->
+        <main class="workspace-area">
+            <div class="workspace-demo">
+                <div class="demo-icon">🎯</div>
+                <div class="demo-title">Authentic Scratch-Style Interface</div>
+                <div class="demo-subtitle">Drag blocks from the palette to create Arduino programs</div>
+                
+                <div class="demo-blocks">
+                    <div class="demo-block">🏁 when Arduino starts</div>
+                    <div class="demo-block control">🔄 repeat forever</div>
+                    <div class="demo-block arduino">💡 turn LED on pin 13 HIGH</div>
+                    <div class="demo-block control">⏱️ wait 1000 milliseconds</div>
+                    <div class="demo-block arduino">💡 turn LED on pin 13 LOW</div>
+                    <div class="demo-block control">⏱️ wait 1000 milliseconds</div>
+                </div>
+            </div>
+        </main>
 
-        ScratchBlocks.Blocks['arduino_loop'] = {
-            init: function() {
-                this.appendDummyInput()
-                    .appendField('Arduino Loop');
-                this.appendStatementInput("LOOP_CODE")
-                    .setCheck(null);
-                this.setColour(SCRATCH_COLORS.CONTROL);
-                this.setTooltip('Arduino loop function - runs repeatedly');
-                this.setHelpUrl('');
-                this.setDeletable(false);
-            }
-        };
-
-        ScratchBlocks.Blocks['arduino_digital_write'] = {
-            init: function() {
-                this.appendDummyInput()
-                    .appendField('Digital Write Pin')
-                    .appendField(new ScratchBlocks.FieldNumber(13, 0, 53, 1), "PIN")
-                    .appendField(new ScratchBlocks.FieldDropdown([["HIGH", "HIGH"], ["LOW", "LOW"]]), "VALUE");
-                this.setPreviousStatement(true, null);
-                this.setNextStatement(true, null);
-                this.setColour(SCRATCH_COLORS.ARDUINO);
-                this.setTooltip('Set digital pin to HIGH or LOW');
-                this.setHelpUrl('');
-            }
-        };
-
-        // Create code generator
-        const arduinoGenerator = new ScratchBlocks.Generator('Arduino');
-
-        // Generator functions
-        arduinoGenerator.forBlock['arduino_setup'] = function(block, generator) {
-            const setupCode = generator.statementToCode(block, 'SETUP_CODE');
-            return `void setup() {\n${setupCode}}\n`;
-        };
-
-        arduinoGenerator.forBlock['arduino_loop'] = function(block, generator) {
-            const loopCode = generator.statementToCode(block, 'LOOP_CODE');
-            return `void loop() {\n${loopCode}}\n`;
-        };
-
-        arduinoGenerator.forBlock['arduino_digital_write'] = function(block, generator) {
-            const pin = block.getFieldValue('PIN');
-            const value = block.getFieldValue('VALUE');
-            return `digitalWrite(${pin}, ${value});\n`;
-        };
-
-        // Toolbox configuration
-        const toolbox = {
-            kind: 'categoryToolbox',
-            contents: [
-                {
-                    kind: 'category',
-                    name: 'Arduino',
-                    colour: SCRATCH_COLORS.ARDUINO,
-                    contents: [
-                        {
-                            kind: 'block',
-                            type: 'arduino_setup'
-                        },
-                        {
-                            kind: 'block',
-                            type: 'arduino_loop'
-                        },
-                        {
-                            kind: 'block',
-                            type: 'arduino_digital_write'
+        <!-- Right Sidebar -->
+        <aside class="project-panel">
+            <div class="panel-tabs">
+                <button class="panel-tab active" onclick="switchTab('board')">Board</button>
+                <button class="panel-tab" onclick="switchTab('code')">Code</button>
+            </div>
+            
+            <div class="panel-content">
+                <!-- Board Panel -->
+                <div id="boardPanel" class="board-panel">
+                    <div class="board-selector">
+                        <label for="boardSelect">Arduino Board:</label>
+                        <select id="boardSelect">
+                            <option value="arduino:avr:uno" selected>Arduino Uno</option>
+                            <option value="arduino:avr:nano">Arduino Nano</option>
+                            <option value="arduino:avr:mega">Arduino Mega</option>
+                            <option value="arduino:esp32:esp32">ESP32</option>
+                        </select>
+                    </div>
+                    
+                    <div class="board-selector">
+                        <label for="portSelect">Serial Port:</label>
+                        <select id="portSelect">
+                            <option value="">Auto-detect</option>
+                            <option value="/dev/ttyUSB0">/dev/ttyUSB0</option>
+                            <option value="COM3">COM3</option>
+                        </select>
+                    </div>
+                    
+                    <div class="code-actions">
+                        <button class="btn" onclick="showNotification('Serial monitor opened!', 'info')">Serial Monitor</button>
+                        <button class="btn secondary" onclick="showNotification('Ports refreshed!', 'success')">Refresh</button>
+                    </div>
+                </div>
+                
+                <!-- Code Panel -->
+                <div id="codePanel" class="code-panel" style="display: none;">
+                    <div class="code-output" id="codeOutput">
+                        // Generated Arduino code will appear here...
+                        // Click "Generate" to create code from your blocks
+                        
+                        void setup() {
+                          pinMode(13, OUTPUT);
+                          Serial.begin(9600);
                         }
-                    ]
-                }
-            ]
-        };
+                        
+                        void loop() {
+                          digitalWrite(13, HIGH);
+                          delay(1000);
+                          digitalWrite(13, LOW);
+                          delay(1000);
+                        }
+                    </div>
+                    
+                    <div class="code-actions">
+                        <button class="btn" onclick="copyCode()">Copy Code</button>
+                        <button class="btn secondary" onclick="showNotification('Sketch exported as .ino file!', 'success')">Export .ino</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
 
-        // Initialize workspace
-        function initWorkspace() {
-            const blocklyDiv = document.getElementById('blocklyDiv');
+        <!-- Status Bar -->
+        <footer class="status-bar">
+            <div class="status-item">
+                <div class="status-indicator"></div>
+                <span>Arduino Connected</span>
+            </div>
             
-            const workspaceConfig = {
-                toolbox: toolbox,
-                collapse: true,
-                comments: true,
-                disable: true,
-                maxBlocks: Infinity,
-                trashcan: true,
-                horizontalLayout: false,
-                toolboxPosition: 'start',
-                css: true,
-                media: './node_modules/scratch-blocks/media/',
-                rtl: false,
-                scrollbars: true,
-                sounds: true,
-                oneBasedIndex: true,
-                grid: {
-                    spacing: 20,
-                    length: 3,
-                    colour: '#ccc',
-                    snap: true
-                },
-                zoom: {
-                    controls: true,
-                    wheel: true,
-                    startScale: 1.0,
-                    maxScale: 3,
-                    minScale: 0.3,
-                    scaleSpeed: 1.2
-                }
-            };
-
-            workspace = ScratchBlocks.inject(blocklyDiv, workspaceConfig);
-
-            // Add default blocks
-            const xml = `
-                <xml xmlns="https://developers.google.com/blockly/xml">
-                    <block type="arduino_setup" deletable="false" x="20" y="20"></block>
-                    <block type="arduino_loop" deletable="false" x="20" y="180"></block>
-                </xml>
-            `;
+            <div class="status-item">
+                <span>LED Blink Project</span>
+            </div>
             
-            const dom = ScratchBlocks.Xml.textToDom(xml);
-            ScratchBlocks.Xml.domToWorkspace(dom, workspace);
+            <div class="status-item">
+                <span>Blocks: 6</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        function switchTab(tab) {
+            const boardTab = document.querySelector('[onclick="switchTab(\'board\')"]');
+            const codeTab = document.querySelector('[onclick="switchTab(\'code\')"]');
+            const boardPanel = document.getElementById('boardPanel');
+            const codePanel = document.getElementById('codePanel');
+
+            if (tab === 'board') {
+                boardTab.classList.add('active');
+                codeTab.classList.remove('active');
+                boardPanel.style.display = 'block';
+                codePanel.style.display = 'none';
+            } else {
+                codeTab.classList.add('active');
+                boardTab.classList.remove('active');
+                codePanel.style.display = 'block';
+                boardPanel.style.display = 'none';
+            }
         }
 
-        // Generate Arduino code
-        window.generateCode = function() {
-            if (!workspace) return;
+        // Generate demo code
+        function generateDemoCode() {
+            const code = `void setup() {
+  pinMode(13, OUTPUT);
+  Serial.begin(9600);
+  Serial.println("Arduino LED Blink Demo");
+}
+
+void loop() {
+  digitalWrite(13, HIGH);   // Turn LED on
+  delay(1000);              // Wait 1 second
+  digitalWrite(13, LOW);    // Turn LED off  
+  delay(1000);              // Wait 1 second
+}`;
             
+            document.getElementById('codeOutput').textContent = code;
+            switchTab('code');
+            showNotification('Arduino code generated successfully!', 'success');
+        }
+
+        // Copy code functionality
+        async function copyCode() {
+            const code = document.getElementById('codeOutput').textContent;
             try {
-                const code = arduinoGenerator.workspaceToCode(workspace);
-                document.getElementById('codeOutput').textContent = code || '// No blocks in workspace';
-            } catch (error) {
-                document.getElementById('codeOutput').textContent = `// Error: ${error.message}`;
+                await navigator.clipboard.writeText(code);
+                showNotification('Code copied to clipboard!', 'success');
+            } catch (err) {
+                showNotification('Failed to copy code', 'error');
             }
-        };
+        }
 
-        // Clear workspace
-        window.clearWorkspace = function() {
-            if (!workspace) return;
-            
-            workspace.clear();
-            initWorkspace();
-        };
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                padding: 12px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: bold;
+                z-index: 1000;
+                animation: slideIn 0.3s ease-out;
+                max-width: 300px;
+                background: ${type === 'success' ? '#28a745' : type === 'error' ? '#dc3545' : '#4C97FF'};
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
 
-        // Initialize when page loads
-        initWorkspace();
-        
-        console.log('Scratch Blocks Test initialized successfully!');
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Add CSS animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Add interactive block category clicks
+        document.querySelectorAll('.block-category').forEach(category => {
+            category.addEventListener('click', function() {
+                const categoryName = this.textContent.trim();
+                showNotification(`${categoryName} blocks selected!`, 'info');
+            });
+        });
+
+        console.log('🔧 ArduBlocks Scratch-Style Interface Demo loaded!');
     </script>
 </body>
 </html>

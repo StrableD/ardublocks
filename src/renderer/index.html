@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ArduBlocks - Visual Arduino Programming</title>
+    <style>
+        /* Scratch-style CSS Reset and Base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 13px;
+            background: #e9f1fc;
+            color: #575e75;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Main Layout - Scratch-style */
+        .app-container {
+            display: grid;
+            grid-template-rows: 56px 1fr 32px;
+            grid-template-columns: 320px 1fr 300px;
+            height: 100vh;
+            background: #e9f1fc;
+        }
+
+        /* Header - Scratch-style */
+        .header {
+            grid-column: 1 / -1;
+            background: linear-gradient(to bottom, #4C97FF 0%, #4280D7 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            position: relative;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            margin-right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            font-size: 28px;
+        }
+
+        .header-nav {
+            display: flex;
+            gap: 16px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .nav-item {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .nav-item.primary {
+            background: #FF6680;
+        }
+
+        .nav-item.primary:hover {
+            background: #FF4757;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .language-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .language-select option {
+            background: #4C97FF;
+            color: white;
+        }
+
+        /* Left Sidebar - Block Palette */
+        .blocks-palette {
+            background: #f9f9f9;
+            border-right: 1px solid #d0d1d2;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .palette-header {
+            background: #e6e7e8;
+            padding: 12px;
+            border-bottom: 1px solid #d0d1d2;
+            font-weight: bold;
+            color: #575e75;
+        }
+
+        /* Workspace Area */
+        .workspace-area {
+            background: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #blocklyDiv {
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+        }
+
+        .workspace-loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #575e75;
+            font-size: 16px;
+        }
+
+        .workspace-loading .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #e9f1fc;
+            border-top: 4px solid #4C97FF;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Right Sidebar - Project/Code Area */
+        .project-panel {
+            background: #f9f9f9;
+            border-left: 1px solid #d0d1d2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .panel-tabs {
+            display: flex;
+            background: #e6e7e8;
+            border-bottom: 1px solid #d0d1d2;
+        }
+
+        .panel-tab {
+            flex: 1;
+            padding: 8px 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            color: #575e75;
+            transition: background 0.2s;
+        }
+
+        .panel-tab.active {
+            background: #f9f9f9;
+            color: #4C97FF;
+            font-weight: bold;
+        }
+
+        .panel-tab:hover:not(.active) {
+            background: #f0f0f0;
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 12px;
+            overflow-y: auto;
+        }
+
+        .board-selector {
+            margin-bottom: 16px;
+        }
+
+        .board-selector label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            color: #575e75;
+        }
+
+        .board-selector select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d0d1d2;
+            border-radius: 4px;
+            background: white;
+            font-size: 12px;
+        }
+
+        .code-output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 12px;
+            padding: 12px;
+            border-radius: 4px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .code-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .btn {
+            background: #4C97FF;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background: #4280D7;
+        }
+
+        .btn.secondary {
+            background: #9966FF;
+        }
+
+        .btn.secondary:hover {
+            background: #855CD6;
+        }
+
+        .btn:disabled {
+            background: #d0d1d2;
+            cursor: not-allowed;
+        }
+
+        /* Status Bar */
+        .status-bar {
+            grid-column: 1 / -1;
+            background: #e6e7e8;
+            border-top: 1px solid #d0d1d2;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            font-size: 12px;
+            color: #575e75;
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-right: 24px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #dc3545;
+        }
+
+        .status-indicator.connected {
+            background: #28a745;
+        }
+
+        .status-item:last-child {
+            margin-left: auto;
+            margin-right: 0;
+        }
+
+        /* Scratch-style Notifications */
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+            max-width: 300px;
+        }
+
+        .notification.success {
+            background: #28a745;
+        }
+
+        .notification.error {
+            background: #dc3545;
+        }
+
+        .notification.info {
+            background: #4C97FF;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Code Window Modal */
+        .code-window {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .code-window-content {
+            background: white;
+            width: 80%;
+            height: 80%;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .code-window-header {
+            background: #4C97FF;
+            color: white;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .close-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .code-content {
+            flex: 1;
+            padding: 20px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            overflow: auto;
+            white-space: pre-wrap;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .app-container {
+                grid-template-columns: 280px 1fr 250px;
+            }
+        }
+
+        @media (max-width: 1000px) {
+            .app-container {
+                grid-template-columns: 240px 1fr 200px;
+            }
+            
+            .header-nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">🔧</span>
+                <span>ArduBlocks</span>
+            </div>
+            
+            <nav class="header-nav">
+                <button class="nav-item" id="newProject">New</button>
+                <button class="nav-item" id="openProject">Open</button>
+                <button class="nav-item" id="saveProject">Save</button>
+                <button class="nav-item" id="generateCode">Generate</button>
+                <button class="nav-item" id="compileCode">Compile</button>
+                <button class="nav-item primary" id="uploadCode">Upload</button>
+            </nav>
+            
+            <div class="header-controls">
+                <select class="language-select" id="languageSelect">
+                    <option value="en">English</option>
+                    <option value="de">Deutsch</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Left Sidebar - Block Palette -->
+        <aside class="blocks-palette">
+            <div class="palette-header">Block Palette</div>
+            <div id="toolbox-container">
+                <!-- Scratch Blocks toolbox will be injected here -->
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="workspace-area">
+            <div id="blocklyDiv">
+                <div class="workspace-loading">
+                    <div class="spinner"></div>
+                    <div>Loading Scratch Blocks...</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar - Project Panel -->
+        <aside class="project-panel">
+            <div class="panel-tabs">
+                <button class="panel-tab active" id="boardTab">Board</button>
+                <button class="panel-tab" id="codeTab">Code</button>
+            </div>
+            
+            <div class="panel-content">
+                <!-- Board Panel -->
+                <div id="boardPanel" class="board-panel">
+                    <div class="board-selector">
+                        <label for="boardSelect">Arduino Board:</label>
+                        <select id="boardSelect">
+                            <option value="arduino:avr:uno">Arduino Uno</option>
+                            <option value="arduino:avr:nano">Arduino Nano</option>
+                            <option value="arduino:avr:mega">Arduino Mega</option>
+                            <option value="arduino:esp32:esp32">ESP32</option>
+                        </select>
+                    </div>
+                    
+                    <div class="board-selector">
+                        <label for="portSelect">Serial Port:</label>
+                        <select id="portSelect">
+                            <option value="">Auto-detect</option>
+                        </select>
+                    </div>
+                    
+                    <div class="code-actions">
+                        <button class="btn" id="serialMonitor">Serial Monitor</button>
+                        <button class="btn secondary" id="refreshPorts">Refresh</button>
+                    </div>
+                </div>
+                
+                <!-- Code Panel -->
+                <div id="codePanel" class="code-panel" style="display: none;">
+                    <div class="code-output" id="codeOutput">
+                        // Generated Arduino code will appear here...
+                        // Click "Generate" to create code from your blocks
+                    </div>
+                    
+                    <div class="code-actions">
+                        <button class="btn" id="copyCode">Copy Code</button>
+                        <button class="btn secondary" id="exportSketch">Export .ino</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Status Bar -->
+        <footer class="status-bar">
+            <div class="status-item">
+                <div class="status-indicator" id="connectionIndicator"></div>
+                <span id="connectionStatus">Disconnected</span>
+            </div>
+            
+            <div class="status-item">
+                <span id="projectStatus">No project</span>
+            </div>
+            
+            <div class="status-item">
+                <span id="blockCount">Blocks: 0</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Code Window Modal -->
+    <div class="code-window" id="codeWindow">
+        <div class="code-window-content">
+            <div class="code-window-header">
+                <h3>Generated Arduino Code</h3>
+                <button class="close-btn" id="closeCodeWindow">&times;</button>
+            </div>
+            <div class="code-content" id="codeContent">
+                // Code will appear here...
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./main.ts"></script>
+</body>
+</html>

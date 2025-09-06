@@ -70,18 +70,18 @@ export class ArduinoBlocksApp {
    */
   private initializeUI(): void {
     try {
-      // Update Titel und Labels
+      // Update document title
       document.title = t('app.title')
       
-      // Toolbar
-      this.updateToolbar()
+      // Initialize panel tabs functionality
+      this.initializePanelTabs()
       
-      // Statusbar
-      this.updateStatusbar()
+      // Initialize code window modal
+      this.initializeCodeWindow()
       
-      console.log("UI initialized")
-      this.updateMenus()
-
+      // Update UI text with current language
+      this.updateUIText()
+      
       console.log('UI initialized')
     } catch (error) {
       console.error('Error initializing UI:', error)
@@ -89,125 +89,138 @@ export class ArduinoBlocksApp {
   }
 
   /**
-   * Updates the toolbar
+   * Initialize panel tabs functionality
    */
-  private updateToolbar(): void {
-    const toolbar = document.getElementById('toolbar')
-    if (!toolbar) return
+  private initializePanelTabs(): void {
+    const boardTab = document.getElementById('boardTab')
+    const codeTab = document.getElementById('codeTab')
+    const boardPanel = document.getElementById('boardPanel')
+    const codePanel = document.getElementById('codePanel')
 
-    toolbar.innerHTML = `
-      <div class="toolbar-group">
-        <button id="newProject" class="toolbar-btn" title="${t('toolbar.new')}">
-          <span class="icon">📄</span>
-          ${t('toolbar.new')}
-        </button>
-        <button id="openProject" class="toolbar-btn" title="${t('toolbar.open')}">
-          <span class="icon">📁</span>
-          ${t('toolbar.open')}
-        </button>
-        <button id="saveProject" class="toolbar-btn" title="${t('toolbar.save')}">
-          <span class="icon">💾</span>
-          ${t('toolbar.save')}
-        </button>
-      </div>
-      
-      <div class="toolbar-group">
-        <button id="generateCode" class="toolbar-btn" title="${t('toolbar.generate')}">
-          <span class="icon">⚡</span>
-          ${t('toolbar.generate')}
-        </button>
-        <button id="compileCode" class="toolbar-btn" title="${t('toolbar.compile')}">
-          <span class="icon">🔧</span>
-          ${t('toolbar.compile')}
-        </button>
-        <button id="uploadCode" class="toolbar-btn primary" title="${t('toolbar.upload')}">
-          <span class="icon">📤</span>
-          ${t('toolbar.upload')}
-        </button>
-      </div>
-      
-      <div class="toolbar-group">
-        <button id="serialMonitor" class="toolbar-btn" title="${t('toolbar.monitor')}">
-          <span class="icon">📺</span>
-          ${t('toolbar.monitor')}
-        </button>
-      </div>
-      
-      <div class="toolbar-group right">
-        <button id="zoomIn" class="toolbar-btn" title="${t('toolbar.zoomIn')}">
-          <span class="icon">🔍+</span>
-        </button>
-        <button id="zoomOut" class="toolbar-btn" title="${t('toolbar.zoomOut')}">
-          <span class="icon">🔍-</span>
-        </button>
-        <button id="zoomReset" class="toolbar-btn" title="${t('toolbar.zoomReset')}">
-          <span class="icon">🏠</span>
-        </button>
-      </div>
-      
-      <div class="toolbar-group right">
-        <select id="languageSelect" class="toolbar-select">
-          <option value="de" ${this.currentLanguage === 'de' ? 'selected' : ''}>Deutsch</option>
-          <option value="en" ${this.currentLanguage === 'en' ? 'selected' : ''}>English</option>
-        </select>
-      </div>
-    `
+    boardTab?.addEventListener('click', () => {
+      boardTab.classList.add('active')
+      codeTab?.classList.remove('active')
+      boardPanel?.style.setProperty('display', 'block')
+      codePanel?.style.setProperty('display', 'none')
+    })
+
+    codeTab?.addEventListener('click', () => {
+      codeTab.classList.add('active')
+      boardTab?.classList.remove('active')
+      codePanel?.style.setProperty('display', 'block')
+      boardPanel?.style.setProperty('display', 'none')
+    })
   }
+
+  /**
+   * Initialize code window modal
+   */
+  private initializeCodeWindow(): void {
+    const closeBtn = document.getElementById('closeCodeWindow')
+    const codeWindow = document.getElementById('codeWindow')
+
+    closeBtn?.addEventListener('click', () => {
+      if (codeWindow) {
+        codeWindow.style.display = 'none'
+      }
+    })
+
+    // Close modal when clicking outside
+    codeWindow?.addEventListener('click', (e) => {
+      if (e.target === codeWindow) {
+        codeWindow.style.display = 'none'
+      }
+    })
+  }
+
+  /**
+   * Update UI text with current language
+   */
+  private updateUIText(): void {
+    // Update language selector
+    const languageSelect = document.getElementById('languageSelect') as HTMLSelectElement
+    if (languageSelect) {
+      languageSelect.value = this.currentLanguage
+    }
+
+    // Update palette header
+    const paletteHeader = document.querySelector('.palette-header')
+    if (paletteHeader) {
+      paletteHeader.textContent = t('palette.title')
+    }
+
+    // Update panel tabs
+    const boardTab = document.getElementById('boardTab')
+    const codeTab = document.getElementById('codeTab')
+    if (boardTab) boardTab.textContent = t('panel.board')
+    if (codeTab) codeTab.textContent = t('panel.code')
+
+    // Update board selectors
+    const boardLabels = document.querySelectorAll('.board-selector label')
+    if (boardLabels.length >= 2) {
+      boardLabels[0].textContent = t('board.select') + ':'
+      boardLabels[1].textContent = t('port.select') + ':'
+    }
+
+    // Update buttons
+    this.updateButtonText()
+  }
+
+  /**
+   * Update button text
+   */
+  private updateButtonText(): void {
+    const buttons = {
+      'newProject': t('toolbar.new'),
+      'openProject': t('toolbar.open'),
+      'saveProject': t('toolbar.save'),
+      'generateCode': t('toolbar.generate'),
+      'compileCode': t('toolbar.compile'),
+      'uploadCode': t('toolbar.upload'),
+      'serialMonitor': t('toolbar.monitor'),
+      'refreshPorts': t('button.refresh'),
+      'copyCode': t('button.copy'),
+      'exportSketch': t('button.export')
+    }
+
+    Object.entries(buttons).forEach(([id, text]) => {
+      const button = document.getElementById(id)
+      if (button) button.textContent = text
+    })
+  }
+
+
 
   /**
    * Updates the status bar
    */
   private updateStatusbar(): void {
-    const statusbar = document.getElementById('statusbar')
-    if (!statusbar) return
+    const connectionIndicator = document.getElementById('connectionIndicator')
+    const connectionStatus = document.getElementById('connectionStatus')
+    const projectStatus = document.getElementById('projectStatus')
 
-    statusbar.innerHTML = `
-      <div class="status-item">
-        <span id="connectionStatus" class="status-indicator ${this.isArduinoConnected ? 'connected' : 'disconnected'}">
-          ${this.isArduinoConnected ? '🟢' : '🔴'}
-        </span>
-        <span id="connectionText">
-          ${this.isArduinoConnected ? t('status.connected') : t('status.disconnected')}
-        </span>
-      </div>
-      
-      <div class="status-item">
-        <span id="projectPath">
-          ${this.projectPath || t('status.noProject')}
-        </span>
-      </div>
-      
-      <div class="status-item right">
-        <span id="blockCount">
-          ${t('status.blocks')}: 0
-        </span>
-      </div>
-    `
-  }
+    if (connectionIndicator && connectionStatus) {
+      if (this.isArduinoConnected) {
+        connectionIndicator.classList.add('connected')
+        connectionStatus.textContent = t('status.connected')
+      } else {
+        connectionIndicator.classList.remove('connected')
+        connectionStatus.textContent = t('status.disconnected')
+      }
+    }
 
-  /**
-   * Updates the menus
-   */
-  private updateMenus(): void {
-    const contextMenu = document.getElementById('contextMenu')
-    if (contextMenu) {
-      contextMenu.innerHTML = `
-        <div class="context-item" data-action="copy">${t('menu.copy')}</div>
-        <div class="context-item" data-action="paste">${t('menu.paste')}</div>
-        <div class="context-separator"></div>
-        <div class="context-item" data-action="duplicate">${t('menu.duplicate')}</div>
-        <div class="context-item" data-action="delete">${t('menu.delete')}</div>
-        <div class="context-separator"></div>
-        <div class="context-item" data-action="help">${t('menu.help')}</div>
-      `
+    if (projectStatus) {
+      projectStatus.textContent = this.projectPath || t('status.noProject')
     }
   }
+
+
 
   /**
    * Setup Event Listeners
    */
   private setupEventListeners(): void {
-    // Toolbar Events
+    // Header navigation events
     document.getElementById('newProject')?.addEventListener('click', () => this.newProject())
     document.getElementById('openProject')?.addEventListener('click', () => this.openProject())
     document.getElementById('saveProject')?.addEventListener('click', () => this.saveProject())
@@ -216,12 +229,11 @@ export class ArduinoBlocksApp {
     document.getElementById('compileCode')?.addEventListener('click', () => this.compileCode())
     document.getElementById('uploadCode')?.addEventListener('click', () => this.uploadCode())
     
+    // Right panel events
     document.getElementById('serialMonitor')?.addEventListener('click', () => this.openSerialMonitor())
-    
-    // Zoom Events
-    document.getElementById('zoomIn')?.addEventListener('click', () => this.scratchBlocksManager.zoom('in'))
-    document.getElementById('zoomOut')?.addEventListener('click', () => this.scratchBlocksManager.zoom('out'))
-    document.getElementById('zoomReset')?.addEventListener('click', () => this.scratchBlocksManager.zoom('reset'))
+    document.getElementById('refreshPorts')?.addEventListener('click', () => this.refreshPorts())
+    document.getElementById('copyCode')?.addEventListener('click', () => this.copyCode())
+    document.getElementById('exportSketch')?.addEventListener('click', () => this.exportSketch())
     
     // Language Change
     document.getElementById('languageSelect')?.addEventListener('change', (e) => {
@@ -471,8 +483,8 @@ export class ArduinoBlocksApp {
       await setLanguage(validLanguage)
       localStorage.setItem('ardublocks-language', validLanguage)
       
-      // UI neu initialisieren
-      this.initializeUI()
+      // Update UI text
+      this.updateUIText()
       
       console.log('Language changed to:', language)
     } catch (error) {
@@ -541,14 +553,119 @@ export class ArduinoBlocksApp {
    * Show generated code
    */
   private showGeneratedCode(code: string): void {
-    // Create code window
+    // Update the code output in the right panel
+    const codeOutput = document.getElementById('codeOutput')
+    if (codeOutput) {
+      codeOutput.textContent = code
+    }
+
+    // Switch to code tab
+    const codeTab = document.getElementById('codeTab')
+    codeTab?.click()
+
+    // Also show in modal window
     const codeWindow = document.getElementById('codeWindow')
-    if (codeWindow) {
-      codeWindow.style.display = 'block'
-      const codeContent = document.getElementById('codeContent')
-      if (codeContent) {
-        codeContent.textContent = code
+    const codeContent = document.getElementById('codeContent')
+    if (codeWindow && codeContent) {
+      codeContent.textContent = code
+      codeWindow.style.display = 'flex'
+    }
+  }
+
+  /**
+   * Refresh serial ports
+   */
+  private async refreshPorts(): Promise<void> {
+    try {
+      const portSelect = document.getElementById('portSelect') as HTMLSelectElement
+      if (!portSelect) return
+
+      if (window.electronAPI) {
+        const ports = await window.electronAPI.serial.listPorts()
+        
+        // Clear current options except the first one
+        portSelect.innerHTML = '<option value="">Auto-detect</option>'
+        
+        // Add detected ports
+        ports.forEach(port => {
+          const option = document.createElement('option')
+          option.value = port.path
+          option.textContent = `${port.path} (${port.manufacturer || 'Unknown'})`
+          portSelect.appendChild(option)
+        })
+        
+        this.showNotification(t('success.portsRefreshed'), 'success')
+      } else {
+        this.showNotification(t('error.webNotSupported'), 'error')
       }
+    } catch (error) {
+      console.error('Error refreshing ports:', error)
+      this.showNotification(t('error.refreshPorts'), 'error')
+    }
+  }
+
+  /**
+   * Copy generated code to clipboard
+   */
+  private async copyCode(): Promise<void> {
+    try {
+      const codeOutput = document.getElementById('codeOutput')
+      if (!codeOutput) return
+
+      const code = codeOutput.textContent || ''
+      
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(code)
+        this.showNotification(t('success.codeCopied'), 'success')
+      } else {
+        // Fallback for older browsers
+        const textArea = document.createElement('textarea')
+        textArea.value = code
+        document.body.appendChild(textArea)
+        textArea.select()
+        document.execCommand('copy')
+        document.body.removeChild(textArea)
+        this.showNotification(t('success.codeCopied'), 'success')
+      }
+    } catch (error) {
+      console.error('Error copying code:', error)
+      this.showNotification(t('error.copyCode'), 'error')
+    }
+  }
+
+  /**
+   * Export sketch as .ino file
+   */
+  private exportSketch(): void {
+    try {
+      const code = this.scratchBlocksManager.generateArduinoCode()
+      
+      if (window.electronAPI) {
+        // Use Electron API for file save dialog
+        window.electronAPI.project.exportSketch(code).then((result: any) => {
+          if (result.success) {
+            this.showNotification(t('success.sketchExported'), 'success')
+          } else {
+            this.showNotification(t('error.exportSketch'), 'error')
+          }
+        }).catch((error: Error) => {
+          console.error('Export error:', error)
+          this.showNotification(t('error.exportSketch'), 'error')
+        })
+      } else {
+        // Web fallback: download file
+        const blob = new Blob([code], { type: 'text/plain' })
+        const url = URL.createObjectURL(blob)
+        const a = document.createElement('a')
+        a.href = url
+        a.download = 'arduino_sketch.ino'
+        a.click()
+        URL.revokeObjectURL(url)
+        this.showNotification(t('success.sketchExported'), 'success')
+      }
+    } catch (error) {
+      console.error('Error exporting sketch:', error)
+      this.showNotification(t('error.exportSketch'), 'error')
     }
   }
 

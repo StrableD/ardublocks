@@ -76,11 +76,35 @@ const translations: Record<SupportedLanguage, Translations> = {
       compile: 'Error compiling code',
       upload: 'Error uploading code',
       serialMonitor: 'Error opening serial monitor',
-      webNotSupported: 'Not supported in web version'
+      webNotSupported: 'Not supported in web version',
+      refreshPorts: 'Error refreshing ports',
+      copyCode: 'Error copying code',
+      exportSketch: 'Error exporting sketch'
     },
     success: {
       compile: 'Code compiled successfully',
-      upload: 'Code uploaded successfully'
+      upload: 'Code uploaded successfully',
+      portsRefreshed: 'Ports refreshed successfully',
+      codeCopied: 'Code copied to clipboard',
+      sketchExported: 'Sketch exported successfully'
+    },
+    palette: {
+      title: 'Block Palette'
+    },
+    panel: {
+      board: 'Board',
+      code: 'Code'
+    },
+    board: {
+      select: 'Arduino Board'
+    },
+    port: {
+      select: 'Serial Port'
+    },
+    button: {
+      refresh: 'Refresh',
+      copy: 'Copy Code',
+      export: 'Export .ino'
     }
   },
   de: {
@@ -154,11 +178,35 @@ const translations: Record<SupportedLanguage, Translations> = {
       compile: 'Fehler beim Kompilieren des Codes',
       upload: 'Fehler beim Hochladen des Codes',
       serialMonitor: 'Fehler beim Öffnen des seriellen Monitors',
-      webNotSupported: 'Nicht unterstützt in der Web-Version'
+      webNotSupported: 'Nicht unterstützt in der Web-Version',
+      refreshPorts: 'Fehler beim Aktualisieren der Ports',
+      copyCode: 'Fehler beim Kopieren des Codes',
+      exportSketch: 'Fehler beim Exportieren des Sketches'
     },
     success: {
       compile: 'Code erfolgreich kompiliert',
-      upload: 'Code erfolgreich hochgeladen'
+      upload: 'Code erfolgreich hochgeladen',
+      portsRefreshed: 'Ports erfolgreich aktualisiert',
+      codeCopied: 'Code in Zwischenablage kopiert',
+      sketchExported: 'Sketch erfolgreich exportiert'
+    },
+    palette: {
+      title: 'Block-Palette'
+    },
+    panel: {
+      board: 'Board',
+      code: 'Code'
+    },
+    board: {
+      select: 'Arduino Board'
+    },
+    port: {
+      select: 'Serieller Port'
+    },
+    button: {
+      refresh: 'Aktualisieren',
+      copy: 'Code kopieren',
+      export: '.ino exportieren'
     }
   }
 }
