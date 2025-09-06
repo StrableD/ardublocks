@@ -114,6 +114,55 @@ gen.forBlock['arduino_pin_mode'] = function(block: any, generator: any) {
   return `pinMode(${pin}, ${mode});\n`
 }
 
+// PIN Variable Assignment
+gen.forBlock['arduino_pin_variable'] = function(block: any, generator: any) {
+  const varName = block.getFieldValue('VAR_NAME')
+  const pinNumber = block.getFieldValue('PIN_NUMBER')
+  
+  // Add constant definition at the top
+  gen.definitions_[`pin_${varName}`] = `const int ${varName} = ${pinNumber};`
+  
+  return ''  // No code in setup/loop, just definition
+}
+
+// Get PIN Variable
+gen.forBlock['arduino_get_pin_variable'] = function(block: any, generator: any) {
+  const varName = block.getFieldValue('VAR_NAME')
+  return [varName, gen.ORDER_ATOMIC]
+}
+
+// Digital Write with Variable
+gen.forBlock['arduino_digital_write_var'] = function(block: any, generator: any) {
+  const varName = block.getFieldValue('VAR_NAME')
+  const value = block.getFieldValue('VALUE')
+  return `digitalWrite(${varName}, ${value});\n`
+}
+
+// Digital Read with Variable
+gen.forBlock['arduino_digital_read_var'] = function(block: any, generator: any) {
+  const varName = block.getFieldValue('VAR_NAME')
+  return [`digitalRead(${varName})`, gen.ORDER_FUNCTION_CALL]
+}
+
+// LED Control with Variable
+gen.forBlock['arduino_led_var'] = function(block: any, generator: any) {
+  const varName = block.getFieldValue('VAR_NAME')
+  const state = block.getFieldValue('STATE')
+  return `digitalWrite(${varName}, ${state});\n`
+}
+
+// Servo Control with Variable
+gen.forBlock['arduino_servo_var'] = function(block: any, generator: any) {
+  const varName = block.getFieldValue('VAR_NAME')
+  const angle = generator.valueToCode(block, 'ANGLE', gen.ORDER_ASSIGNMENT) || '0'
+  
+  // Add servo library if not already included
+  gen.definitions_['include_servo'] = '#include <Servo.h>'
+  gen.definitions_[`servo_${varName}`] = `Servo servo_${varName};`
+  
+  return `servo_${varName}.write(${angle});\n`
+}
+
 // Math number
 gen.forBlock['math_number'] = function(block: any, generator: any) {
   const code = parseFloat(block.getFieldValue('NUM'))

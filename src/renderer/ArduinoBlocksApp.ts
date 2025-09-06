@@ -12,6 +12,7 @@ export class ArduinoBlocksApp {
   private currentLanguage: 'en' | 'de' = 'de'
   private projectPath: string = ''
   private isArduinoConnected: boolean = false
+  private pinVariables: Map<string, number> = new Map() // Track PIN variables
 
   constructor() {
     this.scratchBlocksManager = new ScratchBlocksManager()
@@ -502,219 +503,181 @@ export class ArduinoBlocksApp {
     if (blockCountElement) {
       blockCountElement.textContent = `${t('status.blocks')}: ${stats.blocks}`
     }
+
+    // Update PIN variables
+    this.updatePinVariables()
   }
 
   /**
-   * Window Resize Handler
+   * Updates PIN variables from workspace analysis
    */
-  private onWindowResize(): void {
-    // Blockly will automatically adjust via its own event listener
-  }
-
-  /**
-   * Keyboard Shortcuts Handler
-   */
-  private handleKeyboardShortcuts(e: KeyboardEvent): void {
-    if (e.ctrlKey || e.metaKey) {
-      switch (e.key) {
-        case 'n':
-          e.preventDefault()
-          this.newProject()
-          break
-        case 'o':
-          e.preventDefault()
-          this.openProject()
-          break
-        case 's':
-          e.preventDefault()
-          this.saveProject()
-          break
-        case 'r':
-          e.preventDefault()
-          this.compileCode()
-          break
-        case 'u':
-          e.preventDefault()
-          this.uploadCode()
-          break
-        case 'z':
-          e.preventDefault()
-          this.scratchBlocksManager.undo()
-          break
-        case 'y':
-          e.preventDefault()
-          this.scratchBlocksManager.redo()
-          break
-      }
-    }
-  }
-
-  /**
-   * Show generated code
-   */
-  private showGeneratedCode(code: string): void {
-    // Update the code output in the right panel
-    const codeOutput = document.getElementById('codeOutput')
-    if (codeOutput) {
-      codeOutput.textContent = code
-    }
-
-    // Switch to code tab
-    const codeTab = document.getElementById('codeTab')
-    codeTab?.click()
-
-    // Also show in modal window
-    const codeWindow = document.getElementById('codeWindow')
-    const codeContent = document.getElementById('codeContent')
-    if (codeWindow && codeContent) {
-      codeContent.textContent = code
-      codeWindow.style.display = 'flex'
-    }
-  }
-
-  /**
-   * Refresh serial ports
-   */
-  private async refreshPorts(): Promise<void> {
+  private updatePinVariables(): void {
     try {
-      const portSelect = document.getElementById('portSelect') as HTMLSelectElement
-      if (!portSelect) return
+      const workspace = this.scratchBlocksManager.getWorkspace()
+      if (!workspace) return
 
-      if (window.electronAPI) {
-        const ports = await window.electronAPI.serial.listPorts()
-        
-        // Clear current options except the first one
-        portSelect.innerHTML = '<option value="">Auto-detect</option>'
-        
-        // Add detected ports
-        ports.forEach(port => {
-          const option = document.createElement('option')
-          option.value = port.path
-          option.textContent = `${port.path} (${port.manufacturer || 'Unknown'})`
-          portSelect.appendChild(option)
-        })
-        
-        this.showNotification(t('success.portsRefreshed'), 'success')
-      } else {
-        this.showNotification(t('error.webNotSupported'), 'error')
-      }
-    } catch (error) {
-      console.error('Error refreshing ports:', error)
-      this.showNotification(t('error.refreshPorts'), 'error')
-    }
-  }
+      // Clear current pin variables
+      this.pinVariables.clear()
 
-  /**
-   * Copy generated code to clipboard
-   */
-  private async copyCode(): Promise<void> {
-    try {
-      const codeOutput = document.getElementById('codeOutput')
-      if (!codeOutput) return
-
-      const code = codeOutput.textContent || ''
+      // Find all arduino_pin_variable blocks
+      const pinVariableBlocks = workspace.getBlocksByType('arduino_pin_variable')
       
-      if (navigator.clipboard) {
-        await navigator.clipboard.writeText(code)
-        this.showNotification(t('success.codeCopied'), 'success')
-      } else {
-        // Fallback for older browsers
-        const textArea = document.createElement('textarea')
-        textArea.value = code
-        document.body.appendChild(textArea)
-        textArea.select()
-        document.execCommand('copy')
-        document.body.removeChild(textArea)
-        this.showNotification(t('success.codeCopied'), 'success')
-      }
+      pinVariableBlocks.forEach((block: any) => {
+        const varName = block.getFieldValue('VAR_NAME')
+        const pinNumber = parseInt(block.getFieldValue('PIN_NUMBER'))
+        
+        if (varName && !isNaN(pinNumber)) {
+          this.pinVariables.set(varName, pinNumber)
+        }
+      })
+
+      // Update the board visualization
+      this.updateBoardVisualization()
+      this.updatePinVariablesList()
     } catch (error) {
-      console.error('Error copying code:', error)
-      this.showNotification(t('error.copyCode'), 'error')
+      console.error('Error updating PIN variables:', error)
     }
   }
 
   /**
-   * Export sketch as .ino file
+   * Updates the board visualization to show assigned pins
    */
-  private exportSketch(): void {
+  private updateBoardVisualization(): void {
     try {
-      const code = this.scratchBlocksManager.generateArduinoCode()
-      
-      if (window.electronAPI) {
-        // Use Electron API for file save dialog
-        window.electronAPI.project.exportSketch(code).then((result: any) => {
-          if (result.success) {
-            this.showNotification(t('success.sketchExported'), 'success')
-          } else {
-            this.showNotification(t('error.exportSketch'), 'error')
+      // Reset all pin sockets
+      const pinSockets = document.querySelectorAll('.pin-socket')
+      pinSockets.forEach(socket => {
+        socket.classList.remove('assigned', 'used')
+      })
+
+      // Highlight assigned pins
+      this.pinVariables.forEach((pinNumber, varName) => {
+        const pinSocket = document.querySelector(`[data-pin="${pinNumber}"]`)
+        if (pinSocket) {
+          pinSocket.classList.add('assigned')
+          pinSocket.setAttribute('title', `${varName} → Pin ${pinNumber}`)
+        }
+      })
+
+      // Find used pins (pins referenced in other blocks)
+      const workspace = this.scratchBlocksManager.getWorkspace()
+      if (workspace) {
+        const usedPins = this.findUsedPins(workspace)
+        usedPins.forEach(pin => {
+          const pinSocket = document.querySelector(`[data-pin="${pin}"]`)
+          if (pinSocket && !pinSocket.classList.contains('assigned')) {
+            pinSocket.classList.add('used')
           }
-        }).catch((error: Error) => {
-          console.error('Export error:', error)
-          this.showNotification(t('error.exportSketch'), 'error')
         })
-      } else {
-        // Web fallback: download file
-        const blob = new Blob([code], { type: 'text/plain' })
-        const url = URL.createObjectURL(blob)
-        const a = document.createElement('a')
-        a.href = url
-        a.download = 'arduino_sketch.ino'
-        a.click()
-        URL.revokeObjectURL(url)
-        this.showNotification(t('success.sketchExported'), 'success')
       }
     } catch (error) {
-      console.error('Error exporting sketch:', error)
-      this.showNotification(t('error.exportSketch'), 'error')
+      console.error('Error updating board visualization:', error)
     }
   }
 
   /**
-   * Checks for unsaved changes
+   * Finds all pins used in blocks (not variables)
    */
-  private hasUnsavedChanges(): boolean {
-    // Simple implementation - could be extended
-    return this.scratchBlocksManager.getStats().blocks > 2 // Mehr als Setup + Loop
-  }
+  private findUsedPins(workspace: any): Set<string> {
+    const usedPins = new Set<string>()
 
-  /**
-   * Shows success message
-   */
-  private showSuccess(message: string): void {
-    this.showNotification(message, 'success')
-  }
-
-  /**
-   * Show error message
-   */
-  private showError(title: string, message: string): void {
-    this.showNotification(`${title}: ${message}`, 'error')
-  }
-
-  /**
-   * Shows notification
-   */
-  private showNotification(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
-    const notification = document.createElement('div')
-    notification.className = `notification ${type}`
-    notification.textContent = message
-    
-    document.body.appendChild(notification)
-    
-    setTimeout(() => {
-      notification.remove()
-    }, 5000)
-  }
-
-  /**
-   * Cleanup on exit
-   */
-  private cleanup(): void {
     try {
-      this.scratchBlocksManager.dispose()
-      console.log('App cleanup completed')
+      // Get blocks that use pins directly
+      const pinBlocks = [
+        'arduino_digital_write',
+        'arduino_digital_read', 
+        'arduino_analog_write',
+        'arduino_pin_mode',
+        'arduino_led',
+        'arduino_servo',
+        'arduino_buzzer'
+      ]
+
+      pinBlocks.forEach(blockType => {
+        const blocks = workspace.getBlocksByType(blockType)
+        blocks.forEach((block: any) => {
+          const pin = block.getFieldValue('PIN')
+          if (pin) {
+            usedPins.add(pin.toString())
+          }
+        })
+      })
+
+      // Handle analog pins specially
+      const analogBlocks = workspace.getBlocksByType('arduino_analog_read')
+      analogBlocks.forEach((block: any) => {
+        const pin = block.getFieldValue('PIN')
+        if (pin) {
+          usedPins.add(pin)
+        }
+      })
     } catch (error) {
-      console.error('Error during cleanup:', error)
+      console.error('Error finding used pins:', error)
+    }
+
+    return usedPins
+  }
+
+  /**
+   * Updates the PIN variables list display
+   */
+  private updatePinVariablesList(): void {
+    try {
+      const pinVariablesList = document.getElementById('pinVariablesList')
+      if (!pinVariablesList) return
+
+      // Clear current list
+      pinVariablesList.innerHTML = ''
+
+      if (this.pinVariables.size === 0) {
+        pinVariablesList.innerHTML = '<div class="no-variables">No PIN variables defined yet</div>'
+        return
+      }
+
+      // Add each PIN variable
+      this.pinVariables.forEach((pinNumber, varName) => {
+        const item = document.createElement('div')
+        item.className = 'pin-variable-item'
+        
+        item.innerHTML = `
+          <span class="pin-variable-name">${varName}</span>
+          <span class="pin-variable-pin">Pin ${pinNumber}</span>
+        `
+        
+        // Add click handler to highlight pin on board
+        item.addEventListener('click', () => {
+          this.highlightPin(pinNumber.toString())
+        })
+        
+        pinVariablesList.appendChild(item)
+      })
+    } catch (error) {
+      console.error('Error updating PIN variables list:', error)
+    }
+  }
+
+  /**
+   * Highlights a specific pin on the board
+   */
+  private highlightPin(pin: string): void {
+    try {
+      // Remove previous highlights
+      document.querySelectorAll('.pin-socket.highlighted').forEach(socket => {
+        socket.classList.remove('highlighted')
+      })
+
+      // Highlight selected pin
+      const pinSocket = document.querySelector(`[data-pin="${pin}"]`)
+      if (pinSocket) {
+        pinSocket.classList.add('highlighted')
+        
+        // Remove highlight after 2 seconds
+        setTimeout(() => {
+          pinSocket.classList.remove('highlighted')
+        }, 2000)
+      }
+    } catch (error) {
+      console.error('Error highlighting pin:', error)
     }
   }
 }
