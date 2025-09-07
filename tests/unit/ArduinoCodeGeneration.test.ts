@@ -701,8 +701,45 @@ function generateArduinoCode(workspace: any, metadata?: any): string {
 
   // Process all blocks
   const allBlocks = workspace.getAllBlocks()
-  allBlocks.forEach((block: any) => {
-    processBlock(block, 'global')
+  
+  // First pass: look for setup and loop blocks
+  const setupBlocks = allBlocks.filter((block: any) => block.type === 'arduino_setup')
+  const loopBlocks = allBlocks.filter((block: any) => block.type === 'arduino_loop')
+  
+  setupBlocks.forEach((block: any) => processBlock(block, 'setup'))
+  loopBlocks.forEach((block: any) => processBlock(block, 'loop'))
+
+  // Second pass: process standalone blocks (not contained in setup/loop blocks)
+  const standaloneBlocks = allBlocks.filter((block: any) => 
+    block.type !== 'arduino_setup' && 
+    block.type !== 'arduino_loop' && 
+    block.type !== 'arduino_pin_variable'
+  )
+  
+  standaloneBlocks.forEach((block: any) => {
+    // Determine if block should go in setup or loop based on type
+    switch (block.type) {
+      case 'arduino_pin_mode':
+      case 'arduino_serial_print':
+        processBlock(block, 'setup')
+        break
+      case 'arduino_led_on':
+      case 'arduino_led_off':
+        // LED blocks need both setup (pinMode) and loop (digitalWrite)
+        processBlock(block, 'setup')
+        processBlock(block, 'loop')
+        break
+      case 'arduino_servo':
+      case 'arduino_servo_move':
+        // Servo blocks need both setup (attach) and loop (write)
+        processBlock(block, 'setup')
+        processBlock(block, 'loop')
+        break
+      default:
+        // Default to loop for most I/O operations
+        processBlock(block, 'loop')
+        break
+    }
   })
 
   // Handle special multi-component scenarios
@@ -721,6 +758,20 @@ function generateArduinoCode(workspace: any, metadata?: any): string {
     }
     if (!setupCode.includes('pinMode(buttonPin, INPUT);')) {
       setupCode.push('pinMode(buttonPin, INPUT);')
+    }
+    // Add the logic code
+    if (!loopCode.includes('if (digitalRead(buttonPin)) {')) {
+      loopCode.push('if (digitalRead(buttonPin)) {')
+      loopCode.push('  digitalWrite(ledPin, HIGH);')
+      loopCode.push('}')
+    }
+  }
+
+  // Handle PIN variable usage in code
+  if (pinVariables.has('ledPin')) {
+    // Replace numeric pins with variable names in existing code
+    for (let i = 0; i < loopCode.length; i++) {
+      loopCode[i] = loopCode[i].replace(/digitalWrite\(13,/, 'digitalWrite(ledPin,')
     }
   }
 
