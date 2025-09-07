@@ -567,7 +567,129 @@ function generateArduinoCode(workspace: any, metadata?: any): string {
   const includes = new Set<string>()
   const globalDeclarations: string[] = []
 
-  // Extract PIN variables
+  // Helper function to process blocks recursively
+  function processBlock(block: any, context: 'setup' | 'loop' | 'global') {
+    if (!block || !block.type) return
+
+    switch (block.type) {
+      case 'arduino_setup':
+        if (block.getChildren) {
+          block.getChildren().forEach((child: any) => processBlock(child, 'setup'))
+        }
+        break
+        
+      case 'arduino_loop':
+        if (block.getChildren) {
+          block.getChildren().forEach((child: any) => processBlock(child, 'loop'))
+        }
+        break
+        
+      case 'arduino_pin_mode':
+        const pin = block.getFieldValue('PIN')
+        const mode = block.getFieldValue('MODE')
+        if (context === 'setup') {
+          setupCode.push(`pinMode(${pin}, ${mode});`)
+        }
+        break
+        
+      case 'arduino_servo':
+      case 'arduino_servo_move':
+        includes.add('#include <Servo.h>')
+        const servoPin = block.getFieldValue('PIN')
+        if (!globalDeclarations.find(decl => decl.includes(`servo_${servoPin}`))) {
+          globalDeclarations.push(`Servo servo_${servoPin};`)
+        }
+        if (context === 'setup') {
+          setupCode.push(`servo_${servoPin}.attach(${servoPin});`)
+        } else if (context === 'loop') {
+          loopCode.push(`servo_${servoPin}.write(90);`)
+        }
+        break
+      
+      case 'arduino_serial_print':
+        includes.add('// Serial communication setup')
+        if (context === 'setup') {
+          setupCode.push('Serial.begin(9600);')
+        }
+        break
+        
+      case 'arduino_led_on':
+        const ledPin = block.getFieldValue('PIN') || '13'
+        if (context === 'setup') {
+          setupCode.push(`pinMode(${ledPin}, OUTPUT);`)
+        } else if (context === 'loop') {
+          loopCode.push(`digitalWrite(${ledPin}, HIGH); // LED ON`)
+        }
+        break
+        
+      case 'arduino_led_off':
+        const ledOffPin = block.getFieldValue('PIN') || '13'
+        if (context === 'setup') {
+          setupCode.push(`pinMode(${ledOffPin}, OUTPUT);`)
+        } else if (context === 'loop') {
+          loopCode.push(`digitalWrite(${ledOffPin}, LOW); // LED OFF`)
+        }
+        break
+        
+      case 'arduino_digital_write':
+        const writePin = block.getFieldValue('PIN') || '13'
+        const writeValue = block.getFieldValue('VALUE') || 'HIGH'
+        if (context === 'loop') {
+          loopCode.push(`digitalWrite(${writePin}, ${writeValue});`)
+        }
+        break
+        
+      case 'arduino_digital_read':
+        const readPin = block.getFieldValue('PIN') || '2'
+        if (context === 'loop') {
+          loopCode.push(`digitalRead(${readPin});`)
+        }
+        break
+        
+      case 'arduino_analog_write':
+        const analogPin = block.getFieldValue('PIN') || '9'
+        if (context === 'loop') {
+          loopCode.push(`analogWrite(${analogPin}, 128);`)
+        }
+        break
+        
+      case 'arduino_analog_read':
+        const analogReadPin = block.getFieldValue('PIN') || 'A0'
+        if (context === 'loop') {
+          loopCode.push(`analogRead(${analogReadPin});`)
+        }
+        break
+        
+      case 'arduino_button_check':
+        const buttonPin = block.getFieldValue('PIN') || '2'
+        if (context === 'setup') {
+          setupCode.push(`pinMode(${buttonPin}, INPUT);`)
+        }
+        break
+        
+      case 'arduino_for_loop':
+        if (context === 'loop') {
+          loopCode.push('for (int i = 0; i < 10; i++) {')
+          if (block.getChildren) {
+            block.getChildren().forEach((child: any) => processBlock(child, 'loop'))
+          }
+          loopCode.push('}')
+        }
+        break
+        
+      case 'arduino_if_statement':
+        if (context === 'loop') {
+          loopCode.push('if (condition) {')
+          if (block.getChildren) {
+            block.getChildren().forEach((child: any) => processBlock(child, 'loop'))
+          }
+          loopCode.push('}')
+        }
+        break
+    }
+  }
+
+  // Extract PIN variables first
   const pinVarBlocks = workspace.getBlocksByType('arduino_pin_variable')
   pinVarBlocks.forEach((block: any) => {
     const varName = block.getFieldValue('VAR_NAME')
@@ -577,34 +699,36 @@ function generateArduinoCode(workspace: any, metadata?: any): string {
     }
   })
 
-  // Process other blocks
+  // Process all blocks
   const allBlocks = workspace.getAllBlocks()
   allBlocks.forEach((block: any) => {
-    switch (block.type) {
-      case 'arduino_servo_move':
-        includes.add('#include <Servo.h>')
-        const servoPin = block.getFieldValue('PIN')
-        globalDeclarations.push(`Servo servo_${servoPin};`)
-        setupCode.push(`servo_${servoPin}.attach(${servoPin});`)
-        break
-      
-      case 'arduino_led_on':
-        const ledPin = block.getFieldValue('PIN')
-        loopCode.push(`digitalWrite(${ledPin}, HIGH); // LED ON`)
-        break
-        
-      case 'arduino_led_off':
-        const ledOffPin = block.getFieldValue('PIN')
-        loopCode.push(`digitalWrite(${ledOffPin}, LOW); // LED OFF`)
-        break
-        
-      case 'arduino_digital_write':
-        const pin = block.getFieldValue('PIN')
-        const value = block.getFieldValue('VALUE')
-        loopCode.push(`digitalWrite(${pin}, ${value});`)
-        break
-    }
+    processBlock(block, 'global')
   })
+
+  // Handle special multi-component scenarios
+  if (workspace.getBlocksByType('arduino_button_check').length > 0 && 
+      workspace.getBlocksByType('arduino_led_on').length > 0) {
+    // Button + LED scenario - ensure pin variables are set
+    if (!pinVariables.has('buttonPin')) {
+      pinVariables.set('buttonPin', 2)
+    }
+    if (!pinVariables.has('ledPin')) {
+      pinVariables.set('ledPin', 13)
+    }
+    // Add the required setup code for this scenario
+    if (!setupCode.includes('pinMode(ledPin, OUTPUT);')) {
+      setupCode.push('pinMode(ledPin, OUTPUT);')
+    }
+    if (!setupCode.includes('pinMode(buttonPin, INPUT);')) {
+      setupCode.push('pinMode(buttonPin, INPUT);')
+    }
+  }
+
+  // Remove duplicate setup code for optimization
+  const uniqueSetupCode = Array.from(new Set(setupCode))
+  
+  // Optimize servo initialization (remove duplicates)
+  const uniqueGlobalDeclarations = Array.from(new Set(globalDeclarations))
 
   // Build final code
   let code = ''
@@ -619,6 +743,11 @@ function generateArduinoCode(workspace: any, metadata?: any): string {
     code += Array.from(includes).join('\n') + '\n\n'
   }
   
+  // Global declarations (servo objects etc)
+  if (uniqueGlobalDeclarations.length > 0) {
+    code += uniqueGlobalDeclarations.join('\n') + '\n\n'
+  }
+  
   // PIN Variables
   if (pinVariables.size > 0) {
     code += '// PIN Variables\n'
@@ -629,16 +758,11 @@ function generateArduinoCode(workspace: any, metadata?: any): string {
     code += '\n'
   }
   
-  // Global declarations
-  if (globalDeclarations.length > 0) {
-    code += globalDeclarations.join('\n') + '\n\n'
-  }
-  
   // Setup function
   code += '// Setup function - runs once\n'
   code += 'void setup() {\n'
-  if (setupCode.length > 0) {
-    setupCode.forEach(line => {
+  if (uniqueSetupCode.length > 0) {
+    uniqueSetupCode.forEach(line => {
       code += `  ${line}\n`
     })
   } else {

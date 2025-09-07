@@ -1,0 +1,106 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>ArduBlocks Mobile</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+  <!-- Board Selection -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Board Selection</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-select [(ngModel)]="selectedBoard" placeholder="Select Arduino Board">
+        <ion-select-option *ngFor="let board of boards" [value]="board.fqbn">
+          {{ board.name }}
+        </ion-select-option>
+      </ion-select>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Code Editor -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Arduino Code</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-textarea
+        [(ngModel)]="currentCode"
+        rows="15"
+        class="arduino-code"
+        placeholder="Enter your Arduino code here..."
+      ></ion-textarea>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Action Buttons -->
+  <ion-row>
+    <ion-col size="6">
+      <ion-button 
+        expand="block" 
+        (click)="compileCode()" 
+        [disabled]="isCompiling"
+        color="primary"
+      >
+        <ion-icon name="build" slot="start"></ion-icon>
+        {{ isCompiling ? 'Compiling...' : 'Compile' }}
+      </ion-button>
+    </ion-col>
+    <ion-col size="6">
+      <ion-button 
+        expand="block" 
+        (click)="exportSketch()"
+        color="secondary"
+      >
+        <ion-icon name="download" slot="start"></ion-icon>
+        Export
+      </ion-button>
+    </ion-col>
+  </ion-row>
+
+  <!-- Compilation Results -->
+  <ion-card *ngIf="compilationResult">
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon 
+          [name]="compilationResult.success ? 'checkmark-circle' : 'close-circle'"
+          [color]="compilationResult.success ? 'success' : 'danger'"
+        ></ion-icon>
+        Compilation {{ compilationResult.success ? 'Successful' : 'Failed' }}
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <pre class="compilation-output">{{ compilationResult.output || compilationResult.error }}</pre>
+      <div *ngIf="compilationResult.size">
+        <p><strong>Program Size:</strong> {{ compilationResult.size.program }} bytes</p>
+        <p><strong>Data Size:</strong> {{ compilationResult.size.data }} bytes</p>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Libraries -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Available Libraries</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list>
+        <ion-item *ngFor="let library of libraries">
+          <ion-label>
+            <h2>{{ library.name }}</h2>
+            <p>{{ library.description }}</p>
+            <p><small>Version: {{ library.version }}</small></p>
+          </ion-label>
+          <ion-button 
+            slot="end" 
+            size="small"
+            (click)="installLibrary(library.name)"
+          >
+            Install
+          </ion-button>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

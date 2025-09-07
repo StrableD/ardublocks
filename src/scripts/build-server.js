@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-const fs = require('fs');
-const path = require('path');
+const fs = require('fs')
+const path = require('path')
 
 // Create a simple Express server for standalone web version
 const serverTemplate = `
@@ -95,7 +95,7 @@ app.listen(PORT, () => {
   console.log(\`ArduBlocks Standalone Server running on http://localhost:\${PORT}\`);
   console.log(\`Arduino CLI available: \${fs.existsSync(ARDUINO_CLI_PATH)}\`);
 });
-`;
+`
 
 const packageJsonTemplate = `{
   "name": "ardublocks-standalone",
@@ -115,7 +115,7 @@ const packageJsonTemplate = `{
   "engines": {
     "node": ">=18.0.0"
   }
-}`;
+}`
 
 const readmeTemplate = `# ArduBlocks Standalone Web Server
 
@@ -156,15 +156,15 @@ A complete, self-contained web server for ArduBlocks with integrated Arduino CLI
 
 Set environment variables:
 - \`PORT\` - Server port (default: 3000)
-`;
+`
 
 // Create server directory
-const serverDir = path.join(__dirname, '..', 'dist', 'web-server');
-fs.mkdirSync(serverDir, { recursive: true });
+const serverDir = path.join(__dirname, '..', 'dist', 'web-server')
+fs.mkdirSync(serverDir, { recursive: true })
 
 // Write server files
-fs.writeFileSync(path.join(serverDir, 'server.js'), serverTemplate.trim());
-fs.writeFileSync(path.join(serverDir, 'package.json'), packageJsonTemplate.trim());
-fs.writeFileSync(path.join(serverDir, 'README.md'), readmeTemplate.trim());
+fs.writeFileSync(path.join(serverDir, 'server.js'), serverTemplate.trim())
+fs.writeFileSync(path.join(serverDir, 'package.json'), packageJsonTemplate.trim())
+fs.writeFileSync(path.join(serverDir, 'README.md'), readmeTemplate.trim())
 
-console.log('Web server built successfully at dist/web-server/');
+console.log('Web server built successfully at dist/web-server/')

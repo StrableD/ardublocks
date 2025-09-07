@@ -1,39 +1,39 @@
 #!/usr/bin/env node
 
-const fs = require('fs');
-const path = require('path');
-const { execSync } = require('child_process');
+const fs = require('fs')
+const path = require('path')
+const { execSync } = require('child_process')
 
 async function packageWebStandalone() {
-  const sourceDir = path.join(__dirname, '..', 'dist');
-  const targetDir = path.join(sourceDir, 'web-standalone');
+  const sourceDir = path.join(__dirname, '..', 'dist')
+  const targetDir = path.join(sourceDir, 'web-standalone')
   
-  console.log('Creating standalone web package...');
+  console.log('Creating standalone web package...')
   
   // Create target directory
-  fs.mkdirSync(targetDir, { recursive: true });
+  fs.mkdirSync(targetDir, { recursive: true })
   
   // Copy web integration files
-  const webIntegrationDir = path.join(sourceDir, 'web-integration');
-  const webTargetDir = path.join(targetDir, 'web');
+  const webIntegrationDir = path.join(sourceDir, 'web-integration')
+  const webTargetDir = path.join(targetDir, 'web')
   
   if (fs.existsSync(webIntegrationDir)) {
-    console.log('Copying web files...');
-    execSync(`cp -r "${webIntegrationDir}" "${webTargetDir}"`);
+    console.log('Copying web files...')
+    execSync(`cp -r "${webIntegrationDir}" "${webTargetDir}"`)
   }
   
   // Copy server files
-  const serverDir = path.join(sourceDir, 'web-server');
+  const serverDir = path.join(sourceDir, 'web-server')
   if (fs.existsSync(serverDir)) {
-    console.log('Copying server files...');
-    const serverFiles = ['server.js', 'package.json', 'README.md'];
+    console.log('Copying server files...')
+    const serverFiles = ['server.js', 'package.json', 'README.md']
     serverFiles.forEach(file => {
-      const sourcePath = path.join(serverDir, file);
-      const targetPath = path.join(targetDir, file);
+      const sourcePath = path.join(serverDir, file)
+      const targetPath = path.join(targetDir, file)
       if (fs.existsSync(sourcePath)) {
-        fs.copyFileSync(sourcePath, targetPath);
+        fs.copyFileSync(sourcePath, targetPath)
       }
-    });
+    })
   }
   
   // Create installation script for Windows
@@ -61,7 +61,7 @@ echo   npm start
 echo.
 echo Then open your browser to: http://localhost:3000
 echo.
-pause`;
+pause`
 
   // Create installation script for Unix
   const installShTemplate = `#!/bin/bash
@@ -86,7 +86,7 @@ echo "To start ArduBlocks:"
 echo "  npm start"
 echo
 echo "Then open your browser to: http://localhost:3000"
-echo`;
+echo`
 
   // Create startup scripts
   const startBatTemplate = `@echo off
@@ -95,7 +95,7 @@ echo.
 echo Open your browser to: http://localhost:3000
 echo Press Ctrl+C to stop the server
 echo.
-npm start`;
+npm start`
 
   const startShTemplate = `#!/bin/bash
 echo "Starting ArduBlocks Standalone Web Server..."
@@ -103,7 +103,7 @@ echo
 echo "Open your browser to: http://localhost:3000"
 echo "Press Ctrl+C to stop the server"
 echo
-npm start`;
+npm start`
 
   // Create uninstall scripts
   const uninstallBatTemplate = `@echo off
@@ -122,7 +122,7 @@ if exist package-lock.json (
 echo.
 echo Uninstallation complete!
 echo You can safely delete this folder.
-pause`;
+pause`
 
   const uninstallShTemplate = `#!/bin/bash
 echo "Uninstalling ArduBlocks Standalone Web Server..."
@@ -139,21 +139,21 @@ fi
 
 echo
 echo "Uninstallation complete!"
-echo "You can safely delete this folder."`;
+echo "You can safely delete this folder."`
 
   // Write installation and startup scripts
-  fs.writeFileSync(path.join(targetDir, 'install.bat'), installBatTemplate);
-  fs.writeFileSync(path.join(targetDir, 'install.sh'), installShTemplate);
-  fs.writeFileSync(path.join(targetDir, 'start.bat'), startBatTemplate);
-  fs.writeFileSync(path.join(targetDir, 'start.sh'), startShTemplate);
-  fs.writeFileSync(path.join(targetDir, 'uninstall.bat'), uninstallBatTemplate);
-  fs.writeFileSync(path.join(targetDir, 'uninstall.sh'), uninstallShTemplate);
+  fs.writeFileSync(path.join(targetDir, 'install.bat'), installBatTemplate)
+  fs.writeFileSync(path.join(targetDir, 'install.sh'), installShTemplate)
+  fs.writeFileSync(path.join(targetDir, 'start.bat'), startBatTemplate)
+  fs.writeFileSync(path.join(targetDir, 'start.sh'), startShTemplate)
+  fs.writeFileSync(path.join(targetDir, 'uninstall.bat'), uninstallBatTemplate)
+  fs.writeFileSync(path.join(targetDir, 'uninstall.sh'), uninstallShTemplate)
   
   // Make scripts executable on Unix
   try {
-    execSync(`chmod +x "${path.join(targetDir, 'install.sh')}"`);
-    execSync(`chmod +x "${path.join(targetDir, 'start.sh')}"`);
-    execSync(`chmod +x "${path.join(targetDir, 'uninstall.sh')}"`);
+    execSync(`chmod +x "${path.join(targetDir, 'install.sh')}"`)
+    execSync(`chmod +x "${path.join(targetDir, 'start.sh')}"`)
+    execSync(`chmod +x "${path.join(targetDir, 'uninstall.sh')}"`)
   } catch (err) {
     // Ignore errors on Windows
   }
@@ -212,12 +212,12 @@ Run \`./uninstall.sh\`
 ## Support
 
 For issues and documentation, visit: https://github.com/StrableD/ardublocks
-`;
+`
 
-  fs.writeFileSync(path.join(targetDir, 'README.md'), standaloneReadmeTemplate);
+  fs.writeFileSync(path.join(targetDir, 'README.md'), standaloneReadmeTemplate)
   
-  console.log('Standalone web package created successfully!');
-  console.log(`Location: ${targetDir}`);
+  console.log('Standalone web package created successfully!')
+  console.log(`Location: ${targetDir}`)
 }
 
-packageWebStandalone().catch(console.error);
+packageWebStandalone().catch(console.error)

@@ -1,0 +1,43 @@
+.arduino-code {
+  font-family: 'Monaco', 'Menlo', 'Courier New', monospace;
+  background: #1e1e1e;
+  color: #d4d4d4;
+  --color: #d4d4d4;
+  --background: #1e1e1e;
+  border-radius: 8px;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.compilation-output {
+  font-family: monospace;
+  white-space: pre-wrap;
+  font-size: 12px;
+  background: #f8f9fa;
+  padding: 8px;
+  border-radius: 4px;
+  border-left: 4px solid #007bff;
+  margin: 8px 0;
+}
+
+.mobile-optimized {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+ion-card {
+  margin: 12px 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+ion-button {
+  --border-radius: 8px;
+  margin: 4px 0;
+}
+
+ion-select {
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
