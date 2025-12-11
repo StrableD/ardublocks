@@ -1,5 +1,5 @@
 import * as Blockly from 'blockly/core'
-import { Order, ArduinoGenerator } from '../../../generators/arduino'
+import { Order, ArduinoGenerator } from '../../../../generators/arduino'
 
 const mathNumber = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
     const code = Number(block.getFieldValue('NUM')).toString()
@@ -142,6 +142,7 @@ const mathRound = function (block: Blockly.Block, generator: ArduinoGenerator) {
 const mathOnList = function (block: Blockly.Block, generator: ArduinoGenerator) {
     const func = block.getFieldValue('OP');
     const list = generator.valueToCode(block, 'LIST', Order.NONE) || '[]';
+    generator.includes_['simpleList'] = '#include <SimpleList.h>';
     let code = '';
     switch (func) {
         case 'SUM':
@@ -167,11 +168,54 @@ const mathOnList = function (block: Blockly.Block, generator: ArduinoGenerator) 
     return [code, Order.UNARY_POSTFIX];
 }
 
+const mathModulo = function (block: Blockly.Block, generator: ArduinoGenerator) {
+    const argument0 = generator.valueToCode(block, 'DIVIDEND', Order.NONE) || '0'
+    const argument1 = generator.valueToCode(block, 'DIVISOR', Order.NONE) || '1'
+    const code = `${argument0} % ${argument1}`
+    return [code, Order.MULTIPLICATIVE]
+}
+
+const mathConstrain = function (block: Blockly.Block, generator: ArduinoGenerator) {
+    const argument = generator.valueToCode(block, 'VALUE', Order.NONE) || '0'
+    const low = generator.valueToCode(block, 'LOW', Order.NONE) || '0'
+    const high = generator.valueToCode(block, 'HIGH', Order.NONE) || '0'
+    const code = `constrain(${argument}, ${low}, ${high})`
+    return [code, Order.UNARY_POSTFIX]
+}
+
+const mathRandomInt = function (block: Blockly.Block, generator: ArduinoGenerator) {
+    const from = generator.valueToCode(block, 'FROM', Order.NONE) || '0'
+    const to = generator.valueToCode(block, 'TO', Order.NONE) || '0'
+    const code = `random(${from}, ${to} + 1)`
+    return [code, Order.UNARY_POSTFIX]
+}
+
+const mathRandomFloat = function (_block: Blockly.Block, _generator: ArduinoGenerator) {
+    const code = 'random(2^32 - 1) / float(2^32 - 1)'
+    return [code, Order.MULTIPLICATIVE]
+}
+
+const mathAtan2 = function (block: Blockly.Block, generator: ArduinoGenerator) {
+    const argument0 = generator.valueToCode(block, 'Y', Order.NONE) || '0'
+    const argument1 = generator.valueToCode(block, 'X', Order.NONE) || '0'
+    const code = `atan2(${argument0}, ${argument1})`
+    generator.includes_['math.h'] = '#include <math.h>'
+    return [code, Order.UNARY_POSTFIX]
+}
+
 export const math = {
-    math_number: mathNumber,
-    math_arithmetic: mathArithmetic,
-    math_single: mathSingle,
-    math_trig: mathTrig,
-    math_constant: mathConstant,
-    math_number_property: mathNumberProperty
+    "math_number": mathNumber,
+    "math_arithmetic": mathArithmetic,
+    "math_single": mathSingle,
+    "math_trig": mathTrig,
+    "math_constant": mathConstant,
+    "math_number_property": mathNumberProperty,
+    "math_change": mathChange,
+    "math_round": mathRound,
+    "math_on_list": mathOnList,
+    "math_modulo": mathModulo,
+    "math_constrain": mathConstrain,
+    "math_random_int": mathRandomInt,
+    "math_random_float": mathRandomFloat,
+    "math_atan2": mathAtan2
 }

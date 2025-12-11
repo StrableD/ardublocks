@@ -1,5 +1,5 @@
 import * as Blockly from 'blockly/core'
-import { Order } from '../../../generators/arduino'
+import { Order } from '../../../../generators/arduino'
 
 const controlsIf = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
     let n = 0
@@ -95,12 +95,12 @@ const logicTernary = function (block: Blockly.Block, generator: Blockly.CodeGene
 }
 
 export const logic = {
-    controls_if: controlsIf,
-    controls_ifelse: controlsIfElse,
-    logic_boolean: logicBoolean,
-    logic_compare: logicCompare,
-    logic_operation: logicOperations,
-    logic_negate: logicNegate,
-    logic_null: logicNull,
-    logic_ternary: logicTernary
+    "controls_if": controlsIf,
+    "controls_ifelse": controlsIfElse,
+    "logic_boolean": logicBoolean,
+    "logic_compare": logicCompare,
+    "logic_operation": logicOperations,
+    "logic_negate": logicNegate,
+    "logic_null": logicNull,
+    "logic_ternary": logicTernary
 }

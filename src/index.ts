@@ -6,7 +6,7 @@
 
 import * as Blockly from 'blockly';
 import {events} from './blocks/common/events/blocks';
-import {forBlock as arduinoForBlock} from './blocks/common/generators/gen_arduino';
+import {forBlock as arduinoForBlock} from './blocks/common/generators/arduino/gen_arduino';
 import {arduinoGenerator} from './generators/arduino';
 import {save, load} from './serialization';
 import {toolbox} from './toolbox';

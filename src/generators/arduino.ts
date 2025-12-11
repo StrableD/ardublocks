@@ -1,5 +1,6 @@
 import * as Blockly from 'blockly/core'
-
+// cspell:ignore defvars
+// cspell:disable
 export const RESERVED_WORDS =
     // https://en.cppreference.com/w/cpp/keyword
     'alignas,alignof,and,and_eq,asm,atomic_cancel,atomic_commit,' +
@@ -41,7 +42,7 @@ export const RESERVED_WORDS =
     'detachInterrupt,interrupts,noInterrupts,' +
     // Used by code generator
     'index'
-
+// cspell:enable
 export enum Order {
     ATOMIC = 0, // 0 "" ...
     UNARY_POSTFIX = 1, // expr++ expr-- () [] .
@@ -75,8 +76,6 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
         this.customFunctionNames_ = Object.create(null)
     }
 
-    // INDENT = '  '
-
     init = function (workspace: Blockly.Workspace) {
         if (!arduinoGenerator.nameDB_) {
             arduinoGenerator.nameDB_ = new Blockly.Names(RESERVED_WORDS)
@@ -89,7 +88,7 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
         const variables = workspace.getVariableMap().getAllVariables()
         for (let x = 0; x < variables.length; x++) {
             if (variables[x].getType() == 'list') {
-                arduinoGenerator.includes_['simplelist'] = '#include <SimpleList.h>'
+                arduinoGenerator.includes_['simpleList'] = '#include <SimpleList.h>'
                 defvars[x] = `SimpleList ${arduinoGenerator.nameDB_.getName(
                     variables[x].getId(),
                     'VARIABLE'
@@ -147,6 +146,21 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
         }
 
         return finalCode
+    }
+
+    quote_ = function (string: string) {
+        string = string.replace(/\\/g, '\\\\').replace(/\n/g, '\\n');
+
+        let singleQuote = "'";
+        let doubleQuote = '"';
+        if (string.includes(singleQuote)) {
+            if (!string.includes(doubleQuote)) {
+                return doubleQuote + string + doubleQuote;
+            } else {
+                string = string.replace(/'/g, "\\'");
+            }
+        }
+        return singleQuote + string + singleQuote;
     }
 
     scrub_ = function (block: Blockly.Block, code: string, thisOnly?: boolean) {
