@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { event_toolbox } from "./blocks/common/events/toolbox";
+import { event_toolbox } from './blocks/common/events/toolbox';
 
 /*
 This toolbox contains nearly every single built-in block that Blockly offers.
