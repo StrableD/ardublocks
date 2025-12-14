@@ -3,7 +3,7 @@ const HtmlWebpackPlugin = require('html-webpack-plugin');
 
 // Base config that applies to either development or production mode.
 const config = {
-  entry: './src/index.ts',
+  entry: './src/gui/index.tsx',
   output: {
     // Compile the source files into a bundle.
     filename: 'bundle.js',
@@ -17,13 +17,16 @@ const config = {
       {
         directory: path.join(__dirname, 'src/media'),
         publicPath: '/media',
-      }
+      },
+      {directory: path.resolve(__dirname, 'public')},
     ],
+    hot: true,
+    historyApiFallback: true,
   },
   module: {
     rules: [
       {
-        test: /\.tsx?$/,
+        test: /\.ts$/,
         use: 'ts-loader',
         exclude: /node_modules/,
       },
@@ -31,6 +34,20 @@ const config = {
         // Load CSS files. They can be imported into JS files.
         test: /\.css$/i,
         use: ['style-loader', 'css-loader'],
+      },
+      {
+        test: /\.[jt]sx$/,
+        exclude: /node_modules/,
+        use: {
+          loader: 'babel-loader',
+          options: {
+            presets: [
+              ['@babel/preset-env', {targets: 'defaults'}],
+              ['@babel/preset-react', {runtime: 'automatic'}],
+              '@babel/preset-typescript',
+            ],
+          },
+        },
       },
       {
         test: /\.(png|svg|jpg|jpeg|gif)$/i,
@@ -49,7 +66,7 @@ const config = {
     // This will output the same index page with the bundle we
     // created above added in a script tag.
     new HtmlWebpackPlugin({
-      template: 'src/index.html',
+      template: 'src/gui/index.html',
     }),
   ],
 };

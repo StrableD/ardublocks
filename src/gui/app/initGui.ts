@@ -1,0 +1,31 @@
+import * as Blockly from 'blockly';
+import { events } from '../../blocks/common/events/blocks';
+import { forBlock as arduinoForBlock } from '../../blocks/common/generators/arduino/gen_arduino';
+import { arduinoGenerator } from '../../blocks/generators/arduino';
+import { save, load } from '../../serialization';
+import { toolbox } from '../../toolbox';
+
+export default function initGui(opts: { blocklyEl: HTMLElement; codeEl: HTMLElement }) {
+  Blockly.common.defineBlocks(events);
+  Object.assign(arduinoGenerator.forBlock, arduinoForBlock);
+
+  const ws = Blockly.inject(opts.blocklyEl, { toolbox, renderer: 'zelos', theme: Blockly.Themes.Zelos });
+
+  const runCode = () => {
+    const code = arduinoGenerator.workspaceToCode(ws as Blockly.Workspace);
+    opts.codeEl.textContent = code;
+  };
+
+  load(ws);
+  runCode();
+
+  ws.addChangeListener((e: Blockly.Events.Abstract) => {
+    if (e.isUiEvent) return;
+    save(ws);
+  });
+
+  ws.addChangeListener((e: Blockly.Events.Abstract) => {
+    if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING || ws.isDragging()) return;
+    runCode();
+  });
+}

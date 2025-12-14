@@ -4,19 +4,21 @@
     "outDir": "dist",
     "declaration": true,
     "declarationMap": true,
-    "target": "ES2015",
+    "target": "es2015",
     "useDefineForClassFields": true,
-    "module": "ES2015",
-    "moduleResolution": "node",
+    "module": "esnext",
+    "moduleResolution": "bundler",
 
     /* Bundler mode */
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve",
+    "jsx": "react-jsx",
+    "allowJs": false,
+    "noEmit": false,
 
     /* Linting */
     "strict": true,
-    "noUnusedLocals": true,
+    "noUnusedLocals": false,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
   },
