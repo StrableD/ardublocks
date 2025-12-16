@@ -1,4 +1,4 @@
-import { existsSync, readdirSync } from 'fs';
+import { existsSync, mkdirSync, PathLike, readdirSync, writeFileSync } from 'fs';
 import ArduinoService, { SerialOptions } from '..';
 import path from 'path';
 import * as protoLoader from '@grpc/proto-loader';
@@ -7,21 +7,54 @@ import type { ProtoGrpcType } from './proto_gen/commands';
 import type { ArduinoCoreServiceClient } from './proto_gen/cc/arduino/cli/commands/v1/ArduinoCoreService';
 import { BoardInfo } from '../common/ArduinoService';
 import { Instance } from './proto_gen/cc/arduino/cli/commands/v1/Instance';
+import { finished } from 'stream/promises';
+import { BuilderResult__Output } from './proto_gen/cc/arduino/cli/commands/v1/BuilderResult';
+import { tmpdir } from 'os';
+import { MonitorRequest } from './proto_gen/cc/arduino/cli/commands/v1/MonitorRequest';
+import { MonitorResponse, MonitorResponse__Output } from './proto_gen/cc/arduino/cli/commands/v1/MonitorResponse';
+import { Board } from './proto_gen/cc/arduino/cli/commands/v1/Board';
+import { Port } from './proto_gen/cc/arduino/cli/commands/v1/Port';
 
+/**
+ * A gRPC client implementation of the ArduinoService for desktop platforms.
+ * This class communicates with the Arduino CLI gRPC server to perform various operations
+ * such as initializing the service, getting version information, listing boards,
+ * compiling code, uploading code, and managing serial communication.
+ * @class CliArduinoGrpcClient
+ * @extends {ArduinoService}
+ * @memberof link.desktop
+ */
 class CliArduinoGrpcClient extends ArduinoService {
   private address: string;
   private protoDir: string;
   private client: ArduinoCoreServiceClient | null;
   private instance: Instance | null;
+  private serialConnection: grpc.ClientDuplexStream<MonitorRequest, MonitorResponse> | null = null;
 
-  constructor() {
+  /**
+   * Creates an instance of CliArduinoGrpcClient.
+   * This sets the options for the gRPC client communication.
+   * If an option is not provided, a default value is used.
+   * @param options - The {@link SerialOptions} and {@link CliOptions} to use for the communication with the gRPC server.
+   * @memberof CliArduinoGrpcClient
+   * @constructor
+   */
+  constructor(options: SerialOptions & CliOptions = { serialPort: '', baudRate: 9600 }) {
     super();
-    this.address = 'localhost:50051';
-    this.protoDir = path.join(__dirname, 'proto');
+    this.options = options;
+    this.address = options.address || `localhost:50051`;
+    this.protoDir = options.protoDir || path.join(__dirname, 'proto');
     this.client = null;
     this.instance = null;
   }
 
+  /**
+   * Loads the proto files from the specified directory and returns the gRPC object.
+   * The directory structure is expected to match the package definitions used in the Arduino CLI gRPC server.
+   * @returns {grpc.GrpcObject} The {@link grpc.GrpcObject} loaded with the definitions from the proto files.
+   * @private
+   * @memberof CliArduinoGrpcClient
+   */
   private loadProtoFiles() {
     const commandDir = path.join(this.protoDir, 'cc', 'arduino', 'cli', 'commands', 'v1');
     const statusDir = path.join(this.protoDir, 'google', 'rpc');
@@ -49,19 +82,29 @@ class CliArduinoGrpcClient extends ArduinoService {
     return grpc.loadPackageDefinition(packageDefinition);
   }
 
-  async init(options: SerialOptions & CliOptions = { port: '', baudRate: 9600 }): Promise<void> {
-    this.options = options;
-    if (options && options.protoDir) {
-      this.protoDir = options.protoDir;
-    }
-    if (options && options.address) {
-      this.address = options.address;
+  /**
+   * Initializes the gRPC client to the given address.
+   * Then it creates a new instance in the Arduino CLI and initializes it.
+   * Finally, it updates the index and re-initializes the instance to ensure it's ready for use.
+   * @param options - The {@link SerialOptions} and {@link CliOptions} to use for the communication with the gRPC server. This will override any options set in the constructor.
+   * @returns {Promise<void>} A promise that resolves when the initialization is complete.
+   * @memberof CliArduinoGrpcClient
+   * @override
+   */
+  async init(options?: SerialOptions & CliOptions): Promise<void> {
+    if (options) this.options = options;
+    if (this.options.serialPort) {
+      this.address = 'localhost:' + this.options.serialPort;
     }
     const root = this.loadProtoFiles() as unknown as ProtoGrpcType;
 
     const api = root.cc.arduino.cli.commands.v1;
 
-    this.client = new api.ArduinoCoreService(this.address, grpc.credentials.createInsecure());
+    this.client = new api.ArduinoCoreService(this.address, grpc.credentials.createInsecure(), {
+      'grpc.max_send_message_length': 512 * 1024 * 1024,
+      'grpc.max_receive_message_length': 512 * 1024 * 1024,
+      'grpc.primary_user_agent': 'arduino-desktop-app'
+    });
 
     try {
       this.instance = await this.getInstance();
@@ -70,6 +113,20 @@ class CliArduinoGrpcClient extends ArduinoService {
     }
   }
 
+  /**
+   * Performs a unary gRPC call to the specified method with the given request data as a resolvable promise.
+   * The method handles success and error responses using the provided callbacks.
+   * @template RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+   * @template ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+   * @template Response - The type of the final response after processing.
+   * @param method - The {@link UnaryMethod} of the client to call. Has to be a {@link grpc.ClientUnaryCall}.
+   * @param requestData - The data to send in the request with the {@link grpc.ClientUnaryCall}.
+   * @param onSuccess - The callback to handle the response on success. This should return the desired response data.
+   * @param onError - The callback to handle the error on failure.
+   * @returns - A promise that resolves to the response data on success or rejects with an error on failure.
+   * @private
+   * @memberof CliArduinoGrpcClient
+   */
   private unaryCall<RequestType, ResponseType, Response>(
     method: UnaryMethod<RequestType, ResponseType>,
     requestData: RequestType,
@@ -88,75 +145,498 @@ class CliArduinoGrpcClient extends ArduinoService {
     });
   }
 
-  private async getInstance(): Promise<Instance> {
-    if (!this.client) {
-      throw new Error('Client not initialized');
+  /**
+   * Performs a streaming gRPC call to the specified method with the given request data as a resolvable promise.
+   * The stream delivers multiple responses over time that are handled by the provided success callback.
+   * The method handles success and error responses using the provided callbacks.
+   * @template RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+   * @template ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+   * @param method - The {@link UnaryMethod} of the client to call. Has to be a {@link grpc.ClientReadableStream}.
+   * @param requestData - The data to send in the request with the {@link grpc.ClientReadableStream}.
+   * @param onSuccess - The callback to handle each response data received from the stream.
+   * @param metadata - Optional {@link grpc.Metadata} to send with the stream request.
+   * @param onEnd - The callback to handle the end of the stream. This defaults to a no-op.
+   * @param onError - The callback to handle errors from the stream. This defaults to a function that returns the error as is.
+   * @returns - A promise that resolves when the stream ends or rejects on error.
+   * @private
+   * @memberof CliArduinoGrpcClient
+   */
+  private streamCall<RequestType, ResponseType>(
+    method: StreamMethod<RequestType, ResponseType>,
+    requestData: RequestType,
+    onSuccess: (response: ResponseType) => void,
+    metadata?: grpc.Metadata,
+    onEnd?: () => void,
+    onError?: (err: grpc.ServiceError) => Error
+  ): Promise<void> {
+    if (!metadata) metadata = new grpc.Metadata();
+    if (!onEnd) onEnd = () => {};
+    if (!onError) onError = err => err;
+    const stream = method.call(this.client, requestData, metadata);
+    stream.on('data', onSuccess);
+    stream.on('error', err => {
+      throw onError(err);
+    });
+    stream.on('end', onEnd);
+    stream.on('status', status => {
+      console.debug('Stream status:\n\tCode:', status.code, '\n\tDetails:', status.details);
+      console.debug('Metadata options:', status.metadata.getOptions(), '\n');
+    });
+    try {
+      return finished(stream);
+    } catch (err) {
+      return Promise.reject(err);
     }
+  }
+
+  /**
+   * Creates, initializes, and returns a new instance from the Arduino CLI gRPC server.
+   * This method handles the necessary steps to ensure the instance is ready for use,
+   * including updating the index and re-initializing the instance.
+   * Without a valid instance most operations will fail!
+   * @returns - The {@link Instance} created and initialized as resolvable promise.
+   * @private
+   * @memberof CliArduinoGrpcClient
+   */
+  private async getInstance(): Promise<Instance> {
+    if (!this.client) throw new Error('Client not initialized');
     const instance = await this.unaryCall(this.client.create, {}, response => response?.instance!);
-    this.client.init({ instance: instance }, new grpc.Metadata());
+
+    await this.initializeInstance(instance);
+    await this.updateIndex(instance);
+    await this.initializeInstance(instance);
+
     return instance;
   }
 
+  /**
+   * A helper method to initialize the given instance.
+   * This method streams the initialization progress and logs relevant information to the console. (TODO: Use logger)
+   * @param instance - The {@link Instance} to initialize.
+   * @returns - A promise that resolves when the initialization is complete.
+   * @private
+   * @memberof CliArduinoGrpcClient
+   */
+  private async initializeInstance(instance: Instance): Promise<void> {
+    if (!this.client) throw new Error('Client not initialized');
+    return this.streamCall(
+      this.client.init,
+      { instance: instance },
+      response => {
+        if (response.error) {
+          console.error('Instance initialization error:', response.error);
+        } else if (response.init_progress) {
+          const process = response.init_progress;
+          if (process.download_progress) {
+            if (process.download_progress.start) {
+              console.log('Start download:', process.download_progress.start.label);
+            } else if (process.download_progress.update) {
+              console.log(`Download progress: ${process.download_progress.update.downloaded}/${process.download_progress.update.total_size} bytes`);
+            } else if (process.download_progress.end) {
+              console.log('Download completed:', process.download_progress.end.success ? 'successfully' : 'with errors');
+            }
+          } else if (process.task_progress) {
+            console.log(`Task progress: ${process.task_progress.percent}% - ${process.task_progress.message}`);
+          }
+        } else if (response.profile) {
+          console.log('Instance initialized with profile:');
+          console.log('\tName:', response.profile.name);
+          console.log('\tFQBN:', response.profile.fqbn);
+          console.log('\tPort:', response.profile.port);
+          console.log('\tPort Config:', response.profile.port_config);
+          console.log('\tProgrammer:', response.profile.programmer);
+          console.log('\tProtocol:', response.profile.protocol);
+        }
+      },
+      undefined,
+      () => console.log('Instance initialization completed')
+    );
+  }
+
+  /**
+   * A helper method to update the index for the given instance.
+   * This method streams the index update progress and logs relevant information to the console. (TODO: Use logger)
+   * @param instance - The {@link Instance} to update the index for.
+   * @returns - A promise that resolves when the index update is complete.
+   * @private
+   * @memberof CliArduinoGrpcClient
+   */
+  private async updateIndex(instance: Instance): Promise<void> {
+    if (!this.client) throw new Error('Client not initialized');
+    return this.streamCall(this.client.updateIndex, { instance: instance }, response => {
+      if (response.download_progress) {
+        const process = response.download_progress;
+        if (process.start) {
+          console.log('Start index download:', process.start.label);
+        } else if (process.update) {
+          console.log(`Index download progress: ${process.update.downloaded}/${process.update.total_size} bytes`);
+        } else if (process.end) {
+          console.log('Index download completed:', process.end.success ? 'successfully' : 'with errors');
+        }
+      } else if (response.result) {
+        console.log('Index update result:\n\t', response.result.updated_indexes.map(idx => idx.index_url + ' - ' + idx.status.toLowerCase()).join('\n\t'), '\n\n');
+      }
+    });
+  }
+
+  /**
+   * Gets the version of the Arduino CLI.
+   * This method performs a unary gRPC call to retrieve the version information.
+   * @returns - A promise that resolves to the version string.
+   * @memberof CliArduinoGrpcClient
+   * @override
+   */
   async getVersion(): Promise<string> {
-    if (!this.client) {
-      throw new Error('Version service not available');
-    }
+    if (!this.client) throw new Error('Version service not available');
     return this.unaryCall(this.client.version, {}, response => response?.version || 'unknown');
   }
 
+  /**
+   * Lists the connected Arduino boards.
+   * This method performs a unary gRPC call to retrieve information about all connected boards.
+   * The matching field is empty if the board is not recognized.
+   * @returns - A promise that resolves to an array of {@link BoardInfo} objects.
+   * @memberof CliArduinoGrpcClient
+   * @override
+   */
   async listBoards(): Promise<BoardInfo[]> {
     if (!this.client) throw new Error('Board service not available');
-    return this.unaryCall(this.client.boardList, { instance: this.instance}, response => {
-        if (response?.warnings && response.warnings.length > 0) { console.warn('Board list warnings:', response.warnings); }
-      const boards: BoardInfo[] = (response?.ports || []).map(entry => {
-        return {
-        port: entry.port?.address,
-        protocol: entry.port?.protocol,
-        matching: (entry.matching_boards || []).map(b => ({ name: b.name, fqbn: b.fqbn }))
+    return this.unaryCall(this.client.boardList, { instance: this.instance, skip_cloud_api_for_board_detection: true, timeout: 200 }, response => {
+      if (response?.warnings && response.warnings.length > 0) {
+        console.warn('Board list warnings:', response.warnings);
       }
-    });
+      const boards: BoardInfo[] = (response?.ports || []).map(entry => {
+        console.log('Found port entry:', entry);
+        return {
+          port: entry.port?.address,
+          hardware_id: entry.port?.hardware_id,
+          protocol: entry.port?.protocol_label,
+          properties: entry.port?.properties,
+          matching: (entry.matching_boards || []).map(b => ({ name: b.name, fqbn: b.fqbn }))
+        };
+      });
       return boards;
     });
   }
 
-  async compileCode(code: string, board: string): Promise<Buffer> {
-    // Implementation here
-    return Buffer.from([]);
+  /**
+   * A helper method to create a new temporary sketch file.
+   * This method uses the gRPC client to request a new sketch creation from the Arduino CLI.
+   * This can be used to prepare a sketch file for compilation.
+   * @returns - A promise that resolves to the path of the new sketch's main file.
+   * @memberof CliArduinoGrpcClient
+   * @private
+   */
+  private async newSketch(): Promise<string> {
+    if (!this.client) throw new Error('Sketch service not available');
+    const tmpSketchPath = path.join(tmpdir(), `sketches`);
+    mkdirSync(tmpSketchPath, { recursive: true });
+    return new Promise((resolve, reject) => {
+      this.unaryCall(
+        this.client!.newSketch,
+        {
+          sketch_name: 'sketch_' + Date.now(),
+          sketch_dir: tmpSketchPath,
+          overwrite: true
+        },
+        response => {
+          console.log('New sketch created at:', tmpSketchPath);
+          if (response?.main_file) {
+            console.log('Sketch main file:', response?.main_file);
+            resolve(response.main_file);
+          } else {
+            reject(new Error('Failed to create new sketch'));
+          }
+        }
+      ).catch(reject);
+    });
   }
 
-  async uploadCode(code: string): Promise<void> {
-    // Implementation here
+  /**
+   * Compiles the given Arduino code for the specified board.
+   * This method creates a temporary sketch file for the code, compiles it using the Arduino CLI,
+   * and returns the path to the compiled build.
+   * The compilation progress and results are logged to the console. (TODO: Use logger)
+   * @param code - The code of the sketch generated by the frontend from the blocks.
+   * @param board - The {@link Board} the sketch should be compiled for, including the fqbn.
+   * @returns - A promise that resolves to the path of the compiled build.
+   * @memberof CliArduinoGrpcClient
+   * @override
+   */
+  async compileCode(code: string, board: Board): Promise<string> {
+    if (!this.client) throw new Error('Compile service not available');
+
+    const tmpSketchPath = await this.newSketch();
+
+    writeFileSync(tmpSketchPath, code, { encoding: 'utf-8' });
+
+    const tmpBuildPath = path.join(path.dirname(tmpSketchPath), 'build');
+    console.log('Temporary build path:', tmpBuildPath);
+    if (!existsSync(tmpBuildPath)) {
+      mkdirSync(tmpBuildPath, { recursive: true });
+    }
+
+    let output = await new Promise<BuilderResult__Output>((resolve, reject) => {
+      this.streamCall(
+        this.client!.compile,
+        {
+          instance: this.instance,
+          fqbn: board.fqbn,
+
+          verbose: true,
+          export_binaries: true,
+          sketch_path: tmpSketchPath,
+          build_path: tmpBuildPath
+        },
+        response => {
+          if (response.result) {
+            resolve(response.result);
+          } else if (response.progress) {
+            console.log(`Compile progress: ${response.progress.percent}% - ${response.progress.message}`);
+          }
+        },
+        undefined,
+        () => reject(new Error('Compilation stream ended without result')),
+        err => new Error(`Compilation failed: ${err.message}`)
+      ).catch(reject);
+    });
+
+    if (output?.build_path) {
+      console.log('Compilation successful, sketch path:', tmpSketchPath, ', build path:', output.build_path);
+      return output.build_path;
+    } else {
+      throw new Error('Compilation failed: No binary path received in output');
+    }
   }
 
+  /**
+   * Uploads the compiled code to the specified Arduino board.
+   * The method should be called after {@link compileCode}.
+   * This method uses the Arduino CLI to upload the code located at the given build path.
+   * The upload progress and results are logged to the console. (TODO: Use logger)
+   * @param buildPath - {@link PathLike} The path to build directory containing the compiled code.
+   * @param board - The {@link Board} and {@link Port} information for the target Arduino board.
+   * @returns - A promise that resolves when the upload is complete.
+   * @memberof CliArduinoGrpcClient
+   * @override
+   */
+  async uploadCode(buildPath: PathLike, board: Board & Port): Promise<void> {
+    if (!this.client) throw new Error('Upload service not available');
+    return this.streamCall(
+      this.client.upload,
+      {
+        instance: this.instance,
+        port: {
+          address: board.address || this.options.serialPort
+        },
+        import_dir: buildPath.toString(),
+        fqbn: board.fqbn,
+        verbose: true,
+        verify: true
+      },
+      response => {
+        if (response.result) {
+          console.log('Upload result to:', response.result.updated_upload_port);
+        } else if (response.err_stream) {
+          console.error('Upload error:', response.err_stream);
+        } else if (response.out_stream) {
+          console.log('Upload output:', response.out_stream);
+        }
+      }
+    );
+  }
+
+  /**
+   * Opens a serial connection to the Arduino board.
+   * This method sets up a duplex gRPC stream to monitor serial data from the board.
+   * Incoming data is passed to the provided callback function.
+   * The method also allows configuring the serial port and baud rate.
+   * @param onData - The callback function to handle incoming serial data as a string.
+   * @param options - Optional {@link SerialOptions} to configure the serial connection.
+   * @returns {Promise<void>} A promise that resolves when the serial connection is successfully opened.
+   * @memberof CliArduinoGrpcClient
+   * @override
+   */
   async openSerial(onData: (data: string) => void, options?: SerialOptions): Promise<void> {
-    // Implementation here
+    if (!this.client) throw new Error('Serial service not available');
+    if (!this.instance) throw new Error('Instance not initialized');
+    if (options) {
+      this.options = options;
+    }
+    const req: MonitorRequest = {
+      open_request: {
+        instance: this.instance,
+        port: {
+          address: this.options.serialPort,
+          protocol: 'serial'
+        },
+        port_configuration: {
+          settings: [
+            {
+              setting_id: 'baudrate',
+              value: this.options.baudRate.toString()
+            }
+          ]
+        }
+      }
+    };
+    const duplex = this.client.monitor();
+    duplex.on('data', (response: MonitorResponse__Output) => {
+      if (response.rx_data) {
+        const dataStr = new TextDecoder().decode(response.rx_data);
+        onData(dataStr);
+      } else if (response.error) {
+        console.error('Serial monitor error:', response.error);
+      } else if (response.applied_settings) {
+        console.log('Serial monitor applied settings:', response.applied_settings);
+      } else if (response.success !== undefined) {
+        console.log('Serial monitor success status:', response.success);
+      }
+    });
+    duplex.on('error', err => {
+      console.error('Serial monitor stream error:', err);
+    });
+    duplex.on('end', () => {
+      console.log('Serial monitor stream ended');
+    });
+    await new Promise<void>(resolve => {
+      duplex.write(req, () => {
+        console.log('Serial monitor opened on port:', this.options.serialPort, 'with baud rate:', this.options.baudRate);
+        resolve();
+      });
+    });
+    await new Promise(resolve => {
+      const successListener = (response: MonitorResponse__Output) => {
+        if (response.success) {
+          duplex.off('data', successListener);
+          resolve(true);
+        } else if (response.error) {
+          duplex.off('data', successListener);
+          throw new Error(`Failed to open serial monitor: ${response.error}`);
+        }
+      };
+      duplex.on('data', successListener);
+    });
+    this.serialConnection = duplex;
   }
 
+  /**
+   * Closes the currently open serial connection to the Arduino board.
+   * This method sends a close request over the gRPC stream and ends the connection.
+   * @returns {Promise<void>} A promise that resolves when the serial connection is successfully closed.
+   * @memberof CliArduinoGrpcClient
+   * @override
+   */
   async closeSerial(): Promise<void> {
-    // Implementation here
+    if (!this.serialConnection) throw new Error('Serial connection not open');
+    this.serialConnection.write({
+      close: true
+    });
+    this.serialConnection.end();
+    this.serialConnection = null;
   }
 
+  /**
+   * Sends data over the currently open serial connection to the Arduino board.
+   * This method should throw an error if no serial connection is open.
+   * The data has to have a EOL character. If not the implementation should add a default (`\n`).
+   * @param data - The string data to send over the serial connection.
+   * @returns {Promise<void>} A promise that resolves when the data has been sent.
+   * @memberof CliArduinoGrpcClient
+   * @override
+   */
+  // TODO: Find a way to confirm Serial is ready for receiving data
   async sendSerial(data: string): Promise<void> {
-    // Implementation here
+    if (!this.serialConnection) throw new Error('Serial connection not open');
+    const message = new TextEncoder().encode(data);
+    console.log('Sending serial data:', data, 'encoded as', message);
+    const req: MonitorRequest = {
+      message: 'tx_data',
+      tx_data: message
+    };
+    this.serialConnection.write(req, () => {
+      console.log('Wrote data to serial monitor stream');
+    });
   }
 
+  /**
+   * Checks if the serial connection to the Arduino board is currently open.
+   * This method should return true if a serial connection is open and the connection can receive data, false otherwise.
+   * @returns {boolean} True if the serial connection is open and the connection can receive data, false otherwise.
+   * @memberof CliArduinoGrpcClient
+   * @override
+   */
   isSerialOpen(): boolean {
-    // Implementation here
-    return false;
+    return this.serialConnection !== null; //TODO: Check if connection can receive data (how?) (look #sendSerial)
   }
 
+  /**
+   * Updates the baud rate for the currently open serial connection.
+   * If no connection is open, this method should throw an error.
+   * @param baudRate - The new baud rate to set for the serial communication.
+   * @returns {Promise<void>} A promise that resolves when the baud rate has been updated.
+   * @memberof CliArduinoGrpcClient
+   * @override
+   */
   async updateBaudRate(baudRate: number): Promise<void> {
-    // Implementation here
+    if (!this.serialConnection) throw new Error('Serial connection not open');
+    this.options.baudRate = baudRate;
+    const req: MonitorRequest = {
+      updated_configuration: {
+        settings: [
+          { setting_id: 'baudrate', value: this.options.baudRate.toString() },
+          { setting_id: 'bits', value: '8' },
+          { setting_id: 'parity', value: 'none' },
+          { setting_id: 'stop_bits', value: '1' },
+          { setting_id: 'dts', value: 'on' },
+          { setting_id: 'rts', value: 'on' }
+        ]
+      }
+    };
+    this.serialConnection.write(req);
   }
 }
 
+/**
+ * A callback type for unary gRPC methods.
+ * @template ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+ * @param error - The {@link grpc.ServiceError} if an error occurred, or null if the call was successful.
+ * @param response - The response data of type {@link ResponseType} returned from the gRPC call.
+ * @memberof link.desktop
+ */
 type UnaryCallback<ResponseType> = (error: grpc.ServiceError | null, response: ResponseType) => void;
 
-type UnaryMethod<RequestType, ResponseType> = (request: RequestType, callback: UnaryCallback<ResponseType>) => void
+/**
+ * A type representing a unary gRPC method ({@link grpc.ClientUnaryCall}).
+ * @template RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+ * @template ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+ * @param request - The request data of type {@link RequestType} to send with the gRPC call.
+ * @param callback - The {@link UnaryCallback} to handle the response or error from the gRPC call.
+ * @memberof link.desktop
+ */
+type UnaryMethod<RequestType, ResponseType> = (request: RequestType, callback: UnaryCallback<ResponseType>) => void;
 
+/**
+ * A type representing a streaming gRPC method ({@link grpc.ClientReadableStream}).
+ * @template RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientReadableStream}.
+ * @template ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientReadableStream}.
+ * @param request - The request data of type {@link RequestType} to send with the gRPC call.
+ * @param metadata - The {@link grpc.Metadata} to send with the gRPC call.
+ * @returns - A {@link grpc.ClientReadableStream} that delivers responses of type {@link ResponseType}.
+ * @memberof link.desktop
+ */
+type StreamMethod<RequestType, ResponseType> = (request: RequestType, metadata: grpc.Metadata) => grpc.ClientReadableStream<ResponseType>;
+
+/**
+ * Options specific to the CLI gRPC client.
+ * These options include the address of the gRPC server and the directory containing the proto files.
+ * @interface CliOptions
+ * @memberof link.desktop
+ */
 interface CliOptions {
   address?: string;
   protoDir?: string;
 }
 
 export default CliArduinoGrpcClient;
+export type { CliOptions };
