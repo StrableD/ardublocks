@@ -4,12 +4,13 @@ import { forBlock as arduinoForBlock } from '../../blocks/common/generators/ardu
 import { arduinoGenerator } from '../../blocks/generators/arduino';
 import { save, load } from '../../serialization';
 import { toolbox } from '../../toolbox';
+import { theme } from '../../blocks/theme';
 
 export default function initGui(opts: { blocklyEl: HTMLElement; codeEl: HTMLElement }) {
   Blockly.common.defineBlocks(events);
   Object.assign(arduinoGenerator.forBlock, arduinoForBlock);
 
-  const ws = Blockly.inject(opts.blocklyEl, { toolbox, renderer: 'zelos', theme: Blockly.Themes.Zelos });
+  const ws = Blockly.inject(opts.blocklyEl, { toolbox, renderer: 'zelos', theme: theme });
 
   const runCode = () => {
     const code = arduinoGenerator.workspaceToCode(ws as Blockly.Workspace);
