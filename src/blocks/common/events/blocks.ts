@@ -7,14 +7,12 @@ const doSetup = {
   args1: [
     {
       type: 'input_statement',
-      name: 'DO_SETUP',
-    },
+      name: 'DO_SETUP'
+    }
   ],
-  previousStatement: false,
-  nextStatement: false,
-  colour: 230,
+  style: 'event_blocks',
   tooltip: 'Block that runs once at the start of the program.',
-  helpUrl: '',
+  helpUrl: ''
 };
 
 const startLoop = {
@@ -24,26 +22,24 @@ const startLoop = {
   args1: [
     {
       type: 'input_statement',
-      name: 'LOOP_BODY',
-    },
-  ],
-  'message2': '%1',
-  'lastDummyAlign2': 'RIGHT',
-  'args2': [
-    {
-      'type': 'field_image',
-      'src': './media/repeat.svg',
-      'width': 24,
-      'height': 24,
-      'alt': '',
-      'flipRtl': true
+      name: 'LOOP_BODY'
     }
   ],
-  previousStatement: false,
-  nextStatement: false,
-  colour: 230,
+  message2: '%1',
+  lastDummyAlign2: 'RIGHT',
+  args2: [
+    {
+      type: 'field_image',
+      src: './media/repeat.svg',
+      width: 24,
+      height: 24,
+      alt: '',
+      flipRtl: true
+    }
+  ],
+  style: 'event_blocks',
   tooltip: 'Block that starts the main loop of the program.',
-  helpUrl: '',
+  helpUrl: ''
 };
 
 export const events = Blockly.common.createBlockDefinitionsFromJsonArray(

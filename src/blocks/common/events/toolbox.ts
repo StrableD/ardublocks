@@ -1,7 +1,7 @@
 export const event_toolbox = {
   kind: 'category',
   name: 'Events',
-  categorystyle: 'events_category',
+  categorystyle: 'event_category',
   contents: [
     {
       kind: 'block',
