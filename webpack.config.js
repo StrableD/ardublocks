@@ -1,5 +1,8 @@
 const path = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
+const MonacoWebpackPlugin = require('monaco-editor-webpack-plugin');
+
+const MONACO_DIR = path.join(__dirname, 'node_modules', 'monaco-editor');
 
 // Base config that applies to either development or production mode.
 const config = {
@@ -34,6 +37,13 @@ const config = {
         // Load CSS files. They can be imported into JS files.
         test: /\.css$/i,
         use: ['style-loader', 'css-loader'],
+        exclude: MONACO_DIR,
+      },
+      {
+        // CSS for Monaco editor needs to be loaded separately.
+        test: /\.css$/i,
+        include: MONACO_DIR,
+        use: ['style-loader', 'css-loader'],
       },
       {
         test: /\.[jt]sx$/,
@@ -67,6 +77,10 @@ const config = {
     // created above added in a script tag.
     new HtmlWebpackPlugin({
       template: 'src/gui/index.html',
+    }),
+    new MonacoWebpackPlugin({
+      languages: ['cpp'],
+      features: [],
     }),
   ],
 };

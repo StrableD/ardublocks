@@ -1,0 +1,82 @@
+:root {
+    --side-width: 30%;
+}
+
+.right-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    min-width: 100%;
+    overflow: hidden;
+}
+
+.button-tray {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+}
+
+.panel-section {
+    padding: 10px;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-header {
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--muted);
+}
+
+.code {
+    flex: 6;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+}
+
+.code-view {
+    margin: 10px;
+    border-radius: 8px;
+    overflow: auto;
+    height: 100%;
+}
+
+.serial {
+    flex: 4;
+    display: flex;
+    flex-direction: column;
+}
+
+.serial-body {
+    background: #0f172a;
+    color: #e5e7eb;
+    border-radius: 8px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.serial-log {
+    flex: 1;
+    overflow: auto;
+    background: #0b1221;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.serial-input-row {
+    display: flex;
+    gap: 8px;
+}
+
+.serial-input {
+    flex: 1;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+}
