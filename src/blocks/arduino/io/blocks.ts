@@ -20,20 +20,20 @@ interface DigitalReadMutator extends DigitalReadMutatorType {}
 type DigitalReadMutatorType = typeof digitalRead;
 
 const digitalRead = {
-  init: function (this: DigitalReadBlock) {
-    this.setHelpUrl('');
-    this.setStyle('arduino_block');
-    this.setTooltip('Reads the value from a specified digital pin.');
+    init: function (this: DigitalReadBlock) {
+        this.setHelpUrl('');
+        this.setStyle('arduino_block');
+        this.setTooltip('Reads the value from a specified digital pin.');
 
-    const dropdown = Blockly.fieldRegistry.fromJson({
-      type: 'field_dropdown',
-      options: getPinOptions(PinType.DIGITAL)
-    });
-    if (!dropdown) throw new Error('Dropdown field could not be created.');
-    this.appendDummyInput().appendField('read digital pin').appendField(dropdown, 'PIN');
-    this.setPreviousStatement(true, null);
-    this.setNextStatement(true, null);
-  }
+        const dropdown = Blockly.fieldRegistry.fromJson({
+            type: 'field_dropdown',
+            options: getPinOptions(PinType.DIGITAL)
+        });
+        if (!dropdown) throw new Error('Dropdown field could not be created.');
+        this.appendDummyInput().appendField('read digital pin').appendField(dropdown, 'PIN');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+    }
 };
 
 io['digitalRead'] = digitalRead;
@@ -44,27 +44,27 @@ interface DigitalWriteMutator extends DigitalWriteMutatorType {}
 type DigitalWriteMutatorType = typeof digitalWrite;
 
 const digitalWrite = {
-  init: function (this: DigitalWriteBlock) {
-    this.setHelpUrl('');
-    this.setStyle('arduino_block');
-    this.setTooltip('Writes a HIGH or LOW value to a digital pin.');
+    init: function (this: DigitalWriteBlock) {
+        this.setHelpUrl('');
+        this.setStyle('arduino_block');
+        this.setTooltip('Writes a HIGH or LOW value to a digital pin.');
 
-    const pinDropdown = Blockly.fieldRegistry.fromJson({
-      type: 'field_dropdown',
-      options: getPinOptions(PinType.DIGITAL)
-    });
-    if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
+        const pinDropdown = Blockly.fieldRegistry.fromJson({
+            type: 'field_dropdown',
+            options: getPinOptions(PinType.DIGITAL)
+        });
+        if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
 
-    const valueDropdown = new Blockly.FieldDropdown([
-      ['HIGH', 'HIGH'],
-      ['LOW', 'LOW']
-    ]);
-    if (!valueDropdown) throw new Error('Value dropdown field could not be created.');
+        const valueDropdown = new Blockly.FieldDropdown([
+            ['HIGH', 'HIGH'],
+            ['LOW', 'LOW']
+        ]);
+        if (!valueDropdown) throw new Error('Value dropdown field could not be created.');
 
-    this.appendDummyInput().appendField('write digital pin').appendField(pinDropdown, 'PIN').appendField('to').appendField(valueDropdown, 'VALUE');
-    this.setPreviousStatement(true, null);
-    this.setNextStatement(true, null);
-  }
+        this.appendDummyInput().appendField('write digital pin').appendField(pinDropdown, 'PIN').appendField('to').appendField(valueDropdown, 'VALUE');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+    }
 };
 
 io['digitalWrite'] = digitalWrite;
@@ -98,7 +98,7 @@ const pinMode = {
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
     }
-}
+};
 
 io['pinMode'] = pinMode;
 
@@ -108,20 +108,20 @@ interface AnalogReadMutator extends AnalogReadMutatorType {}
 type AnalogReadMutatorType = typeof analogRead;
 
 const analogRead = {
-  init: function (this: AnalogReadBlock) {
-    this.setHelpUrl('');
-    this.setStyle('arduino_block');
-    this.setTooltip('Reads the value from a specified analog pin.');
+    init: function (this: AnalogReadBlock) {
+        this.setHelpUrl('');
+        this.setStyle('arduino_block');
+        this.setTooltip('Reads the value from a specified analog pin.');
 
-    const dropdown = Blockly.fieldRegistry.fromJson({
-      type: 'field_dropdown',
-      options: getPinOptions(PinType.ANALOG)
-    });
-    if (!dropdown) throw new Error('Dropdown field could not be created.');
-    this.appendDummyInput().appendField('read analog pin').appendField(dropdown, 'PIN');
-    this.setPreviousStatement(true, null);
-    this.setNextStatement(true, null);
-  }
+        const dropdown = Blockly.fieldRegistry.fromJson({
+            type: 'field_dropdown',
+            options: getPinOptions(PinType.ANALOG)
+        });
+        if (!dropdown) throw new Error('Dropdown field could not be created.');
+        this.appendDummyInput().appendField('read analog pin').appendField(dropdown, 'PIN');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+    }
 };
 
 io['analogRead'] = analogRead;
@@ -132,25 +132,21 @@ interface AnalogWriteMutator extends AnalogWriteMutatorType {}
 type AnalogWriteMutatorType = typeof analogWrite;
 
 const analogWrite = {
-  init: function (this: AnalogWriteBlock) {
-    this.setHelpUrl('');
-    this.setStyle('arduino_block');
-    this.setTooltip('Writes an analog value (PWM wave) to a pin.');
+    init: function (this: AnalogWriteBlock) {
+        this.setHelpUrl('');
+        this.setStyle('arduino_block');
+        this.setTooltip('Writes an analog value (PWM wave) to a pin.');
 
-    const pinDropdown = Blockly.fieldRegistry.fromJson({
-      type: 'field_dropdown',
-      options: getPinOptions(PinType.PWM)
-    });
-    if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
+        const pinDropdown = Blockly.fieldRegistry.fromJson({
+            type: 'field_dropdown',
+            options: getPinOptions(PinType.PWM)
+        });
+        if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
 
-    this.appendDummyInput()
-      .appendField('write analog pin')
-      .appendField(pinDropdown, 'PIN')
-      .appendField('value')
-      .appendField(new Blockly.FieldNumber(0, 0, 255), 'VALUE');
-    this.setPreviousStatement(true, null);
-    this.setNextStatement(true, null);
-  }
+        this.appendDummyInput().appendField('write analog pin').appendField(pinDropdown, 'PIN').appendField('value').appendField(new Blockly.FieldNumber(0, 0, 255), 'VALUE');
+        this.setPreviousStatement(true, null);
+        this.setNextStatement(true, null);
+    }
 };
 
 io['analogWrite'] = analogWrite;

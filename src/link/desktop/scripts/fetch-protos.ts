@@ -9,46 +9,46 @@ const octokit = new MyOctokit();
 const destDir = path.join(__dirname, '..', 'proto');
 
 const run = async () => {
-  const latest = await octokit.rest.repos.getLatestRelease({
-    owner: 'arduino',
-    repo: 'arduino-cli'
-  });
-
-  const protoAsset = latest.data.assets.find(asset => asset.name.toLowerCase().includes('proto'));
-  if (!protoAsset) throw new Error('No proto asset found in the latest release');
-
-  const protoDataResponse = await octokit.rest.repos.getReleaseAsset({
-    owner: 'arduino',
-    repo: 'arduino-cli',
-    asset_id: protoAsset.id,
-    headers: {
-      Accept: 'application/octet-stream'
-    }
-  });
-
-  const protoData = Buffer.from(protoDataResponse.data as unknown as ArrayBuffer);
-
-  const outputPath = path.join(destDir, protoAsset.name);
-  fs.writeFileSync(outputPath, protoData);
-  console.log(protoData.byteLength, 'bytes downloaded and saved to', outputPath);
-
-  if (protoAsset.name.endsWith('.zip')) {
-    const zip = require('adm-zip');
-    const zipFile = new zip(outputPath);
-    zipFile.extractAllTo(destDir, true);
-    console.log('Extracted proto files to', destDir);
-  } else if (protoAsset.name.endsWith('.tar.gz')) {
-    const tar = require('tar');
-    await tar.x({
-      file: outputPath,
-      cwd: destDir
+    const latest = await octokit.rest.repos.getLatestRelease({
+        owner: 'arduino',
+        repo: 'arduino-cli'
     });
-    console.log('Extracted proto files to', destDir);
-  } else {
-    console.log('Unknown proto asset format:', protoAsset.name);
-  }
-  fs.unlinkSync(outputPath);
-  console.log('Proto files fetched successfully.');
+
+    const protoAsset = latest.data.assets.find(asset => asset.name.toLowerCase().includes('proto'));
+    if (!protoAsset) throw new Error('No proto asset found in the latest release');
+
+    const protoDataResponse = await octokit.rest.repos.getReleaseAsset({
+        owner: 'arduino',
+        repo: 'arduino-cli',
+        asset_id: protoAsset.id,
+        headers: {
+            Accept: 'application/octet-stream'
+        }
+    });
+
+    const protoData = Buffer.from(protoDataResponse.data as unknown as ArrayBuffer);
+
+    const outputPath = path.join(destDir, protoAsset.name);
+    fs.writeFileSync(outputPath, protoData);
+    console.log(protoData.byteLength, 'bytes downloaded and saved to', outputPath);
+
+    if (protoAsset.name.endsWith('.zip')) {
+        const zip = require('adm-zip');
+        const zipFile = new zip(outputPath);
+        zipFile.extractAllTo(destDir, true);
+        console.log('Extracted proto files to', destDir);
+    } else if (protoAsset.name.endsWith('.tar.gz')) {
+        const tar = require('tar');
+        await tar.x({
+            file: outputPath,
+            cwd: destDir
+        });
+        console.log('Extracted proto files to', destDir);
+    } else {
+        console.log('Unknown proto asset format:', protoAsset.name);
+    }
+    fs.unlinkSync(outputPath);
+    console.log('Proto files fetched successfully.');
 };
 
 try {

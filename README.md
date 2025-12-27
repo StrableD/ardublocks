@@ -6,29 +6,29 @@ ArduBlocks is a comprehensive, offline-installable development environment that 
 
 ### 🎨 Scratch-Style Visual Programming
 
-- **Intuitive Block-Based Interface**: Drag-and-drop programming blocks similar to Scratch
-- **Color-Coded Categories**: Organized blocks by functionality with distinctive colors
-- **Real-Time Code Generation**: Instant Arduino C++ code generation from blocks
-- **Multi-Language Support**: Available in German and English
+-   **Intuitive Block-Based Interface**: Drag-and-drop programming blocks similar to Scratch
+-   **Color-Coded Categories**: Organized blocks by functionality with distinctive colors
+-   **Real-Time Code Generation**: Instant Arduino C++ code generation from blocks
+-   **Multi-Language Support**: Available in German and English
 
 ### 🔧 Arduino Integration
 
-- **Direct Compilation**: Compile Arduino code directly within the environment
-- **Board Upload**: Upload compiled code to Arduino boards via USB
-- **Board Detection**: Automatic detection of connected Arduino boards
-- **Serial Monitor**: Built-in serial communication monitoring
+-   **Direct Compilation**: Compile Arduino code directly within the environment
+-   **Board Upload**: Upload compiled code to Arduino boards via USB
+-   **Board Detection**: Automatic detection of connected Arduino boards
+-   **Serial Monitor**: Built-in serial communication monitoring
 
 ### 💻 Cross-Platform Support
 
-- **Desktop Application**: Electron-based app for Windows, macOS, and Linux
-- **Web Version**: Browser-based version for online use
-- **Mobile Ready**: Responsive design for tablets and mobile devices
+-   **Desktop Application**: Electron-based app for Windows, macOS, and Linux
+-   **Web Version**: Browser-based version for online use
+-   **Mobile Ready**: Responsive design for tablets and mobile devices
 
 ### 🌐 Internationalization
 
-- **German Interface**: Complete German language support
-- **English Interface**: Full English localization
-- **Easy Language Switching**: Runtime language change capability
+-   **German Interface**: Complete German language support
+-   **English Interface**: Full English localization
+-   **Easy Language Switching**: Runtime language change capability
 
 ## Installation
 
@@ -36,8 +36,8 @@ ArduBlocks is a comprehensive, offline-installable development environment that 
 
 #### Prerequisites
 
-- Node.js 18+
-- Arduino CLI (automatically installed if not present)
+-   Node.js 18+
+-   Arduino CLI (automatically installed if not present)
 
 #### Installation Steps
 
@@ -95,43 +95,43 @@ npm run serve:web
 
 #### 🟦 Setup & Control (Blue)
 
-- **Setup Block**: Main setup function (runs once)
-- **Loop Block**: Main loop function (runs continuously)
-- **Delay**: Pause execution for specified time
+-   **Setup Block**: Main setup function (runs once)
+-   **Loop Block**: Main loop function (runs continuously)
+-   **Delay**: Pause execution for specified time
 
-#### 🟠 Digital I/O (Orange) 
+#### 🟠 Digital I/O (Orange)
 
-- **Digital Write**: Set pin HIGH or LOW
-- **Digital Read**: Read digital pin state
-- **Pin Mode**: Configure pin as INPUT or OUTPUT
+-   **Digital Write**: Set pin HIGH or LOW
+-   **Digital Read**: Read digital pin state
+-   **Pin Mode**: Configure pin as INPUT or OUTPUT
 
 #### 🟡 Analog I/O (Yellow)
 
-- **Analog Write**: PWM output (0-255)
-- **Analog Read**: Read analog pin value (0-1023)
+-   **Analog Write**: PWM output (0-255)
+-   **Analog Read**: Read analog pin value (0-1023)
 
 #### 🟢 Motors & Servos (Green)
 
-- **Servo Control**: Control servo motor position
-- **Motor Control**: Basic DC motor control
+-   **Servo Control**: Control servo motor position
+-   **Motor Control**: Basic DC motor control
 
 #### 🟣 Sensors (Purple)
 
-- **Ultrasonic Sensor**: Distance measurement
-- **Button Input**: Button state detection
-- **Potentiometer**: Analog value reading
+-   **Ultrasonic Sensor**: Distance measurement
+-   **Button Input**: Button state detection
+-   **Potentiometer**: Analog value reading
 
 #### 🔴 Communication (Red)
 
-- **Serial Print**: Send data to serial monitor
-- **Serial Begin**: Initialize serial communication
+-   **Serial Print**: Send data to serial monitor
+-   **Serial Begin**: Initialize serial communication
 
 #### ⚫ Logic & Math (Gray)
 
-- **If/Else**: Conditional statements
-- **Loops**: Repeat and while loops
-- **Math Operations**: Arithmetic and comparison
-- **Variables**: Create and use variables
+-   **If/Else**: Conditional statements
+-   **Loops**: Repeat and while loops
+-   **Math Operations**: Arithmetic and comparison
+-   **Variables**: Create and use variables
 
 ### Example Projects
 
@@ -192,23 +192,23 @@ ardublocks/
 
 #### Frontend
 
-- **Blockly**: Visual programming blocks
-- **TypeScript**: Type-safe development
-- **Custom CSS**: Scratch-inspired design
-- **HTML5**: Modern web standards
+-   **Blockly**: Visual programming blocks
+-   **TypeScript**: Type-safe development
+-   **Custom CSS**: Scratch-inspired design
+-   **HTML5**: Modern web standards
 
 #### Backend (Electron)
 
-- **Node.js**: JavaScript runtime
-- **Arduino CLI**: Arduino compilation and upload
-- **SerialPort**: Hardware communication
-- **Electron**: Cross-platform desktop app
+-   **Node.js**: JavaScript runtime
+-   **Arduino CLI**: Arduino compilation and upload
+-   **SerialPort**: Hardware communication
+-   **Electron**: Cross-platform desktop app
 
 #### Build Tools
 
-- **Vite**: Fast development and building
-- **ESLint**: Code quality
-- **TypeScript Compiler**: Type checking
+-   **Vite**: Fast development and building
+-   **ESLint**: Code quality
+-   **TypeScript Compiler**: Type checking
 
 ## Contributing
 
@@ -233,10 +233,10 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## Acknowledgments
 
-- **Blockly Team**: For the visual programming framework
-- **Arduino**: For the open-source hardware platform
-- **Scratch**: For inspiration on educational programming interfaces
-- **Electron**: For cross-platform desktop capabilities
+-   **Blockly Team**: For the visual programming framework
+-   **Arduino**: For the open-source hardware platform
+-   **Scratch**: For inspiration on educational programming interfaces
+-   **Electron**: For cross-platform desktop capabilities
 
 ---
 
@@ -248,11 +248,11 @@ Eine benutzerfreundliche, visuelle Programmierumgebung für Arduino-Entwicklung 
 
 ArduBlocks ist eine vollständige Entwicklungsumgebung, die es ermöglicht:
 
-- **Visuelle Programmierung**: Drag-and-Drop Blöcke anstatt Code schreiben
-- **Arduino-Integration**: Direkte Kompilierung und Upload auf Arduino-Boards
-- **Offline verfügbar**: Vollständig offline nutzbar ohne Internetverbindung
-- **Cross-Platform**: Desktop (Windows, macOS, Linux), Web und Mobile (geplant)
-- **Einsteigerfreundlich**: Perfekt für Bildung und Arduino-Einsteiger
+-   **Visuelle Programmierung**: Drag-and-Drop Blöcke anstatt Code schreiben
+-   **Arduino-Integration**: Direkte Kompilierung und Upload auf Arduino-Boards
+-   **Offline verfügbar**: Vollständig offline nutzbar ohne Internetverbindung
+-   **Cross-Platform**: Desktop (Windows, macOS, Linux), Web und Mobile (geplant)
+-   **Einsteigerfreundlich**: Perfekt für Bildung und Arduino-Einsteiger
 
 ## 🏗️ Projektstruktur
 
@@ -280,36 +280,36 @@ ardublocks/
 
 ### ✅ Bereits implementiert
 
-- **Projektstruktur**: Modulare, erweiterbare Architektur
-- **Electron-App**: Desktop-Anwendung für alle Betriebssysteme
-- **Arduino-Integration**: Board-Erkennung und Code-Kompilierung
-- **Blockly-Integration**: Visuelle Programmierung mit Arduino-Blöcken
-- **Serial Monitor**: Überwachung der seriellen Kommunikation
-- **Projekt-Management**: Speichern/Laden von Projekten
+-   **Projektstruktur**: Modulare, erweiterbare Architektur
+-   **Electron-App**: Desktop-Anwendung für alle Betriebssysteme
+-   **Arduino-Integration**: Board-Erkennung und Code-Kompilierung
+-   **Blockly-Integration**: Visuelle Programmierung mit Arduino-Blöcken
+-   **Serial Monitor**: Überwachung der seriellen Kommunikation
+-   **Projekt-Management**: Speichern/Laden von Projekten
 
 ### 🛠️ Arduino-Blöcke
 
-- **Basis**: setup(), loop(), delay(), Serial-Kommunikation
-- **Digital I/O**: pinMode(), digitalWrite(), digitalRead()
-- **Analog I/O**: analogRead(), analogWrite(), map()
-- **Sensoren**: Ultraschall (HC-SR04), DHT (Temperatur/Luftfeuchtigkeit), Lichtsensor
-- **Aktoren**: Servo-Motoren, DC-Motoren, Buzzer
+-   **Basis**: setup(), loop(), delay(), Serial-Kommunikation
+-   **Digital I/O**: pinMode(), digitalWrite(), digitalRead()
+-   **Analog I/O**: analogRead(), analogWrite(), map()
+-   **Sensoren**: Ultraschall (HC-SR04), DHT (Temperatur/Luftfeuchtigkeit), Lichtsensor
+-   **Aktoren**: Servo-Motoren, DC-Motoren, Buzzer
 
 ### 📱 Geplante Erweiterungen
 
-- **Web-Version**: Browser-basierte Nutzung
-- **Mobile Apps**: iOS und Android Unterstützung
-- **Erweiterte Blöcke**: WiFi, Bluetooth, LCD, mehr Sensoren
-- **Cloud-Sync**: Projekt-Synchronisation zwischen Geräten
-- **Tutorials**: Integrierte Lern-Materialien
+-   **Web-Version**: Browser-basierte Nutzung
+-   **Mobile Apps**: iOS und Android Unterstützung
+-   **Erweiterte Blöcke**: WiFi, Bluetooth, LCD, mehr Sensoren
+-   **Cloud-Sync**: Projekt-Synchronisation zwischen Geräten
+-   **Tutorials**: Integrierte Lern-Materialien
 
 ## 🔧 Installation & Entwicklung
 
 ### Voraussetzungen
 
-- Node.js 18+
-- Arduino CLI (für Hardware-Integration)
-- Git
+-   Node.js 18+
+-   Arduino CLI (für Hardware-Integration)
+-   Git
 
 ### Setup
 
@@ -346,39 +346,39 @@ arduino-cli core install arduino:avr
 
 ## 📁 Technologie-Stack
 
-- **Frontend**: Vue.js 3, TypeScript, Blockly
-- **Desktop**: Electron mit Vite
-- **Arduino**: Arduino CLI, SerialPort (Node.js)
-- **Mobile**: Ionic + Capacitor (geplant)
-- **Web**: Vite, Web Serial API (geplant)
-- **Build**: Electron Builder, Vite
+-   **Frontend**: Vue.js 3, TypeScript, Blockly
+-   **Desktop**: Electron mit Vite
+-   **Arduino**: Arduino CLI, SerialPort (Node.js)
+-   **Mobile**: Ionic + Capacitor (geplant)
+-   **Web**: Vite, Web Serial API (geplant)
+-   **Build**: Electron Builder, Vite
 
 ## 🔌 Arduino-Integration
 
 ### Unterstützte Boards
 
-- Arduino Uno
-- Arduino Nano
-- Arduino Leonardo  
-- Arduino Mega 2560
-- ESP8266 (geplant)
-- ESP32 (geplant)
+-   Arduino Uno
+-   Arduino Nano
+-   Arduino Leonardo
+-   Arduino Mega 2560
+-   ESP8266 (geplant)
+-   ESP32 (geplant)
 
 ### Funktionen
 
-- **Automatische Board-Erkennung**: Erkennt angeschlossene Arduino-Boards
-- **Code-Kompilierung**: Konvertiert Blöcke zu Arduino C++ Code
-- **Upload**: Direkter Upload auf das Board
-- **Serial Monitor**: Echtzeitüberwachung der seriellen Ausgabe
+-   **Automatische Board-Erkennung**: Erkennt angeschlossene Arduino-Boards
+-   **Code-Kompilierung**: Konvertiert Blöcke zu Arduino C++ Code
+-   **Upload**: Direkter Upload auf das Board
+-   **Serial Monitor**: Echtzeitüberwachung der seriellen Ausgabe
 
 ## 🎓 Bildungsnutzung
 
 ArduBlocks ist speziell für den Bildungsbereich entwickelt:
 
-- **Einsteigerfreundlich**: Keine Programmier-Vorkenntnisse nötig
-- **Fehlerreduzierung**: Visuelle Blöcke verhindern Syntax-Fehler
-- **Sofortiges Feedback**: Direkter Test auf Hardware
-- **Projektbasiertes Lernen**: Vollständige Projekte speichern und teilen
+-   **Einsteigerfreundlich**: Keine Programmier-Vorkenntnisse nötig
+-   **Fehlerreduzierung**: Visuelle Blöcke verhindern Syntax-Fehler
+-   **Sofortiges Feedback**: Direkter Test auf Hardware
+-   **Projektbasiertes Lernen**: Vollständige Projekte speichern und teilen
 
 ## 🤝 Beitragen
 
@@ -392,10 +392,10 @@ Beiträge sind willkommen! Bitte beachte:
 
 ### Entwicklungs-Guidelines
 
-- Verwende TypeScript für alle neuen Dateien
-- Dokumentiere neue Funktionen
-- Teste deine Änderungen
-- Folge der bestehenden Code-Struktur
+-   Verwende TypeScript für alle neuen Dateien
+-   Dokumentiere neue Funktionen
+-   Teste deine Änderungen
+-   Folge der bestehenden Code-Struktur
 
 ## 📄 Lizenz
 
@@ -403,41 +403,41 @@ Dieses Projekt steht unter der MIT Lizenz - siehe [LICENSE](LICENSE) Datei für 
 
 ## 🆘 Support
 
-- **Issues**: GitHub Issues für Bug Reports und Feature Requests
-- **Diskussionen**: GitHub Discussions für allgemeine Fragen
-- **Wiki**: Ausführliche Dokumentation im GitHub Wiki
+-   **Issues**: GitHub Issues für Bug Reports und Feature Requests
+-   **Diskussionen**: GitHub Discussions für allgemeine Fragen
+-   **Wiki**: Ausführliche Dokumentation im GitHub Wiki
 
 ## 🔮 Roadmap
 
 ### Version 1.0 (MVP)
 
-- [x] Grundlegende Projektstruktur
-- [x] Electron Desktop App
-- [x] Arduino-Integration
-- [x] Basis-Blockly-Blöcke
-- [ ] Vollständige Board-Unterstützung
-- [ ] Projekt Import/Export
-- [ ] Beispiel-Projekte
+-   [x] Grundlegende Projektstruktur
+-   [x] Electron Desktop App
+-   [x] Arduino-Integration
+-   [x] Basis-Blockly-Blöcke
+-   [ ] Vollständige Board-Unterstützung
+-   [ ] Projekt Import/Export
+-   [ ] Beispiel-Projekte
 
 ### Version 1.1
 
-- [ ] Web-Version
-- [ ] Erweiterte Blöcke
-- [ ] Deutscher Sprachsupport
-- [ ] Tutorial-System
+-   [ ] Web-Version
+-   [ ] Erweiterte Blöcke
+-   [ ] Deutscher Sprachsupport
+-   [ ] Tutorial-System
 
 ### Version 2.0
 
-- [ ] Mobile Apps
-- [ ] Cloud-Integration
-- [ ] Kollaborative Features
-- [ ] Plugin-System
+-   [ ] Mobile Apps
+-   [ ] Cloud-Integration
+-   [ ] Kollaborative Features
+-   [ ] Plugin-System
 
 ## 🎉 Danksagungen
 
-- **Blockly Team**: Für die fantastische visuelle Programmierplattform
-- **Arduino Community**: Für die Open-Source Hardware-Plattform
-- **Electron Team**: Für das Cross-Platform Framework
+-   **Blockly Team**: Für die fantastische visuelle Programmierplattform
+-   **Arduino Community**: Für die Open-Source Hardware-Plattform
+-   **Electron Team**: Für das Cross-Platform Framework
 
 ---
 

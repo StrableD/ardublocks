@@ -16,30 +16,30 @@ The SimpleList library should implement at least the following methods:
 Maybe a list math library can also be implemented with functions like sum, average, median,  etc. for the list.
 */
 
-const listsCreateEmpty = function(_block: Blockly.Block, _generator: ArduinoGenerator) {
-  // TODO: Implement
+const listsCreateEmpty = function (_block: Blockly.Block, _generator: ArduinoGenerator) {
+    // TODO: Implement
 };
 
-const listsRepeat = function(_block: Blockly.Block, _generator: ArduinoGenerator) {
-  // TODO: Implement
+const listsRepeat = function (_block: Blockly.Block, _generator: ArduinoGenerator) {
+    // TODO: Implement
 };
 
-const listsReverse = function(_block: Blockly.Block, _generator: ArduinoGenerator) {
-  // TODO: Implement
+const listsReverse = function (_block: Blockly.Block, _generator: ArduinoGenerator) {
+    // TODO: Implement
 };
 
-const listsIsEmpty = function(_block: Blockly.Block, _generator: ArduinoGenerator) {
-  // TODO: Implement
+const listsIsEmpty = function (_block: Blockly.Block, _generator: ArduinoGenerator) {
+    // TODO: Implement
 };
 
-const listsLength = function(_block: Blockly.Block, _generator: ArduinoGenerator) {
-  // TODO: Implement
+const listsLength = function (_block: Blockly.Block, _generator: ArduinoGenerator) {
+    // TODO: Implement
 };
 
 export const lists = {
-  'lists_create_empty': listsCreateEmpty,
-  'lists_repeat': listsRepeat,
-  'lists_reverse': listsReverse,
-  'lists_isEmpty': listsIsEmpty,
-  'lists_length': listsLength,
+    lists_create_empty: listsCreateEmpty,
+    lists_repeat: listsRepeat,
+    lists_reverse: listsReverse,
+    lists_isEmpty: listsIsEmpty,
+    lists_length: listsLength
 };

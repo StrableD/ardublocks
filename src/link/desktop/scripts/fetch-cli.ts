@@ -48,7 +48,7 @@ const run = async () => {
     if (cliAssets.length === 0) {
         throw new Error(`No CLI asset found for OS: ${osPlatform}, Arch: ${osArch}`);
     }
-    
+
     const cliAsset = cliAssets[0];
     console.log('Found CLI asset:', cliAsset.name);
     const cliDataResponse = await octokit.rest.repos.getReleaseAsset({
@@ -59,12 +59,12 @@ const run = async () => {
             Accept: 'application/octet-stream'
         }
     });
-    
+
     const cliData = Buffer.from(cliDataResponse.data as unknown as ArrayBuffer);
     const outputPath = path.join(destDir, cliAsset.name);
     fs.writeFileSync(outputPath, cliData);
     console.log(cliData.byteLength, 'bytes downloaded and saved to', outputPath);
-    
+
     if (cliAsset.name.endsWith('.zip')) {
         const zip = require('adm-zip');
         const zipFile = new zip(outputPath);

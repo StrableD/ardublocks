@@ -1,4 +1,4 @@
-import {events} from './events';
+import { events } from './events';
 import { lists } from './lists';
 import { logic } from './logic';
 import { loops } from './loops';
@@ -7,7 +7,6 @@ import { math } from './math';
 import { text } from './text';
 import { variables } from './variables';
 import { variablesDynamic } from './variables_dynamic';
-
 
 export const forBlock = Object.create(null);
 

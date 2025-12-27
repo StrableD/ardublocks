@@ -7,26 +7,26 @@ import { toolbox } from '../../toolbox';
 import { theme } from '../../blocks/theme';
 
 export default function initGui(opts: { blocklyEl: HTMLElement; codeEl: HTMLElement }) {
-  Blockly.common.defineBlocks(events);
-  Object.assign(arduinoGenerator.forBlock, arduinoForBlock);
+    Blockly.common.defineBlocks(events);
+    Object.assign(arduinoGenerator.forBlock, arduinoForBlock);
 
-  const ws = Blockly.inject(opts.blocklyEl, { toolbox, renderer: 'zelos', theme: theme });
+    const ws = Blockly.inject(opts.blocklyEl, { toolbox, renderer: 'zelos', theme: theme });
 
-  const runCode = () => {
-    const code = arduinoGenerator.workspaceToCode(ws as Blockly.Workspace);
-    opts.codeEl.textContent = code;
-  };
+    const runCode = () => {
+        const code = arduinoGenerator.workspaceToCode(ws as Blockly.Workspace);
+        opts.codeEl.textContent = code;
+    };
 
-  load(ws);
-  runCode();
-
-  ws.addChangeListener((e: Blockly.Events.Abstract) => {
-    if (e.isUiEvent) return;
-    save(ws);
-  });
-
-  ws.addChangeListener((e: Blockly.Events.Abstract) => {
-    if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING || ws.isDragging()) return;
+    load(ws);
     runCode();
-  });
+
+    ws.addChangeListener((e: Blockly.Events.Abstract) => {
+        if (e.isUiEvent) return;
+        save(ws);
+    });
+
+    ws.addChangeListener((e: Blockly.Events.Abstract) => {
+        if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING || ws.isDragging()) return;
+        runCode();
+    });
 }
