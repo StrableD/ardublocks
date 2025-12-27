@@ -1,40 +1,47 @@
 import js from "@eslint/js";
 import globals from "globals";
-import tseslint, { parser, plugin } from "typescript-eslint";
-import pluginReact from "eslint-plugin-react";
+import tseslint from "typescript-eslint";
+import reactPlugin from "eslint-plugin-react";
 import prettierConfig from "eslint-config-prettier";
+import { defineConfig } from "eslint/config";
 
-export default [
+// Compose flat config using typescript-eslint helper to avoid undefined/array issues
+export default defineConfig(
     {
         ignores: ["dist/**/*", "node_modules/**/*", "**/*.min.js"],
     },
     js.configs.recommended,
     ...tseslint.configs.recommended,
+    // React flat configs; normalize to array then spread
+    ...(Array.isArray(reactPlugin.configs?.flat?.recommended)
+        ? reactPlugin.configs.flat.recommended
+        : [reactPlugin.configs?.flat?.recommended ?? reactPlugin.configs.recommended]),
+    ...(reactPlugin.configs?.flat?.jsxRuntime ? [reactPlugin.configs.flat.jsxRuntime] : []),
+    // Prettier config disables formatting rules; normalize to array
+    ...(Array.isArray(prettierConfig) ? prettierConfig : [prettierConfig]),
     {
         files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
         languageOptions: {
-            globals: {
-                ...globals.browser,
-                ...globals.node,
-            }
+            globals: { ...globals.browser, ...globals.node },
+        },
+        settings: {
+            react: { version: "detect" },
         },
         rules: {
             curly: ["error", "multi-line"],
             "no-use-before-define": ["error"],
             strict: ["off"],
             "no-cond-assign": ["off"],
-
-            "@typescript-eslint/no-unused-vars": ["error", {
-                args: "after-used",
-                varsIgnorePattern: "^_",
-                argsIgnorePattern: "^_",
-            }],
-
+            "@typescript-eslint/no-unused-vars": [
+                "error",
+                {
+                    args: "after-used",
+                    varsIgnorePattern: "^_",
+                    argsIgnorePattern: "^_",
+                },
+            ],
             "no-console": ["warn"],
             "no-constant-condition": ["warn"],
         },
-    },
-    pluginReact.configs.flat.recommended,
-    pluginReact.configs.flat["jsxRuntime"],
-    prettierConfig
-];
+    }
+);
