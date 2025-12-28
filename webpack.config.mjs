@@ -1,12 +1,18 @@
 import * as path from 'path';
-import * as HtmlWebpackPlugin  from 'html-webpack-plugin';
-import * as MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
+import { createRequire } from 'module';
+import HtmlWebpackPlugin from 'html-webpack-plugin';
+import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
 
+const require = createRequire(import.meta.url);
+const __dirname = import.meta.dirname;
 const MONACO_DIR = path.join(__dirname, 'node_modules', 'monaco-editor');
 
 // Base config that applies to either development or production mode.
 const config = {
     entry: './src/gui/index.tsx',
+    node: {
+        __dirname: 'node-module',
+    },
     output: {
         // Compile the source files into a bundle.
         filename: 'bundle.js',
@@ -85,7 +91,7 @@ const config = {
     ],
 };
 
-module.exports = (env, argv) => {
+export default (env, argv) => {
     if (argv.mode === 'development') {
         // Set the output path to the `build` directory
         // so we don't clobber production builds.

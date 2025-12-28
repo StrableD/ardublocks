@@ -2,7 +2,6 @@
     "name": "ardublocks",
     "version": "1.0.0",
     "description": "Visual block-based programming environment for Arduino development",
-    "type": "module",
     "main": "index.js",
     "private": true,
     "scripts": {
