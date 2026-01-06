@@ -1,9 +1,9 @@
 import React from 'react';
 import './header.css';
+import { BoardInfo } from '@/frontend/link/ArduinoServiceClient';
 
-type BoardEntry = { port?: string; matching: { name: string; fqbn: string }[] };
 type Props = {
-    boards: BoardEntry[];
+    boards: BoardInfo[];
     selectedPort?: string;
     selectedFqbn?: string;
     onRefreshBoards: () => void;
@@ -27,19 +27,19 @@ export default function Header({ boards, selectedPort, selectedFqbn, onRefreshBo
                 <button className="btn small" onClick={onRefreshBoards}>
                     Refresh Boards
                 </button>
-                <select value={selectedPort || ''} onChange={e => onSelectPort(e.target.value || undefined)}>
-                    <option value="">Select Port</option>
-                    {boards.map(b => (
-                        <option key={b.port || 'unknown'} value={b.port}>
-                            {b.port || 'Unknown Port'}
-                        </option>
-                    ))}
-                </select>
                 <select value={selectedFqbn || ''} onChange={e => onSelectFqbn(e.target.value || undefined)}>
-                    <option value="">Board Type</option>
+                    <option value="" disabled hidden>Select Board</option>
                     {(boards.find(b => b.port === selectedPort)?.matching || []).map(m => (
                         <option key={m.fqbn} value={m.fqbn}>
                             {m.name}
+                        </option>
+                    ))}
+                </select>
+                <select value={selectedPort || ''} onChange={e => onSelectPort(e.target.value || undefined)} disabled={boards.length === 0 && selectedFqbn === undefined}>
+                    <option value="" disabled hidden>Select Port</option>
+                    {boards.map(b => (
+                        <option key={b.hardware_id || b.port || 'unknown'} value={b.port}>
+                            {b.port || 'Unknown Port'}
                         </option>
                     ))}
                 </select>

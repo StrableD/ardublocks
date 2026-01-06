@@ -1,4 +1,5 @@
-import CliArduinoGrpcClient from 'src/link/desktop/CliArduinoGrpcClient';
+import CliArduinoGrpcClient from '@/backend/link/CliArduinoGrpcClient';
+import type { BoardInfo } from '@/backend/link/ArduinoService';
 import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 import os from 'os';
@@ -15,7 +16,7 @@ async function main() {
     const boards = await client.listBoards(); // List connected boards (needs at least one board connected) and tests if client correctly initialized
     console.log('Boards:', boards);
     if (boards.length > 0) {
-        const board = boards.find(b => b.protocol?.includes('USB')) || boards[0]; // Pick the first USB board or the first board if none are USB
+        const board = boards.find((b: BoardInfo) => b.protocol?.includes('USB')) || boards[0]; // Pick the first USB board or the first board if none are USB
         const fqbn = board.matching[0]?.fqbn || 'arduino:avr:nano'; // Use the first matching FQBN or default to Arduino Nano
         const examplePath = path.join(os.homedir(), 'Downloads', 'Arduino-Example', 'SerialReping', 'SerialReping.ino'); // Path to an example sketch (make sure this path exists on your system) //TODO: Change to a path and example in the repo
         console.log('Using example path:', examplePath);
@@ -27,7 +28,7 @@ async function main() {
             await client.uploadCode(buildPath, { fqbn: fqbn, address: board.port || '/dev/ttyUSB0' }); // Upload the compiled code to the board
             console.log('Upload complete');
             await client.openSerial(
-                data => {
+                (data: string) => {
                     console.log('Serial data:', data);
                 },
                 { serialPort: board.port || '/dev/ttyUSB0', baudRate: 9600 }

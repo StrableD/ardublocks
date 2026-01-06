@@ -1,11 +1,11 @@
 import { existsSync, mkdirSync, PathLike, readdirSync, writeFileSync } from 'fs';
-import ArduinoService, { SerialOptions } from '..';
+import ArduinoService, { SerialOptions } from './ArduinoService';
 import path from 'path';
 import * as protoLoader from '@grpc/proto-loader';
 import * as grpc from '@grpc/grpc-js';
 import type { ProtoGrpcType } from './proto_gen/commands';
 import type { ArduinoCoreServiceClient } from './proto_gen/cc/arduino/cli/commands/v1/ArduinoCoreService';
-import { BoardInfo } from '../common/ArduinoService';
+import { BoardInfo } from './ArduinoService';
 import { Instance } from './proto_gen/cc/arduino/cli/commands/v1/Instance';
 import { finished } from 'stream/promises';
 import { BuilderResult__Output } from './proto_gen/cc/arduino/cli/commands/v1/BuilderResult';
@@ -14,6 +14,7 @@ import { MonitorRequest } from './proto_gen/cc/arduino/cli/commands/v1/MonitorRe
 import { MonitorResponse, MonitorResponse__Output } from './proto_gen/cc/arduino/cli/commands/v1/MonitorResponse';
 import { Board } from './proto_gen/cc/arduino/cli/commands/v1/Board';
 import { Port } from './proto_gen/cc/arduino/cli/commands/v1/Port';
+import { ArduinoDaemonManager } from './ArduinoDaemonManager';
 
 /**
  * A gRPC client implementation of the ArduinoService for desktop platforms.
@@ -30,6 +31,7 @@ class CliArduinoGrpcClient extends ArduinoService {
     private client: ArduinoCoreServiceClient | null;
     private instance: Instance | null;
     private serialConnection: grpc.ClientDuplexStream<MonitorRequest, MonitorResponse> | null = null;
+    private daemonManager: ArduinoDaemonManager;
 
     /**
      * Creates an instance of CliArduinoGrpcClient.
@@ -45,6 +47,13 @@ class CliArduinoGrpcClient extends ArduinoService {
         this.address = options.address || `localhost:50051`;
         this.protoDir = options.protoDir || path.join(__dirname, 'proto');
         this.client = null;
+        
+        // Initialize daemon manager with the packaged CLI
+        const port = options.address ? parseInt(options.address.split(':')[1]) : 50051;
+        this.daemonManager = new ArduinoDaemonManager({
+            cliPath: path.join(__dirname, 'bin', 'arduino-cli'),
+            port: port
+        });
         this.instance = null;
     }
 
@@ -55,7 +64,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * @private
      * @memberof CliArduinoGrpcClient
      */
-    private loadProtoFiles() {
+    private loadProtoFiles(): grpc.GrpcObject {
         const commandDir = path.join(this.protoDir, 'cc', 'arduino', 'cli', 'commands', 'v1');
         const statusDir = path.join(this.protoDir, 'google', 'rpc');
         if (!existsSync(statusDir)) throw new Error(`Proto files not found in ${this.protoDir}`);
@@ -96,6 +105,17 @@ class CliArduinoGrpcClient extends ArduinoService {
         if (this.options.serialPort) {
             this.address = 'localhost:' + this.options.serialPort;
         }
+        
+        // Start the Arduino CLI daemon if not already running
+        if (!this.daemonManager.isRunning()) {
+            console.log('Starting Arduino CLI daemon...');
+            try {
+                await this.daemonManager.start();
+            } catch (err) {
+                throw new Error(`Failed to start Arduino CLI daemon: ${err}`);
+            }
+        }
+        
         const root = this.loadProtoFiles() as unknown as ProtoGrpcType;
 
         const api = root.cc.arduino.cli.commands.v1;
@@ -167,7 +187,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         onSuccess: (response: ResponseType) => void,
         metadata?: grpc.Metadata,
         onEnd?: () => void,
-        onError?: (err: grpc.ServiceError) => Error
+        onError?: (err: grpc.ServiceError | Error) => Error
     ): Promise<void> {
         if (!metadata) metadata = new grpc.Metadata();
         if (!onEnd) onEnd = () => {};
@@ -178,10 +198,6 @@ class CliArduinoGrpcClient extends ArduinoService {
             throw onError(err);
         });
         stream.on('end', onEnd);
-        stream.on('status', status => {
-            console.debug('Stream status:\n\tCode:', status.code, '\n\tDetails:', status.details);
-            console.debug('Metadata options:', status.metadata.getOptions(), '\n');
-        });
         try {
             return finished(stream);
         } catch (err) {
@@ -200,7 +216,8 @@ class CliArduinoGrpcClient extends ArduinoService {
      */
     private async getInstance(): Promise<Instance> {
         if (!this.client) throw new Error('Client not initialized');
-        const instance = await this.unaryCall(this.client.create, {}, response => response?.instance!);
+        const instance = await this.unaryCall(this.client.create, {}, response => response?.instance);
+        if (!instance) throw new Error('Failed to create instance');
 
         await this.initializeInstance(instance);
         await this.updateIndex(instance);
@@ -277,6 +294,17 @@ class CliArduinoGrpcClient extends ArduinoService {
                 console.log('Index update result:\n\t', response.result.updated_indexes.map(idx => idx.index_url + ' - ' + idx.status.toLowerCase()).join('\n\t'), '\n\n');
             }
         });
+    }
+
+    /**
+     * Checks if the Arduino service is ready for use.
+     * The implementation should return true if the service has been successfully initialized and is ready to handle requests, false otherwise.
+     * @returns {boolean} True if the service is ready, false otherwise.
+     * @memberof CliArduinoGrpcClient
+     * @override
+     */
+    isReady(): boolean {
+        return this.instance != null && this.client != null;
     }
 
     /**
@@ -376,7 +404,7 @@ class CliArduinoGrpcClient extends ArduinoService {
             mkdirSync(tmpBuildPath, { recursive: true });
         }
 
-        let output = await new Promise<BuilderResult__Output>((resolve, reject) => {
+        const output = await new Promise<BuilderResult__Output>((resolve, reject) => {
             this.streamCall(
                 this.client!.compile,
                 {
@@ -534,6 +562,29 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
         this.serialConnection.end();
         this.serialConnection = null;
+    }
+
+    /**
+     * Cleanup method to stop the Arduino CLI daemon and close any open connections.
+     * Should be called when shutting down the application.
+     * @returns {Promise<void>} A promise that resolves when cleanup is complete.
+     * @memberof CliArduinoGrpcClient
+     */
+    async cleanup(): Promise<void> {
+        // Close serial connection if open
+        if (this.serialConnection) {
+            try {
+                await this.closeSerial();
+            } catch (err) {
+                console.error('Error closing serial connection during cleanup:', err);
+            }
+        }
+
+        // Stop the daemon
+        if (this.daemonManager.isRunning()) {
+            console.log('Stopping Arduino CLI daemon...');
+            await this.daemonManager.stop();
+        }
     }
 
     /**

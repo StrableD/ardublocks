@@ -1,7 +1,7 @@
 import EventEmitter from 'events';
-import { Board } from '../desktop/proto_gen/cc/arduino/cli/commands/v1/Board';
+import { Board } from './proto_gen/cc/arduino/cli/commands/v1/Board';
 import { PathLike } from 'fs';
-import { Port } from '../desktop/proto_gen/cc/arduino/cli/commands/v1/Port';
+import { Port } from './proto_gen/cc/arduino/cli/commands/v1/Port';
 
 /**
  * An abstract class defining the interface for Arduino services.
@@ -32,6 +32,15 @@ abstract class ArduinoService extends EventEmitter {
      * @memberof ArduinoService
      */
     abstract init(options?: SerialOptions): Promise<void>;
+
+    /**
+     * Checks if the Arduino service is ready for use.
+     * The implementation should return true if the service has been successfully initialized and is ready to handle requests, false otherwise.
+     * @returns {boolean} True if the service is ready, false otherwise.
+     * @abstract
+     * @memberof ArduinoService
+     */
+    abstract isReady(): boolean;
 
     /**
      * Gets the version of the Arduino CLI.

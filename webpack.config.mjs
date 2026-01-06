@@ -2,24 +2,24 @@ import * as path from 'path';
 import { createRequire } from 'module';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
+import CopyWebpackPlugin from 'copy-webpack-plugin';
 
 const require = createRequire(import.meta.url);
 const __dirname = import.meta.dirname;
 const MONACO_DIR = path.join(__dirname, 'node_modules', 'monaco-editor');
 
-// Base config that applies to either development or production mode.
-const config = {
-    entry: './src/gui/index.tsx',
+// Renderer (frontend) config for both web and Electron
+const rendererConfig = {
+    entry: './src/frontend/gui/index.tsx',
+    target: 'web',
     node: {
-        __dirname: 'node-module',
+        __dirname: false,
     },
     output: {
-        // Compile the source files into a bundle.
-        filename: 'bundle.js',
-        path: path.resolve(__dirname, 'dist'),
+        filename: 'renderer.js',
+        path: path.resolve(__dirname, 'dist/renderer'),
         clean: true,
     },
-    // Enable webpack-dev-server to get hot refresh of the app.
     devServer: {
         static: [
             './build',
@@ -31,22 +31,27 @@ const config = {
         ],
         hot: true,
         historyApiFallback: true,
+        port: 8080,
     },
     module: {
         rules: [
             {
                 test: /\.ts$/,
-                use: 'ts-loader',
+                use: {
+                    loader: 'ts-loader',
+                    options: {
+                        onlyCompileBundledFiles: true,
+                    },
+                },
                 exclude: /node_modules/,
+                include: path.resolve(__dirname, 'src/frontend'),
             },
             {
-                // Load CSS files. They can be imported into JS files.
                 test: /\.css$/i,
                 use: ['style-loader', 'css-loader'],
                 exclude: MONACO_DIR,
             },
             {
-                // CSS for Monaco editor needs to be loaded separately.
                 test: /\.css$/i,
                 include: MONACO_DIR,
                 use: ['style-loader', 'css-loader'],
@@ -54,6 +59,7 @@ const config = {
             {
                 test: /\.[jt]sx$/,
                 exclude: /node_modules/,
+                include: path.resolve(__dirname, 'src/frontend'),
                 use: {
                     loader: 'babel-loader',
                     options: {
@@ -75,14 +81,21 @@ const config = {
         ],
     },
     resolve: {
-        extensions: ['.tsx', '.ts', '.js'],
+        extensions: ['.tsx', '.ts', '.js', '.jsx'],
+        alias: {
+            '@': path.resolve(__dirname, 'src'),
+        },
+        fallback: {
+            fs: false,
+            path: false,
+            os: false,
+            stream: false,
+            crypto: false,
+        },
     },
     plugins: [
-        // Generate the HTML index page based on our template.
-        // This will output the same index page with the bundle we
-        // created above added in a script tag.
         new HtmlWebpackPlugin({
-            template: 'src/gui/index.html',
+            template: 'src/frontend/gui/index.html',
         }),
         new MonacoWebpackPlugin({
             languages: ['cpp'],
@@ -91,27 +104,144 @@ const config = {
     ],
 };
 
+// Main process config for Electron
+const mainConfig = {
+    entry: './src/backend/main.ts',
+    target: 'electron-main',
+    node: {
+        __dirname: false,
+    },
+    output: {
+        filename: 'main.js',
+        path: path.resolve(__dirname, 'dist'),
+        clean: false,
+    },
+    module: {
+        rules: [
+            {
+                test: /\.ts$/,
+                use: 'ts-loader',
+                exclude: /node_modules/,
+            },
+        ],
+    },
+    resolve: {
+        extensions: ['.ts', '.js'],
+        alias: {
+            '@': path.resolve(__dirname, 'src'),
+        },
+    },
+    externals: {
+        electron: 'commonjs electron',
+    },
+    plugins: [
+        new CopyWebpackPlugin({
+            patterns: [
+                {
+                    from: 'src/backend/link/proto',
+                    to: 'proto',
+                },
+                {
+                    from: 'src/backend/link/bin',
+                    to: 'bin',
+                },
+            ],
+        }),
+    ],
+};
+
+// Preload script config for Electron
+const preloadConfig = {
+    entry: './src/backend/preload.ts',
+    target: 'electron-preload',
+    node: {
+        __dirname: false,
+    },
+    output: {
+        filename: 'preload.js',
+        path: path.resolve(__dirname, 'dist'),
+        clean: false,
+    },
+    module: {
+        rules: [
+            {
+                test: /\.ts$/,
+                use: 'ts-loader',
+                exclude: /node_modules/,
+            },
+        ],
+    },
+    resolve: {
+        extensions: ['.ts', '.js'],
+    },
+    externals: {
+        electron: 'commonjs electron',
+    },
+};
+
+// Backend server config for web deployments
+const backendConfig = {
+    entry: './src/backend/server-standalone.ts',
+    target: 'node',
+    node: {
+        __dirname: false,
+    },
+    output: {
+        filename: 'backend-server.js',
+        path: path.resolve(__dirname, 'dist'),
+        clean: false,
+    },
+    module: {
+        rules: [
+            {
+                test: /\.ts$/,
+                use: 'ts-loader',
+                exclude: /node_modules/,
+            },
+        ],
+    },
+    resolve: {
+        extensions: ['.ts', '.js'],
+        alias: {
+            '@': path.resolve(__dirname, 'src'),
+        },
+    },
+    externals: {
+        // Don't bundle node_modules for Node.js backend
+        express: 'commonjs express',
+        cors: 'commonjs cors',
+        ws: 'commonjs ws',
+        '@grpc/grpc-js': 'commonjs @grpc/grpc-js',
+        '@grpc/proto-loader': 'commonjs @grpc/proto-loader',
+    },
+};
+
 export default (env, argv) => {
-    if (argv.mode === 'development') {
-        // Set the output path to the `build` directory
-        // so we don't clobber production builds.
-        config.output.path = path.resolve(__dirname, 'build');
+    const mode = argv.mode || 'development';
+    const target = env?.target || process.env.TARGET || 'web';
 
-        // Generate source maps for our code for easier debugging.
-        // Not suitable for production builds. If you want source maps in
-        // production, choose a different one from https://webpack.js.org/configuration/devtool
-        config.devtool = 'eval-cheap-module-source-map';
+    // Configure for development mode
+    if (mode === 'development') {
+        rendererConfig.devtool = 'eval-cheap-module-source-map';
 
-        // Include the source maps for Blockly for easier debugging Blockly code.
-        config.module.rules.push({
+        rendererConfig.module.rules.push({
             test: /(blockly\/.*\.js)$/,
             use: [require.resolve('source-map-loader')],
             enforce: 'pre',
         });
 
-        // Ignore spurious warnings from source-map-loader
-        // It can't find source maps for some Closure modules and that is expected
-        config.ignoreWarnings = [/Failed to parse source map/];
+        rendererConfig.ignoreWarnings = [/Failed to parse source map/];
     }
-    return config;
+
+    // Return appropriate configs based on target
+    if (target === 'electron') {
+        console.log('Building for Electron...');
+        return [rendererConfig, mainConfig, preloadConfig];
+    } else if (target === 'backend') {
+        console.log('Building backend server...');
+        return backendConfig;
+    } else {
+        console.log('Building for web...');
+        return rendererConfig;
+    }
 };

@@ -1,0 +1,123 @@
+import React, { useEffect, useRef, useState } from 'react';
+import './app.css';
+import Header from './components/Header';
+import Workspace from './components/Workspace';
+import RightPanel from './components/RightPanel';
+import initGui from './initGui';
+import { createArduinoServiceClient } from '@/frontend/link';
+import type { ArduinoServiceClient, BoardInfo } from '@/frontend/link/ArduinoServiceClient';
+
+export default function App() {
+    const blocklyRef = useRef<HTMLDivElement>(null);
+    const codeRef = useRef<HTMLPreElement>(null);
+    const [link, setLink] = useState<ArduinoServiceClient | null>(null);
+    const [linkReady, setLinkReady] = useState(false);
+    const [boards, setBoards] = useState<Array<BoardInfo>>([]);
+    const [selectedPort, setSelectedPort] = useState<string | undefined>(undefined);
+    const [selectedFqbn, setSelectedFqbn] = useState<string | undefined>(undefined);
+    const [lastBuildPath, setLastBuildPath] = useState<string | undefined>(undefined);
+    const [serialOpen, setSerialOpen] = useState(false);
+
+    useEffect(() => {
+        if (blocklyRef.current && codeRef.current) {
+            initGui({ blocklyEl: blocklyRef.current, codeEl: codeRef.current });
+        }
+    }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            if (!link || !linkReady) return;
+            try {
+                const open = await link.isSerialOpen();
+                if (!cancelled) setSerialOpen(open);
+            } catch (e) {
+                // eslint-disable-next-line no-console
+                console.warn('Failed to check serial status:', e);
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, [link, linkReady]);
+
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            try {
+                const svc = await createArduinoServiceClient();
+                await svc.init();
+                if (cancelled) return;
+                setLink(svc);
+                const ready = await svc.isReady();
+                setLinkReady(ready);
+                if (ready) {
+                    try {
+                        const list = await svc.listBoards();
+                        if (!cancelled) setBoards(list);
+                    } catch (e) {
+                        // eslint-disable-next-line no-console
+                        console.warn('Failed to list boards:', e);
+                    }
+                }
+            } catch (e) {
+                // eslint-disable-next-line no-console
+                console.warn('Failed to initialize Arduino service:', e);
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const refreshBoards = async () => {
+        if (!link || !linkReady) return;
+        const list = await link.listBoards();
+        setBoards(list);
+    };
+
+    const compile = async () => {
+        if (!link || !linkReady || !selectedFqbn) return;
+        const code = codeRef.current?.textContent || '';
+        try {
+            const buildPath = await link.compileCode(code, { fqbn: selectedFqbn });
+            setLastBuildPath(buildPath);
+        } catch (e) {
+            // eslint-disable-next-line no-console
+            console.error('Compile failed:', e);
+        }
+    };
+
+    const upload = async () => {
+        if (!link || !linkReady || !selectedFqbn || !selectedPort || !lastBuildPath) return;
+        try {
+            await link.uploadCode(lastBuildPath, { fqbn: selectedFqbn, address: selectedPort });
+        } catch (e) {
+            // eslint-disable-next-line no-console
+            console.error('Upload failed:', e);
+        }
+    };
+
+    return (
+        <div className="app-root">
+            <Header
+                boards={boards}
+                selectedPort={selectedPort}
+                selectedFqbn={selectedFqbn}
+                onRefreshBoards={refreshBoards}
+                onSelectPort={setSelectedPort}
+                onSelectFqbn={setSelectedFqbn}
+            />
+            <main className="app-main two-column">
+                <Workspace blocklyRef={blocklyRef} />
+                <RightPanel
+                    codeRef={codeRef}
+                    onCompile={compile}
+                    onUpload={upload}
+                    hasBoard={!!(selectedPort && selectedFqbn && lastBuildPath)}
+                    isSerialAvailable={serialOpen}
+                />
+            </main>
+        </div>
+    );
+}

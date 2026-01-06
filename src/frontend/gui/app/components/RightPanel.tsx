@@ -6,10 +6,11 @@ type Props = {
     codeRef: React.RefObject<HTMLPreElement | null>;
     onCompile: () => void;
     onUpload: () => void;
-    canUpload?: boolean;
+    hasBoard?: boolean;
+    isSerialAvailable?: boolean;
 };
 
-export default function RightPanel({ codeRef, onCompile, onUpload, canUpload }: Props) {
+export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isSerialAvailable }: Props) {
     const editorRef = useRef<import('monaco-editor').editor.IStandaloneCodeEditor | null>(null);
 
     useEffect(() => {
@@ -28,10 +29,10 @@ export default function RightPanel({ codeRef, onCompile, onUpload, canUpload }: 
     return (
         <aside className="right-panel" aria-label="Code and Serial">
             <div className="button-tray">
-                <button className="btn small" onClick={onCompile}>
+                <button className="btn small" onClick={onCompile} disabled={!hasBoard}>
                     Compile
                 </button>
-                <button className="btn small" onClick={onUpload} disabled={!canUpload}>
+                <button className="btn small" onClick={onUpload} disabled={!hasBoard}>
                     Upload
                 </button>
             </div>
@@ -64,8 +65,8 @@ export default function RightPanel({ codeRef, onCompile, onUpload, canUpload }: 
                 <div className="serial-body">
                     <div className="serial-log" aria-label="Serial log" />
                     <div className="serial-input-row">
-                        <input className="serial-input" placeholder="Type a command" />
-                        <button className="btn small">Send</button>
+                        <input className="serial-input" placeholder="Type a command" disabled={!isSerialAvailable} />
+                        <button className="btn small" disabled={!isSerialAvailable}>Send</button>
                     </div>
                 </div>
             </div>
