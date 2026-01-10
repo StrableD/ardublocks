@@ -1,4 +1,6 @@
-import { ArduinoServiceClient, SerialOptions, BoardInfo, Board, Port } from './ArduinoServiceClient';
+import { ArduinoServiceClient} from './ArduinoServiceClient';
+import { Board, Port } from '.';
+import { SerialOptions, BoardInfo } from '@/shared/types/ArduinoService';
 import { ApiResponse, ElectronAPI } from '@/shared/types/electron';
 
 /**
@@ -8,7 +10,7 @@ import { ApiResponse, ElectronAPI } from '@/shared/types/electron';
 export class IpcArduinoClient extends ArduinoServiceClient {
     private serialDataCallback: ((data: string) => void) | null = null;
     private ipc: ElectronAPI['ipcRenderer'];
-
+    
     constructor() {
         super();
         if (!window.electron?.ipcRenderer) {
@@ -17,7 +19,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
         this.ipc = window.electron.ipcRenderer;
         this.setupEventListeners();
     }
-
+    
     private setupEventListeners() {
         // Listen for serial data from main process
         this.ipc.on('arduino:serial-data', (data: string) => {
@@ -27,7 +29,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
             this.emit('serial-data', data);
         });
     }
-
+    
     async init(options?: SerialOptions): Promise<void> {
         const response: ApiResponse<void> = await this.ipc.invoke('arduino:init', {
             serialPort: options?.serialPort,
@@ -38,37 +40,55 @@ export class IpcArduinoClient extends ArduinoServiceClient {
             throw new Error(response.error || 'Failed to initialize Arduino service');
         }
     }
-
+    
     async isReady(): Promise<boolean> {
         const response: ApiResponse<boolean> = await this.ipc.invoke('arduino:ready');
-
+        
         if (!response.success) {
             throw new Error(response.error || 'Failed to check if Arduino service is ready');
         }
-
+        
         return response.data ?? false;
     }
-
+    
     async getVersion(): Promise<string> {
         const response: ApiResponse<string> = await this.ipc.invoke('arduino:version');
-
+        
         if (!response.success) {
             throw new Error(response.error || 'Failed to get Arduino CLI version');
         }
-
+        
         return response.data ?? 'unknown';
     }
-
+    
     async listBoards(): Promise<BoardInfo[]> {
         const response: ApiResponse<BoardInfo[]> = await this.ipc.invoke('arduino:boards');
-
+        
         if (!response.success) {
             throw new Error(response.error || 'Failed to list boards');
         }
-
+        
         return response.data ?? [];
     }
 
+    async installPlatform(platform_id: string): Promise<void> {
+        const response: ApiResponse<void> = await this.ipc.invoke('arduino:install-platform', { platform_id });
+
+        if (!response.success) {
+            throw new Error(response.error || 'Failed to install platform');
+        }
+    }
+
+    async listInstalledDevices(): Promise<Board[]> {
+        const response: ApiResponse<Board[]> = await this.ipc.invoke('arduino:installed-devices');
+
+        if (!response.success) {
+            throw new Error(response.error || 'Failed to list installed devices');
+        }
+        
+        return response.data ?? [];
+    }
+    
     async compileCode(code: string, board: Board): Promise<string> {
         const response: ApiResponse<string> = await this.ipc.invoke('arduino:compile', {
             code,

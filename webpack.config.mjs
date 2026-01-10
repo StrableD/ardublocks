@@ -23,10 +23,6 @@ const rendererConfig = {
     devServer: {
         static: [
             './build',
-            {
-                directory: path.join(__dirname, 'src/media'),
-                publicPath: '/media',
-            },
             { directory: path.resolve(__dirname, 'public') },
         ],
         hot: true,
@@ -97,6 +93,12 @@ const rendererConfig = {
         new HtmlWebpackPlugin({
             template: 'src/frontend/gui/index.html',
         }),
+        new CopyWebpackPlugin({
+            patterns: [
+                { from: path.resolve(__dirname, 'src', 'media'), to: '../renderer/media' },
+                { from: path.resolve(__dirname, 'src', 'media'), to: 'media' },
+            ]
+        }),
         new MonacoWebpackPlugin({
             languages: ['cpp'],
             features: [],
@@ -138,11 +140,11 @@ const mainConfig = {
         new CopyWebpackPlugin({
             patterns: [
                 {
-                    from: 'src/backend/link/proto',
+                    from: path.resolve(__dirname, 'src', 'backend', 'link', 'proto'),
                     to: 'proto',
                 },
                 {
-                    from: 'src/backend/link/bin',
+                    from: path.resolve(__dirname, 'src', 'backend', 'link', 'bin'),
                     to: 'bin',
                 },
             ],

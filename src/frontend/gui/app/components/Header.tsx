@@ -1,8 +1,10 @@
 import React from 'react';
 import './header.css';
-import { BoardInfo } from '@/frontend/link/ArduinoServiceClient';
+import { BoardInfo } from '@/shared/types/ArduinoService';
+import { Board } from '@/frontend/link';
 
 type Props = {
+    devices: Board[];
     boards: BoardInfo[];
     selectedPort?: string;
     selectedFqbn?: string;
@@ -11,7 +13,7 @@ type Props = {
     onSelectFqbn: (fqbn?: string) => void;
 };
 
-export default function Header({ boards, selectedPort, selectedFqbn, onRefreshBoards, onSelectPort, onSelectFqbn }: Props) {
+export default function Header({devices, boards, selectedPort, selectedFqbn, onRefreshBoards, onSelectPort, onSelectFqbn }: Props) {
     return (
         <header className="app-header">
             <div className="brand">ArduBlocks</div>
@@ -29,7 +31,7 @@ export default function Header({ boards, selectedPort, selectedFqbn, onRefreshBo
                 </button>
                 <select value={selectedFqbn || ''} onChange={e => onSelectFqbn(e.target.value || undefined)}>
                     <option value="" disabled hidden>Select Board</option>
-                    {(boards.find(b => b.port === selectedPort)?.matching || []).map(m => (
+                    {devices.map(m => (
                         <option key={m.fqbn} value={m.fqbn}>
                             {m.name}
                         </option>

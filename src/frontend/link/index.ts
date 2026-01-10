@@ -23,4 +23,4 @@ export const createArduinoServiceClient = async (): Promise<ArduinoServiceClient
 };
 
 export { ArduinoServiceClient, IpcArduinoClient, HttpArduinoClient };
-export type { SerialOptions, BoardInfo, Board, Port } from './ArduinoServiceClient';
+export type { Board, Port } from '@/backend/link/ArduinoService';

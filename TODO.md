@@ -2,24 +2,54 @@
 
 ## Immediate Tasks
 
+-   [ ] UI
+
+    -   [ ] Fix Compile and Upload buttons when board and port are selected
+    -   [ ] Fix Serial Monitor (Reconnect button, open on port selection, better UI feedback when no port is selected, auto scroll toggle, ...)
+    -   [ ] Add library manager and core/board manager (including link communication)
+    -   [ ] Redesign UI (more modern, better UX)
+    -   [ ] Implement dark mode
+    -   [ ] Improve monaco editor integration (word wrap, responsive design, writeable toggle, ...)
+    -   [ ] Improve header (and footer?) design
+    -   [ ] Implement settings page
+    -   [ ] Implement about page
+    -   [ ] Implement device selection page (instead of current dropdown, show device pictures with names, only show devices in )
+    -   [ ] Test UI on different screen sizes and resolutions
+
+-   [ ] Blocks
+
+    -   [ ] Add missing blocks (arduino built-ins)
+    -   [ ] Implement/fix comment generator for all blocks
+    -   [ ] Implement missing generators for all blocks
+    -   [ ] Implement variable types (int, float, (int?,) string, boolean, ...)
+    -   [ ] Improve block categories and organization
+    -   [ ] Test all blocks for correct functionality and code generation
+
 -   [ ] Link (Desktop, Mobile, Web)
 
-    -   [ ] using openblock-link repo
     -   [ ] add web support via webusb, webbluetooth and webserial
-    -   [ ] use arduino-cli for compiling and uploading
+    -   [x] use arduino-cli for compiling and uploading
+    -   [x] package arduino-cli with the electron app
+    -   [x] backend service for web version
+    -   [ ] implement library and core/board manager
+    -   [ ] implement all features of the link (upload, serial monitor, board manager, library manager, core manager, ...)
+    -   [ ] test all features of the link (web, desktop, mobile)
+    -   [ ] test all platforms (windows, macos, linux)
 
 -   [ ] l10n (localization)
-    -   [x] clone repo from scratch-l10n
-    -   [x] add new tags
-    -   [x] update translations for new tags
-    -   [x] commit and push changes
-    -   [ ] look for transfix projects (look for open source, need to make repo public)
 
-## Bugs
+    -   [ ] implement i18n framework
+    -   [ ] translate to different languages (start with german)
+    -   [ ] implement language selection in settings
+    -   [ ] test l10n implementation
+    -   [ ] crowdin/... integration for easier translation process
 
--   [ ] update blocks in ardublocks-blocks repo
-    -   [ ] remove blocks only used in scratch
-    -   [ ] look for block inputs (currently not correctly displayed and usable)
+-   [ ] Installer (Desktop)
+
+    -   [ ] create installer for windows (inno setup or nsis)
+    -   [ ] create installer for macos (dmg or pkg)
+    -   [ ] create installer for linux (appimage, deb, rpm, ...)
+    -   [ ] test installers on all platforms
 
 ## New Features
 
@@ -31,6 +61,7 @@
     -   [ ] new blocks for pin usage (define pin <pinName> <pinNumber>) and update current blocks for pin usage (read pin, write pin, set pin mode, ...)
 
 -   [ ] implement mobile app
+
     -   [ ] use react native
     -   [ ] integrate arduino-cli for mobile (if possible)
     -   [ ] look for connection options (usb, bluetooth, wifi) for mobile devices

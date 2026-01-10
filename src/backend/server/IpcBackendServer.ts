@@ -101,6 +101,36 @@ export class IpcBackendServer {
             }
         });
 
+        // Install platform
+        ipcMain.handle('arduino:install-platform', async (_event: IpcMainInvokeEvent, request: { platform_id: string }) => {
+            try {
+                await this.arduinoService.installPlatform(request.platform_id);
+                const response: ApiResponse = { success: true };
+                return response;
+            } catch (error) {
+                const response: ApiResponse = {
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                };
+                return response;
+            }
+        });
+
+        // List installed devices
+        ipcMain.handle('arduino:installed-devices', async () => {
+            try {
+                const devices = await this.arduinoService.listInstalledBoards();
+                const response: ApiResponse = { success: true, data: devices };
+                return response;
+            } catch (error) {
+                const response: ApiResponse = {
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                };
+                return response;
+            }
+        });
+
         // Compile code
         ipcMain.handle('arduino:compile', async (_event: IpcMainInvokeEvent, request: CompileRequest) => {
             try {

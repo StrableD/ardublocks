@@ -3,16 +3,7 @@ import cors from 'cors';
 import { Server as HTTPServer } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
 import CliArduinoGrpcClient from '../link/CliArduinoGrpcClient';
-import type {
-    ApiResponse,
-    InitRequest,
-    CompileRequest,
-    UploadRequest,
-    OpenSerialRequest,
-    SendSerialRequest,
-    UpdateBaudRateRequest,
-    BackendEvent,
-} from './types';
+import type { ApiResponse, InitRequest, CompileRequest, UploadRequest, OpenSerialRequest, SendSerialRequest, UpdateBaudRateRequest, BackendEvent } from './types';
 
 /**
  * HTTP/WebSocket server for web deployments.
@@ -47,7 +38,7 @@ export class HttpBackendServer {
 
     private broadcast(event: BackendEvent) {
         const message = JSON.stringify(event);
-        this.clients.forEach((client) => {
+        this.clients.forEach(client => {
             if (client.readyState === WebSocket.OPEN) {
                 client.send(message);
             }
@@ -70,7 +61,7 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -85,7 +76,7 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -100,7 +91,7 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -115,7 +106,36 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
+                };
+                res.status(500).json(response);
+            }
+        });
+
+        this.app.post('/api/install-platform', async (req: Request, res: Response) => {
+            try {
+                const { platform_id }: { platform_id: string } = req.body;
+                await this.arduinoService.installPlatform(platform_id);
+                const response: ApiResponse = { success: true };
+                res.json(response);
+            } catch (error) {
+                const response: ApiResponse = {
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error'
+                };
+                res.status(500).json(response);
+            }
+        });
+
+        this.app.get('/api/installed-devices', async (_req: Request, res: Response) => {
+            try {
+                const devices = await this.arduinoService.listInstalledBoards();
+                const response: ApiResponse = { success: true, data: devices };
+                res.json(response);
+            } catch (error) {
+                const response: ApiResponse = {
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -131,7 +151,7 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -147,7 +167,7 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -158,7 +178,7 @@ export class HttpBackendServer {
             try {
                 const { serialPort, baudRate }: OpenSerialRequest = req.body;
                 await this.arduinoService.openSerial(
-                    (data) => {
+                    data => {
                         // Data is forwarded via WebSocket through event handlers
                         this.broadcast({ type: 'serial-data', data });
                     },
@@ -169,7 +189,7 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -184,7 +204,7 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -200,7 +220,7 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -215,7 +235,7 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -231,7 +251,7 @@ export class HttpBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 res.status(500).json(response);
             }
@@ -239,7 +259,7 @@ export class HttpBackendServer {
     }
 
     async start(): Promise<void> {
-        return new Promise((resolve) => {
+        return new Promise(resolve => {
             this.server = this.app.listen(this.port, () => {
                 console.log(`Backend HTTP server running on port ${this.port}`);
 
@@ -255,7 +275,7 @@ export class HttpBackendServer {
                         this.clients.delete(ws);
                     });
 
-                    ws.on('error', (error) => {
+                    ws.on('error', error => {
                         console.error('WebSocket error:', error);
                         this.clients.delete(ws);
                     });
@@ -269,14 +289,14 @@ export class HttpBackendServer {
     async stop(): Promise<void> {
         return new Promise((resolve, reject) => {
             console.log('Stopping HTTP backend server...');
-            
+
             // Cleanup Arduino service (stop daemon)
             this.arduinoService.cleanup().catch(err => {
                 console.error('Error cleaning up Arduino service:', err);
             });
-            
+
             // Close all WebSocket connections
-            this.clients.forEach((client) => client.close());
+            this.clients.forEach(client => client.close());
             this.clients.clear();
 
             if (this.wss) {
@@ -284,7 +304,7 @@ export class HttpBackendServer {
             }
 
             if (this.server) {
-                this.server.close((err) => {
+                this.server.close(err => {
                     if (err) reject(err);
                     else resolve();
                 });

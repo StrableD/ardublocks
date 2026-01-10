@@ -1,4 +1,6 @@
-import { ArduinoServiceClient, SerialOptions, BoardInfo, Board, Port } from './ArduinoServiceClient';
+import { ArduinoServiceClient } from './ArduinoServiceClient';
+import { Board, Port } from '.';
+import { SerialOptions, BoardInfo } from '@/shared/types/ArduinoService';
 
 interface ApiResponse<T = unknown> {
     success: boolean;
@@ -19,7 +21,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
     private ws: WebSocket | null = null;
     private serialDataCallback: ((data: string) => void) | null = null;
     private reconnectInterval: number | null = null;
-
+    
     constructor(
         private baseUrl: string = 'http://localhost:3001',
         private wsUrl: string = 'ws://localhost:3001'
@@ -27,11 +29,11 @@ export class HttpArduinoClient extends ArduinoServiceClient {
         super();
         this.connectWebSocket();
     }
-
+    
     private connectWebSocket() {
         try {
             this.ws = new WebSocket(this.wsUrl);
-
+            
             this.ws.onopen = () => {
                 console.log('WebSocket connected');
                 if (this.reconnectInterval) {
@@ -39,7 +41,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
                     this.reconnectInterval = null;
                 }
             };
-
+            
             this.ws.onmessage = (event) => {
                 try {
                     const backendEvent: BackendEvent = JSON.parse(event.data);
@@ -53,11 +55,11 @@ export class HttpArduinoClient extends ArduinoServiceClient {
                     console.error('Failed to parse WebSocket message:', error);
                 }
             };
-
+            
             this.ws.onerror = (error) => {
                 console.error('WebSocket error:', error);
             };
-
+            
             this.ws.onclose = () => {
                 console.log('WebSocket disconnected');
                 // Attempt to reconnect
@@ -72,7 +74,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             console.error('Failed to create WebSocket connection:', error);
         }
     }
-
+    
     private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
             ...options,
@@ -83,14 +85,14 @@ export class HttpArduinoClient extends ArduinoServiceClient {
         });
 
         const data: ApiResponse<T> = await response.json();
-
+        
         if (!data.success) {
             throw new Error(data.error || 'Request failed');
         }
-
+        
         return data.data as T;
     }
-
+    
     async init(options?: SerialOptions): Promise<void> {
         await this.request('/api/init', {
             method: 'POST',
@@ -104,13 +106,24 @@ export class HttpArduinoClient extends ArduinoServiceClient {
     async isReady(): Promise<boolean> {
         return await this.request<boolean>('/api/ready');
     }
-
+    
     async getVersion(): Promise<string> {
         return await this.request<string>('/api/version');
     }
-
+    
     async listBoards(): Promise<BoardInfo[]> {
         return await this.request<BoardInfo[]>('/api/boards');
+    }
+    
+    async installPlatform(platform_id: string): Promise<void> {
+        return await this.request('/api/install-platform', {
+            method: 'POST',
+            body: JSON.stringify({ platform_id }),
+        });
+    }
+    
+    async listInstalledDevices(): Promise<Board[]> {
+        return await this.request<Board[]>('/api/installed-devices');
     }
 
     async compileCode(code: string, board: Board): Promise<string> {
@@ -119,7 +132,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             body: JSON.stringify({ code, board }),
         });
     }
-
+    
     async uploadCode(buildPath: string, board: Board & Port): Promise<void> {
         await this.request('/api/upload', {
             method: 'POST',
@@ -129,7 +142,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             }),
         });
     }
-
+    
     async openSerial(onData: (data: string) => void, options?: SerialOptions): Promise<void> {
         this.serialDataCallback = onData;
 
@@ -141,7 +154,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             }),
         });
     }
-
+    
     async closeSerial(): Promise<void> {
         await this.request('/api/serial/close', {
             method: 'POST',

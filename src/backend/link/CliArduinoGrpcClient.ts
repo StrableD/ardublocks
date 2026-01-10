@@ -1,11 +1,11 @@
 import { existsSync, mkdirSync, PathLike, readdirSync, writeFileSync } from 'fs';
-import ArduinoService, { SerialOptions } from './ArduinoService';
+import ArduinoService from './ArduinoService';
 import path from 'path';
 import * as protoLoader from '@grpc/proto-loader';
 import * as grpc from '@grpc/grpc-js';
 import type { ProtoGrpcType } from './proto_gen/commands';
 import type { ArduinoCoreServiceClient } from './proto_gen/cc/arduino/cli/commands/v1/ArduinoCoreService';
-import { BoardInfo } from './ArduinoService';
+import { BoardInfo, SerialOptions } from '@/shared/types/ArduinoService';
 import { Instance } from './proto_gen/cc/arduino/cli/commands/v1/Instance';
 import { finished } from 'stream/promises';
 import { BuilderResult__Output } from './proto_gen/cc/arduino/cli/commands/v1/BuilderResult';
@@ -47,7 +47,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         this.address = options.address || `localhost:50051`;
         this.protoDir = options.protoDir || path.join(__dirname, 'proto');
         this.client = null;
-        
+
         // Initialize daemon manager with the packaged CLI
         const port = options.address ? parseInt(options.address.split(':')[1]) : 50051;
         this.daemonManager = new ArduinoDaemonManager({
@@ -105,7 +105,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         if (this.options.serialPort) {
             this.address = 'localhost:' + this.options.serialPort;
         }
-        
+
         // Start the Arduino CLI daemon if not already running
         if (!this.daemonManager.isRunning()) {
             console.log('Starting Arduino CLI daemon...');
@@ -115,7 +115,7 @@ class CliArduinoGrpcClient extends ArduinoService {
                 throw new Error(`Failed to start Arduino CLI daemon: ${err}`);
             }
         }
-        
+
         const root = this.loadProtoFiles() as unknown as ProtoGrpcType;
 
         const api = root.cc.arduino.cli.commands.v1;
@@ -344,6 +344,50 @@ class CliArduinoGrpcClient extends ArduinoService {
                 };
             });
             return boards;
+        });
+    }
+
+    /**
+     * Installs the specified platform using the Arduino CLI.
+     * The implementation should handle the installation process and ensure the platform is available for use.
+     * @param platform_id - The id of the platform to install (e.g. arduino:avr)
+     * @returns {Promise<void>} A promise that resolves when the platform is installed.
+     * @memberof CliArduinoGrpcClient
+     * @override
+     */
+    installPlatform(platform_id: string): Promise<void> {
+        if (!this.client) throw new Error('Platform installation service not available');
+        return this.streamCall(this.client.platformInstall, { instance: this.instance, platform_id }, (response) => {
+            if (response.result) {
+                console.log('Platform installation result:', response.result);
+            } else if (response.task_progress) {
+                console.log(`Platform installation progress: ${response.task_progress.percent}% - ${response.task_progress.message}`);
+            } else {
+                console.log('Platform installation response:', response);
+            }
+        });
+    }
+
+    /**
+     * Lists the installed Arduino boards.
+     * The implementation should return information about all boards for which the platform is installed.
+     * The matching field contains all board definitions available for the installed platforms.
+     * @returns {Promise<Board[]>} A promise that resolves to an array of {@link Board} objects.
+     * @memberof CliArduinoGrpcClient
+     * @override
+     */
+    listInstalledBoards(): Promise<Board[]> {
+        if (!this.client) throw new Error('Installed board service not available');
+        return this.unaryCall(this.client.boardListAll, { instance: this.instance }, response => {
+            if (response?.boards) {
+                const boards: Board[] = response.boards.map(b => ({
+                    name: b.name,
+                    fqbn: b.fqbn
+                }));
+                return boards;
+            } else {
+                return [];
+            }
         });
     }
 

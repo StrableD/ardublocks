@@ -1,7 +1,10 @@
 import EventEmitter from 'events';
 import { Board } from './proto_gen/cc/arduino/cli/commands/v1/Board';
-import { PathLike } from 'fs';
 import { Port } from './proto_gen/cc/arduino/cli/commands/v1/Port';
+import { PathLike } from 'fs';
+import { SerialOptions, BoardInfo } from '@/shared/types/ArduinoService';
+
+export type { Board, Port };
 
 /**
  * An abstract class defining the interface for Arduino services.
@@ -59,6 +62,26 @@ abstract class ArduinoService extends EventEmitter {
      * @memberof ArduinoService
      */
     abstract listBoards(): Promise<BoardInfo[]>;
+
+    /**
+     * Installs the specified platform using the Arduino CLI.
+     * The implementation should handle the installation process and ensure the platform is available for use.
+     * @param platform_id - The id of the platform to install (e.g. arduino:avr)
+     * @returns {Promise<void>} A promise that resolves when the platform is installed.
+     * @abstract
+     * @memberof ArduinoService
+     */
+    abstract installPlatform(platform_id: string): Promise<void>;
+
+    /**
+     * Lists the installed Arduino boards.
+     * The implementation should return information about all boards for which the platform is installed.
+     * The matching field contains all board definitions available for the installed platforms.
+     * @returns {Promise<BoardInfo[]>} A promise that resolves to an array of {@link BoardInfo} objects.
+     * @abstract
+     * @memberof ArduinoService
+     */
+    abstract listInstalledBoards(): Promise<Board[]>;
 
     /**
      * Compiles the given Arduino code for the specified board.
@@ -134,34 +157,6 @@ abstract class ArduinoService extends EventEmitter {
     abstract updateBaudRate(baudRate: number): Promise<void>;
 }
 
-/**
- * Options for serial communication.
- * @interface SerialOptions
- * @property {string} serialPort - The serial port to use for communication.
- * @property {number} baudRate - The baud rate for the serial communication.
- */
-interface SerialOptions {
-    serialPort: string;
-    baudRate: number;
-}
 
-/**
- * The information about a connected Arduino board.
- * @interface BoardInfo
- * @property {string | undefined} port - The port of the board.
- * @property {string | undefined} hardware_id - The hardware ID of the board.
- * @property {string | undefined} protocol - The protocol used by the board.
- * @property {Record<string, string> | undefined} properties - Additional properties of the board.
- * @property {{ name: string; fqbn: string }[]} matching - An array of matching board definitions with their FQBNs.
- */
-interface BoardInfo {
-    port: string | undefined;
-    hardware_id: string | undefined;
-    protocol: string | undefined;
-    properties: Record<string, string> | undefined;
-    matching: { name: string; fqbn: string }[];
-}
 
 export default ArduinoService;
-
-export type { SerialOptions, BoardInfo };

@@ -4,8 +4,9 @@ import Header from './components/Header';
 import Workspace from './components/Workspace';
 import RightPanel from './components/RightPanel';
 import initGui from './initGui';
-import { createArduinoServiceClient } from '@/frontend/link';
-import type { ArduinoServiceClient, BoardInfo } from '@/frontend/link/ArduinoServiceClient';
+import { Board, createArduinoServiceClient } from '@/frontend/link';
+import type { ArduinoServiceClient } from '@/frontend/link/ArduinoServiceClient';
+import { BoardInfo } from '@/shared/types/ArduinoService';
 
 export default function App() {
     const blocklyRef = useRef<HTMLDivElement>(null);
@@ -13,6 +14,7 @@ export default function App() {
     const [link, setLink] = useState<ArduinoServiceClient | null>(null);
     const [linkReady, setLinkReady] = useState(false);
     const [boards, setBoards] = useState<Array<BoardInfo>>([]);
+    const [devices, setDevices] = useState<Array<Board>>([]);
     const [selectedPort, setSelectedPort] = useState<string | undefined>(undefined);
     const [selectedFqbn, setSelectedFqbn] = useState<string | undefined>(undefined);
     const [lastBuildPath, setLastBuildPath] = useState<string | undefined>(undefined);
@@ -59,6 +61,13 @@ export default function App() {
                         // eslint-disable-next-line no-console
                         console.warn('Failed to list boards:', e);
                     }
+                    try {
+                        const list = await svc.listInstalledDevices();
+                        if (!cancelled) setDevices(list);
+                    } catch (e) {
+                        // eslint-disable-next-line no-console
+                        console.warn('Failed to list devices:', e);
+                    }
                 }
             } catch (e) {
                 // eslint-disable-next-line no-console
@@ -102,6 +111,7 @@ export default function App() {
         <div className="app-root">
             <Header
                 boards={boards}
+                devices={devices}
                 selectedPort={selectedPort}
                 selectedFqbn={selectedFqbn}
                 onRefreshBoards={refreshBoards}

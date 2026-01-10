@@ -1,40 +1,6 @@
+import { BoardInfo, SerialOptions } from '@/shared/types/ArduinoService';
 import EventEmitter from 'events';
-/**
- * Board information from the backend
- */
-export interface Board {
-    name?: string;
-    fqbn?: string;
-}
-
-/**
- * Port information from the backend
- */
-export interface Port {
-    address?: string;
-    label?: string;
-    protocol?: string;
-    protocol_label?: string;
-}
-
-/**
- * Options for serial communication.
- */
-export interface SerialOptions {
-    serialPort: string;
-    baudRate: number;
-}
-
-/**
- * The information about a connected Arduino board.
- */
-export interface BoardInfo {
-    port: string | undefined;
-    hardware_id: string | undefined;
-    protocol: string | undefined;
-    properties: Record<string, string> | undefined;
-    matching: { name: string; fqbn: string }[];
-}
+import { Port, Board } from '.'
 
 /**
  * Frontend interface for Arduino services.
@@ -60,6 +26,16 @@ export abstract class ArduinoServiceClient extends EventEmitter {
      * Lists the connected Arduino boards.
      */
     abstract listBoards(): Promise<BoardInfo[]>;
+
+    /**
+     * Installs the specified platform by its ID.
+     */
+    abstract installPlatform(platform_id: string): Promise<void>;
+
+    /**
+     * Lists the installed devices.
+     */
+    abstract listInstalledDevices(): Promise<Board[]>;
 
     /**
      * Compiles the given Arduino code for the specified board.

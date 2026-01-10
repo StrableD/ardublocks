@@ -2,7 +2,7 @@
  * API Request/Response types for Arduino Service
  */
 
-import type { BoardInfo } from '../link/ArduinoService';
+import type { BoardInfo } from '@/shared/types/ArduinoService';
 import type { Board } from '../link/proto_gen/cc/arduino/cli/commands/v1/Board';
 import type { Port } from '../link/proto_gen/cc/arduino/cli/commands/v1/Port';
 
