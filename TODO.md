@@ -4,7 +4,8 @@
 
 -   [ ] UI
 
-    -   [ ] Fix Compile and Upload buttons when board and port are selected
+    -   [x] Fix Compile and Upload buttons when board and port are selected
+    -   [ ] Add check for setup and loop functions in code to generate!! warning or automatically add empty functions!
     -   [ ] Fix Serial Monitor (Reconnect button, open on port selection, better UI feedback when no port is selected, auto scroll toggle, ...)
     -   [ ] Add library manager and core/board manager (including link communication)
     -   [ ] Redesign UI (more modern, better UX)
@@ -50,6 +51,10 @@
     -   [ ] create installer for macos (dmg or pkg)
     -   [ ] create installer for linux (appimage, deb, rpm, ...)
     -   [ ] test installers on all platforms
+
+## TO REMEMEBER
+
+- Under linux: user has to be in dialout group to access serial ports!! (Maybe add to installer?)
 
 ## New Features
 

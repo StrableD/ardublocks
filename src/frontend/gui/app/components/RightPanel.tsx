@@ -7,10 +7,11 @@ type Props = {
     onCompile: () => void;
     onUpload: () => void;
     hasBoard?: boolean;
+    isCompiled?: boolean;
     isSerialAvailable?: boolean;
 };
 
-export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isSerialAvailable }: Props) {
+export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isCompiled, isSerialAvailable }: Props) {
     const editorRef = useRef<import('monaco-editor').editor.IStandaloneCodeEditor | null>(null);
 
     useEffect(() => {
@@ -32,7 +33,7 @@ export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isS
                 <button className="btn small" onClick={onCompile} disabled={!hasBoard}>
                     Compile
                 </button>
-                <button className="btn small" onClick={onUpload} disabled={!hasBoard}>
+                <button className="btn small" onClick={onUpload} disabled={!isCompiled}>
                     Upload
                 </button>
             </div>

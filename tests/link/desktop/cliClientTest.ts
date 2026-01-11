@@ -34,7 +34,6 @@ async function main() {
                 { serialPort: board.port || '/dev/ttyUSB0', baudRate: 9600 }
             ); // Open serial monitor with a callback to handle incoming data and print it in the console
             console.log('Serial monitor opened, reading for 10 seconds...');
-            //await new Promise(resolve => setTimeout(resolve, 10000)); // TODO: Find a way that the clients can send data without first waiting here (look at TODOs in client#isSerialOpen and client#sendSerial)
             await client.sendSerial('Hello from CLI client test!\n'); // Tries to send data to the board
             console.log('Sent data to serial monitor, waiting 5 seconds for response...');
             await new Promise(resolve => setTimeout(resolve, 5000)); // Wait for some time to receive data

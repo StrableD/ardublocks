@@ -124,7 +124,8 @@ export default function App() {
                     codeRef={codeRef}
                     onCompile={compile}
                     onUpload={upload}
-                    hasBoard={!!(selectedPort && selectedFqbn && lastBuildPath)}
+                    hasBoard={!!selectedFqbn}
+                    isCompiled={!!(lastBuildPath && selectedPort)}
                     isSerialAvailable={serialOpen}
                 />
             </main>
