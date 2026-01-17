@@ -125,7 +125,15 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
             finalCode += functions.join('\n\n') + '\n\n';
         }
 
+        if (!code.includes('setup()')) {
+            finalCode += 'void setup() {\n//automatically generated empty setup because its needed\n}\n\n';
+        }
+
         finalCode += code;
+
+        if (!code.includes('loop()')) {
+            finalCode += 'void loop() {\n//automatically generated empty loop because its needed\n}\n\n';
+        }
 
         this._includes = Object.create(null);
         this._definitions = Object.create(null);

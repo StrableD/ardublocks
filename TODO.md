@@ -5,7 +5,7 @@
 -   [ ] UI
 
     -   [x] Fix Compile and Upload buttons when board and port are selected
-    -   [ ] Add check for setup and loop functions in code to generate!! warning or automatically add empty functions!
+    -   [x] Add check for setup and loop functions in code to generate!! warning or automatically add empty functions! (for arduino code at least)
     -   [ ] Fix Serial Monitor (Reconnect button, open on port selection, better UI feedback when no port is selected, auto scroll toggle, ...)
     -   [ ] Add library manager and core/board manager (including link communication)
     -   [ ] Redesign UI (more modern, better UX)
