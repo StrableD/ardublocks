@@ -1,9 +1,10 @@
 import * as Blockly from 'blockly';
 import { events } from '../../blocks/common/events/blocks';
+import { procedures } from '../../blocks/common/procedures/blocks';
 import { forBlock as arduinoForBlock } from '../../blocks/common/generators/arduino/gen_arduino';
 import { arduinoGenerator } from '../../blocks/generators/arduino';
 import { save, load } from '../../serialization';
-import { toolbox } from '../../toolbox';
+import { registerToolbox, toolbox } from '../../toolbox';
 import { theme } from '../../blocks/theme';
 import Prompt from './components/Prompt';
 
@@ -11,9 +12,12 @@ export default function initGui(opts: { blocklyEl: HTMLElement; codeEl: HTMLElem
     Blockly.dialog.setPrompt(Prompt);
 
     Blockly.common.defineBlocks(events);
+    Blockly.common.defineBlocks(procedures);
     Object.assign(arduinoGenerator.forBlock, arduinoForBlock);
 
     const ws = Blockly.inject(opts.blocklyEl, { toolbox, renderer: 'zelos', theme: theme });
+
+    registerToolbox(ws);
 
     const runCode = () => {
         const code = arduinoGenerator.workspaceToCode(ws as Blockly.Workspace);

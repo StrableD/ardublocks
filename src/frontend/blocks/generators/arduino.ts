@@ -79,20 +79,29 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
             this.nameDB_.reset();
         }
         this.nameDB_.setVariableMap(workspace.getVariableMap());
+        this.nameDB_.populateVariables(workspace);
+        this.nameDB_.populateVariables(workspace);
 
         const defvars = [];
-        const variables = workspace.getVariableMap().getAllVariables();
-        for (let x = 0; x < variables.length; x++) {
-            if (variables[x].getType() == 'list') {
+
+        const devVariables = Blockly.Variables.allDeveloperVariables(workspace);
+        for (let i = 0; i < devVariables.length; i++) {
+            defvars.push(`int ${this.nameDB_.getName(devVariables[i], Blockly.Names.NameType.DEVELOPER_VARIABLE)}`);
+        }
+
+        const variables = Blockly.Variables.allUsedVarModels(workspace);
+        for (let i = 0; i < variables.length; i++) {
+            if (variables[i].getType() == 'list') {
                 this._includes['simpleList'] = '#include <SimpleList.h>';
-                defvars[x] = `SimpleList ${this.nameDB_.getName(variables[x].getId(), 'VARIABLE')};\n`;
+                defvars.push(`SimpleList ${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}`);
             } else {
-                defvars[x] = `${variables[x].getType()} ${this.nameDB_.getName(variables[x].getId(), 'VARIABLE')}`;
+                defvars.push(`${variables[i].getType()} ${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}`);
             }
         }
-        if (variables.length > 0) {
-            this._definitions['variables'] = defvars.join('\n');
+        if (defvars.length > 0) {
+            this._definitions['variables'] = defvars.join(';\n') + ';\n';
         }
+        this.isInitialized = true;
     }
 
     finish(code: string) {
@@ -142,6 +151,7 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
         if (this.nameDB_) {
             this.nameDB_.reset();
         }
+        this.isInitialized = false;
 
         return finalCode;
     }

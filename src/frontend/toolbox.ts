@@ -4,7 +4,9 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import * as Blockly from 'blockly';
 import { event_toolbox } from './blocks/common/events/toolbox';
+import { procedures_toolbox, registerProcedureToolbox } from './blocks/common/procedures/toolbox';
 
 /*
 This toolbox contains nearly every single built-in block that Blockly offers.
@@ -607,11 +609,10 @@ export const toolbox = {
             categorystyle: 'variable_category',
             custom: 'VARIABLE'
         },
-        {
-            kind: 'category',
-            name: 'Functions',
-            categorystyle: 'procedure_category',
-            custom: 'PROCEDURE'
-        }
+        procedures_toolbox,
     ]
+};
+
+export const registerToolbox = function (workspace: Blockly.WorkspaceSvg) {
+    registerProcedureToolbox(workspace);
 };

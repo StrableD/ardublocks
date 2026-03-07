@@ -43,6 +43,7 @@
         "@babel/preset-env": "^7.29.0",
         "@babel/preset-react": "^7.28.5",
         "@babel/preset-typescript": "^7.28.5",
+        "@blockly/block-shareable-procedures": "^6.0.10",
         "@eslint/js": "^9.39.2",
         "@types/cors": "^2.8.19",
         "@types/express": "^5.0.6",
