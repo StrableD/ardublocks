@@ -5,8 +5,11 @@ import { arduinoGenerator } from '../../blocks/generators/arduino';
 import { save, load } from '../../serialization';
 import { toolbox } from '../../toolbox';
 import { theme } from '../../blocks/theme';
+import Prompt from './components/Prompt';
 
 export default function initGui(opts: { blocklyEl: HTMLElement; codeEl: HTMLElement }) {
+    Blockly.dialog.setPrompt(Prompt);
+
     Blockly.common.defineBlocks(events);
     Object.assign(arduinoGenerator.forBlock, arduinoForBlock);
 
