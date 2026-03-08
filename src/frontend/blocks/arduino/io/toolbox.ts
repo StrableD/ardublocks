@@ -5,23 +5,23 @@ export const ioToolbox = {
     contents: [
         {
             kind: 'block',
-            type: 'digitalRead'
+            type: 'io_digital_read'
         },
         {
             kind: 'block',
-            type: 'digitalWrite'
+            type: 'io_digital_write'
         },
         {
             kind: 'block',
-            type: 'pinMode'
+            type: 'io_pin_mode'
         },
         {
             kind: 'block',
-            type: 'analogRead'
+            type: 'io_analog_read'
         },
         {
             kind: 'block',
-            type: 'analogWrite'
+            type: 'io_analog_write'
         }
     ]
 };

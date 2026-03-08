@@ -14,7 +14,7 @@ const textAppend = function (block: Blockly.Block, generator: ArduinoGenerator) 
     const varName = generator.getVariableName(block.getFieldValue('VAR'));
     const value = generator.valueToCode(block, 'TEXT', Order.NONE) || "''";
     const code = `${varName} += ${value};\n`;
-    return [code, Order.ASSIGNMENT];
+    return code;
 };
 
 const textLength = function (block: Blockly.Block, generator: ArduinoGenerator) {

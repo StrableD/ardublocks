@@ -171,7 +171,7 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
         return singleQuote + string + singleQuote;
     }
 
-    _scrub(block: Blockly.Block, code: string, thisOnly?: boolean) {
+    scrub_(block: Blockly.Block, code: string, thisOnly?: boolean) {
         if (code === null) {
             return '';
         }

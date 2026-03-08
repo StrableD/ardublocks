@@ -7,6 +7,7 @@ import initGui from './initGui';
 import { Board, createArduinoServiceClient } from '@/frontend/link';
 import type { ArduinoServiceClient } from '@/frontend/link/ArduinoServiceClient';
 import { BoardInfo } from '@/shared/types/ArduinoService';
+import DeviceRegistry from '@/frontend/devices/common/DeviceRegistry';
 
 export default function App() {
     const blocklyRef = useRef<HTMLDivElement>(null);
@@ -34,7 +35,6 @@ export default function App() {
                 const open = await link.isSerialOpen();
                 if (!cancelled) setSerialOpen(open);
             } catch (e) {
-                // eslint-disable-next-line no-console
                 console.warn('Failed to check serial status:', e);
             }
         })();
@@ -58,19 +58,16 @@ export default function App() {
                         const list = await svc.listBoards();
                         if (!cancelled) setBoards(list);
                     } catch (e) {
-                        // eslint-disable-next-line no-console
                         console.warn('Failed to list boards:', e);
                     }
                     try {
                         const list = await svc.listInstalledDevices();
                         if (!cancelled) setDevices(list);
                     } catch (e) {
-                        // eslint-disable-next-line no-console
                         console.warn('Failed to list devices:', e);
                     }
                 }
             } catch (e) {
-                // eslint-disable-next-line no-console
                 console.warn('Failed to initialize Arduino service:', e);
             }
         })();
@@ -92,7 +89,6 @@ export default function App() {
             const buildPath = await link.compileCode(code, { fqbn: selectedFqbn });
             setLastBuildPath(buildPath);
         } catch (e) {
-            // eslint-disable-next-line no-console
             console.error('Compile failed:', e);
         }
     };
@@ -102,8 +98,16 @@ export default function App() {
         try {
             await link.uploadCode(lastBuildPath, { fqbn: selectedFqbn, address: selectedPort });
         } catch (e) {
-            // eslint-disable-next-line no-console
             console.error('Upload failed:', e);
+        }
+    };
+
+    const selectFqbn = (fqbn?: string) => {
+        setSelectedFqbn(fqbn);
+        if (fqbn) {
+            DeviceRegistry.loadDevice(fqbn).catch(e => {
+                console.warn(`Failed to load device for ${fqbn}:`, e);
+            });
         }
     };
 
@@ -116,7 +120,7 @@ export default function App() {
                 selectedFqbn={selectedFqbn}
                 onRefreshBoards={refreshBoards}
                 onSelectPort={setSelectedPort}
-                onSelectFqbn={setSelectedFqbn}
+                onSelectFqbn={selectFqbn}
             />
             <main className="app-main two-column">
                 <Workspace blocklyRef={blocklyRef} />

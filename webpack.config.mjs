@@ -97,6 +97,7 @@ const rendererConfig = {
             patterns: [
                 { from: path.resolve(__dirname, 'src', 'media'), to: '../renderer/media' },
                 { from: path.resolve(__dirname, 'src', 'media'), to: 'media' },
+                { from : path.resolve(__dirname, 'src', 'frontend', 'devices'), to: '../devices/', globOptions: { ignore: ['**/common/**'] } }
             ]
         }),
         new MonacoWebpackPlugin({

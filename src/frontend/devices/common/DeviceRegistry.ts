@@ -17,10 +17,10 @@ export class DeviceRegistry {
     }
 
     private static async fetchDeviceDefinition(deviceId: string, definitionPath?: string): Promise<Device> {
-        const url = definitionPath || `/devices/${this.convertIdToPath(deviceId)}/definition.json`;
+        const url = definitionPath || `../devices/${await this.convertIdToPath(deviceId)}/definition.json`;
         const response = await fetch(url);
         if (!response.ok) throw new Error(`Failed to load device definition from ${url}`);
-        return response.json() as Promise<Device>;
+        return response.json().then(value => Device.fromJson(value));
     }
 
     private static async convertIdToPath(deviceId: string): Promise<string> {

@@ -2,38 +2,38 @@ import * as Blockly from 'blockly/core';
 import { Order } from '../../../generators/arduino';
 
 const digitalRead = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
-    const pin = block.getFieldValue('PIN') || '0';
+    const pin = block.getFieldValue('PIN') || '';
     const code = `digitalRead(${pin})`;
     return [code, Order.UNARY_POSTFIX];
 };
 
-const digitalWrite = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
-    const pin = block.getFieldValue('PIN') || '0';
-    const value = generator.valueToCode(block, 'VALUE', Order.ATOMIC) || 'LOW';
+const digitalWrite = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
+    const pin = block.getFieldValue('PIN') || '';
+    const value = block.getFieldValue('VALUE') || '';
 
     const code = `digitalWrite(${pin}, ${value});\n`;
-    return [code, Order.UNARY_POSTFIX];
+    return code;
 };
 
 const pinMode = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
-    const pin = block.getFieldValue('PIN') || '0';
-    const mode = block.getFieldValue('MODE') || 'INPUT';
+    const pin = block.getFieldValue('PIN') || '';
+    const mode = block.getFieldValue('MODE') || '';
     const code = `pinMode(${pin}, ${mode});\n`;
-    return [code, Order.UNARY_POSTFIX];
+    return code;
 };
 
 const analogRead = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
-    const pin = block.getFieldValue('PIN') || 'A0';
+    const pin = block.getFieldValue('PIN') || '';
     const code = `analogRead(${pin})`;
     return [code, Order.UNARY_POSTFIX];
 };
 
-const analogWrite = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
-    const pin = block.getFieldValue('PIN') || '0';
-    const value = generator.valueToCode(block, 'VALUE', Order.ATOMIC) || '0';
+const analogWrite = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
+    const pin = block.getFieldValue('PIN') || '';
+    const value = block.getFieldValue('VALUE') || '';
 
     const code = `analogWrite(${pin}, ${value});\n`;
-    return [code, Order.UNARY_POSTFIX];
+    return code;
 };
 
 export const io = {
