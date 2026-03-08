@@ -2,7 +2,7 @@ import * as Blockly from 'blockly';
 
 
 
-export const procedures_toolbox = {
+export const proceduresToolbox = {
     kind: 'category',
     name: 'Functions',
     categorystyle: 'procedure_category',

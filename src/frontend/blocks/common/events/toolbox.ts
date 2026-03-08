@@ -1,4 +1,4 @@
-export const event_toolbox = {
+export const eventToolbox = {
     kind: 'category',
     name: 'Events',
     categorystyle: 'event_category',

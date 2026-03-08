@@ -1,4 +1,4 @@
-export const io_toolbox = {
+export const ioToolbox = {
     kind: 'category',
     name: 'IO',
     categorystyle: 'arduino_category',
