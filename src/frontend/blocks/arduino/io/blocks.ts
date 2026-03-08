@@ -1,8 +1,11 @@
+/* eslint-disable @typescript-eslint/no-empty-object-type */
+/* eslint-disable no-use-before-define */
 import * as Blockly from 'blockly/core';
 import { DeviceRegistry } from '../../../devices/common/DeviceRegistry';
 import { DevicePin, PinType } from '../../../devices/common/definition';
+import { Blocks } from 'blockly/core';
 
-export const io = Blockly.common.createBlockDefinitionsFromJsonArray([]);
+export const io: typeof Blocks = {};
 
 function getPinOptions(type?: PinType): [string, string][] {
     let pins: DevicePin[] = [];
@@ -25,9 +28,14 @@ const digitalRead = {
         this.setStyle('arduino_block');
         this.setTooltip('Reads the value from a specified digital pin.');
 
+        const pinOptions = getPinOptions(PinType.DIGITAL);
+        if (pinOptions.length === 0) {
+            pinOptions.push(['No digital pins available', '']);
+        }
+
         const dropdown = Blockly.fieldRegistry.fromJson({
             type: 'field_dropdown',
-            options: getPinOptions(PinType.DIGITAL)
+            options: pinOptions
         });
         if (!dropdown) throw new Error('Dropdown field could not be created.');
         this.appendDummyInput().appendField('read digital pin').appendField(dropdown, 'PIN');
@@ -49,9 +57,14 @@ const digitalWrite = {
         this.setStyle('arduino_block');
         this.setTooltip('Writes a HIGH or LOW value to a digital pin.');
 
+        const pinOptions = getPinOptions(PinType.DIGITAL);
+        if (pinOptions.length === 0) {
+            pinOptions.push(['No digital pins available', '']);
+        }
+
         const pinDropdown = Blockly.fieldRegistry.fromJson({
             type: 'field_dropdown',
-            options: getPinOptions(PinType.DIGITAL)
+            options: pinOptions
         });
         if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
 
@@ -81,9 +94,14 @@ const pinMode = {
         this.setStyle('arduino_block');
         this.setTooltip('Sets the mode of a specified digital pin.');
 
+        const pinOptions = getPinOptions(PinType.DIGITAL);
+        if (pinOptions.length === 0) {
+            pinOptions.push(['No digital pins available', '']);
+        }
+
         const pinDropdown = Blockly.fieldRegistry.fromJson({
             type: 'field_dropdown',
-            options: getPinOptions(PinType.DIGITAL)
+            options: pinOptions
         });
         if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
 
@@ -113,9 +131,14 @@ const analogRead = {
         this.setStyle('arduino_block');
         this.setTooltip('Reads the value from a specified analog pin.');
 
+        const pinOptions = getPinOptions(PinType.ANALOG);
+        if (pinOptions.length === 0) {
+            pinOptions.push(['No analog pins available', '']);
+        }
+
         const dropdown = Blockly.fieldRegistry.fromJson({
             type: 'field_dropdown',
-            options: getPinOptions(PinType.ANALOG)
+            options: pinOptions
         });
         if (!dropdown) throw new Error('Dropdown field could not be created.');
         this.appendDummyInput().appendField('read analog pin').appendField(dropdown, 'PIN');
@@ -137,9 +160,14 @@ const analogWrite = {
         this.setStyle('arduino_block');
         this.setTooltip('Writes an analog value (PWM wave) to a pin.');
 
+        const pinOptions = getPinOptions(PinType.PWM);
+        if (pinOptions.length === 0) {
+            pinOptions.push(['No PWM pins available', '']);
+        }
+
         const pinDropdown = Blockly.fieldRegistry.fromJson({
             type: 'field_dropdown',
-            options: getPinOptions(PinType.PWM)
+            options: pinOptions
         });
         if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
 

@@ -47,6 +47,11 @@ const blockStyles: { [key: string]: Partial<BlockStyle> } = {
         colourPrimary: '#FF8C1A',
         colourSecondary: '#FF8000',
         colourTertiary: '#DB6E00'
+    },
+    arduino_block: {
+        colourPrimary: '#0670ae',
+        colourSecondary: '#05609e',
+        colourTertiary: '#04508e'
     }
 };
 
@@ -59,7 +64,8 @@ const categoryStyles: { [key: string]: CategoryStyle } = {
     procedure_category: { colour: '#FF6680' },
     text_category: { colour: '#0fBD8C' },
     variable_category: { colour: '#FF8C1A' },
-    variable_dynamic_category: { colour: '#FF8C1A' }
+    variable_dynamic_category: { colour: '#FF8C1A' },
+    arduino_category: { colour: '#0670ae' }
 };
 
 const componentStyles: ComponentStyle = {
