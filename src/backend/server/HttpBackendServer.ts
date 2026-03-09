@@ -2,8 +2,9 @@ import express, { Express, Request, Response } from 'express';
 import cors from 'cors';
 import { Server as HTTPServer } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
-import CliArduinoGrpcClient from '../link/CliArduinoGrpcClient';
-import type { ApiResponse, InitRequest, CompileRequest, UploadRequest, OpenSerialRequest, SendSerialRequest, UpdateBaudRateRequest, BackendEvent } from './types';
+import CliArduinoGrpcClient from '@/backend/link/CliArduinoGrpcClient';
+import type { InitRequest, CompileRequest, UploadRequest, OpenSerialRequest, SendSerialRequest, UpdateBaudRateRequest, BackendEvent } from './types';
+import type { ApiResponse } from '@/shared/types/electron';
 
 /**
  * HTTP/WebSocket server for web deployments.

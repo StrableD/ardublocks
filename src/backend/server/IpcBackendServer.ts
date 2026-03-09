@@ -1,7 +1,6 @@
 import { ipcMain, IpcMainInvokeEvent } from 'electron';
-import CliArduinoGrpcClient from '../link/CliArduinoGrpcClient';
+import CliArduinoGrpcClient from '@/backend/link/CliArduinoGrpcClient';
 import type {
-    ApiResponse,
     InitRequest,
     CompileRequest,
     UploadRequest,
@@ -9,6 +8,7 @@ import type {
     SendSerialRequest,
     UpdateBaudRateRequest,
 } from './types';
+import type { ApiResponse } from '@/shared/types/electron';
 
 /**
  * IPC handler for Electron main process.

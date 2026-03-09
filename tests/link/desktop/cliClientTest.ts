@@ -3,7 +3,7 @@ import type { BoardInfo } from '@/shared/types/ArduinoService';
 import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 import os from 'os';
-
+// TODO: Write proper unit tests!
 /**
  * A simple test script for the CliArduinoGrpcClient.
  * This script initializes the client, lists connected boards, compiles and uploads an example sketch,

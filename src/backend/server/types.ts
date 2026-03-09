@@ -3,22 +3,9 @@
  */
 
 import type { BoardInfo } from '@/shared/types/ArduinoService';
-import type { Board } from '../link/proto_gen/cc/arduino/cli/commands/v1/Board';
-import type { Port } from '../link/proto_gen/cc/arduino/cli/commands/v1/Port';
-
-/**
- * Generic API response type.
- * All API responses will follow this structure, with the {@link data} field containing the specific response data for each endpoint.
- * The {@link success} field indicates whether the request was successful, and the {@link error} field contains an error message if the request failed.
- */
-export interface ApiResponse<T = unknown> {
-    /** Indicates whether the request was successful */
-    success: boolean;
-    /** The data returned by the API call */
-    data?: T;
-    /** The error message if the request failed */
-    error?: string;
-}
+import type { Board } from '@/backend/link/proto_gen/cc/arduino/cli/commands/v1/Board';
+import type { Port } from '@/backend/link/proto_gen/cc/arduino/cli/commands/v1/Port';
+import type { ApiResponse } from '@/shared/types/electron';
 
 /**
  * Request types for the Init endpoint.
