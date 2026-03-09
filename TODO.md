@@ -2,6 +2,9 @@
 
 ## Immediate Tasks
 
+- [ ] Add documentation to functions and classes!!
+- [ ] Overhaul the README.md (add screenshots, gifs, better description, ...)
+
 - [ ] UI
   - [x] Fix Compile and Upload buttons when board and port are selected
   - [x] Add check for setup and loop functions in code to generate!! warning or automatically add empty functions! (for arduino code at least)

@@ -7,7 +7,6 @@ ArduBlocks is a visual programming environment for Arduino, primarily designed f
 
 ## Description
 
-2-3 paragraphs explaining the project's purpose, what problem it solves, and why it exists.
 You have always looked for an easy way to start programming with the Arduino platform, but found the traditional text-based coding intimidating. ArduBlocks aims to bridge this gap by providing a user-friendly, block-based programming interface that allows users to create Arduino programs without writing code. The primary target group are programming beginners, educators and anyone interested in learning Arduino programming in a more visual and intuitive way.
 
 Unfortunately the market for free visual programming environments for Arduino is quite limited. Because I was not satisfied with the existing solutions, I decided to create ArduBlocks as an open-source project. The goal is to provide a modern, feature-rich and user-friendly visual programming environment for Arduino that can be used by anyone, regardless of their programming experience.

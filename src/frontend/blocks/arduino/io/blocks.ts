@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-empty-object-type */
-/* eslint-disable no-use-before-define */
 import * as Blockly from 'blockly/core';
 import { DeviceRegistry } from '../../../devices/common/DeviceRegistry';
 import { DevicePin, PinType } from '../../../devices/common/definition';

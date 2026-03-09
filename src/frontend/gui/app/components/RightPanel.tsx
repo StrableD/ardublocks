@@ -64,10 +64,16 @@ export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isC
             <div className="panel-section serial">
                 <div className="section-header">Serial Monitor</div>
                 <div className="serial-body">
+                    {!isSerialAvailable && 
+                    <div className="serial-status">
+                        <p>Serial not available</p>
+                    </div>}
                     <div className="serial-log" aria-label="Serial log" />
                     <div className="serial-input-row">
                         <input className="serial-input" placeholder="Type a command" disabled={!isSerialAvailable} />
-                        <button className="btn small" disabled={!isSerialAvailable}>Send</button>
+                        <button className="btn small" disabled={!isSerialAvailable}>
+                            Send
+                        </button>
                     </div>
                 </div>
             </div>
