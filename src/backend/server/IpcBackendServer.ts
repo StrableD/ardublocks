@@ -24,10 +24,17 @@ export class IpcBackendServer {
         this.setupArduinoEventHandlers();
     }
 
+    /**
+     * Sets the main window instance for sending events back to the renderer process.
+     * @param window The {@link Electron.BrowserWindow} instance to use for sending events back to the renderer process.
+     */
     setMainWindow(window: Electron.BrowserWindow) {
         this.mainWindow = window;
     }
 
+    /**
+     * Sets up event handlers for the Arduino service to forward events to the renderer process.
+     */
     private setupArduinoEventHandlers() {
         // Forward Arduino service events to renderer process
         this.arduinoService.on('serial-data', (data: string) => {
@@ -37,6 +44,9 @@ export class IpcBackendServer {
         });
     }
 
+    /**
+     * Sets up IPC handlers for various Arduino service operations such as initialization, compilation, uploading, and serial communication.
+     */
     private setupIpcHandlers() {
         // Initialize Arduino service
         ipcMain.handle('arduino:init', async (_event: IpcMainInvokeEvent, request: InitRequest) => {
@@ -247,6 +257,9 @@ export class IpcBackendServer {
         });
     }
 
+    /**
+     * Cleans up resources used by the IPC backend server, including stopping the Arduino service and removing IPC listeners.
+     */
     async cleanup() {
         console.log('Cleaning up IPC backend server...');
         

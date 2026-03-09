@@ -3,9 +3,11 @@ import { restEndpointMethods } from '@octokit/plugin-rest-endpoint-methods';
 import path from 'path';
 import fs from 'fs';
 
+// For easy fetching from the GitHub API
 const MyOctokit = Octokit.plugin(restEndpointMethods);
 const octokit = new MyOctokit();
 
+// Directory where the proto files will be saved
 const destDir = path.join(__dirname, '..', 'proto');
 
 const run = async () => {

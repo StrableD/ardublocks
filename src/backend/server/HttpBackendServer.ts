@@ -16,6 +16,11 @@ export class HttpBackendServer {
     private arduinoService: CliArduinoGrpcClient;
     private clients: Set<WebSocket> = new Set();
 
+    /**
+     * Initializes the HTTP backend server and sets up routes and WebSocket connections.
+     * @param port The port number for the communication with the server
+     * @constructor
+     */
     constructor(private port: number = 3001) {
         this.app = express();
         this.arduinoService = new CliArduinoGrpcClient();
@@ -24,11 +29,18 @@ export class HttpBackendServer {
         this.setupArduinoEventHandlers();
     }
 
+    /**
+     * Sets up middleware for the Express app.
+     * Currently includes CORS and JSON body parsing middleware.
+     */
     private setupMiddleware() {
         this.app.use(cors());
         this.app.use(express.json());
     }
 
+    /**
+     * Sets up event handlers for the Arduino service to forward events to connected WebSocket clients.
+     */
     private setupArduinoEventHandlers() {
         // Forward Arduino service events to connected WebSocket clients
         this.arduinoService.on('serial-data', (data: string) => {
@@ -36,6 +48,10 @@ export class HttpBackendServer {
         });
     }
 
+    /**
+     * Broadcasts an event to all connected WebSocket clients.
+     * @param event The {@link BackendEvent} to pass on to the clients
+     */
     private broadcast(event: BackendEvent) {
         const message = JSON.stringify(event);
         this.clients.forEach(client => {
@@ -45,6 +61,10 @@ export class HttpBackendServer {
         });
     }
 
+    /**
+     * Sets up REST API routes for the Express app.
+     * Includes endpoints for health check, Arduino service initialization, version retrieval, board listing, code compilation, code uploading, and serial communication management.
+     */
     private setupRoutes() {
         // Health check
         this.app.get('/health', (_req: Request, res: Response) => {
@@ -112,6 +132,7 @@ export class HttpBackendServer {
             }
         });
 
+        // Install a arduino platform
         this.app.post('/api/install-platform', async (req: Request, res: Response) => {
             try {
                 const { platform_id }: { platform_id: string } = req.body;
@@ -127,6 +148,7 @@ export class HttpBackendServer {
             }
         });
 
+        // List installed devices
         this.app.get('/api/installed-devices', async (_req: Request, res: Response) => {
             try {
                 const devices = await this.arduinoService.listInstalledBoards();
@@ -258,6 +280,11 @@ export class HttpBackendServer {
         });
     }
 
+    /**
+     * Starts the HTTP backend server.
+     * It uses the {@link port} specified in the constructor for communication.
+     * @returns A {@link Promise} resolving when the server is started.
+     */
     async start(): Promise<void> {
         return new Promise(resolve => {
             this.server = this.app.listen(this.port, () => {
@@ -286,6 +313,10 @@ export class HttpBackendServer {
         });
     }
 
+    /**
+     * Stops the HTTP backend server and cleans up resources.
+     * @returns A {@link Promise} resolving when the server is stopped and all resources are cleaned up.
+     */
     async stop(): Promise<void> {
         return new Promise((resolve, reject) => {
             console.log('Stopping HTTP backend server...');

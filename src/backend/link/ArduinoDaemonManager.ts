@@ -2,6 +2,15 @@ import { spawn, ChildProcess } from 'child_process';
 import path from 'path';
 import net from 'net';
 
+type ArduinoDaemonOptions = {
+    /** The path to the arduino-cli binary (default: './bin/arduino-cli') */
+    cliPath?: string;
+    /** The port for the gRPC server (default: 50051) */
+    port?: number;
+    /** The host for the gRPC server (default: '127.0.0.1') */
+    host?: string;
+}
+
 /**
  * Manages the Arduino CLI daemon process lifecycle.
  * Handles starting the daemon, checking port availability, and cleanup.
@@ -12,7 +21,12 @@ export class ArduinoDaemonManager {
     private readonly port: number;
     private readonly host: string;
 
-    constructor(options: { cliPath?: string; port?: number; host?: string } = {}) {
+    /**
+     * Initializes the Arduino daemon manager.
+     * @param options Configuration options for the daemon manager, including the path to the arduino-cli binary, gRPC port, and host. Defaults are provided for all options.
+     * @constructor
+     */
+    constructor(options: ArduinoDaemonOptions = {}) {
         // Default to the packaged arduino-cli binary
         this.cliPath = options.cliPath || path.join(__dirname, 'bin', 'arduino-cli');
         this.port = options.port || 50051;
@@ -86,6 +100,10 @@ export class ArduinoDaemonManager {
     /**
      * Wait for the gRPC port to become available.
      * Polls the port with exponential backoff.
+     * @param maxAttempts Maximum number of attempts before giving up (default: 50)
+     * @param initialDelay Initial delay between attempts in milliseconds (default: 200)
+     * @returns Promise that resolves when the port is accepting connections, or rejects if it fails after max attempts
+     * @private
      */
     private async waitForPort(maxAttempts: number = 50, initialDelay: number = 200): Promise<void> {
         if (this.daemonProcess === null) {
@@ -110,6 +128,8 @@ export class ArduinoDaemonManager {
 
     /**
      * Check if the gRPC port is accepting connections.
+     * @returns Promise that resolves to true if the port is accepting connections, or false otherwise
+     * @private
      */
     private checkPort(): Promise<boolean> {
         return new Promise(resolve => {
@@ -138,6 +158,8 @@ export class ArduinoDaemonManager {
 
     /**
      * Stop the Arduino CLI daemon process.
+     * Attempts a graceful shutdown first, then force kills if it doesn't exit within a reasonable time.
+     * @return Promise that resolves when the process has been stopped
      */
     async stop(): Promise<void> {
         if (!this.daemonProcess) {
@@ -166,6 +188,7 @@ export class ArduinoDaemonManager {
 
     /**
      * Check if the daemon is currently running.
+     * @returns True if the daemon is running, false otherwise.
      */
     isRunning(): boolean {
         return this.daemonProcess !== null && !this.daemonProcess.killed;
