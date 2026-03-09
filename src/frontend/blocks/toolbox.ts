@@ -5,15 +5,15 @@
  */
 
 import * as Blockly from 'blockly';
-import { eventToolbox } from './blocks/common/events/toolbox';
-import { proceduresToolbox, registerProcedureToolbox } from './blocks/common/procedures/toolbox';
-import { ioToolbox } from './blocks/arduino/io/toolbox';
-import { logicToolbox } from './blocks/common/logic/toolbox';
-import { loopsToolbox } from './blocks/common/loops/toolbox';
-import { mathToolbox } from './blocks/common/math/toolbox';
-import { textToolbox } from './blocks/common/text/toolbox';
-import { listsToolbox } from './blocks/common/lists/toolbox';
-import { variablesToolbox } from './blocks/common/variables/toolbox';
+import { eventToolbox } from './common/events/toolbox';
+import { proceduresToolbox, registerProcedureToolbox } from './common/procedures/toolbox';
+import { ioToolbox } from './arduino/io/toolbox';
+import { logicToolbox } from './common/logic/toolbox';
+import { loopsToolbox } from './common/loops/toolbox';
+import { mathToolbox } from './common/math/toolbox';
+import { textToolbox } from './common/text/toolbox';
+import { listsToolbox } from './common/lists/toolbox';
+import { variablesToolbox } from './common/variables/toolbox';
 
 /*
 This toolbox contains nearly every single built-in block that Blockly offers.

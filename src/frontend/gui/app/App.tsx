@@ -9,6 +9,8 @@ import type { ArduinoServiceClient } from '@/frontend/link/ArduinoServiceClient'
 import { BoardInfo } from '@/shared/types/ArduinoService';
 import DeviceRegistry from '@/frontend/devices/common/DeviceRegistry';
 
+const savedInfoKey = 'ardublocksSavedInfo';
+
 export default function App() {
     const blocklyRef = useRef<HTMLDivElement>(null);
     const codeRef = useRef<HTMLPreElement>(null);
@@ -18,6 +20,7 @@ export default function App() {
     const [devices, setDevices] = useState<Array<Board>>([]);
     const [selectedPort, setSelectedPort] = useState<string | undefined>(undefined);
     const [selectedFqbn, setSelectedFqbn] = useState<string | undefined>(undefined);
+    const [selectedLanguage, setSelectedLanguage] = useState<string | undefined>(undefined);
     const [lastBuildPath, setLastBuildPath] = useState<string | undefined>(undefined);
     const [serialOpen, setSerialOpen] = useState(false);
 
@@ -110,6 +113,40 @@ export default function App() {
             });
         }
     };
+
+    window.addEventListener('load', () => {
+        const savedInfo = window.localStorage.getItem(savedInfoKey);
+        if (savedInfo) {
+            try {
+                const { fqbn, port, language } = JSON.parse(savedInfo);
+                selectFqbn(fqbn);
+                setSelectedPort(port);
+                setSelectedLanguage(language);
+            } catch (e) {
+                console.warn('Failed to parse saved info:', e);
+            }
+        }
+    });
+    window.addEventListener('input', (event) => {
+        if (event.target instanceof HTMLSelectElement){
+            const savedInfo = window.localStorage.getItem(savedInfoKey) || '{}';
+            const info = JSON.parse(savedInfo);
+            switch(event.target.dataset.name) {
+                case 'fqbn':
+                    info.fqbn = event.target.value || undefined;
+                    window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
+                    break;
+                case 'port':
+                    info.port = event.target.value || undefined;
+                    window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
+                    break;
+                case 'language':
+                    info.language = event.target.value || undefined;
+                    window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
+                    break;
+            }
+        }
+    });
 
     return (
         <div className="app-root">

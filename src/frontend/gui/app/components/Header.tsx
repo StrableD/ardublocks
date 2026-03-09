@@ -29,7 +29,7 @@ export default function Header({devices, boards, selectedPort, selectedFqbn, onR
                 <button className="btn small" onClick={onRefreshBoards}>
                     Refresh Boards
                 </button>
-                <select value={selectedFqbn || ''} onChange={e => onSelectFqbn(e.target.value || undefined)}>
+                <select value={selectedFqbn || ''} onChange={e => onSelectFqbn(e.target.value || undefined)} data-name='fqbn'>
                     <option value="" disabled hidden>Select Board</option>
                     {devices.map(m => (
                         <option key={m.fqbn} value={m.fqbn}>
@@ -37,7 +37,7 @@ export default function Header({devices, boards, selectedPort, selectedFqbn, onR
                         </option>
                     ))}
                 </select>
-                <select value={selectedPort || ''} onChange={e => onSelectPort(e.target.value || undefined)} disabled={boards.length === 0 && selectedFqbn === undefined}>
+                <select value={selectedPort || ''} onChange={e => onSelectPort(e.target.value || undefined)} disabled={boards.length === 0 && selectedFqbn === undefined} data-name='port'>
                     <option value="" disabled hidden>Select Port</option>
                     {boards.map(b => (
                         <option key={b.hardware_id || b.port || 'unknown'} value={b.port}>
