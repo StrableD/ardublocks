@@ -1,5 +1,5 @@
 {
-    "id": "arudino:avr:nano",
+    "id": "arduino:avr:nano",
     "name": "Arduino Nano",
     "manufacturer": "Arduino",
     "description": "Arduino Nano is a small, complete, and breadboard-friendly board based on the ATmega328P microcontroller.",
