@@ -5,19 +5,19 @@ export const time_toolbox = {
     contents: [
         {
             kind: 'block',
-            type: 'delay'
+            type: 'time_delay'
         },
         {
             kind: 'block',
-            type: 'delay_microseconds'
+            type: 'time_delay_microseconds'
         },
         {
             kind: 'block',
-            type: 'millis'
+            type: 'time_millis'
         },
         {
             kind: 'block',
-            type: 'micros'
+            type: 'time_micros'
         }
     ]
 };
