@@ -1,0 +1,190 @@
+import React, { useEffect, useRef, useState } from 'react';
+import './app.css';
+import Header from './components/Header';
+import Workspace from './components/Workspace';
+import RightPanel from './components/RightPanel';
+import initGui from './initGui';
+import { Board, createArduinoServiceClient } from '@/frontend/link';
+import type { ArduinoServiceClient } from '@/frontend/link/ArduinoServiceClient';
+import { BoardInfo } from '@/shared/types/ArduinoService';
+import DeviceRegistry from '@/frontend/devices/common/DeviceRegistry';
+
+const savedInfoKey = 'ardublocksSavedInfo';
+
+export default function App() {
+    const blocklyRef = useRef<HTMLDivElement>(null);
+    const codeRef = useRef<HTMLPreElement>(null);
+    const [link, setLink] = useState<ArduinoServiceClient | null>(null);
+    const [linkReady, setLinkReady] = useState(false);
+    const [boards, setBoards] = useState<Array<BoardInfo>>([]);
+    const [devices, setDevices] = useState<Array<Board>>([]);
+    const [selectedPort, setSelectedPort] = useState<string | undefined>(undefined);
+    const [selectedFqbn, setSelectedFqbn] = useState<string | undefined>(undefined);
+    const [selectedLanguage, setSelectedLanguage] = useState<string | undefined>(undefined);
+    const [lastBuildPath, setLastBuildPath] = useState<string | undefined>(undefined);
+    const [serialOpen, setSerialOpen] = useState(false);
+
+    const selectFqbn = async (fqbn?: string) => {
+        setSelectedFqbn(fqbn);
+        if (fqbn) {
+            await DeviceRegistry.loadDevice(fqbn).catch(e => {
+                console.warn(`Failed to load device for ${fqbn}:`, e);
+            });
+            console.log('loaded device' + DeviceRegistry.getCurrentDevice());
+        }
+    };
+
+    useEffect(() => {
+        const loadData = async () => {
+            const savedInfo = window.localStorage.getItem(savedInfoKey);
+            if (savedInfo) {
+                try {
+                    const { fqbn, port, language } = JSON.parse(savedInfo);
+                    await selectFqbn(fqbn);
+                    setSelectedPort(port);
+                    setSelectedLanguage(language);
+                } catch (e) {
+                    console.warn('Failed to parse saved info:', e);
+                }
+            }
+            console.log('reinstated saved info');
+        }
+        const initialize = () => {
+            if (blocklyRef.current && codeRef.current) {
+                initGui({ blocklyEl: blocklyRef.current, codeEl: codeRef.current });
+                console.log('initialized GUI');
+            }
+        };
+        loadData().then(initialize).catch(e => {
+            console.warn('Failed to load data or initialize GUI:', e);
+        });
+    }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            if (!link || !linkReady) return;
+            try {
+                const open = await link.isSerialOpen();
+                if (!cancelled) setSerialOpen(open);
+            } catch (e) {
+                console.warn('Failed to check serial status:', e);
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, [link, linkReady]);
+
+    useEffect(() => {
+        let cancelled = false;
+        (async () => {
+            try {
+                const svc = await createArduinoServiceClient();
+                await svc.init();
+                if (cancelled) return;
+                setLink(svc);
+                const ready = await svc.isReady();
+                setLinkReady(ready);
+                if (ready) {
+                    try {
+                        const list = await svc.listBoards();
+                        if (!cancelled) setBoards(list);
+                    } catch (e) {
+                        console.warn('Failed to list boards:', e);
+                    }
+                    try {
+                        const list = await svc.listInstalledDevices();
+                        if (!cancelled) setDevices(list);
+                    } catch (e) {
+                        console.warn('Failed to list devices:', e);
+                    }
+                }
+            } catch (e) {
+                console.warn('Failed to initialize Arduino service:', e);
+            }
+        })();
+        return () => {
+            cancelled = true;
+        };
+    }, []);
+
+    const refreshBoards = async () => {
+        if (!link || !linkReady) return;
+        const list = await link.listBoards();
+        setBoards(list);
+    };
+
+    const compile = async () => {
+        if (!link || !linkReady || !selectedFqbn) return;
+        const code = codeRef.current?.textContent || '';
+        try {
+            const buildPath = await link.compileCode(code, { fqbn: selectedFqbn });
+            setLastBuildPath(buildPath);
+        } catch (e) {
+            console.error('Compile failed:', e);
+        }
+    };
+
+    const upload = async () => {
+        if (!link || !linkReady || !selectedFqbn || !selectedPort || !lastBuildPath) return;
+        try {
+            await link.uploadCode(lastBuildPath, { fqbn: selectedFqbn, address: selectedPort });
+        } catch (e) {
+            console.error('Upload failed:', e);
+        }
+    };
+
+    useEffect(() => {
+        const handleStorageChange = (event: Event) => {
+            if (event.target instanceof HTMLSelectElement) {
+                const savedInfo = window.localStorage.getItem(savedInfoKey) || '{}';
+                const info = JSON.parse(savedInfo);
+                switch (event.target.dataset.name) {
+                    case 'fqbn':
+                        info.fqbn = event.target.value || undefined;
+                        window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
+                        break;
+                    case 'port':
+                        info.port = event.target.value || undefined;
+                        window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
+                        break;
+                    case 'language':
+                        info.language = event.target.value || undefined;
+                        window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
+                        break;
+                }
+            }
+        }
+
+        window.addEventListener('input', handleStorageChange);
+        return () => {
+            window.removeEventListener('input', handleStorageChange);
+        };
+    }, []);
+
+    return (
+        <div className="app-root">
+            <Header
+                boards={boards}
+                devices={devices}
+                selectedPort={selectedPort}
+                selectedFqbn={selectedFqbn}
+                onRefreshBoards={refreshBoards}
+                onSelectPort={setSelectedPort}
+                onSelectFqbn={selectFqbn}
+            />
+            <main className="app-main two-column">
+                <Workspace blocklyRef={blocklyRef} />
+                <RightPanel
+                    codeRef={codeRef}
+                    onCompile={compile}
+                    onUpload={upload}
+                    hasBoard={!!selectedFqbn}
+                    isCompiled={!!(lastBuildPath && selectedPort)}
+                    isSerialAvailable={serialOpen}
+                />
+            </main>
+        </div>
+    );
+}

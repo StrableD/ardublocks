@@ -82,3 +82,7 @@ mobile/dist/
 
 # Web build
 src/web/dist/
+
+# Proto files and binaries
+**/backend/**/bin/
+proto*/

@@ -1,0 +1,74 @@
+# TODO
+
+## Immediate Tasks
+
+- [ ] Add documentation to functions and classes!!
+- [ ] Overhaul the README.md (add screenshots, gifs, better description, ...)
+
+- [ ] UI
+  - [x] Fix Compile and Upload buttons when board and port are selected
+  - [x] Add check for setup and loop functions in code to generate!! warning or automatically add empty functions! (for arduino code at least)
+  - [ ] Fix Serial Monitor (Reconnect button, open on port selection, better UI feedback when no port is selected, auto scroll toggle, ...)
+  - [ ] Add library manager and core/board manager (including link communication)
+  - [ ] Redesign UI (more modern, better UX)
+  - [ ] Implement dark mode
+  - [ ] Improve monaco editor integration (word wrap, responsive design, writeable toggle, ...)
+  - [ ] Improve header (and footer?) design
+  - [ ] Implement settings page
+  - [ ] Implement about page
+  - [ ] Implement device selection page (instead of current dropdown, show device pictures with names, only show devices in )
+  - [ ] Test UI on different screen sizes and resolutions
+
+- [ ] Blocks
+  - [ ] Add missing blocks (arduino built-ins)
+  - [ ] Implement/fix comment generator for all blocks
+  - [ ] Implement missing generators for all blocks
+  - [ ] Implement variable types (int, float, (int?,) string, boolean, ...)
+  - [ ] Improve block categories and organization
+  - [ ] Test all blocks for correct functionality and code generation
+
+- [ ] Link (Desktop, Mobile, Web)
+  - [ ] add web support via WebUSB, WebBluetooth and WebSerial
+  - [x] use arduino-cli for compiling and uploading
+  - [x] package arduino-cli with the electron app
+  - [x] backend service for web version
+  - [ ] implement library and core/board manager
+  - [ ] implement all features of the link (upload, serial monitor, board manager, library manager, core manager, ...)
+  - [ ] test all features of the link (web, desktop, mobile)
+  - [ ] test all platforms (windows, macos, linux)
+
+- [ ] l10n (localization)
+  - [ ] implement i18n framework
+  - [ ] translate to different languages (start with german)
+  - [ ] implement language selection in settings
+  - [ ] test l10n implementation
+  - [ ] crowdin/... integration for easier translation process
+
+- [ ] Installer (Desktop)
+  - [ ] create installer for windows (ino setup or nsis)
+  - [ ] create installer for macos (dmg or pkg)
+  - [ ] create installer for linux (appimage, deb, rpm, ...)
+  - [ ] test installers on all platforms
+
+## TO REMEMBER
+
+- Under linux: user has to be in dialout group to access serial ports!! (Maybe add to installer?)
+
+## New Features
+
+- [ ] Implement device Tab
+  - [ ] show device svg of currently selected device
+  - [ ] code to pin usage
+  - [ ] current pin usage shown on device (highlight pins, show pin name)
+  - [ ] new blocks for pin usage (define pin \<pinName> \<pinNumber>) and update current blocks for pin usage (read pin, write pin, set pin mode, ...)
+
+- [ ] External Files & Extensions
+  - [ ] implement support for uploading external files to project (.h, .cpp?, .ino?, .py with micropython?, ...)
+  - [ ] implement support for external extensions (custom blocks, custom generators, ...) (either upload or through a folder in the user directory)
+  - [ ] ?? implement extension manager (install, update, remove extensions)
+
+- [ ] implement mobile app
+  - [ ] use react native
+  - [ ] integrate arduino-cli for mobile (if possible)
+  - [ ] look for connection options (usb, bluetooth, wifi) for mobile devices
+  - [ ] !only support tablet devices (bigger screen)!
