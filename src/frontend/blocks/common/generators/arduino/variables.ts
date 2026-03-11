@@ -26,10 +26,11 @@ export function guessTypeFromValue(valueCode: string): string {
 }
 
 const variablesSet = function (block: Blockly.Block, generator: ArduinoGenerator) {
-    const variable = generator.getVariableName(block.getFieldValue('VAR'));
+    const variableId = block.getFieldValue('VAR');
+    const variable = generator.getVariableName(variableId);
     const value = generator.valueToCode(block, 'VALUE', Order.NONE);
     const type = guessTypeFromValue(value);
-    const variableModel = block.getVarModels().find(v => v.getName() === variable);
+    const variableModel = block.getVarModels().find(v => v.getId() === variableId);
     if (variableModel && !variableModel.getType() && value !== '') {
         variableModel.setType(type);
     } else if (variableModel && variableModel.getType() !== type && value !== '') {

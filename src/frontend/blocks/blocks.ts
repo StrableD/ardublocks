@@ -28,6 +28,8 @@ export function setupWorkspace(options: SetupWorkspaceOpts): Blockly.WorkspaceSv
         toolbox: toolbox,
         renderer: 'zelos',
         theme: theme,
+        media: 'media/',
+        sounds: true,
         ...options.blocklyOptions
     });
 

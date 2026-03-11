@@ -86,8 +86,6 @@ const run = async () => {
     console.log('CLI fetched successfully.');
 };
 
-try {
-    run();
-} catch (error) {
+run().catch((error) => {
     console.error('Error fetching CLI:', error);
-}
+});

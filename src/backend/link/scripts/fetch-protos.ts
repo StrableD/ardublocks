@@ -53,8 +53,7 @@ const run = async () => {
     console.log('Proto files fetched successfully.');
 };
 
-try {
-    run();
-} catch (error) {
+run().catch((error) => {
     console.error('Error fetching proto files:', error);
-}
+    process.exitCode = 1;
+});

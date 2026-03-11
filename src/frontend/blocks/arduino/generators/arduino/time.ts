@@ -4,13 +4,13 @@ import { Order } from '../../../generators/arduino';
 const delay = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
     const duration = generator.valueToCode(block, 'DURATION', Order.UNARY_POSTFIX) || '0';
     const code = `delay(${duration});\n`;
-    return [code, Order.UNARY_POSTFIX];
+    return code;
 };
 
 const delayMicroseconds = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
     const duration = generator.valueToCode(block, 'DURATION', Order.UNARY_POSTFIX) || '0';
     const code = `delayMicroseconds(${duration});\n`;
-    return [code, Order.UNARY_POSTFIX];
+    return code;
 };
 
 const millis = function (_block: Blockly.Block, _generator: Blockly.CodeGenerator) {

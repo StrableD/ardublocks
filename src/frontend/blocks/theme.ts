@@ -1,7 +1,6 @@
-import * as Blockly from 'blockly/core';
-import { BlockStyle, CategoryStyle, ComponentStyle, FontStyle } from 'node_modules/blockly/core/theme';
+import { Theme, Themes } from 'blockly/core';
 
-const blockStyles: { [key: string]: Partial<BlockStyle> } = {
+const blockStyles: { [key: string]: Partial<Theme.BlockStyle> } = {
     event_blocks: {
         colourPrimary: '#5CB1D6',
         colourSecondary: '#47A8D1',
@@ -55,7 +54,7 @@ const blockStyles: { [key: string]: Partial<BlockStyle> } = {
     }
 };
 
-const categoryStyles: { [key: string]: CategoryStyle } = {
+const categoryStyles: { [key: string]: Theme.CategoryStyle } = {
     event_category: { colour: '#5CB1D6' },
     list_category: { colour: '#FF661A' },
     logic_category: { colour: '#FFBF00' },
@@ -68,19 +67,19 @@ const categoryStyles: { [key: string]: CategoryStyle } = {
     arduino_category: { colour: '#0670ae' }
 };
 
-const componentStyles: ComponentStyle = {
+const componentStyles: Theme.ComponentStyle = {
     selectedGlowColour: '#fff200',
     replacementGlowColour: '#fff200'
 };
 
-const fontStyle: FontStyle = {
+const fontStyle: Theme.FontStyle = {
     family: 'Georgia, serif',
     weight: 'bold',
     size: 12
 };
 
-export const theme = Blockly.Theme.defineTheme('ardublocks', {
-    base: Blockly.Themes.Zelos,
+export const theme = Theme.defineTheme('ardublocks', {
+    base: Themes.Zelos,
     blockStyles: blockStyles,
     categoryStyles: categoryStyles,
     componentStyles: componentStyles,

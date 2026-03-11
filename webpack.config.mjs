@@ -24,10 +24,11 @@ const rendererConfig = {
         static: [
             './build',
             { directory: path.resolve(__dirname, 'public') },
+            { directory: path.resolve(__dirname, 'dist', 'devices'), publicPath: '/devices' },
         ],
         hot: true,
         historyApiFallback: true,
-        port: 8080,
+        port: 8080
     },
     module: {
         rules: [
@@ -97,7 +98,9 @@ const rendererConfig = {
             patterns: [
                 { from: path.resolve(__dirname, 'src', 'media'), to: '../renderer/media' },
                 { from: path.resolve(__dirname, 'src', 'media'), to: 'media' },
-                { from : path.resolve(__dirname, 'src', 'frontend', 'devices'), to: '../devices/', globOptions: { ignore: ['**/common/**'] } }
+                { from: path.resolve(__dirname, 'node_modules', 'blockly', 'media'), to: '../renderer/media' },
+                { from: path.resolve(__dirname, 'node_modules', 'blockly', 'media'), to: 'media' },
+                { from: path.resolve(__dirname, 'src', 'frontend', 'devices'), to: '../devices/', globOptions: { ignore: ['**/common/**'] } }
             ]
         }),
         new MonacoWebpackPlugin({

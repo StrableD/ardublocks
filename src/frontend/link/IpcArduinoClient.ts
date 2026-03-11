@@ -1,5 +1,5 @@
-import { ArduinoServiceClient} from './ArduinoServiceClient';
-import { Board, Port } from '.';
+import { ArduinoServiceClient } from './ArduinoServiceClient';
+import type { Board, Port } from '.';
 import { SerialOptions, BoardInfo } from '@/shared/types/ArduinoService';
 import { ApiResponse, ElectronAPI } from '@/shared/types/electron';
 

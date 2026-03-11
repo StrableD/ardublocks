@@ -24,10 +24,40 @@ export default function App() {
     const [lastBuildPath, setLastBuildPath] = useState<string | undefined>(undefined);
     const [serialOpen, setSerialOpen] = useState(false);
 
-    useEffect(() => {
-        if (blocklyRef.current && codeRef.current) {
-            initGui({ blocklyEl: blocklyRef.current, codeEl: codeRef.current });
+    const selectFqbn = async (fqbn?: string) => {
+        setSelectedFqbn(fqbn);
+        if (fqbn) {
+            await DeviceRegistry.loadDevice(fqbn).catch(e => {
+                console.warn(`Failed to load device for ${fqbn}:`, e);
+            });
+            console.log('loaded device' + DeviceRegistry.getCurrentDevice());
         }
+    };
+
+    useEffect(() => {
+        const loadData = async () => {
+            const savedInfo = window.localStorage.getItem(savedInfoKey);
+            if (savedInfo) {
+                try {
+                    const { fqbn, port, language } = JSON.parse(savedInfo);
+                    await selectFqbn(fqbn);
+                    setSelectedPort(port);
+                    setSelectedLanguage(language);
+                } catch (e) {
+                    console.warn('Failed to parse saved info:', e);
+                }
+            }
+            console.log('reinstated saved info');
+        }
+        const initialize = () => {
+            if (blocklyRef.current && codeRef.current) {
+                initGui({ blocklyEl: blocklyRef.current, codeEl: codeRef.current });
+                console.log('initialized GUI');
+            }
+        };
+        loadData().then(initialize).catch(e => {
+            console.warn('Failed to load data or initialize GUI:', e);
+        });
     }, []);
 
     useEffect(() => {
@@ -105,48 +135,33 @@ export default function App() {
         }
     };
 
-    const selectFqbn = (fqbn?: string) => {
-        setSelectedFqbn(fqbn);
-        if (fqbn) {
-            DeviceRegistry.loadDevice(fqbn).catch(e => {
-                console.warn(`Failed to load device for ${fqbn}:`, e);
-            });
+    useEffect(() => {
+        const handleStorageChange = (event: Event) => {
+            if (event.target instanceof HTMLSelectElement) {
+                const savedInfo = window.localStorage.getItem(savedInfoKey) || '{}';
+                const info = JSON.parse(savedInfo);
+                switch (event.target.dataset.name) {
+                    case 'fqbn':
+                        info.fqbn = event.target.value || undefined;
+                        window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
+                        break;
+                    case 'port':
+                        info.port = event.target.value || undefined;
+                        window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
+                        break;
+                    case 'language':
+                        info.language = event.target.value || undefined;
+                        window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
+                        break;
+                }
+            }
         }
-    };
 
-    window.addEventListener('load', () => {
-        const savedInfo = window.localStorage.getItem(savedInfoKey);
-        if (savedInfo) {
-            try {
-                const { fqbn, port, language } = JSON.parse(savedInfo);
-                selectFqbn(fqbn);
-                setSelectedPort(port);
-                setSelectedLanguage(language);
-            } catch (e) {
-                console.warn('Failed to parse saved info:', e);
-            }
-        }
-    });
-    window.addEventListener('input', (event) => {
-        if (event.target instanceof HTMLSelectElement){
-            const savedInfo = window.localStorage.getItem(savedInfoKey) || '{}';
-            const info = JSON.parse(savedInfo);
-            switch(event.target.dataset.name) {
-                case 'fqbn':
-                    info.fqbn = event.target.value || undefined;
-                    window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
-                    break;
-                case 'port':
-                    info.port = event.target.value || undefined;
-                    window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
-                    break;
-                case 'language':
-                    info.language = event.target.value || undefined;
-                    window.localStorage.setItem(savedInfoKey, JSON.stringify(info));
-                    break;
-            }
-        }
-    });
+        window.addEventListener('input', handleStorageChange);
+        return () => {
+            window.removeEventListener('input', handleStorageChange);
+        };
+    }, []);
 
     return (
         <div className="app-root">

@@ -27,6 +27,9 @@ export const load = function (workspace: Blockly.Workspace) {
 
     // Don't emit events during loading.
     Blockly.Events.disable();
-    Blockly.serialization.workspaces.load(JSON.parse(data), workspace, undefined);
-    Blockly.Events.enable();
+    try {
+        Blockly.serialization.workspaces.load(JSON.parse(data), workspace, undefined);
+    } finally {
+        Blockly.Events.enable();
+    }
 };

@@ -9,10 +9,6 @@ export const listsToolbox = {
         },
         {
             kind: 'block',
-            type: 'lists_create_with'
-        },
-        {
-            kind: 'block',
             type: 'lists_repeat',
             inputs: {
                 NUM: {

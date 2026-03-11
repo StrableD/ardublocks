@@ -6,13 +6,15 @@ const delay = {
     args0: [
         {
             type: 'input_value',
-            name: 'DELAY_TIME',
+            name: 'DURATION',
             check: 'Number'
         }
     ],
-    style: 'arduino_blocks',
+    style: 'arduino_block',
     tooltip: 'Block that delays the program for a specified number of milliseconds.',
-    helpUrl: ''
+    helpUrl: '',
+    previousStatement: null,
+    nextStatement: null
 };
 
 const delay_microseconds = {
@@ -21,20 +23,22 @@ const delay_microseconds = {
     args0: [
         {
             type: 'input_value',
-            name: 'DELAY_TIME_US',
+            name: 'DURATION',
             check: 'Number'
         }
     ],
-    style: 'arduino_blocks',
+    style: 'arduino_block',
     tooltip: 'Block that delays the program for a specified number of microseconds.',
-    helpUrl: ''
+    helpUrl: '',
+    previousStatement: null,
+    nextStatement: null
 };
 
 const millis = {
     type: 'time_millis',
     message0: 'Get milliseconds since start',
     output: 'Number',
-    style: 'arduino_blocks',
+    style: 'arduino_block',
     tooltip: 'Block that gets the number of milliseconds since the program started.',
     helpUrl: ''
 };
@@ -43,7 +47,7 @@ const micros = {
     type: 'time_micros',
     message0: 'Get microseconds since start',
     output: 'Number',
-    style: 'arduino_blocks',
+    style: 'arduino_block',
     tooltip: 'Block that gets the number of microseconds since the program started.',
     helpUrl: ''
 };
