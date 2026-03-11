@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import MonacoEditor from 'react-monaco-editor';
 import './right-panel.css';
 
@@ -12,15 +12,15 @@ type Props = {
 };
 
 export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isCompiled, isSerialAvailable }: Props) {
-    const editorRef = useRef<import('monaco-editor').editor.IStandaloneCodeEditor | null>(null);
+    const [codeValue, setCodeValue] = useState('// Generated code will appear here');
 
     useEffect(() => {
         const el = codeRef.current;
         if (!el) return;
         const observer = new MutationObserver(() => {
             const value = el.textContent || '';
-            if (editorRef.current && value !== editorRef.current.getValue()) {
-                editorRef.current.setValue(value);
+            if (value !== codeValue) {
+                setCodeValue(value);
             }
         });
         observer.observe(el, { childList: true, characterData: true, subtree: true });
@@ -41,11 +41,10 @@ export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isC
             <div className="panel-section code">
                 <div className="section-header">Generated Code</div>
                 <div className="code-view" aria-label="Generated code">
-                    {/* Hidden sink for initGui to write textContent; Monaco mirrors it via MutationObserver */}
                     <pre ref={codeRef} style={{ display: 'none' }} />
                     <MonacoEditor
                         language="cpp"
-                        value={'// Generated code will appear here'}
+                        value={codeValue}
                         theme="readOnlyTheme"
                         options={{
                             readOnly: true,
@@ -53,9 +52,6 @@ export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isC
                             fontSize: 13,
                             cursorSmoothCaretAnimation: 'on',
                             contextmenu: false
-                        }}
-                        editorDidMount={editor => {
-                            editorRef.current = editor;
                         }}
                     />
                 </div>

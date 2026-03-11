@@ -9,6 +9,7 @@ const octokit = new MyOctokit();
 
 // Directory where the CLI will be saved
 const destDir = path.join(__dirname, '..', 'bin');
+fs.mkdirSync(destDir, { recursive: true });
 
 const run = async () => {
     const latest = await octokit.rest.repos.getLatestRelease({
