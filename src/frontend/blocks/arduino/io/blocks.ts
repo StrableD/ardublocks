@@ -1,16 +1,14 @@
 import * as Blockly from 'blockly/core';
-import { DeviceRegistry } from '../../../devices/common/DeviceRegistry';
-import { DevicePin, PinType } from '../../../devices/common/definition';
+import { DeviceRegistry } from '@/frontend/devices/common/DeviceRegistry';
+import { DevicePin, PinType } from '@/shared/types/Devices';
 import { Blocks } from 'blockly/core';
 
 export const io: typeof Blocks = {};
 
 function getPinOptions(type?: PinType): [string, string][] {
-    let pins: DevicePin[] = [];
-    if (!type) {
-        pins = DeviceRegistry.getAllPins();
-    } else {
-        pins = DeviceRegistry.getPinByType(type);
+    let pins: DevicePin[] = DeviceRegistry.getCurrentDevice()?.getPins() || [];
+    if (type) {
+        pins = pins.filter(pin => pin.type.includes(type));
     }
     return pins.map(pin => [pin.label || String(pin.pinId), String(pin.pinId)]);
 }

@@ -11,25 +11,32 @@ export interface DevicePin {
     label?: string;
 }
 
+export interface VendorInfo {
+    vendorId: string;
+    productId: string;
+}
+
 export class Device {
-    protected id: string;
+    protected fqbn: string;
     protected name: string;
     protected manufacturer?: string;
     protected description: string;
     protected pins: DevicePin[];
     protected capabilities: string[];
+    protected vendors: VendorInfo[];
 
-    constructor(id: string, name: string, description: string, pins: DevicePin[], capabilities: string[], manufacturer?: string) {
-        this.id = id;
+    constructor(fqbn: string, name: string, description: string, pins: DevicePin[], capabilities: string[], manufacturer: string, vendors: VendorInfo[]) {
+        this.fqbn = fqbn;
         this.name = name;
         this.description = description;
         this.pins = pins;
         this.capabilities = capabilities;
         this.manufacturer = manufacturer;
+        this.vendors = vendors;
     }
 
-    static fromJson(data: { id: string; name: string; description: string; pins: DevicePin[]; capabilities: string[]; manufacturer?: string }) {
-        return new Device(data.id, data.name, data.description, data.pins, data.capabilities, data.manufacturer);
+    static fromJson(data: { fqbn: string; name: string; description: string; pins: DevicePin[]; capabilities: string[]; manufacturer: string; vendors: VendorInfo[] }): Device {
+        return new Device(data.fqbn, data.name, data.description, data.pins, data.capabilities, data.manufacturer, data.vendors);
     }
 
     getPins(): DevicePin[] {
@@ -41,11 +48,14 @@ export class Device {
     getDescription(): string {
         return this.description;
     }
-    getId(): string {
-        return this.id;
+    getFQBN(): string {
+        return this.fqbn;
     }
     getManufacturer(): string | undefined {
         return this.manufacturer;
+    }
+    getVendors(): VendorInfo[] {
+        return this.vendors;
     }
     getCapabilities(): string[] {
         return this.capabilities;

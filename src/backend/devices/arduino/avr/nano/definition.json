@@ -1,8 +1,8 @@
 {
-    "id": "arduino:avr:uno",
-    "name": "Arduino Uno",
+    "fqbn": "arduino:avr:nano",
+    "name": "Arduino Nano",
     "manufacturer": "Arduino",
-    "description": "Arduino Uno is a microcontroller board based on the ATmega328P.",
+    "description": "Arduino Nano is a small, complete, and breadboard-friendly board based on the ATmega328P microcontroller.",
     "pins": [
         { "pinId": 0, "type": ["digital", "special"], "label": "RX0" },
         { "pinId": 1, "type": ["digital", "special"], "label": "TX1" },
@@ -23,7 +23,10 @@
         { "pinId": "A2", "type": ["analog"], "label": "A2" },
         { "pinId": "A3", "type": ["analog"], "label": "A3" },
         { "pinId": "A4", "type": ["analog"], "label": "A4" },
-        { "pinId": "A5", "type": ["analog"], "label": "A5" }
+        { "pinId": "A5", "type": ["analog"], "label": "A5" },
+        { "pinId": "A6", "type": ["analog"], "label": "A6" },
+        { "pinId": "A7", "type": ["analog"], "label": "A7" }
     ],
+    "vendors": [{ "vendorId": "9025", "productId": "6790" }],
     "capabilities": ["digitalRead", "digitalWrite", "pinMode", "analogRead", "analogWrite", "time_delay", "time_delay_microseconds", "time_millis", "time_micros"]
 }

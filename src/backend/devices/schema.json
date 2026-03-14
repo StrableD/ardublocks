@@ -14,7 +14,7 @@
                 "description": {
                     "type": "string"
                 },
-                "id": {
+                "fqbn": {
                     "type": "string"
                 },
                 "manufacturer": {
@@ -28,9 +28,15 @@
                         "$ref": "#/definitions/DevicePin"
                     },
                     "type": "array"
+                },
+                "vendors": {
+                    "items": {
+                        "$ref": "#/definitions/VendorInfo"
+                    },
+                    "type": "array"
                 }
             },
-            "required": ["id", "name", "description", "pins", "capabilities"],
+            "required": ["fqbn", "manufacturer", "vendors", "name", "description", "pins", "capabilities"],
             "type": "object"
         },
         "DevicePin": {
@@ -55,6 +61,19 @@
         "PinType": {
             "enum": ["digital", "analog", "pwm", "special"],
             "type": "string"
+        },
+        "VendorInfo": {
+            "additionalProperties": false,
+            "properties": {
+                "productId": {
+                    "type": "number"
+                },
+                "vendorId": {
+                    "type": "number"
+                }
+            },
+            "required": ["vendorId", "productId"],
+            "type": "object"
         }
     }
 }

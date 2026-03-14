@@ -27,11 +27,17 @@ export default function App() {
     const selectFqbn = async (fqbn?: string) => {
         setSelectedFqbn(fqbn);
         if (fqbn) {
-            await DeviceRegistry.loadDevice(fqbn).catch(e => {
-                console.warn(`Failed to load device for ${fqbn}:`, e);
-            });
+            try {
+                DeviceRegistry.setCurrentDevice(fqbn);
+            } catch (error) {
+                console.warn(`Failed to load device for ${fqbn}:`, error);
+            }
             console.log('loaded device' + DeviceRegistry.getCurrentDevice());
         }
+    };
+
+    const selectPort = (port?: string) => {
+        setSelectedPort(port);
     };
 
     useEffect(() => {
@@ -48,16 +54,18 @@ export default function App() {
                 }
             }
             console.log('reinstated saved info');
-        }
+        };
         const initialize = () => {
             if (blocklyRef.current && codeRef.current) {
                 initGui({ blocklyEl: blocklyRef.current, codeEl: codeRef.current });
                 console.log('initialized GUI');
             }
         };
-        loadData().then(initialize).catch(e => {
-            console.warn('Failed to load data or initialize GUI:', e);
-        });
+        loadData()
+            .then(initialize)
+            .catch(e => {
+                console.warn('Failed to load data or initialize GUI:', e);
+            });
     }, []);
 
     useEffect(() => {
@@ -155,7 +163,7 @@ export default function App() {
                         break;
                 }
             }
-        }
+        };
 
         window.addEventListener('input', handleStorageChange);
         return () => {
@@ -171,7 +179,7 @@ export default function App() {
                 selectedPort={selectedPort}
                 selectedFqbn={selectedFqbn}
                 onRefreshBoards={refreshBoards}
-                onSelectPort={setSelectedPort}
+                onSelectPort={selectPort}
                 onSelectFqbn={selectFqbn}
             />
             <main className="app-main two-column">

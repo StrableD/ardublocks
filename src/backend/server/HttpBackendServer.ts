@@ -5,6 +5,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import CliArduinoGrpcClient from '@/backend/link/CliArduinoGrpcClient';
 import type { InitRequest, CompileRequest, UploadRequest, OpenSerialRequest, SendSerialRequest, UpdateBaudRateRequest, BackendEvent } from './types';
 import type { ApiResponse } from '@/shared/types/electron';
+import { DeviceServer } from './DeviceServer';
 
 /**
  * HTTP/WebSocket server for web deployments.
@@ -16,6 +17,7 @@ export class HttpBackendServer {
     private wss: WebSocketServer | null = null;
     private arduinoService: CliArduinoGrpcClient;
     private clients: Set<WebSocket> = new Set();
+    private deviceServer = DeviceServer.getInstance();
 
     /**
      * Initializes the HTTP backend server and sets up routes and WebSocket connections.
@@ -271,6 +273,59 @@ export class HttpBackendServer {
                 await this.arduinoService.updateBaudRate(baudRate);
                 const response: ApiResponse = { success: true };
                 res.json(response);
+            } catch (error) {
+                const response: ApiResponse = {
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error'
+                };
+                res.status(500).json(response);
+            }
+        });
+
+        this.app.get('/api/devices', async (_req: Request, res: Response) => {
+            try {
+                const devices = await this.deviceServer.getLoadedDevices();
+                const response: ApiResponse = { success: true, data: devices };
+                res.json(response);
+            } catch (error) {
+                const response: ApiResponse = {
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error'
+                };
+                res.status(500).json(response);
+            }
+        });
+
+        this.app.get('/api/device/:fqbn', async (req: Request, res: Response) => {
+            try {
+                const { fqbn } = req.params;
+                if (!fqbn) {
+                    const response: ApiResponse = { success: false, error: 'FQBN parameter is required' };
+                    res.status(400).json(response);
+                    return;
+                }
+                if (typeof fqbn === 'string') {
+                    const device = await this.deviceServer.getDeviceByFQBN(fqbn);
+                    if (device) {
+                        const response: ApiResponse = { success: true, data: device };
+                        res.json(response);
+                    } else {
+                        const response: ApiResponse = { success: false, error: 'Device not found' };
+                        res.status(404).json(response);
+                    }
+                } else {
+                    const devices = await Promise.all(fqbn.map((id: string) => this.deviceServer.getDeviceByFQBN(id)));
+                    if (devices.every(device => device !== null)) {
+                        const response: ApiResponse = { success: true, data: devices };
+                        res.json(response);
+                    } else {
+                        const response: ApiResponse = {
+                            success: false,
+                            error: `Devices not found for FQBNs: ${fqbn.filter((_id: string, index: number) => devices[index] === null).join(', ')}`
+                        };
+                        res.status(404).json(response);
+                    }
+                }
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,

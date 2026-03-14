@@ -44,6 +44,12 @@ const rendererConfig = {
                 include: path.resolve(__dirname, 'src/frontend'),
             },
             {
+                test: /\.ts$/,
+                use: 'ts-loader',
+                exclude: /node_modules/,
+                include: path.resolve(__dirname, 'src/shared'),
+            },
+            {
                 test: /\.css$/i,
                 use: ['style-loader', 'css-loader'],
                 exclude: MONACO_DIR,

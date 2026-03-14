@@ -12,7 +12,10 @@
   - [ ] Add library manager and core/board manager (including link communication)
   - [ ] Redesign UI (more modern, better UX)
   - [ ] Implement dark mode
-  - [ ] Improve monaco editor integration (word wrap, responsive design, writeable toggle, ...)
+  - [ ] Improve monaco editor integration
+    - [ ] add automatic resizing of the editor when the window is resized
+    - [ ] add a way to edit the code and translate it to blocks (currently only blocks to code) or store not translatable code
+    - [ ] add word wrap without changing line numbers
   - [ ] Improve header (and footer?) design
   - [ ] Implement settings page
   - [ ] Implement about page
