@@ -1,23 +1,24 @@
 import * as Blockly from 'blockly/core';
 import { ArduinoGenerator, Order } from '../../../generators/arduino';
 
+// DISCUSSION: Should the edge case of a empty brach code be prefixed or not?
 const controlsRepeatExt = function (block: Blockly.Block, generator: ArduinoGenerator) {
     const times = generator.valueToCode(block, 'TIMES', Order.NONE) || '0';
     const branch = generator.statementToCode(block, 'DO');
-    const code = `for (int count = 0; count < int(${times}); count++) {\n${generator.prefixLines(branch, generator.INDENT)}\n}\n`;
+    const code = `for (int count = 0; count < int(${times}); count++) {\n${generator.prefixLines(branch, generator.INDENT)}}\n`;
     return code;
 };
 
 const controlsRepeat = function (block: Blockly.Block, generator: ArduinoGenerator) {
     const times = block.getFieldValue('TIMES') || '0';
     const branch = generator.statementToCode(block, 'DO');
-    const code = `for (int count = 0; count < ${times}; count++) {\n${generator.prefixLines(branch, generator.INDENT)}\n}\n`;
+    const code = `for (int count = 0; count < ${times}; count++) {\n${generator.prefixLines(branch, generator.INDENT)}}\n`;
     return code;
 };
 
 const controlsWhileUntil = function (block: Blockly.Block, generator: ArduinoGenerator) {
     const mode = block.getFieldValue('MODE');
-    const template = mode === 'UNTIL' ? 'do {\n%1\n} while (%2);\n' : 'while (%2) {\n%1\n}\n';
+    const template = mode === 'UNTIL' ? 'do {\n%1} while (%2);\n' : 'while (%2) {\n%1}\n';
     const condition = generator.valueToCode(block, 'BOOL', Order.NONE) || 'false';
     const branch = generator.statementToCode(block, 'DO');
     const code = template.replace('%1', generator.prefixLines(branch, generator.INDENT)).replace('%2', condition);
@@ -30,7 +31,7 @@ const controlsFor = function (block: Blockly.Block, generator: ArduinoGenerator)
     const to = generator.valueToCode(block, 'TO', Order.NONE) || '0';
     const by = generator.valueToCode(block, 'BY', Order.NONE) || '1';
     const branch = generator.statementToCode(block, 'DO');
-    const code = `for (int ${variable} = ${from}; ${variable} <= ${to}; ${variable} += ${by}) {\n${generator.prefixLines(branch, generator.INDENT)}\n}\n`;
+    const code = `for (int ${variable} = ${from}; ${variable} <= ${to}; ${variable} += ${by}) {\n${generator.prefixLines(branch, generator.INDENT)}}\n`;
     return code;
 };
 
@@ -38,7 +39,7 @@ const controlsForEach = function (block: Blockly.Block, generator: ArduinoGenera
     const variable = generator.getVariableName(block.getFieldValue('VAR'));
     const list = generator.valueToCode(block, 'LIST', Order.NONE) || '[]';
     const branch = generator.statementToCode(block, 'DO');
-    const code = `for (auto ${variable} : ${list}) {\n${generator.prefixLines(branch, generator.INDENT)}\n}\n`; // TODO: check if that works
+    const code = `for (auto ${variable} : ${list}) {\n${generator.prefixLines(branch, generator.INDENT)}}\n`; // TODO: check if that works
     return code;
 };
 

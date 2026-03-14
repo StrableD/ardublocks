@@ -13,14 +13,15 @@ const procedureFlyoutCallback = function (workspace: Blockly.WorkspaceSvg) {
     const blockList = [];
     blockList.push({
         kind: 'block',
-        type: 'procedures_def'
+        type: 'procedures_custom_def'
     });
     for (const model of workspace.getProcedureMap().getProcedures()) {
         blockList.push({
             kind: 'block',
-            type: 'procedures_call',
+            type: 'procedures_custom_call',
             extraState: {
-                id: model.getId()
+                name: model.getName(),
+                params: model.getParameters().map(p => p.getName())
             }
         });
     }

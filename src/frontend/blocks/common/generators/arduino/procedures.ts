@@ -66,7 +66,7 @@ function prepareProcedureBlock(block: Blockly.Block, generator: ArduinoGenerator
     };
 }
 
-const procedures_def = function (block: Blockly.Block, generator: ArduinoGenerator) {
+const proceduresDef = function (block: Blockly.Block, generator: ArduinoGenerator) {
     const { funcName, statement_fix, loopTrap, branch, returnValue, returnType, xfix, args } = prepareProcedureBlock(block, generator);
 
     let code = returnType + ' ' + funcName + '(' + args.join(', ') + ') {\n' + statement_fix + loopTrap + branch + xfix + returnValue + '}\n';
@@ -76,7 +76,7 @@ const procedures_def = function (block: Blockly.Block, generator: ArduinoGenerat
     return null;
 };
 
-const procedures_call = function (block: Blockly.Block, generator: ArduinoGenerator): [string, Order] {
+const proceduresCall = function (block: Blockly.Block, generator: ArduinoGenerator): [string, Order] {
     const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
     const args = [];
     const variables = block.getVars();
@@ -88,6 +88,6 @@ const procedures_call = function (block: Blockly.Block, generator: ArduinoGenera
 };
 
 export const procedures = {
-    procedures_def,
-    procedures_call
+    procedures_custom_def: proceduresDef,
+    'procedures_custom_call': proceduresCall
 };

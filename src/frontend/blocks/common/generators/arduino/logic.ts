@@ -16,7 +16,7 @@ const controlsIf = function (block: Blockly.Block, generator: Blockly.CodeGenera
         if (generator.STATEMENT_SUFFIX) {
             branchCode = generator.prefixLines(generator.injectId(generator.STATEMENT_SUFFIX, block), generator.INDENT) + branchCode;
         }
-        code += `${n > 0 ? 'else ' : ''}if (${conditionCode}) {\n${branchCode}}\n`;
+        code += `${n > 0 ? ' else ' : ''}if (${conditionCode}) {\n${branchCode}}`;
         n++;
     } while (block.getInput('IF' + n));
 
@@ -25,9 +25,9 @@ const controlsIf = function (block: Blockly.Block, generator: Blockly.CodeGenera
         if (generator.STATEMENT_SUFFIX) {
             branchCode = generator.prefixLines(generator.injectId(generator.STATEMENT_SUFFIX, block), generator.INDENT) + branchCode;
         }
-        code += `else {\n${branchCode}}\n`;
+        code += ` else {\n${branchCode}}`;
     }
-    return code;
+    return code + '\n';
 };
 
 const controlsIfElse = controlsIf;
