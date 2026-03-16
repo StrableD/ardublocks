@@ -24,20 +24,42 @@
 
 - [ ] Blocks
   - [ ] Add missing blocks (arduino built-ins)
-  - [ ] Implement/fix comment generator for all blocks
+    - [x] IO (digital read/write, analog read/write, pin mode, ...)
+      - [ ] Advanced IO? (shift out, tone, pulseIn, ...)
+    - [x] Time (delay, millis, ...)
+    - [ ] Serial (print, println, available, read, ...)
+    - [ ] Interrupts? (attach, detach, interrupts, ...)
+    - [ ] Character? (isAlpha, isDigit, toUpperCase, ...)
+    - [ ] Bits and Bytes? (bitRead, bitWrite, bitSet, bitClear, ...)
+    - [ ] SPI? (begin, end, interrupt)
+    - [ ] Print? ()
+    - [ ] Stream? ()
+    - [ ] Wire? ()
+    - [ ] Keyboard? 
+    - [ ] Mouse?
+    - [ ] WiFi?
+    - [ ] Servo?
+    - [ ] Stepper?
   - [ ] Implement missing generators for all blocks
-  - [ ] Implement variable types (int, float, (int?,) string, boolean, ...)
+  - [ ] Implement/fix comment generator for all blocks
+  - [ ] Implement variable types (int, float, (int?,) string, boolean, ...) (currently variable type is tried to be inferred on first usage of the variable. There needs to be a better solution!)
   - [ ] Improve block categories and organization
   - [ ] Test all blocks for correct functionality and code generation
 
 - [ ] Link (Desktop, Mobile, Web)
   - [ ] add web support via WebUSB, WebBluetooth and WebSerial
+    - [x] WebUSB for connecting to devices
+    - [ ] uploader for the different devices using either WebUSB or WebSerial (depending on the device) (big task, needs reworking the current c implementation of them and therefore a lot of research and testing)
+    - [ ] serial monitor using WebSerial
   - [x] use arduino-cli for compiling and uploading
   - [x] package arduino-cli with the electron app
   - [x] backend service for web version
   - [ ] implement library and core/board manager
   - [ ] implement all features of the link (upload, serial monitor, board manager, library manager, core manager, ...)
   - [ ] test all features of the link (web, desktop, mobile)
+   - [x] device detection and selection on web working (only with Chrome and Edge currently have the capability)
+   - [x] compiling working on web (using arduino-cli backend service)
+   - [x] device detection, selection, compiling and uploading working on desktop (linux)
   - [ ] test all platforms (windows, macos, linux)
 
 - [ ] l10n (localization)
@@ -47,7 +69,7 @@
   - [ ] test l10n implementation
   - [ ] crowdin/... integration for easier translation process
 
-- [ ] Installer (Desktop)
+- [ ] Installer (Desktop, Server?)
   - [ ] create installer for windows (ino setup or nsis)
   - [ ] create installer for macos (dmg or pkg)
   - [ ] create installer for linux (appimage, deb, rpm, ...)
