@@ -1,10 +1,11 @@
 import * as Blockly from 'blockly/core';
-import { ArduinoGenerator, Order } from '../../../generators/arduino';
+import { Generators, GeneratorOrder } from '@/frontend/blocks';
 import { guessTypeFromValue } from './variables';
+import { Names } from '@/frontend/blocks/names'
 
 // TODO: Implement procedure definitions and calls for Arduino
 
-function prepareProcedureBlock(block: Blockly.Block, generator: ArduinoGenerator) {
+function prepareProcedureBlock(block: Blockly.Block, generator: typeof Generators.Arduino) {
     const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
     let statement_fix = '';
     if (generator.STATEMENT_PREFIX) {
@@ -31,7 +32,7 @@ function prepareProcedureBlock(block: Blockly.Block, generator: ArduinoGenerator
     let returnType = 'void';
     if (block.getInput('RETURN')) {
         const returnBlock = block.getInput('RETURN')?.connection?.targetBlock();
-        returnValue = generator.valueToCode(block, 'RETURN', Order.NONE);
+        returnValue = generator.valueToCode(block, 'RETURN', GeneratorOrder.Arduino.NONE);
         if (returnBlock?.getVarModels().length) {
             const variable = returnBlock?.getVarModels().find(v => v.getName() === returnValue);
             if (variable && variable.getType()) returnType = variable.getType();
@@ -66,7 +67,7 @@ function prepareProcedureBlock(block: Blockly.Block, generator: ArduinoGenerator
     };
 }
 
-const proceduresDef = function (block: Blockly.Block, generator: ArduinoGenerator) {
+const proceduresDef = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
     const { funcName, statement_fix, loopTrap, branch, returnValue, returnType, xfix, args } = prepareProcedureBlock(block, generator);
 
     let code = returnType + ' ' + funcName + '(' + args.join(', ') + ') {\n' + statement_fix + loopTrap + branch + xfix + returnValue + '}\n';
@@ -76,18 +77,18 @@ const proceduresDef = function (block: Blockly.Block, generator: ArduinoGenerato
     return null;
 };
 
-const proceduresCall = function (block: Blockly.Block, generator: ArduinoGenerator): [string, Order] {
+const proceduresCall = function (block: Blockly.Block, generator: typeof Generators.Arduino): [string, GeneratorOrder<'Arduino'>] {
     const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
     const args = [];
     const variables = block.getVars();
     for (let i = 0; i < variables.length; i++) {
-        args[i] = generator.valueToCode(block, 'ARG' + i, Order.NONE) || '0';
+        args[i] = generator.valueToCode(block, 'ARG' + i, GeneratorOrder.Arduino.NONE) || '0';
     }
     const code = funcName + '(' + args.join(', ') + ')';
-    return [code, Order.UNARY_POSTFIX];
+    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
 };
 
 export const procedures = {
-    procedures_custom_def: proceduresDef,
-    'procedures_custom_call': proceduresCall
+    [Names.Common.Procedures.PROCEDURE_DEFINITION]: proceduresDef,
+    [Names.Common.Procedures.PROCEDURE_CALL]: proceduresCall
 };

@@ -1,3 +1,5 @@
+import { Names } from '@/frontend/blocks/names'
+
 export const loopsToolbox = {
     kind: 'category',
     name: 'Loops',
@@ -5,11 +7,11 @@ export const loopsToolbox = {
     contents: [
         {
             kind: 'block',
-            type: 'controls_repeat_ext',
+            type: Names.Common.Loops.REPEAT_EXT,
             inputs: {
                 TIMES: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 10
                         }
@@ -19,15 +21,15 @@ export const loopsToolbox = {
         },
         {
             kind: 'block',
-            type: 'controls_whileUntil'
+            type: Names.Common.Loops.WHILE_UNTIL
         },
         {
             kind: 'block',
-            type: 'controls_for',
+            type: Names.Common.Loops.FOR,
             inputs: {
                 FROM: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 1
                         }
@@ -35,7 +37,7 @@ export const loopsToolbox = {
                 },
                 TO: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 10
                         }
@@ -43,7 +45,7 @@ export const loopsToolbox = {
                 },
                 BY: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 1
                         }
@@ -53,11 +55,11 @@ export const loopsToolbox = {
         },
         {
             kind: 'block',
-            type: 'controls_forEach'
+            type: Names.Common.Loops.FOR_EACH
         },
         {
             kind: 'block',
-            type: 'controls_flow_statements'
+            type: Names.Common.Loops.FLOW_STATEMENTS
         }
     ]
 };

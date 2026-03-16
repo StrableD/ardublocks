@@ -2,7 +2,7 @@ import { ArduinoServiceClient } from './ArduinoServiceClient';
 import { Board, Port } from '.';
 import { SerialOptions, BoardInfo } from '@/shared/types/ArduinoService';
 import DeviceRegistry from '../devices/common/DeviceRegistry';
-import { Device } from '@/shared/types/Devices';
+import { Device, DeviceData } from '@/shared/types/Devices';
 
 interface ApiResponse<T = unknown> {
     success: boolean;
@@ -86,7 +86,8 @@ export class HttpArduinoClient extends ArduinoServiceClient {
     private async fetchDevices(): Promise<void> {
         try {
             const deviceFQBNs = await this.request<string[]>('/api/devices');
-            const devices: Device[] = await Promise.all(deviceFQBNs.map(fqbn => this.request<Device>(`/api/device/${fqbn}`)));
+            const rawDevices: DeviceData[] = await Promise.all(deviceFQBNs.map(fqbn => this.request<DeviceData>(`/api/device/${fqbn}`)));
+            const devices: Device[] = rawDevices.map(Device.fromJson);
             DeviceRegistry.loadDevices(devices);
         } catch (error) {
             console.error('Failed to fetch devices:', error);

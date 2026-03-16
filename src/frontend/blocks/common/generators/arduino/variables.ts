@@ -1,9 +1,10 @@
 import * as Blockly from 'blockly/core';
-import { ArduinoGenerator, Order } from '../../../generators/arduino';
+import { Generators, GeneratorOrder } from '@/frontend/blocks';
+import { Names } from '@/frontend/blocks/names'
 
-const variablesGet = function (block: Blockly.Block, generator: ArduinoGenerator) {
+const variablesGet = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
     const variable = generator.getVariableName(block.getFieldValue('VAR'));
-    return [variable, Order.ATOMIC];
+    return [variable, GeneratorOrder.Arduino.ATOMIC];
 };
 
 /**
@@ -25,10 +26,10 @@ export function guessTypeFromValue(valueCode: string): string {
     return 'int'; // Default type // QUESTION: Is this the best default?
 }
 
-const variablesSet = function (block: Blockly.Block, generator: ArduinoGenerator) {
+const variablesSet = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
     const variableId = block.getFieldValue('VAR');
     const variable = generator.getVariableName(variableId);
-    const value = generator.valueToCode(block, 'VALUE', Order.NONE);
+    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
     const type = guessTypeFromValue(value);
     const variableModel = block.getVarModels().find(v => v.getId() === variableId);
     if (variableModel && !variableModel.getType() && value !== '') {
@@ -43,6 +44,6 @@ const variablesSet = function (block: Blockly.Block, generator: ArduinoGenerator
 };
 
 export const variables = {
-    variables_get: variablesGet,
-    variables_set: variablesSet
+    [Names.Common.Variables.GET]: variablesGet,
+    [Names.Common.Variables.SET]: variablesSet
 };

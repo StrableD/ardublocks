@@ -1,3 +1,5 @@
+import { Names } from '@/frontend/blocks/names'
+
 export const logicToolbox = {
     kind: 'category',
     name: 'Logic',
@@ -5,31 +7,31 @@ export const logicToolbox = {
     contents: [
         {
             kind: 'block',
-            type: 'controls_if'
+            type: Names.Common.Logic.IF
         },
         {
             kind: 'block',
-            type: 'logic_compare'
+            type: Names.Common.Logic.COMPARE
         },
         {
             kind: 'block',
-            type: 'logic_operation'
+            type: Names.Common.Logic.OPERATION
         },
         {
             kind: 'block',
-            type: 'logic_negate'
+            type: Names.Common.Logic.NEGATE
         },
         {
             kind: 'block',
-            type: 'logic_boolean'
+            type: Names.Common.Logic.BOOLEAN
         },
         {
             kind: 'block',
-            type: 'logic_null'
+            type: Names.Common.Logic.NULL
         },
         {
             kind: 'block',
-            type: 'logic_ternary'
+            type: Names.Common.Logic.TERNARY
         }
     ]
 };

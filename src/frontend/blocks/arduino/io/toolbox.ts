@@ -1,3 +1,5 @@
+import { Names } from '@/frontend/blocks/names'
+
 export const ioToolbox = {
     kind: 'category',
     name: 'IO',
@@ -5,23 +7,23 @@ export const ioToolbox = {
     contents: [
         {
             kind: 'block',
-            type: 'io_digital_read'
+            type: Names.Arduino.IO.DIGITAL_READ
         },
         {
             kind: 'block',
-            type: 'io_digital_write'
+            type: Names.Arduino.IO.DIGITAL_WRITE
         },
         {
             kind: 'block',
-            type: 'io_pin_mode'
+            type: Names.Arduino.IO.PIN_MODE
         },
         {
             kind: 'block',
-            type: 'io_analog_read'
+            type: Names.Arduino.IO.ANALOG_READ
         },
         {
             kind: 'block',
-            type: 'io_analog_write'
+            type: Names.Arduino.IO.ANALOG_WRITE
         }
     ]
 };

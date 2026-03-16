@@ -1,3 +1,5 @@
+import { Names } from '@/frontend/blocks/names'
+
 export const listsToolbox = {
     kind: 'category',
     name: 'Lists',
@@ -5,11 +7,11 @@ export const listsToolbox = {
     contents: [
         {
             kind: 'block',
-            type: 'lists_create_with'
+            type: Names.Common.Lists.CREATE_WITH
         },
         {
             kind: 'block',
-            type: 'lists_repeat',
+            type: Names.Common.Lists.REPEAT,
             inputs: {
                 NUM: {
                     shadow: {
@@ -23,59 +25,59 @@ export const listsToolbox = {
         },
         {
             kind: 'block',
-            type: 'lists_length'
+            type: Names.Common.Lists.LENGTH
         },
         {
             kind: 'block',
-            type: 'lists_isEmpty'
+            type: Names.Common.Lists.IS_EMPTY
         },
         {
             kind: 'block',
-            type: 'lists_indexOf',
+            type: Names.Common.Lists.INDEX_OF,
             inputs: {
                 VALUE: {
                     block: {
-                        type: 'variables_get'
+                        type: Names.Common.Variables.GET
                     }
                 }
             }
         },
         {
             kind: 'block',
-            type: 'lists_getIndex',
+            type: Names.Common.Lists.GET_INDEX,
             inputs: {
                 VALUE: {
                     block: {
-                        type: 'variables_get'
+                        type: Names.Common.Variables.GET
                     }
                 }
             }
         },
         {
             kind: 'block',
-            type: 'lists_setIndex',
+            type: Names.Common.Lists.SET_INDEX,
             inputs: {
                 LIST: {
                     block: {
-                        type: 'variables_get'
+                        type: Names.Common.Variables.GET
                     }
                 }
             }
         },
         {
             kind: 'block',
-            type: 'lists_getSublist',
+            type: Names.Common.Lists.GET_SUBLIST,
             inputs: {
                 LIST: {
                     block: {
-                        type: 'variables_get'
+                        type: Names.Common.Variables.GET
                     }
                 }
             }
         },
         {
             kind: 'block',
-            type: 'lists_split',
+            type: Names.Common.Lists.SPLIT,
             inputs: {
                 DELIM: {
                     shadow: {
@@ -89,11 +91,11 @@ export const listsToolbox = {
         },
         {
             kind: 'block',
-            type: 'lists_sort'
+            type: Names.Common.Lists.SORT
         },
         {
             kind: 'block',
-            type: 'lists_reverse'
+            type: Names.Common.Lists.REVERSE
         }
     ]
 };

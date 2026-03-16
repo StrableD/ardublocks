@@ -3,17 +3,19 @@ import './app.css';
 import Header from './components/Header';
 import Workspace from './components/Workspace';
 import RightPanel from './components/RightPanel';
-import initGui from './initGui';
 import { Board, createArduinoServiceClient } from '@/frontend/link';
 import type { ArduinoServiceClient } from '@/frontend/link/ArduinoServiceClient';
 import { BoardInfo } from '@/shared/types/ArduinoService';
 import DeviceRegistry from '@/frontend/devices/common/DeviceRegistry';
+import { BlockGui } from '@/frontend/blocks';
+import Prompt from './components/Prompt';
 
 const savedInfoKey = 'ardublocksSavedInfo';
 
 export default function App() {
     const blocklyRef = useRef<HTMLDivElement>(null);
     const codeRef = useRef<HTMLPreElement>(null);
+    const guiInstance = useRef<BlockGui>(null);
     const [link, setLink] = useState<ArduinoServiceClient | null>(null);
     const [linkReady, setLinkReady] = useState(false);
     const [boards, setBoards] = useState<Array<BoardInfo>>([]);
@@ -57,7 +59,7 @@ export default function App() {
         };
         const initialize = () => {
             if (blocklyRef.current && codeRef.current) {
-                initGui({ blocklyEl: blocklyRef.current, codeEl: codeRef.current });
+                guiInstance.current = BlockGui.init(blocklyRef.current, codeRef.current, { promptCallback: Prompt });
                 console.log('initialized GUI');
             }
         };

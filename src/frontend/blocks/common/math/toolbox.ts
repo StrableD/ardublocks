@@ -1,3 +1,5 @@
+import { Names } from '@/frontend/blocks/names'
+
 export const mathToolbox = {
     kind: 'category',
     name: 'Math',
@@ -5,18 +7,18 @@ export const mathToolbox = {
     contents: [
         {
             kind: 'block',
-            type: 'math_number',
+            type: Names.Common.Math.NUMBER,
             fields: {
                 NUM: 123
             }
         },
         {
             kind: 'block',
-            type: 'math_arithmetic',
+            type: Names.Common.Math.ARITHMETIC,
             inputs: {
                 A: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 1
                         }
@@ -24,7 +26,7 @@ export const mathToolbox = {
                 },
                 B: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 1
                         }
@@ -34,11 +36,11 @@ export const mathToolbox = {
         },
         {
             kind: 'block',
-            type: 'math_single',
+            type: Names.Common.Math.SINGLE,
             inputs: {
                 NUM: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 9
                         }
@@ -48,11 +50,11 @@ export const mathToolbox = {
         },
         {
             kind: 'block',
-            type: 'math_trig',
+            type: Names.Common.Math.TRIG,
             inputs: {
                 NUM: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 45
                         }
@@ -62,15 +64,15 @@ export const mathToolbox = {
         },
         {
             kind: 'block',
-            type: 'math_constant'
+            type: Names.Common.Math.CONSTANT
         },
         {
             kind: 'block',
-            type: 'math_number_property',
+            type: Names.Common.Math.NUMBER_PROPERTY,
             inputs: {
                 NUMBER_TO_CHECK: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 0
                         }
@@ -80,14 +82,14 @@ export const mathToolbox = {
         },
         {
             kind: 'block',
-            type: 'math_round',
+            type: Names.Common.Math.ROUND,
             fields: {
                 OP: 'ROUND'
             },
             inputs: {
                 NUM: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 3.1
                         }
@@ -97,18 +99,18 @@ export const mathToolbox = {
         },
         {
             kind: 'block',
-            type: 'math_on_list',
+            type: Names.Common.Math.ON_LIST,
             fields: {
                 OP: 'SUM'
             }
         },
         {
             kind: 'block',
-            type: 'math_modulo',
+            type: Names.Common.Math.MODULO,
             inputs: {
                 DIVIDEND: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 64
                         }
@@ -116,7 +118,7 @@ export const mathToolbox = {
                 },
                 DIVISOR: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 10
                         }
@@ -126,11 +128,12 @@ export const mathToolbox = {
         },
         {
             kind: 'block',
-            type: 'math_constrain',
+            type: Names.Common.Math.CONSTRAIN,
+
             inputs: {
                 VALUE: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 50
                         }
@@ -138,7 +141,7 @@ export const mathToolbox = {
                 },
                 LOW: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 1
                         }
@@ -146,7 +149,7 @@ export const mathToolbox = {
                 },
                 HIGH: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 100
                         }
@@ -156,11 +159,11 @@ export const mathToolbox = {
         },
         {
             kind: 'block',
-            type: 'math_random_int',
+            type: Names.Common.Math.RANDOM_INT,
             inputs: {
                 FROM: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 1
                         }
@@ -168,7 +171,7 @@ export const mathToolbox = {
                 },
                 TO: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 100
                         }
@@ -178,15 +181,15 @@ export const mathToolbox = {
         },
         {
             kind: 'block',
-            type: 'math_random_float'
+            type: Names.Common.Math.RANDOM_FLOAT
         },
         {
             kind: 'block',
-            type: 'math_atan2',
+            type: Names.Common.Math.ATAN2,
             inputs: {
                 X: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 1
                         }
@@ -194,7 +197,7 @@ export const mathToolbox = {
                 },
                 Y: {
                     shadow: {
-                        type: 'math_number',
+                        type: Names.Common.Math.NUMBER,
                         fields: {
                             NUM: 1
                         }

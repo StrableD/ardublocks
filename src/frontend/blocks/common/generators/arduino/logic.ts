@@ -1,5 +1,6 @@
 import * as Blockly from 'blockly/core';
-import { Order } from '../../../generators/arduino';
+import { GeneratorOrder } from '@/frontend/blocks';
+import { Names } from '@/frontend/blocks/names'
 
 const controlsIf = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
     let n = 0;
@@ -11,7 +12,7 @@ const controlsIf = function (block: Blockly.Block, generator: Blockly.CodeGenera
         code += generator.injectId(generator.STATEMENT_PREFIX, block);
     }
     do {
-        conditionCode = generator.valueToCode(block, 'IF' + n, Order.NONE) || 'false';
+        conditionCode = generator.valueToCode(block, 'IF' + n, GeneratorOrder.Arduino.NONE) || 'false';
         branchCode = generator.statementToCode(block, 'DO' + n);
         if (generator.STATEMENT_SUFFIX) {
             branchCode = generator.prefixLines(generator.injectId(generator.STATEMENT_SUFFIX, block), generator.INDENT) + branchCode;
@@ -35,7 +36,7 @@ const controlsIfElse = controlsIf;
 const logicBoolean = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
     const value = block.getFieldValue('BOOL');
     const code = value === 'TRUE' ? 'true' : 'false';
-    return [code, Order.ATOMIC];
+    return [code, GeneratorOrder.Arduino.ATOMIC];
 };
 
 const logicCompare = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
@@ -48,10 +49,10 @@ const logicCompare = function (block: Blockly.Block, generator: Blockly.CodeGene
         GTE: '>='
     };
     const operator: string = OPERATORS[block.getFieldValue('OP')] || '==';
-    const argument0 = generator.valueToCode(block, 'A', Order.RELATIONAL) || '0';
-    const argument1 = generator.valueToCode(block, 'B', Order.RELATIONAL) || '0';
+    const argument0 = generator.valueToCode(block, 'A', GeneratorOrder.Arduino.RELATIONAL) || '0';
+    const argument1 = generator.valueToCode(block, 'B', GeneratorOrder.Arduino.RELATIONAL) || '0';
     const code = `${argument0} ${operator} ${argument1}`;
-    return [code, Order.RELATIONAL];
+    return [code, GeneratorOrder.Arduino.RELATIONAL];
 };
 
 const logicOperations = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
@@ -60,7 +61,7 @@ const logicOperations = function (block: Blockly.Block, generator: Blockly.CodeG
         OR: '||'
     };
     const operator: string = OPERATORS[block.getFieldValue('OP')] || '&&';
-    const order = operator === '&&' ? Order.LOGICAL_AND : Order.LOGICAL_OR;
+    const order = operator === '&&' ? GeneratorOrder.Arduino.LOGICAL_AND : GeneratorOrder.Arduino.LOGICAL_OR;
     const argument0 = generator.valueToCode(block, 'A', order) || 'false';
     const argument1 = generator.valueToCode(block, 'B', order) || 'false';
     const code = `${argument0} ${operator} ${argument1}`;
@@ -68,31 +69,31 @@ const logicOperations = function (block: Blockly.Block, generator: Blockly.CodeG
 };
 
 const logicNegate = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
-    const argument = generator.valueToCode(block, 'BOOL', Order.UNARY_PREFIX) || 'false';
+    const argument = generator.valueToCode(block, 'BOOL', GeneratorOrder.Arduino.UNARY_PREFIX) || 'false';
     const code = `!${argument}`;
-    return [code, Order.UNARY_PREFIX];
+    return [code, GeneratorOrder.Arduino.UNARY_PREFIX];
 };
 
 const logicNull = function (_block: Blockly.Block, _generator: Blockly.CodeGenerator) {
     const code = 'NULL';
-    return [code, Order.ATOMIC];
+    return [code, GeneratorOrder.Arduino.ATOMIC];
 };
 
 const logicTernary = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
-    const condition = generator.valueToCode(block, 'IF', Order.CONDITIONAL) || 'false';
-    const valueIf = generator.valueToCode(block, 'THEN', Order.CONDITIONAL) || '0';
-    const valueElse = generator.valueToCode(block, 'ELSE', Order.CONDITIONAL) || '0';
+    const condition = generator.valueToCode(block, 'IF', GeneratorOrder.Arduino.CONDITIONAL) || 'false';
+    const valueIf = generator.valueToCode(block, 'THEN', GeneratorOrder.Arduino.CONDITIONAL) || '0';
+    const valueElse = generator.valueToCode(block, 'ELSE', GeneratorOrder.Arduino.CONDITIONAL) || '0';
     const code = `${condition} ? ${valueIf} : ${valueElse}`;
-    return [code, Order.CONDITIONAL];
+    return [code, GeneratorOrder.Arduino.CONDITIONAL];
 };
 
 export const logic = {
-    controls_if: controlsIf,
-    controls_ifelse: controlsIfElse,
-    logic_boolean: logicBoolean,
-    logic_compare: logicCompare,
-    logic_operation: logicOperations,
-    logic_negate: logicNegate,
-    logic_null: logicNull,
-    logic_ternary: logicTernary
+    [Names.Common.Logic.IF]: controlsIf,
+    [Names.Common.Logic.IF_ELSE]: controlsIfElse,
+    [Names.Common.Logic.BOOLEAN]: logicBoolean,
+    [Names.Common.Logic.COMPARE]: logicCompare,
+    [Names.Common.Logic.OPERATION]: logicOperations,
+    [Names.Common.Logic.NEGATE]: logicNegate,
+    [Names.Common.Logic.NULL]: logicNull,
+    [Names.Common.Logic.TERNARY]: logicTernary
 };

@@ -37,12 +37,23 @@ export const toolbox = {
         listsToolbox, //
         separator, //
         variablesToolbox, //
-        proceduresToolbox, //
-        separator, //
-        ioToolbox
+        proceduresToolbox //
     ]
 };
 
-export const registerToolbox = function (workspace: Blockly.WorkspaceSvg) {
+const toolboxAddidtionForLanguage = {
+    arduino: [ioToolbox]
+};
+
+export const registerToolbox = function (workspace: Blockly.WorkspaceSvg, language?: string) {
     registerProcedureToolbox(workspace);
+    if (language && language in toolboxAddidtionForLanguage) {
+        const additionalToolbox = toolboxAddidtionForLanguage[language as keyof typeof toolboxAddidtionForLanguage];
+        const newContents = [...toolbox.contents, ...(additionalToolbox)];
+        const newToolbox = {
+            ...toolbox,
+            contents: newContents
+        };
+        workspace.updateToolbox(newToolbox);
+    }
 };

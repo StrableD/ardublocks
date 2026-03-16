@@ -1,13 +1,14 @@
 import * as Blockly from 'blockly';
 import { blocks, ObservableProcedureModel, unregisterProcedureBlocks, ObservableParameterModel, ProcedureCreate } from '@blockly/block-shareable-procedures';
 import { IParameterModel, IProcedureBlock } from 'node_modules/blockly/core/procedures';
+import { Names } from '@/frontend/blocks/names'
 
 unregisterProcedureBlocks();
 Blockly.common.defineBlocks(blocks);
 
 export const procedures = Blockly.common.createBlockDefinitionsFromJsonArray([
     {
-        type: 'procedures_custom_def',
+        type: Names.Common.Procedures.PROCEDURE_DEFINITION,
         message0: 'define %1 %2 %3',
         message1: 'do %1',
         message2: 'returns %1',
@@ -56,7 +57,7 @@ export const procedures = Blockly.common.createBlockDefinitionsFromJsonArray([
         mutator: 'procedureDef_mutator'
     },
     {
-        type: 'procedures_custom_call',
+        type: Names.Common.Procedures.PROCEDURE_CALL,
         message0: '%1 %2',
         args0: [
             { type: 'field_label', name: 'NAME', text: '' },
@@ -453,7 +454,7 @@ const procedureDefContextMixin = {
             xmlMutation.appendChild(xmlArg);
         }
         const xmlBlock = Blockly.utils.xml.createElement('block');
-        xmlBlock.setAttribute('type', 'procedures_custom_call');
+        xmlBlock.setAttribute('type', Names.Common.Procedures.PROCEDURE_CALL);
         xmlBlock.appendChild(xmlMutation);
 
         options.push({
@@ -468,7 +469,7 @@ const procedureDefContextMixin = {
             const argVar = (param as ObservableParameterModel).getVariableModel();
             const argXmlField = Blockly.Variables.generateVariableFieldDom(argVar);
             const argXmlBlock = Blockly.utils.xml.createElement('block');
-            argXmlBlock.setAttribute('type', 'variables_get');
+            argXmlBlock.setAttribute('type', Names.Common.Variables.GET);
             argXmlBlock.appendChild(argXmlField);
 
             options.push({
@@ -826,7 +827,7 @@ const procedureCallerOnChangeMixin = {
     _defMatches: function (this: ProcedureCall, def: Blockly.Block | null) {
         return (
             def &&
-            def.type === 'procedures_custom_def' &&
+            def.type === Names.Common.Procedures.PROCEDURE_DEFINITION &&
             JSON.stringify(def.getVars()) === JSON.stringify(this._paramsFromSerializedState)
         )
     },
@@ -837,7 +838,7 @@ const procedureCallerOnChangeMixin = {
         this.renameProcedure(name, newName);
 
         const blockDef = {
-            type: 'procedures_custom_def',
+            type: Names.Common.Procedures.PROCEDURE_DEFINITION,
             x: xy.x + Blockly.config.snapRadius * (this.RTL ? -1 : 1),
             y: xy.y + Blockly.config.snapRadius * 2,
             extraState: {

@@ -1,6 +1,7 @@
 import { variables } from './variables';
+import { Names } from '@/frontend/blocks/names'
 
 export const variablesDynamic = {
-    variables_get_dynamic: variables['variables_get'],
-    variables_set_dynamic: variables['variables_set']
+    [Names.Common.Variables.DYNAMIC_GET]: variables['variables_get'],
+    [Names.Common.Variables.DYNAMIC_SET]: variables['variables_set']
 };

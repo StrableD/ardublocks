@@ -16,6 +16,16 @@ export interface VendorInfo {
     productId: string;
 }
 
+export interface DeviceData {
+    fqbn: string;
+    name: string;
+    description: string;
+    pins: DevicePin[];
+    capabilities: string[];
+    manufacturer: string;
+    vendors: VendorInfo[];
+}
+
 export class Device {
     protected fqbn: string;
     protected name: string;
@@ -35,7 +45,7 @@ export class Device {
         this.vendors = vendors;
     }
 
-    static fromJson(data: { fqbn: string; name: string; description: string; pins: DevicePin[]; capabilities: string[]; manufacturer: string; vendors: VendorInfo[] }): Device {
+    static fromJson(data: DeviceData): Device {
         return new Device(data.fqbn, data.name, data.description, data.pins, data.capabilities, data.manufacturer, data.vendors);
     }
 

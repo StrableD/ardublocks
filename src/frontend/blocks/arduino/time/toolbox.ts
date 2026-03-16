@@ -1,3 +1,5 @@
+import { Names } from '@/frontend/blocks/names'
+
 export const time_toolbox = {
     kind: 'category',
     name: 'Time',
@@ -5,19 +7,19 @@ export const time_toolbox = {
     contents: [
         {
             kind: 'block',
-            type: 'time_delay'
+            type: Names.Arduino.Time.DELAY
         },
         {
             kind: 'block',
-            type: 'time_delay_microseconds'
+            type: Names.Arduino.Time.DELAY_MICROSECONDS
         },
         {
             kind: 'block',
-            type: 'time_millis'
+            type: Names.Arduino.Time.MILLIS
         },
         {
             kind: 'block',
-            type: 'time_micros'
+            type: Names.Arduino.Time.MICROS
         }
     ]
 };

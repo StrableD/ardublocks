@@ -1,7 +1,8 @@
 import * as Blockly from 'blockly/core';
-// cspell:ignore defvars
-// cspell:disable
-export const RESERVED_WORDS =
+import {forBlock as commonForBlock} from '../common/generators/arduino/gen_arduino';
+import {forBlock as arduinoForBlock} from '../arduino/generators/arduino/gen_arduino';
+
+const RESERVED_WORDS =
     // https://en.cppreference.com/w/cpp/keyword
     'alignas,alignof,and,and_eq,asm,atomic_cancel,atomic_commit,' +
     'atomic_noexcept,auto,bitand,bitor,bool,break,case,catch,char,char8_t,' +
@@ -42,7 +43,7 @@ export const RESERVED_WORDS =
     'detachInterrupt,interrupts,noInterrupts,' +
     // Used by code generator
     'index';
-// cspell:enable
+
 export enum Order {
     ATOMIC = 0, // 0 "" ...
     UNARY_POSTFIX = 1, // expr++ expr-- () [] .
@@ -67,13 +68,18 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
     _definitions: { [name: string]: string } = Object.create(null);
     _customFunctions: { [name: string]: string } = Object.create(null);
 
+    // TODO??: implement a ORDER_OVERRIDES list to minimize the clutter of parentheses in generated code. What Orders could be overridden without changing the meaning of the code? Does the Order enum need a rework?
+
     constructor() {
         super('Arduino');
+        this.addReservedWords(RESERVED_WORDS);
     }
+
+    forBlock: Record<string, (block: Blockly.Block, generator: this) => [string, number] | string | null> = Object.assign({}, commonForBlock, arduinoForBlock);
 
     init(workspace: Blockly.Workspace) {
         if (!this.nameDB_) {
-            this.nameDB_ = new Blockly.Names(RESERVED_WORDS);
+            this.nameDB_ = new Blockly.Names(this.RESERVED_WORDS_);
         } else {
             this.nameDB_.reset();
         }

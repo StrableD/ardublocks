@@ -2,6 +2,7 @@ import * as Blockly from 'blockly/core';
 import { DeviceRegistry } from '@/frontend/devices/common/DeviceRegistry';
 import { DevicePin, PinType } from '@/shared/types/Devices';
 import { Blocks } from 'blockly/core';
+import { Names } from '@/frontend/blocks/names'
 
 export const io: typeof Blocks = {};
 
@@ -55,7 +56,7 @@ const digitalRead = {
     ...commonIOBlock,
 
     _pinType: PinType.DIGITAL,
-    
+
     init: function (this: DigitalReadBlock) {
         this.setHelpUrl('');
         this.setStyle('arduino_block');
@@ -76,14 +77,14 @@ const digitalRead = {
     }
 };
 
-io['io_digital_read'] = digitalRead;
+io[Names.Arduino.IO.DIGITAL_READ] = digitalRead;
 
 /**Types for a 'digitalWrite' block */
 type DigitalWriteBlock = CommonIOBlock;
 
 const digitalWrite = {
     ...commonIOBlock,
-    
+
     _pinType: PinType.DIGITAL,
 
     init: function (this: DigitalWriteBlock) {
@@ -106,10 +107,10 @@ const digitalWrite = {
         this.appendDummyInput().appendField('write digital pin').appendField(pinDropdown, 'PIN').appendField('to').appendField(valueDropdown, 'VALUE');
         this.setPreviousStatement(true, null);
         this.setNextStatement(true, null);
-    },
+    }
 };
 
-io['io_digital_write'] = digitalWrite;
+io[Names.Arduino.IO.DIGITAL_WRITE] = digitalWrite;
 
 /**Types for a 'pinMode' block */
 
@@ -117,7 +118,7 @@ type PinModeBlock = CommonIOBlock;
 
 const pinMode = {
     ...commonIOBlock,
-    
+
     _pinType: PinType.DIGITAL,
 
     init: function (this: PinModeBlock) {
@@ -149,7 +150,7 @@ const pinMode = {
     }
 };
 
-io['io_pin_mode'] = pinMode;
+io[Names.Arduino.IO.PIN_MODE] = pinMode;
 
 /**Types for a 'analogRead' block */
 type AnalogReadBlock = CommonIOBlock;
@@ -179,14 +180,14 @@ const analogRead = {
     }
 };
 
-io['io_analog_read'] = analogRead;
+io[Names.Arduino.IO.ANALOG_READ] = analogRead;
 
 /**Types for a 'analogWrite' block */
 type AnalogWriteBlock = CommonIOBlock;
 
 const analogWrite = {
     ...commonIOBlock,
-    
+
     _pinType: PinType.PWM,
 
     init: function (this: AnalogWriteBlock) {
@@ -215,4 +216,4 @@ const analogWrite = {
     }
 };
 
-io['io_analog_write'] = analogWrite;
+io[Names.Arduino.IO.ANALOG_WRITE] = analogWrite;

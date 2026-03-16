@@ -218,6 +218,20 @@ const backendConfig = {
             '@': path.resolve(__dirname, 'src'),
         },
     },
+    plugins: [
+        new CopyWebpackPlugin({
+            patterns: [
+                {
+                    from: path.resolve(__dirname, 'src', 'backend', 'link', 'proto'),
+                    to: 'proto',
+                },
+                {
+                    from: path.resolve(__dirname, 'src', 'backend', 'link', 'bin'),
+                    to: 'bin',
+                },
+            ],
+        }),
+    ],
     externals: {
         // Don't bundle node_modules for Node.js backend
         express: 'commonjs express',
