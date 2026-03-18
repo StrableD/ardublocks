@@ -1,0 +1,126 @@
+{
+    "$ref": "#/$defs/Device",
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "title": "ArdublockDevice Schema",
+    "description": "A schema for validating Ardublock devices. This is used to ensure that the device definitions are in the correct format and contain all the necessary information.",
+    "type": "object",
+    "$defs": {
+        "Device": {
+            "additionalProperties": false,
+            "properties": {
+                "capabilities": {
+                    "items": {
+                        "type": "string"
+                    },
+                    "type": "array",
+                    "description": "The methods that can be used with this device. This is used to determine which methods to show in the UI."
+                },
+                "description": {
+                    "type": "string",
+                    "description": "The description of the device. This is used to provide more information about the device in the UI."
+                },
+                "fqbn": {
+                    "type": "string",
+                    "description": "The fully qualified board name for the device.",
+                    "pattern": "^[a-z0-9]+:[a-z0-9]+(:[a-zA-Z0-9_-]+)?$"
+                },
+                "manufacturer": {
+                    "type": "string",
+                    "description": "The manufacturer of the device."
+                },
+                "name": {
+                    "type": "string",
+                    "description": "The name of the device."
+                },
+                "pins": {
+                    "items": {
+                        "$ref": "#/$defs/DevicePin"
+                    },
+                    "type": "array",
+                    "description": "The pins available on the device. This is used to determine which pins to show in the UI and how to label them."
+                },
+                "vendors": {
+                    "items": {
+                        "$ref": "#/$defs/VendorInfo"
+                    },
+                    "type": "array",
+                    "description": "The IDs of the vendor and the product. This is used to determine which device to connect when using the Web APIs."
+                }
+            },
+            "required": ["fqbn", "manufacturer", "vendors", "name", "description", "pins", "capabilities"],
+            "type": "object",
+            "description": "A device definition. This is used to define the properties of a device, such as its name, manufacturer, pins and capabilities."
+        },
+        "DevicePin": {
+            "additionalProperties": false,
+            "properties": {
+                "label": {
+                    "type": "string",
+                    "description": "The label of the pin. This is used to display the pin in the UI."
+                },
+                "pinId": {
+                    "type": ["number", "string"],
+                    "description": "The ID of the pin. This is used in the code generation as value for the pin.",
+                    "if": {
+                        "type": "number"
+                    },
+                    "then": {
+                        "minimum": 0
+                    },
+                    "else": {
+                        "pattern": "^[a-zA-Z]?[0-9]+$"
+                    }
+                },
+                "type": {
+                    "items": {
+                        "$ref": "#/$defs/PinType"
+                    },
+                    "type": "array",
+                    "description": "The type of the pin. This is used to determine which methods to show in the UI for this pin."
+                }
+            },
+            "required": ["pinId", "type"],
+            "type": "object",
+            "description": "A pin on the device. This is used to determine which pins to show in the UI and how to label them."
+        },
+        "PinType": {
+            "enum": ["digital", "analog", "pwm", "special"],
+            "type": "string",
+            "description": "The type of the pin. This can be one of the following: 'digital', 'analog', 'pwm', 'special'."
+        },
+        "VendorInfo": {
+            "additionalProperties": false,
+            "properties": {
+                "productId": {
+                    "type": ["number", "string"],
+                    "description": "The product ID of the device. Either as a number or as a hexadecimal string (starting with 0x).",
+                    "if": {
+                        "type": "number"
+                    },
+                    "then": {
+                        "minimum": 0
+                    },
+                    "else": {
+                        "pattern": "^(0x[0-9a-fA-F]+)|([0-9]+)$"
+                    }
+                },
+                "vendorId": {
+                    "type": ["number", "string"],
+                    "description": "The vendor ID of the device. Either as a number or as a hexadecimal string (starting with 0x).",
+                    "if": {
+                        "type": "number"
+                    },
+                    "then": {
+                        "minimum": 0
+                    },
+                    "else": {
+                        "pattern": "^(0x[0-9a-fA-F]+)|([0-9]+)$"
+                    }
+                }
+            },
+            "required": ["vendorId", "productId"],
+            "type": "object",
+            "description": "The vendor and product ID of the device. This is used to determine which device to connect when using the Web APIs."
+        }
+    }
+}

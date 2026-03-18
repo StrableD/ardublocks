@@ -5,6 +5,7 @@ import { WebSocketServer, WebSocket } from 'ws';
 import CliArduinoGrpcClient from '@/backend/link/CliArduinoGrpcClient';
 import type { InitRequest, CompileRequest, UploadRequest, OpenSerialRequest, SendSerialRequest, UpdateBaudRateRequest, BackendEvent } from './types';
 import type { ApiResponse } from '@/shared/types/electron';
+import { DeviceServer } from './DeviceServer';
 
 /**
  * HTTP/WebSocket server for web deployments.
@@ -16,11 +17,11 @@ export class HttpBackendServer {
     private wss: WebSocketServer | null = null;
     private arduinoService: CliArduinoGrpcClient;
     private clients: Set<WebSocket> = new Set();
+    private deviceServer = DeviceServer.getInstance();
 
     /**
      * Initializes the HTTP backend server and sets up routes and WebSocket connections.
-     * @param port The port number for the communication with the server
-     * @constructor
+     * @param port - The port number for the communication with the server
      */
     constructor(private port: number = 3001) {
         this.app = express();
@@ -51,7 +52,7 @@ export class HttpBackendServer {
 
     /**
      * Broadcasts an event to all connected WebSocket clients.
-     * @param event The {@link BackendEvent} to pass on to the clients
+     * @param event - The {@link BackendEvent} to pass on to the clients
      */
     private broadcast(event: BackendEvent) {
         const message = JSON.stringify(event);
@@ -69,7 +70,7 @@ export class HttpBackendServer {
     private setupRoutes() {
         // Health check
         this.app.get('/health', (_req: Request, res: Response) => {
-            res.json({ status: 'ok' });
+            res.json({ status: 'ok' }); // DISCUSSION: Is this enough for a health check? Maybe we should also check if the Arduino service is responsive?
         });
 
         // Initialize Arduino service
@@ -279,6 +280,45 @@ export class HttpBackendServer {
                 res.status(500).json(response);
             }
         });
+
+        this.app.get('/api/devices', async (_req: Request, res: Response) => {
+            try {
+                const devices = await this.deviceServer.getLoadedDevices();
+                const response: ApiResponse = { success: true, data: devices };
+                res.json(response);
+            } catch (error) {
+                const response: ApiResponse = {
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error'
+                };
+                res.status(500).json(response);
+            }
+        });
+
+        this.app.get('/api/device/:fqbn', async (req: Request, res: Response) => {
+            try {
+                const { fqbn } = req.params;
+                if (!fqbn) {
+                    const response: ApiResponse = { success: false, error: 'FQBN parameter is required' };
+                    res.status(400).json(response);
+                    return;
+                }
+                const device = await this.deviceServer.getDeviceByFQBN(fqbn);
+                if (device) {
+                    const response: ApiResponse = { success: true, data: device };
+                    res.json(response);
+                } else {
+                    const response: ApiResponse = { success: false, error: 'Device not found' };
+                    res.status(404).json(response);
+                }
+            } catch (error) {
+                const response: ApiResponse = {
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error'
+                };
+                res.status(500).json(response);
+            }
+        });
     }
 
     /**
@@ -291,8 +331,11 @@ export class HttpBackendServer {
             this.server = this.app.listen(this.port, () => {
                 console.log(`Backend HTTP server running on port ${this.port}`);
 
+                if (!this.server) {
+                    throw new Error('Failed to start server');
+                }
                 // Set up WebSocket server
-                this.wss = new WebSocketServer({ server: this.server! });
+                this.wss = new WebSocketServer({ server: this.server });
 
                 this.wss.on('connection', (ws: WebSocket) => {
                     console.log('WebSocket client connected');

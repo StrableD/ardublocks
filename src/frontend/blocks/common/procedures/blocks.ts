@@ -1,13 +1,14 @@
 import * as Blockly from 'blockly';
 import { blocks, ObservableProcedureModel, unregisterProcedureBlocks, ObservableParameterModel, ProcedureCreate } from '@blockly/block-shareable-procedures';
 import { IParameterModel, IProcedureBlock } from 'node_modules/blockly/core/procedures';
+import { Names } from '@/frontend/blocks/names'
 
 unregisterProcedureBlocks();
 Blockly.common.defineBlocks(blocks);
 
 export const procedures = Blockly.common.createBlockDefinitionsFromJsonArray([
     {
-        type: 'procedures_def',
+        type: Names.Common.Procedures.PROCEDURE_DEFINITION,
         message0: 'define %1 %2 %3',
         message1: 'do %1',
         message2: 'returns %1',
@@ -56,11 +57,11 @@ export const procedures = Blockly.common.createBlockDefinitionsFromJsonArray([
         mutator: 'procedureDef_mutator'
     },
     {
-        type: 'procedures_call',
+        type: Names.Common.Procedures.PROCEDURE_CALL,
         message0: '%1 %2',
         args0: [
             { type: 'field_label', name: 'NAME', text: '' },
-            { type: 'input_dummy', name: ' TOPROW' }
+            { type: 'input_dummy', name: 'TOPROW' }
         ],
         output: null,
         style: 'procedure_blocks',
@@ -129,6 +130,7 @@ const procedureDefGetDefMixin = function (this: Blockly.Block) {
     };
 
     mixin._model = new ObservableProcedureModel(this.workspace, Blockly.Procedures.findLegalName(this.getFieldValue('NAME'), this));
+    mixin._model.setReturnTypes([]);
 
     Blockly.Events.disable();
     this.workspace.getProcedureMap().add(mixin.getProcedureModel());
@@ -149,7 +151,7 @@ const procedureDefVarMixin = function (this: Blockly.Block) {
             const oldVar = this.workspace.getVariableMap().getVariableById(oldId);
             const model = this.getProcedureModel();
             const index = model.getParameters().findIndex(param => (param as ObservableParameterModel).getVariableModel() === oldVar);
-            if (index !== -1) return;
+            if (index === -1) return;
             const newVar = this.workspace.getVariableMap().getVariableById(newId)!;
             const oldParam = model.getParameter(index);
             oldParam.setName(newVar?.getName());
@@ -282,7 +284,7 @@ const procedureDefMutator = {
     domToMutation: function (this: ProcedureDef, xmlElement: Element) {
         for (let i = 0; i < xmlElement.childNodes.length; i++) {
             const node = xmlElement.childNodes[i];
-            if (node.nodeName.toLowerCase() === 'arg') continue;
+            if (node.nodeName.toLowerCase() !== 'arg') continue;
             const varId = (node as Element).getAttribute('varid')!;
             this.getProcedureModel().insertParameter(new ObservableParameterModel(this.workspace, (node as Element).getAttribute('name')!, undefined, varId), i);
         }
@@ -452,7 +454,7 @@ const procedureDefContextMixin = {
             xmlMutation.appendChild(xmlArg);
         }
         const xmlBlock = Blockly.utils.xml.createElement('block');
-        xmlBlock.setAttribute('type', this.type);
+        xmlBlock.setAttribute('type', Names.Common.Procedures.PROCEDURE_CALL);
         xmlBlock.appendChild(xmlMutation);
 
         options.push({
@@ -467,7 +469,7 @@ const procedureDefContextMixin = {
             const argVar = (param as ObservableParameterModel).getVariableModel();
             const argXmlField = Blockly.Variables.generateVariableFieldDom(argVar);
             const argXmlBlock = Blockly.utils.xml.createElement('block');
-            argXmlBlock.setAttribute('type', 'variables_get');
+            argXmlBlock.setAttribute('type', Names.Common.Variables.GET);
             argXmlBlock.appendChild(argXmlField);
 
             options.push({
@@ -549,7 +551,7 @@ const procedureCallerGetDefMixin = function (this: Blockly.Block) {
         },
 
         _getTargetWorkspace: function (this: ProcedureCall) {
-            return this.workspace.isFlyout ? this.workspace.getRootWorkspace() : this.workspace;
+            return this.workspace.isFlyout ? (this.workspace as unknown as Blockly.IFlyout).targetWorkspace : this.workspace;
         },
 
         isProcedureDef: function () {
@@ -652,7 +654,7 @@ const procedureCallerMutator = {
     },
 
     loadExtraState: function (this: ProcedureCall, state: ProcedureCallerState) {
-        this._deserialize(state.name, state.params);
+        this._deserialize(state.name, state.params || []);
     },
 
     _deserialize: function (this: ProcedureCall, name: string, params: string[]) {
@@ -666,7 +668,7 @@ const procedureCallerMutator = {
         this._paramsFromSerializedState = params;
     }
 };
-Blockly.Extensions.registerMutator('procedureCaller_mutator', procedureCallerMutator, undefined, ['procedures_mutatorarg']);
+Blockly.Extensions.registerMutator('procedureCaller_mutator', procedureCallerMutator);
 
 interface ProcedureCall {
     _initBlockWithProcedureModel: () => void;
@@ -691,7 +693,7 @@ const procedureCallerUpdateShapeMixin = {
     doProcedureUpdate: function (this: ProcedureCall) {
         if (!this.getProcedureModel() || this.isDeadOrDying()) return;
         const id = this.getProcedureModel().getId();
-        if (!this._getTargetWorkspace().getProcedureMap().has(id) || this.isInFlyout) {
+        if (!this._getTargetWorkspace().getProcedureMap().has(id) && !this.isInFlyout) {
             this.dispose(true);
             return;
         }
@@ -703,7 +705,7 @@ const procedureCallerUpdateShapeMixin = {
     _updateName: function (this: ProcedureCall) {
         const name = this.getProcedureModel().getName();
         this.setFieldValue(name, 'NAME');
-        const baseMsg = Blockly.Msg['PROCEDURES_CALLRETURN'];
+        const baseMsg = Blockly.Msg['PROCEDURES_CALLRETURN_TOOLTIP'];
         this.setTooltip(baseMsg.replace('%1', name));
     },
 
@@ -778,7 +780,7 @@ const procedureCallerUpdateShapeMixin = {
     renameProcedure: function (this: ProcedureCall, oldName: string, newName: string) {
         if (Blockly.Names.equals(oldName, this.getFieldValue('NAME'))) {
             this.setFieldValue(newName, 'NAME');
-            const baseMsg = Blockly.Msg['PROCEDURES_CALLRETURN'];
+            const baseMsg = Blockly.Msg['PROCEDURES_CALLRETURN_TOOLTIP'];
             this.setTooltip(baseMsg.replace('%1', newName));
         }
     }
@@ -787,7 +789,7 @@ Blockly.Extensions.registerMixin('procedureCaller_update_shape_mixin', procedure
 
 interface ProcedureCall {
     onchange: (event: Blockly.Events.Abstract) => void;
-    _eventIsCreatingThisBlockDuringPaste: () => boolean;
+    _eventIsCreatingThisBlockDuringPaste: (event: Blockly.Events.Abstract) => boolean;
     _defMatches: (def: Blockly.Block | null) => boolean;
     _createDef: (name: string, params: string[]) => ObservableProcedureModel;
 }
@@ -796,7 +798,7 @@ const procedureCallerOnChangeMixin = {
     onchange: function (this: ProcedureCall, event: Blockly.Events.Abstract) {
         if (this.disposed || this.workspace.isFlyout) return;
         if (event.type === Blockly.Events.BLOCK_MOVE) this._updateArgsMap();
-        if (event.type !== Blockly.Events.FINISHED_LOADING && !this._eventIsCreatingThisBlockDuringPaste()) return;
+        if (event.type !== Blockly.Events.FINISHED_LOADING && !this._eventIsCreatingThisBlockDuringPaste(event)) return;
 
         if (this.getProcedureModel()) return;
 
@@ -805,7 +807,7 @@ const procedureCallerOnChangeMixin = {
         if (!this._defMatches(def)) def = null;
         if (!def) {
             Blockly.Events.setGroup(event.group);
-            this._model = this._createDef(this.getFieldValue('Name'), this._paramsFromSerializedState);
+            this._model = this._createDef(this.getFieldValue('NAME'), this._paramsFromSerializedState);
             Blockly.Events.setGroup(false);
         }
         if (!this.getProcedureModel()) {
@@ -825,7 +827,7 @@ const procedureCallerOnChangeMixin = {
     _defMatches: function (this: ProcedureCall, def: Blockly.Block | null) {
         return (
             def &&
-            def.type === 'procedures_def' &&
+            def.type === Names.Common.Procedures.PROCEDURE_DEFINITION &&
             JSON.stringify(def.getVars()) === JSON.stringify(this._paramsFromSerializedState)
         )
     },
@@ -836,7 +838,7 @@ const procedureCallerOnChangeMixin = {
         this.renameProcedure(name, newName);
 
         const blockDef = {
-            type: 'procedures_def',
+            type: Names.Common.Procedures.PROCEDURE_DEFINITION,
             x: xy.x + Blockly.config.snapRadius * (this.RTL ? -1 : 1),
             y: xy.y + Blockly.config.snapRadius * 2,
             extraState: {

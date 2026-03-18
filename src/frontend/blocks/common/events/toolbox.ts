@@ -1,3 +1,5 @@
+import { Names } from '@/frontend/blocks/names';
+
 export const eventToolbox = {
     kind: 'category',
     name: 'Events',
@@ -5,11 +7,11 @@ export const eventToolbox = {
     contents: [
         {
             kind: 'block',
-            type: 'do_setup'
+            type: Names.Common.Events.SETUP
         },
         {
             kind: 'block',
-            type: 'start_loop'
+            type: Names.Common.Events.LOOP
         }
     ]
 };

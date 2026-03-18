@@ -9,7 +9,7 @@ type ArduinoDaemonOptions = {
     port?: number;
     /** The host for the gRPC server (default: '127.0.0.1') */
     host?: string;
-}
+};
 
 /**
  * Manages the Arduino CLI daemon process lifecycle.
@@ -23,8 +23,7 @@ export class ArduinoDaemonManager {
 
     /**
      * Initializes the Arduino daemon manager.
-     * @param options Configuration options for the daemon manager, including the path to the arduino-cli binary, gRPC port, and host. Defaults are provided for all options.
-     * @constructor
+     * @param options - Configuration options for the daemon manager, including the path to the arduino-cli binary, gRPC port, and host. Defaults are provided for all options.
      */
     constructor(options: ArduinoDaemonOptions = {}) {
         // Default to the packaged arduino-cli binary
@@ -100,10 +99,10 @@ export class ArduinoDaemonManager {
     /**
      * Wait for the gRPC port to become available.
      * Polls the port with exponential backoff.
-     * @param maxAttempts Maximum number of attempts before giving up (default: 50)
-     * @param initialDelay Initial delay between attempts in milliseconds (default: 200)
+     * @param maxAttempts - Maximum number of attempts before giving up (default: 50)
+     * @param initialDelay - Initial delay between attempts in milliseconds (default: 200)
      * @returns Promise that resolves when the port is accepting connections, or rejects if it fails after max attempts
-     * @private
+     * @internal
      */
     private async waitForPort(maxAttempts: number = 50, initialDelay: number = 200): Promise<void> {
         if (this.daemonProcess === null) {
@@ -129,7 +128,7 @@ export class ArduinoDaemonManager {
     /**
      * Check if the gRPC port is accepting connections.
      * @returns Promise that resolves to true if the port is accepting connections, or false otherwise
-     * @private
+     * @internal
      */
     private checkPort(): Promise<boolean> {
         return new Promise(resolve => {
@@ -159,7 +158,7 @@ export class ArduinoDaemonManager {
     /**
      * Stop the Arduino CLI daemon process.
      * Attempts a graceful shutdown first, then force kills if it doesn't exit within a reasonable time.
-     * @return Promise that resolves when the process has been stopped
+     * @returns Promise that resolves when the process has been stopped
      */
     async stop(): Promise<void> {
         if (!this.daemonProcess) {
@@ -167,8 +166,7 @@ export class ArduinoDaemonManager {
         }
 
         return new Promise(resolve => {
-
-            const process = this.daemonProcess!;
+            const process = this.daemonProcess!; /* eslint-disable-line @typescript-eslint/no-non-null-assertion */
             this.daemonProcess = null;
 
             // Set a timeout to force kill if graceful shutdown fails

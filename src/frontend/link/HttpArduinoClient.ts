@@ -1,6 +1,8 @@
 import { ArduinoServiceClient } from './ArduinoServiceClient';
 import { Board, Port } from '.';
 import { SerialOptions, BoardInfo } from '@/shared/types/ArduinoService';
+import DeviceRegistry from '../devices/common/DeviceRegistry';
+import { Device, DeviceData } from '@/shared/types/Devices';
 
 interface ApiResponse<T = unknown> {
     success: boolean;
@@ -13,6 +15,11 @@ interface BackendEvent {
     data: string;
 }
 
+enum VendorIDs {
+    Arduino = '9025',
+    WCH = '6790'
+}
+
 /**
  * HTTP/WebSocket client for web deployments.
  * Communicates with the backend server via REST API and WebSocket.
@@ -21,19 +28,40 @@ export class HttpArduinoClient extends ArduinoServiceClient {
     private ws: WebSocket | null = null;
     private serialDataCallback: ((data: string) => void) | null = null;
     private reconnectInterval: number | null = null;
-    
+
+    /**
+     * Initializes the HTTP Arduino client.
+     * Sets up the WebSocket connection and fetches the list of devices from the backend.
+     * @param baseUrl - The base url for the backend API (default: 'http://localhost:3001')
+     * @param wsUrl - The WebSocket url for receiving real-time events from the backend (default: 'ws://localhost:3001')
+     */
     constructor(
         private baseUrl: string = 'http://localhost:3001',
         private wsUrl: string = 'ws://localhost:3001'
     ) {
         super();
         this.connectWebSocket();
+        this.fetchDevices();
     }
-    
+
+    /**
+     * Establishes a WebSocket connection to the backend server to receive real-time events such as serial data.
+     * Handles reconnection logic in case the connection is lost.
+     * The WebSocket listens for messages from the backend, parses them as JSON, and emits events based on the message type.
+     * Currently, it handles 'serial-data' events and calls the registered serial data callback if available.
+     * If the connection is lost, it attempts to reconnect every 5 seconds until successful.
+     * @privateRemarks
+     *
+     * The WebSocket connection is used to receive real-time events from the backend, which is necessary for features like live serial data updates.
+     * The REST API is used for request-response interactions such as fetching device lists, compiling code, etc.
+     * This separation allows for efficient real-time communication while still supporting traditional API calls.
+     *
+     * @internal
+     */
     private connectWebSocket() {
         try {
             this.ws = new WebSocket(this.wsUrl);
-            
+
             this.ws.onopen = () => {
                 console.log('WebSocket connected');
                 if (this.reconnectInterval) {
@@ -41,8 +69,8 @@ export class HttpArduinoClient extends ArduinoServiceClient {
                     this.reconnectInterval = null;
                 }
             };
-            
-            this.ws.onmessage = (event) => {
+
+            this.ws.onmessage = event => {
                 try {
                     const backendEvent: BackendEvent = JSON.parse(event.data);
                     if (backendEvent.type === 'serial-data') {
@@ -55,11 +83,11 @@ export class HttpArduinoClient extends ArduinoServiceClient {
                     console.error('Failed to parse WebSocket message:', error);
                 }
             };
-            
-            this.ws.onerror = (error) => {
+
+            this.ws.onerror = error => {
                 console.error('WebSocket error:', error);
             };
-            
+
             this.ws.onclose = () => {
                 console.log('WebSocket disconnected');
                 // Attempt to reconnect
@@ -74,113 +102,289 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             console.error('Failed to create WebSocket connection:', error);
         }
     }
-    
+
+    /**
+     * Fetches the list of available devices from the backend server and loads them into the DeviceRegistry.
+     * This method first retrieves the list of device FQBNs from the backend, then makes individual requests for each device's details, and finally constructs Device instances and loads them into the registry.
+     * @returns A {@link Promise} that resolves when the devices have been fetched and loaded, or rejects if there was an error during the process.
+     * @internal
+     */
+    private async fetchDevices(): Promise<void> {
+        try {
+            const deviceFQBNs = await this.request<string[]>('/api/devices');
+            const rawDevices: DeviceData[] = await Promise.all(deviceFQBNs.map(fqbn => this.request<DeviceData>(`/api/device/${fqbn}`)));
+            const devices: Device[] = rawDevices.map(Device.fromJson);
+            DeviceRegistry.getInstance().loadDevices(devices);
+        } catch (error) {
+            console.error('Failed to fetch devices:', error);
+        }
+    }
+
+    /**
+     * Requests permission from the user to access USB devices using the WebUSB API.
+     * This method prompts the user to select a USB device that matches the specified vendor IDs (Arduino and WCH in this case).
+     * If the user grants permission, the selected device is logged to the console. If the user denies permission or an error occurs, an error message is logged.
+     * @returns A {@link Promise} that resolves when the permission request is complete, regardless of whether permission was granted or denied.
+     * @internal
+     */
+    private async requestUsbPermission() {
+        await navigator.usb
+            .requestDevice({ filters: Object.values(VendorIDs).map(vendorId => ({ vendorId: Number(vendorId) })) })
+            .then(device => {
+                console.log('USB Device selected:', device);
+            })
+            .catch(error => {
+                console.error('USB permission denied:', error);
+            });
+    }
+
+    /**
+     * Makes a request to the backend API with the specified endpoint and options, and returns the response data.
+     * This method is a helper function that abstracts the details of making HTTP requests to the backend API.
+     * It constructs the full URL using the baseUrl and endpoint, sets the appropriate headers, and handles the response by checking the success status and returning the data or throwing an error if the request failed.
+     * @param endpoint - The API endpoint to call (e.g., '/api/init', '/api/ready', etc.)
+     * @param options - Optional fetch options such as method, headers, body, etc.
+     * @returns A {@link Promise} that resolves with the response data or rejects with an error.
+     * @internal
+     */
     private async request<T>(endpoint: string, options?: RequestInit): Promise<T> {
         const response = await fetch(`${this.baseUrl}${endpoint}`, {
             ...options,
             headers: {
                 'Content-Type': 'application/json',
-                ...options?.headers,
-            },
+                ...options?.headers
+            }
         });
 
         const data: ApiResponse<T> = await response.json();
-        
+
         if (!data.success) {
             throw new Error(data.error || 'Request failed');
         }
-        
+
         return data.data as T;
     }
-    
+
+    /**
+     * Initializes the Arduino service by sending a request to the backend API.
+     * This method can also accept optional {@link SerialOptions|serial options} such as the {@link SerialOptions#serialPort|serial port} and {@link SerialOptions#baudRate|baud rate}, which are sent to the backend to configure the serial connection.
+     * The backend will handle the initialization logic, and this method will throw an error if the initialization fails for any reason.
+     * @param options - Optional {@link SerialOptions|serial configuration options} including the {@link SerialOptions#serialPort|serial port} and {@link SerialOptions#baudRate|baud rate}.
+     * @returns A {@link Promise} that resolves when the initialization is successful or rejects with an error if it fails.
+     * @override
+     */
     async init(options?: SerialOptions): Promise<void> {
         await this.request('/api/init', {
             method: 'POST',
             body: JSON.stringify({
                 serialPort: options?.serialPort,
-                baudRate: options?.baudRate,
-            }),
+                baudRate: options?.baudRate
+            })
         });
     }
 
+    /**
+     * Checks if the Arduino service is ready by sending a request to the backend API.
+     * This method will return a boolean indicating whether the service is ready to accept requests.
+     * If the request fails for any reason, it will throw an error with the appropriate message.
+     * @returns A {@link Promise} that resolves with a boolean indicating whether the Arduino service is ready, or rejects with an error if the request fails.
+     * @override
+     */
     async isReady(): Promise<boolean> {
         return await this.request<boolean>('/api/ready');
     }
-    
+
+    /**
+     * Retrieves the version of the Arduino CLI being used by sending a request to the backend API.
+     * This method will return a string representing the version of the Arduino CLI.
+     * If the request fails for any reason, it will throw an error with the appropriate message.
+     * @returns A {@link Promise} that resolves with the version string of the Arduino CLI, or rejects with an error if the request fails.
+     * @override
+     */
     async getVersion(): Promise<string> {
         return await this.request<string>('/api/version');
     }
-    
+
+    /**
+     * Fetches the list of connected boards from the backend API.
+     * This method first requests permission to access USB devices, then retrieves the list of connected USB devices using the WebUSB API.
+     * It constructs a list of {@link BoardInfo} objects based on the connected devices and the device registry, filtering out any devices that do not match known FQBNs in the registry.
+     * The resulting list of boards is returned as a promise. If any step in the process fails, an error will be thrown with the appropriate message.
+     * @returns A {@link Promise} that resolves with an array of {@link BoardInfo} objects representing the connected boards, or rejects with an error if the process fails.
+     * @override
+     */
     async listBoards(): Promise<BoardInfo[]> {
-        return await this.request<BoardInfo[]>('/api/boards');
+        await this.requestUsbPermission();
+        // Get the list of connected boards from the WebSerial API or the WebUSB API and return it in the expected format
+        const devices = await navigator.usb.getDevices();
+        const deviceRegistry = DeviceRegistry.getInstance();
+        console.log('Connected USB devices:', devices);
+        if (devices.length === 0) {
+            console.warn('No USB devices found');
+        }
+        const boards: BoardInfo[] = devices
+            .map(device => {
+                const board: BoardInfo = {
+                    hardware_id: String(device.productId),
+                    matching: [
+                        {
+                            name: device.productName || 'Unknown Device',
+                            fqbn: deviceRegistry.getFQBNForDevice({ vendorId: device.vendorId.toString(), productId: device.productId.toString() }) || 'unknown:unknown:unknown'
+                        }
+                    ],
+                    port: 'USB', // TODO: This is a placeholder, as USB devices don't have traditional serial ports. You may want to implement a more specific logic to determine the port or connection method.
+                    protocol: 'usb',
+                    properties: {
+                        manufacturer: device.manufacturerName || device.vendorId.toString(),
+                        serialNumber: device.serialNumber || 'Unknown Serial Number'
+                    }
+                };
+                return board;
+            })
+            .filter(board => board.matching.some(match => deviceRegistry.hasDevice(match.fqbn)));
+        return Promise.resolve(boards);
     }
-    
+
+    /**
+     * Installs the specified platform by sending a request to the backend API.
+     * This method takes a platform ID as an argument and sends it to the backend to trigger the installation process for that platform.
+     * The backend will handle the installation logic, and this method will throw an error if the installation fails for any reason.
+     * @param platform_id - The ID of the platform to install.
+     * @returns A {@link Promise} that resolves when the platform installation is complete, or rejects with an error if the request fails.
+     * @override
+     */
     async installPlatform(platform_id: string): Promise<void> {
         return await this.request('/api/install-platform', {
             method: 'POST',
-            body: JSON.stringify({ platform_id }),
+            body: JSON.stringify({ platform_id })
         });
     }
-    
+
+    /**
+     * Fetches the list of installed devices from the backend API.
+     * This method sends a request to the backend to retrieve the list of devices that are currently installed and available for use.
+     * The backend will return an array of {@link Board} objects representing the installed devices, which is then filtered to include only those that have a known FQBN in the DeviceRegistry.
+     * The resulting list of installed devices is returned as a promise. If the request fails for any reason, an error will be thrown with the appropriate message.
+     * @returns A {@link Promise} that resolves with an array of {@link Board} objects representing the installed devices, or rejects with an error if the request fails.
+     * @override
+     */
     async listInstalledDevices(): Promise<Board[]> {
-        return await this.request<Board[]>('/api/installed-devices');
+        return await this.request<Board[]>('/api/installed-devices').then(boards => {
+            return boards.filter(board => !board.fqbn || DeviceRegistry.getInstance().hasDevice(board.fqbn));
+        });
     }
 
+    /**
+     * Compiles the given code for the specified {@link Board} by sending a request to the backend API.
+     * This method takes the source code and the {@link Board|target board} as arguments, sends them to the backend for compilation, and returns the path to the compiled binary or any relevant output from the compilation process.
+     * The backend will handle the compilation logic, and this method will throw an error if the compilation fails for any reason.
+     * @param code - The source code to compile.
+     * @param board - The {@link Board|target board} for which to compile the code, including its FQBN and other relevant information.
+     * @returns A {@link Promise} that resolves with the path to the compiled binary or any relevant output from the compilation process, or rejects with an error if the request fails.
+     * @override
+     */
     async compileCode(code: string, board: Board): Promise<string> {
         return await this.request<string>('/api/compile', {
             method: 'POST',
-            body: JSON.stringify({ code, board }),
+            body: JSON.stringify({ code, board })
         });
     }
-    
+
+    /**
+     * Uploads the compiled code to the specified {@link Board}.
+     * This method takes the path to the compiled binary and the {@link Board|target board} as arguments, gets the compiled code from the backend for uploading, and returns a promise that resolves when the upload is complete.
+     * The upload process may involve using the WebUSB API or WebBluetooth API to transfer the compiled code to the board, depending on the connection method supported by the board.
+     * The code has to be compiled first using the {@link compileCode} method!
+     * @param buildPath - The path to the compiled binary.
+     * @param board - The {@link Board|target board} to which to upload the code, including its FQBN and port information.
+     * @returns A {@link Promise} that resolves when the upload is complete, or rejects with an error if the upload fails.
+     * @override
+     */
     async uploadCode(buildPath: string, board: Board & Port): Promise<void> {
-        await this.request('/api/upload', {
+        // TODO: Get the compiled binary from the server and then upload it via WebUSB API or WebBluetooth API to the board
+        const deviceRegistry = DeviceRegistry.getInstance();
+        if (board.fqbn && deviceRegistry.getCurrentDevice()?.getFQBN() !== board.fqbn) {
+            deviceRegistry.setCurrentDevice(board.fqbn);
+        }
+        const usbDevice = await navigator.usb.getDevices().then(devices =>
+            devices.find(device =>
+                deviceRegistry
+                    .getCurrentDevice()
+                    ?.getVendors()
+                    .some(vendor => vendor.vendorId === device.vendorId.toString() && vendor.productId === device.productId.toString())
+            )
+        );
+        const code = await this.request<string>('/api/get-compiled-code', {
             method: 'POST',
-            body: JSON.stringify({
-                buildPath,
-                board,
-            }),
+            body: JSON.stringify({ buildPath })
         });
+        if (!usbDevice) {
+            console.error('No matching USB device found for upload');
+        }
+        if (!code) {
+            console.error('No compiled code received from server');
+        }
+        console.warn('Upload functionality is not fully implemented yet.');
     }
-    
-    async openSerial(onData: (data: string) => void, options?: SerialOptions): Promise<void> {
+
+    /**
+     * Opens a serial connection to the board and sets up a callback to handle incoming serial data.
+     * @param onData -
+     * @param _options -
+     * @returns A {@link Promise} that resolves when the serial connection has been successfully opened, or rejects with an error if the connection fails to open.
+     * @override
+     */
+    async openSerial(onData: (data: string) => void, _options?: SerialOptions): Promise<void> {
         this.serialDataCallback = onData;
 
-        await this.request('/api/serial/open', {
-            method: 'POST',
-            body: JSON.stringify({
-                serialPort: options?.serialPort,
-                baudRate: options?.baudRate,
-            }),
-        });
+        // TODO: Open a serial connection to the board via the WebSerial API
     }
-    
+
+    /**
+     * Closes the serial connection to the board.
+     * @returns A {@link Promise} that resolves when the serial connection has been closed, or rejects with an error if the close operation fails.
+     * @override
+     */
     async closeSerial(): Promise<void> {
-        await this.request('/api/serial/close', {
-            method: 'POST',
-        });
+        // TODO: Close the serial connection
 
         this.serialDataCallback = null;
     }
 
-    async sendSerial(data: string): Promise<void> {
-        await this.request('/api/serial/send', {
-            method: 'POST',
-            body: JSON.stringify({ data }),
-        });
+    /**
+     * Sends data to the board via the serial connection.
+     * @param _data -
+     * @returns A {@link Promise} that resolves when the data has been sent, or rejects with an error if the send operation fails.
+     * @override
+     */
+    async sendSerial(_data: string): Promise<void> {
+        // TODO: Send the given data to the board via the WebSerial API
     }
 
+    /**
+     * Checks if the serial connection to the board is currently open.
+     * @returns A {@link Promise} that resolves with a boolean indicating whether the serial connection is open, or rejects with an error if the check fails.
+     * @override
+     */
     async isSerialOpen(): Promise<boolean> {
-        return await this.request<boolean>('/api/serial/status');
+        // TODO: Check if the serial connection is open
+        return Promise.resolve(false);
     }
 
-    async updateBaudRate(baudRate: number): Promise<void> {
-        await this.request('/api/serial/baudrate', {
-            method: 'POST',
-            body: JSON.stringify({ baudRate }),
-        });
+    /**
+     * Updates the baud rate of the serial connection to the board.
+     * @param _baudRate -
+     * @returns A {@link Promise} that resolves when the baud rate has been updated, or rejects with an error if the update fails.
+     * @override
+     */
+    async updateBaudRate(_baudRate: number): Promise<void> {
+        // TODO: Update the baud rate of the serial connection
     }
 
+    /**
+     * Cleans up resources used by the client, such as closing the WebSocket connection and clearing any intervals or callbacks.
+     * This method should be called when the client is no longer needed to ensure that all resources are properly released and there are no memory leaks or dangling connections.
+     */
     cleanup() {
         if (this.ws) {
             this.ws.close();

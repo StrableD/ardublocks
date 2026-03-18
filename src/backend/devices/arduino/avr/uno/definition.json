@@ -1,5 +1,5 @@
 {
-    "id": "arduino:avr:uno",
+    "fqbn": "arduino:avr:uno",
     "name": "Arduino Uno",
     "manufacturer": "Arduino",
     "description": "Arduino Uno is a microcontroller board based on the ATmega328P.",
@@ -24,6 +24,13 @@
         { "pinId": "A3", "type": ["analog"], "label": "A3" },
         { "pinId": "A4", "type": ["analog"], "label": "A4" },
         { "pinId": "A5", "type": ["analog"], "label": "A5" }
+    ],
+    "vendors": [
+        { "vendorId": "9025", "productId": "67" },
+        { "vendorId": "9025", "productId": "1" },
+        { "vendorId": "10755", "productId": "67" },
+        { "vendorId": "9025", "productId": "579" },
+        { "vendorId": "9025", "productId": "106" }
     ],
     "capabilities": ["digitalRead", "digitalWrite", "pinMode", "analogRead", "analogWrite", "time_delay", "time_delay_microseconds", "time_millis", "time_micros"]
 }

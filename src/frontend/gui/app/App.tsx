@@ -3,17 +3,19 @@ import './app.css';
 import Header from './components/Header';
 import Workspace from './components/Workspace';
 import RightPanel from './components/RightPanel';
-import initGui from './initGui';
 import { Board, createArduinoServiceClient } from '@/frontend/link';
 import type { ArduinoServiceClient } from '@/frontend/link/ArduinoServiceClient';
 import { BoardInfo } from '@/shared/types/ArduinoService';
 import DeviceRegistry from '@/frontend/devices/common/DeviceRegistry';
+import { BlockGui } from '@/frontend/blocks';
+import Prompt from './components/Prompt';
 
 const savedInfoKey = 'ardublocksSavedInfo';
 
 export default function App() {
     const blocklyRef = useRef<HTMLDivElement>(null);
     const codeRef = useRef<HTMLPreElement>(null);
+    const guiInstance = useRef<BlockGui | null>(null);
     const [link, setLink] = useState<ArduinoServiceClient | null>(null);
     const [linkReady, setLinkReady] = useState(false);
     const [boards, setBoards] = useState<Array<BoardInfo>>([]);
@@ -27,11 +29,18 @@ export default function App() {
     const selectFqbn = async (fqbn?: string) => {
         setSelectedFqbn(fqbn);
         if (fqbn) {
-            await DeviceRegistry.loadDevice(fqbn).catch(e => {
-                console.warn(`Failed to load device for ${fqbn}:`, e);
-            });
-            console.log('loaded device' + DeviceRegistry.getCurrentDevice());
+            const deviceRegistry = DeviceRegistry.getInstance();
+            try {
+                deviceRegistry.setCurrentDevice(fqbn);
+            } catch (error) {
+                console.warn(`Failed to load device for ${fqbn}:`, error);
+            }
+            console.log('loaded device' + deviceRegistry.getCurrentDevice());
         }
+    };
+
+    const selectPort = (port?: string) => {
+        setSelectedPort(port);
     };
 
     useEffect(() => {
@@ -48,16 +57,18 @@ export default function App() {
                 }
             }
             console.log('reinstated saved info');
-        }
+        };
         const initialize = () => {
             if (blocklyRef.current && codeRef.current) {
-                initGui({ blocklyEl: blocklyRef.current, codeEl: codeRef.current });
+                guiInstance.current = BlockGui.init(blocklyRef.current, codeRef.current, { promptCallback: Prompt });
                 console.log('initialized GUI');
             }
         };
-        loadData().then(initialize).catch(e => {
-            console.warn('Failed to load data or initialize GUI:', e);
-        });
+        loadData()
+            .then(initialize)
+            .catch(e => {
+                console.warn('Failed to load data or initialize GUI:', e);
+            });
     }, []);
 
     useEffect(() => {
@@ -155,7 +166,7 @@ export default function App() {
                         break;
                 }
             }
-        }
+        };
 
         window.addEventListener('input', handleStorageChange);
         return () => {
@@ -171,7 +182,7 @@ export default function App() {
                 selectedPort={selectedPort}
                 selectedFqbn={selectedFqbn}
                 onRefreshBoards={refreshBoards}
-                onSelectPort={setSelectedPort}
+                onSelectPort={selectPort}
                 onSelectFqbn={selectFqbn}
             />
             <main className="app-main two-column">

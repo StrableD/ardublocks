@@ -9,6 +9,7 @@ import type {
     UpdateBaudRateRequest,
 } from './types';
 import type { ApiResponse } from '@/shared/types/electron';
+import { DeviceServer } from './DeviceServer';
 
 /**
  * IPC handler for Electron main process.
@@ -17,6 +18,7 @@ import type { ApiResponse } from '@/shared/types/electron';
 export class IpcBackendServer {
     private arduinoService: CliArduinoGrpcClient;
     private mainWindow: Electron.BrowserWindow | null = null;
+    private deviceServer = DeviceServer.getInstance();
 
     constructor() {
         this.arduinoService = new CliArduinoGrpcClient();
@@ -26,7 +28,7 @@ export class IpcBackendServer {
 
     /**
      * Sets the main window instance for sending events back to the renderer process.
-     * @param window The {@link Electron.BrowserWindow} instance to use for sending events back to the renderer process.
+     * @param window - The {@link Electron.BrowserWindow} instance to use for sending events back to the renderer process.
      */
     setMainWindow(window: Electron.BrowserWindow) {
         this.mainWindow = window;
@@ -246,6 +248,44 @@ export class IpcBackendServer {
             try {
                 await this.arduinoService.updateBaudRate(request.baudRate);
                 const response: ApiResponse = { success: true };
+                return response;
+            } catch (error) {
+                const response: ApiResponse = {
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                };
+                return response;
+            }
+        });
+
+        // List loaded devices
+        ipcMain.handle('arduino:devices', async () => {
+            try {
+                const devices = await this.deviceServer.getLoadedDevices();
+                if (!devices || devices.length === 0) {
+                    const response: ApiResponse = { success: false, error: 'No devices loaded' };
+                    return response;
+                }
+                const response: ApiResponse = { success: true, data: devices };
+                return response;
+            } catch (error) {
+                const response: ApiResponse = {
+                    success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                };
+                return response;
+            }
+        });
+
+        // Get device by FQBN
+        ipcMain.handle('arduino:device', async (_event: IpcMainInvokeEvent, request: { fqbn: string }) => {
+            try {
+                const device = await this.deviceServer.getDeviceByFQBN(request.fqbn);
+                if (!device) {
+                    const response: ApiResponse = { success: false, error: `Device with FQBN ${request.fqbn} not found` };
+                    return response;
+                }
+                const response: ApiResponse = { success: true, data: device };
                 return response;
             } catch (error) {
                 const response: ApiResponse = {

@@ -1,5 +1,5 @@
 {
-    "id": "arduino:avr:nano",
+    "fqbn": "arduino:avr:nano",
     "name": "Arduino Nano",
     "manufacturer": "Arduino",
     "description": "Arduino Nano is a small, complete, and breadboard-friendly board based on the ATmega328P microcontroller.",
@@ -27,5 +27,6 @@
         { "pinId": "A6", "type": ["analog"], "label": "A6" },
         { "pinId": "A7", "type": ["analog"], "label": "A7" }
     ],
+    "vendors": [{ "vendorId": "9025", "productId": "6790" }],
     "capabilities": ["digitalRead", "digitalWrite", "pinMode", "analogRead", "analogWrite", "time_delay", "time_delay_microseconds", "time_millis", "time_micros"]
 }

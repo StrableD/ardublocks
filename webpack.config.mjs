@@ -44,6 +44,12 @@ const rendererConfig = {
                 include: path.resolve(__dirname, 'src/frontend'),
             },
             {
+                test: /\.ts$/,
+                use: 'ts-loader',
+                exclude: /node_modules/,
+                include: path.resolve(__dirname, 'src/shared'),
+            },
+            {
                 test: /\.css$/i,
                 use: ['style-loader', 'css-loader'],
                 exclude: MONACO_DIR,
@@ -212,6 +218,20 @@ const backendConfig = {
             '@': path.resolve(__dirname, 'src'),
         },
     },
+    plugins: [
+        new CopyWebpackPlugin({
+            patterns: [
+                {
+                    from: path.resolve(__dirname, 'src', 'backend', 'link', 'proto'),
+                    to: 'proto',
+                },
+                {
+                    from: path.resolve(__dirname, 'src', 'backend', 'link', 'bin'),
+                    to: 'bin',
+                },
+            ],
+        }),
+    ],
     externals: {
         // Don't bundle node_modules for Node.js backend
         express: 'commonjs express',

@@ -1,7 +1,8 @@
 import * as Blockly from 'blockly/core';
+import { Names } from '@/frontend/blocks/names'
 
 const delay = {
-    type: 'time_delay',
+    type: Names.Arduino.Time.DELAY,
     message0: 'Delay %1 milliseconds',
     args0: [
         {
@@ -18,7 +19,7 @@ const delay = {
 };
 
 const delay_microseconds = {
-    type: 'time_delay_microseconds',
+    type: Names.Arduino.Time.DELAY_MICROSECONDS,
     message0: 'Delay %1 microseconds',
     args0: [
         {
@@ -35,7 +36,7 @@ const delay_microseconds = {
 };
 
 const millis = {
-    type: 'time_millis',
+    type: Names.Arduino.Time.MILLIS,
     message0: 'Get milliseconds since start',
     output: 'Number',
     style: 'arduino_block',
@@ -44,7 +45,7 @@ const millis = {
 };
 
 const micros = {
-    type: 'time_micros',
+    type: Names.Arduino.Time.MICROS,
     message0: 'Get microseconds since start',
     output: 'Number',
     style: 'arduino_block',

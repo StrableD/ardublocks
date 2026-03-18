@@ -1,53 +1,103 @@
-import { Device, DevicePin, PinType } from './definition';
+import { Device, VendorInfo } from '@/shared/types/Devices';
 
+/**
+ * Registry for managing available devices and the currently selected device.
+ * Provides methods to load devices, set/get the current device, and find devices by vendor info.
+ * This is used by the frontend to keep track of connected devices and their capabilities.
+ * The registry is populated from the backend and can be updated as new devices are detected.
+ * It also provides utility methods to find devices based on vendor information, which is useful for auto-detection.
+ * The registry is designed to be simple and efficient, using a Map for quick lookups by FQBN.
+ */
 export class DeviceRegistry {
-    private static devices: Map<string, Device> = new Map();
-    private static currentDevice: Device | null = null;
+    private static instance: DeviceRegistry | null = null;
+    private devices: Map<string, Device> = new Map();
+    private currentDevice: Device | null = null;
 
-    static async loadDevice(deviceId: string, definitionPath?: string): Promise<Device> {
-        if (this.devices.has(deviceId)) {
-            this.currentDevice = this.devices.get(deviceId)!;
-            return this.currentDevice;
+    private constructor() {}
+
+    /**
+     * Gets the singleton instance of the DeviceRegistry. If the instance does not exist, it creates a new one.
+     * @returns The singleton instance of the DeviceRegistry
+     */
+    static getInstance(): DeviceRegistry {
+        if (!DeviceRegistry.instance) {
+            DeviceRegistry.instance = new DeviceRegistry();
         }
+        return DeviceRegistry.instance;
+    }
 
-        const device = await this.fetchDeviceDefinition(deviceId, definitionPath);
-        this.devices.set(deviceId, device);
-        this.currentDevice = device;
+    /**
+     * Loads an array of devices into the registry.
+     * @param devices - An {@link Array} of {@link Device}s to be loaded in the registry
+     */
+    loadDevices(devices: Device[]) {
+        if (devices.length === 0) {
+            console.warn('No devices found in registry');
+            return;
+        }
+        devices.forEach(device => this.devices.set(device.getFQBN(), device));
+    }
+
+    /**
+     * Gets a device by its Fully Qualified Board Name (FQBN).
+     * @param fqbn - The FQBN to get the {@link Device} for
+     * @returns The {@link Device} corresponding to the given FQBN, or null if not found
+     */
+    private getDevice(fqbn: string): Device | null {
+        const device = this.devices.get(fqbn);
+        if (!device) {
+            console.warn(`Device with FQBN ${fqbn} not found in registry`);
+            return null;
+        }
         return device;
     }
 
-    private static async fetchDeviceDefinition(deviceId: string, definitionPath?: string): Promise<Device> {
-        const url = definitionPath || `../devices/${await this.convertIdToPath(deviceId)}/definition.json`;
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`Failed to load device definition from ${url}`);
-        return response.json().then(value => Device.fromJson(value));
+    /**
+     * Checks if a device with the given FQBN exists in the registry.
+     * @param fqbn - The FQBN to check for existence in the registry
+     * @returns A boolean indicating whether the device exists in the registry
+     */
+    hasDevice(fqbn: string): boolean {
+        return this.devices.has(fqbn);
     }
 
-    private static async convertIdToPath(deviceId: string): Promise<string> {
-        const parts = deviceId.split(':');
-        if (parts.length <= 0) throw new Error('Invalid device ID format.');
-        if (parts.length <= 2) {
-            return parts.join('/');
+    /**
+     * Sets the current device based on the given FQBN. If the device is not found in the registry, it logs a warning and does not change the current device.
+     * @param fqbn - The FQBN of the {@link Device} to set as the current device
+     */
+    setCurrentDevice(fqbn: string) {
+        const device = this.getDevice(fqbn);
+        if (!device) {
+            throw new Error(`Cannot set current device. Device with FQBN ${fqbn} not found.`);
         }
-        return `${parts[0]}/${parts[parts.length - 1]}`;
+        this.currentDevice = device;
     }
 
-    static getCurrentDevice(): Device | null {
+    /**
+     * Gets the currently selected device.
+     * @returns The currently selected {@link Device}, or null if no device is currently selected
+     */
+    getCurrentDevice(): Device | null {
+        if (!this.currentDevice) {
+            console.warn('No current device set');
+            return null;
+        }
         return this.currentDevice;
     }
 
-    static getDeviceById(deviceId: string): Device | null {
-        return this.devices.get(deviceId) || null;
-    }
-
-    static getAllPins(): DevicePin[] {
-        if (!this.currentDevice) return [];
-        return this.currentDevice.getPins();
-    }
-
-    static getPinByType(type: PinType): DevicePin[] {
-        if (!this.currentDevice) return [];
-        return this.currentDevice.getPins().filter(pin => pin.type.includes(type));
+    /**
+     * Finds the FQBN for a device based on its vendor information. This is useful for auto-detecting devices when only vendor info is available (e.g., from WebUSB). If no matching device is found, it returns null.
+     * @param vendorInfo - The {@link VendorInfo} containing the vendorId and productId to search for in the registry
+     * @returns The FQBN of the matching device, or null if no matching device is found in the registry
+     */
+    getFQBNForDevice(vendorInfo: VendorInfo): string | null {
+        for (const device of this.devices.values()) {
+            if (device.getVendors().some(vendor => vendor.vendorId === vendorInfo.vendorId && vendor.productId === vendorInfo.productId)) {
+                return device.getFQBN();
+            }
+        }
+        console.warn(`No matching device found for vendorId ${vendorInfo.vendorId} and productId ${vendorInfo.productId}`);
+        return null;
     }
 }
 

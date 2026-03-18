@@ -1,3 +1,5 @@
+import { Names } from '@/frontend/blocks/names'
+
 export const textToolbox = {
     kind: 'category',
     name: 'Text',
@@ -5,19 +7,19 @@ export const textToolbox = {
     contents: [
         {
             kind: 'block',
-            type: 'text'
+            type: Names.Common.Text.TEXT
         },
         {
             kind: 'block',
-            type: 'text_join'
+            type: Names.Common.Text.JOIN
         },
         {
             kind: 'block',
-            type: 'text_append',
+            type: Names.Common.Text.APPEND,
             inputs: {
                 TEXT: {
                     shadow: {
-                        type: 'text',
+                        type: Names.Common.Text.TEXT,
                         fields: {
                             TEXT: ''
                         }
@@ -27,11 +29,11 @@ export const textToolbox = {
         },
         {
             kind: 'block',
-            type: 'text_length',
+            type: Names.Common.Text.LENGTH,
             inputs: {
                 VALUE: {
                     shadow: {
-                        type: 'text',
+                        type: Names.Common.Text.TEXT,
                         fields: {
                             TEXT: 'abc'
                         }
@@ -41,11 +43,11 @@ export const textToolbox = {
         },
         {
             kind: 'block',
-            type: 'text_isEmpty',
+            type: Names.Common.Text.IS_EMPTY,
             inputs: {
                 VALUE: {
                     shadow: {
-                        type: 'text',
+                        type: Names.Common.Text.TEXT,
                         fields: {
                             TEXT: ''
                         }
@@ -55,16 +57,16 @@ export const textToolbox = {
         },
         {
             kind: 'block',
-            type: 'text_indexOf',
+            type: Names.Common.Text.INDEX_OF,
             inputs: {
                 VALUE: {
                     block: {
-                        type: 'variables_get'
+                        type: Names.Common.Variables.GET
                     }
                 },
                 FIND: {
                     shadow: {
-                        type: 'text',
+                        type: Names.Common.Text.TEXT,
                         fields: {
                             TEXT: 'abc'
                         }
@@ -74,33 +76,33 @@ export const textToolbox = {
         },
         {
             kind: 'block',
-            type: 'text_charAt',
+            type: Names.Common.Text.CHAR_AT,
             inputs: {
                 VALUE: {
                     block: {
-                        type: 'variables_get'
+                        type: Names.Common.Variables.GET
                     }
                 }
             }
         },
         {
             kind: 'block',
-            type: 'text_getSubstring',
+            type: Names.Common.Text.GET_SUBSTRING,
             inputs: {
                 STRING: {
                     block: {
-                        type: 'variables_get'
+                        type: Names.Common.Variables.GET
                     }
                 }
             }
         },
         {
             kind: 'block',
-            type: 'text_changeCase',
+            type: Names.Common.Text.CHANGE_CASE,
             inputs: {
                 TEXT: {
                     shadow: {
-                        type: 'text',
+                        type: Names.Common.Text.TEXT,
                         fields: {
                             TEXT: 'abc'
                         }
@@ -110,11 +112,11 @@ export const textToolbox = {
         },
         {
             kind: 'block',
-            type: 'text_trim',
+            type: Names.Common.Text.TRIM,
             inputs: {
                 TEXT: {
                     shadow: {
-                        type: 'text',
+                        type: Names.Common.Text.TEXT,
                         fields: {
                             TEXT: 'abc'
                         }
@@ -124,48 +126,66 @@ export const textToolbox = {
         },
         {
             kind: 'block',
-            type: 'text_count',
+            type: Names.Common.Text.COUNT,
             inputs: {
                 SUB: {
                     shadow: {
-                        type: 'text'
+                        type: Names.Common.Text.TEXT,
+                        fields: {
+                            TEXT: 'abc'
+                        }
                     }
                 },
                 TEXT: {
                     shadow: {
-                        type: 'text'
+                        type: Names.Common.Text.TEXT,
+                        fields: {
+                            TEXT: 'abc'
+                        }
                     }
                 }
             }
         },
         {
             kind: 'block',
-            type: 'text_replace',
+            type: Names.Common.Text.REPLACE,
             inputs: {
                 FROM: {
                     shadow: {
-                        type: 'text'
+                        type: Names.Common.Text.TEXT,
+                        fields: {
+                            TEXT: 'xyz'
+                        }
                     }
                 },
                 TO: {
                     shadow: {
-                        type: 'text'
+                        type: Names.Common.Text.TEXT,
+                        fields: {
+                            TEXT: 'def'
+                        }
                     }
                 },
                 TEXT: {
                     shadow: {
-                        type: 'text'
+                        type: Names.Common.Text.TEXT,
+                        fields: {
+                            TEXT: 'abcxyz'
+                        }
                     }
                 }
             }
         },
         {
             kind: 'block',
-            type: 'text_reverse',
+            type: Names.Common.Text.REVERSE,
             inputs: {
                 TEXT: {
                     shadow: {
-                        type: 'text'
+                        type: Names.Common.Text.TEXT,
+                        fields: {
+                            TEXT: 'abc'
+                        }
                     }
                 }
             }
