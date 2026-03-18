@@ -79,7 +79,7 @@ const mathConstant = function (block: Blockly.Block, generator: typeof Generator
         throw new Error(`Unknown math constant: ${constant}`);
     }
     const code = CONSTANTS[constant];
-    if (constant in ['PI', 'E']) {
+    if (['PI','E'].includes(constant)) {
         generator._includes['math.h'] = '#include <math.h>';
     }
     return [code, GeneratorOrder.Arduino.ATOMIC];

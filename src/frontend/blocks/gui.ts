@@ -22,8 +22,8 @@ export class BlockGui {
         this.workspace = workspace;
         this.codeElement = codeElement;
         this.codeGenerator = Generators.Arduino;
-        defineBlocks()
-        registerToolbox(this.workspace);
+        defineBlocks() // BUG: Needs the language from the frontend or the serialization
+        registerToolbox(this.workspace);  // BUG: Needs the language from the frontend or the serialization
 
         load(this.workspace);
         this.updateCode();

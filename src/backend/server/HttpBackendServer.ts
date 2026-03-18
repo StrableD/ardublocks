@@ -303,27 +303,13 @@ export class HttpBackendServer {
                     res.status(400).json(response);
                     return;
                 }
-                if (typeof fqbn === 'string') {
-                    const device = await this.deviceServer.getDeviceByFQBN(fqbn);
-                    if (device) {
-                        const response: ApiResponse = { success: true, data: device };
-                        res.json(response);
-                    } else {
-                        const response: ApiResponse = { success: false, error: 'Device not found' };
-                        res.status(404).json(response);
-                    }
+                const device = await this.deviceServer.getDeviceByFQBN(fqbn);
+                if (device) {
+                    const response: ApiResponse = { success: true, data: device };
+                    res.json(response);
                 } else {
-                    const devices = await Promise.all(fqbn.map((id: string) => this.deviceServer.getDeviceByFQBN(id)));
-                    if (devices.every(device => device !== null)) {
-                        const response: ApiResponse = { success: true, data: devices };
-                        res.json(response);
-                    } else {
-                        const response: ApiResponse = {
-                            success: false,
-                            error: `Devices not found for FQBNs: ${fqbn.filter((_id: string, index: number) => devices[index] === null).join(', ')}`
-                        };
-                        res.status(404).json(response);
-                    }
+                    const response: ApiResponse = { success: false, error: 'Device not found' };
+                    res.status(404).json(response);
                 }
             } catch (error) {
                 const response: ApiResponse = {

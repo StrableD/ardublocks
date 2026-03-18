@@ -11,6 +11,7 @@ export class DeviceServer {
     private static instance: DeviceServer | null = null;
     private deviceCache: Map<string, Device> = new Map();
     private loadedDevicePaths: Set<string> = new Set(['src/backend/devices/']);
+    private loading: Promise<void> | null = null;
 
     /**
      * Initializes the DeviceServer.
@@ -21,7 +22,9 @@ export class DeviceServer {
      * @internal
      */
     private constructor() {
-        this.loadDevices()
+        this.loading = this.loadDevices().catch((error) => {
+            console.error('Failed to load devices during DeviceServer initialization:', error);
+        });
     }
 
     /**
@@ -42,6 +45,9 @@ export class DeviceServer {
      * @returns The {@link Device} with the specified FQBN or null if it isn't loaded
      */
     async getDeviceByFQBN(deviceFQBN: string): Promise<Device | null> {
+        if (this.loading) {
+            await this.loading;
+        }
         return this.deviceCache.get(deviceFQBN) || null;
     }
 
@@ -52,6 +58,9 @@ export class DeviceServer {
      * @returns A {@link Promise} that resolves to a {@link Array} of the FQBNs loaded in the device cache
      */
     async getLoadedDevices(): Promise<string[]> {
+        if (this.loading) {
+            await this.loading;
+        }
         return Array.from(this.deviceCache.keys());
     }
 

@@ -15,7 +15,7 @@ const savedInfoKey = 'ardublocksSavedInfo';
 export default function App() {
     const blocklyRef = useRef<HTMLDivElement>(null);
     const codeRef = useRef<HTMLPreElement>(null);
-    const guiInstance = useRef<BlockGui>(null);
+    const guiInstance = useRef<BlockGui | null>(null);
     const [link, setLink] = useState<ArduinoServiceClient | null>(null);
     const [linkReady, setLinkReady] = useState(false);
     const [boards, setBoards] = useState<Array<BoardInfo>>([]);

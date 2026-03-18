@@ -9,7 +9,7 @@ const blocksForLanguage: { [key: string]: (typeof Blockly.Blocks)[] } = {
 
 export function defineBlocks(language?: string) {
     const blocks = Object.assign({}, events, procedures);
-    if (language && blocksForLanguage[language].length > 0) {
+    if (language && language in blocksForLanguage && blocksForLanguage[language].length > 0) {
         Object.assign(blocks, ...blocksForLanguage[language]);
     }
     Blockly.common.defineBlocks(blocks);

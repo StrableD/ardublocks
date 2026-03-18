@@ -7,7 +7,7 @@
     "scripts": {
         "build": "npm run build:web && npm run build:electron",
         "start": "echo \"Specify a target to start: npm run start:web or npm run start:electron\" && exit 1",
-        "build:web": "npm run build:web",
+        "build:web": "npm run build:web:frontend && npm run build:web:backend",
         "start:web": "concurrently \"npm run start:web:frontend\" \"npm run start:web:backend\"",
         "build:web:frontend": "TARGET=web webpack --config webpack.config.mjs --mode production",
         "start:web:frontend": "TARGET=web webpack serve --config webpack.config.mjs --mode development",
