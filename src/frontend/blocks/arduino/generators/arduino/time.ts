@@ -3,13 +3,13 @@ import { GeneratorOrder } from '@/frontend/blocks';
 import { Names } from '@/frontend/blocks/names';
 
 const delay = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
-    const duration = generator.valueToCode(block, 'DURATION', GeneratorOrder.Arduino.UNARY_POSTFIX) || '0';
+    const duration = generator.valueToCode(block, 'DURATION', GeneratorOrder.Arduino.UNARY_POSTFIX);
     const code = `delay(${duration});\n`;
     return code;
 };
 
 const delayMicroseconds = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
-    const duration = generator.valueToCode(block, 'DURATION', GeneratorOrder.Arduino.UNARY_POSTFIX) || '0';
+    const duration = generator.valueToCode(block, 'DURATION', GeneratorOrder.Arduino.UNARY_POSTFIX);
     const code = `delayMicroseconds(${duration});\n`;
     return code;
 };

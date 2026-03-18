@@ -80,7 +80,7 @@ const proceduresCall = function (block: Blockly.Block, generator: typeof Generat
     const args = [];
     const variables = block.getVars();
     for (let i = 0; i < variables.length; i++) {
-        args[i] = generator.valueToCode(block, 'ARG' + i, GeneratorOrder.Arduino.NONE) || '0';
+        args[i] = generator.valueToCode(block, 'ARG' + i, GeneratorOrder.Arduino.NONE);
     }
     const code = funcName + '(' + args.join(', ') + ')';
     return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];

@@ -1,6 +1,6 @@
 import * as Blockly from 'blockly/core';
 import { GeneratorOrder, Generators } from '@/frontend/blocks';
-import { Names } from '@/frontend/blocks/names'
+import { Names } from '@/frontend/blocks/names';
 
 const mathNumber = function (block: Blockly.Block, _generator: typeof Generators.Arduino) {
     const code = Number(block.getFieldValue('NUM')).toString();
@@ -14,8 +14,8 @@ const mathArithmetic = function (block: Blockly.Block, generator: typeof Generat
         MULTIPLY: [' * ', GeneratorOrder.Arduino.MULTIPLICATIVE],
         DIVIDE: [' / ', GeneratorOrder.Arduino.MULTIPLICATIVE]
     };
-    const argument0 = generator.valueToCode(block, 'A', GeneratorOrder.Arduino.NONE) || '0';
-    const argument1 = generator.valueToCode(block, 'B', GeneratorOrder.Arduino.NONE) || '0';
+    const argument0 = generator.valueToCode(block, 'A', GeneratorOrder.Arduino.NONE);
+    const argument1 = generator.valueToCode(block, 'B', GeneratorOrder.Arduino.NONE);
     const operator = block.getFieldValue('OP');
     if (operator == 'POWER') {
         const code = `pow(${argument0}, ${argument1})`;
@@ -36,7 +36,7 @@ const mathSingle = function (block: Blockly.Block, generator: typeof Generators.
         EXP: ['exp($0)', GeneratorOrder.Arduino.UNARY_POSTFIX],
         POW10: ['pow(10, $0)', GeneratorOrder.Arduino.UNARY_POSTFIX]
     };
-    const argument = generator.valueToCode(block, 'NUM', GeneratorOrder.Arduino.NONE) || '0';
+    const argument = generator.valueToCode(block, 'NUM', GeneratorOrder.Arduino.NONE);
     const operator = block.getFieldValue('OP');
     const [template, order] = OPERATORS[operator];
     const code = template.replace('$0', argument);
@@ -55,7 +55,7 @@ const mathTrig = function (block: Blockly.Block, generator: typeof Generators.Ar
         ACOS: ['acos', GeneratorOrder.Arduino.UNARY_POSTFIX],
         ATAN: ['atan', GeneratorOrder.Arduino.UNARY_POSTFIX]
     };
-    const argument = generator.valueToCode(block, 'NUM', GeneratorOrder.Arduino.NONE) || '0';
+    const argument = generator.valueToCode(block, 'NUM', GeneratorOrder.Arduino.NONE);
     const operator = block.getFieldValue('OP');
     const [funcName, order] = OPERATORS[operator];
     const code = `${funcName}(${argument})`;
@@ -94,7 +94,7 @@ const mathNumberProperty = function (block: Blockly.Block, generator: typeof Gen
     };
     const property = block.getFieldValue('PROPERTY');
     const [suffix, inputOrder, outputOrder] = PROPERTY[property];
-    const numberToCheck = generator.valueToCode(block, 'NUMBER_TO_CHECK', GeneratorOrder.Arduino.NONE) || '0';
+    const numberToCheck = generator.valueToCode(block, 'NUMBER_TO_CHECK', GeneratorOrder.Arduino.NONE);
     let code;
     if (property === 'PRIME') {
         const functionName = generator.provideFunction_(
@@ -112,9 +112,9 @@ const mathNumberProperty = function (block: Blockly.Block, generator: typeof Gen
             `
         );
         code = `${functionName}(${numberToCheck})`;
-    } else if (property === 'DIVISIBLE_BY') {
-        const divisor = generator.valueToCode(block, 'DIVISOR', inputOrder) || '1';
-        code = numberToCheck + suffix!.replace('$1', divisor);
+    } else if (property === 'DIVISIBLE_BY' && suffix) {
+        const divisor = generator.valueToCode(block, 'DIVISOR', inputOrder);
+        code = numberToCheck + suffix.replace('$1', divisor);
     } else {
         code = numberToCheck + suffix;
     }
@@ -122,7 +122,7 @@ const mathNumberProperty = function (block: Blockly.Block, generator: typeof Gen
 };
 
 const mathChange = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const argument = generator.valueToCode(block, 'DELTA', GeneratorOrder.Arduino.NONE) || '0';
+    const argument = generator.valueToCode(block, 'DELTA', GeneratorOrder.Arduino.NONE);
     const varName = generator.getVariableName(block.getFieldValue('VAR'));
     return `${varName} += ${argument};\n`;
 };
@@ -133,7 +133,7 @@ const mathRound = function (block: Blockly.Block, generator: typeof Generators.A
         ROUNDUP: 'int($0 + 0.5)',
         ROUNDDOWN: 'int($0)'
     };
-    const argument = generator.valueToCode(block, 'NUM', GeneratorOrder.Arduino.NONE) || '0';
+    const argument = generator.valueToCode(block, 'NUM', GeneratorOrder.Arduino.NONE);
     const operator = block.getFieldValue('OP');
     const template = OPERATORS[operator];
     const code = template.replace('$0', argument);
@@ -142,7 +142,7 @@ const mathRound = function (block: Blockly.Block, generator: typeof Generators.A
 
 const mathOnList = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
     const func = block.getFieldValue('OP');
-    const list = generator.valueToCode(block, 'LIST', GeneratorOrder.Arduino.NONE) || '[]';
+    const list = generator.valueToCode(block, 'LIST', GeneratorOrder.Arduino.NONE);
     generator._includes['simpleList'] = '#include <SimpleList.h>'; // FIXME: this should be including the right header when we have a list library!
     let code = '';
     switch (func) {
@@ -171,23 +171,23 @@ const mathOnList = function (block: Blockly.Block, generator: typeof Generators.
 };
 
 const mathModulo = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const argument0 = generator.valueToCode(block, 'DIVIDEND', GeneratorOrder.Arduino.NONE) || '0';
-    const argument1 = generator.valueToCode(block, 'DIVISOR', GeneratorOrder.Arduino.NONE) || '1';
+    const argument0 = generator.valueToCode(block, 'DIVIDEND', GeneratorOrder.Arduino.NONE);
+    const argument1 = generator.valueToCode(block, 'DIVISOR', GeneratorOrder.Arduino.NONE);
     const code = `${argument0} % ${argument1}`;
     return [code, GeneratorOrder.Arduino.MULTIPLICATIVE];
 };
 
 const mathConstrain = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const argument = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE) || '0';
-    const low = generator.valueToCode(block, 'LOW', GeneratorOrder.Arduino.NONE) || '0';
-    const high = generator.valueToCode(block, 'HIGH', GeneratorOrder.Arduino.NONE) || '0';
+    const argument = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
+    const low = generator.valueToCode(block, 'LOW', GeneratorOrder.Arduino.NONE);
+    const high = generator.valueToCode(block, 'HIGH', GeneratorOrder.Arduino.NONE);
     const code = `constrain(${argument}, ${low}, ${high})`;
     return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
 };
 
 const mathRandomInt = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const from = generator.valueToCode(block, 'FROM', GeneratorOrder.Arduino.NONE) || '0';
-    const to = generator.valueToCode(block, 'TO', GeneratorOrder.Arduino.NONE) || '0';
+    const from = generator.valueToCode(block, 'FROM', GeneratorOrder.Arduino.NONE);
+    const to = generator.valueToCode(block, 'TO', GeneratorOrder.Arduino.NONE);
     const code = `random(${from}, ${to} + 1)`;
     return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
 };
@@ -198,8 +198,8 @@ const mathRandomFloat = function (_block: Blockly.Block, _generator: typeof Gene
 };
 
 const mathAtan2 = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const argument0 = generator.valueToCode(block, 'Y', GeneratorOrder.Arduino.NONE) || '0';
-    const argument1 = generator.valueToCode(block, 'X', GeneratorOrder.Arduino.NONE) || '0';
+    const argument0 = generator.valueToCode(block, 'Y', GeneratorOrder.Arduino.NONE);
+    const argument1 = generator.valueToCode(block, 'X', GeneratorOrder.Arduino.NONE);
     const code = `atan2(${argument0}, ${argument1})`;
     generator._includes['math.h'] = '#include <math.h>';
     return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];

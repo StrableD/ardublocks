@@ -13,26 +13,26 @@ const textJoin = function (_block: Blockly.Block, _generator: typeof Generators.
 
 const textAppend = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
     const varName = generator.getVariableName(block.getFieldValue('VAR'));
-    const value = generator.valueToCode(block, 'TEXT', GeneratorOrder.Arduino.NONE) || "''";
+    const value = generator.valueToCode(block, 'TEXT', GeneratorOrder.Arduino.NONE);
     const code = `${varName} += ${value};\n`;
     return code;
 };
 
 const textLength = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE) || "''";
+    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
     const code = `${value}.length()`;
     return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
 };
 
 const textIsEmpty = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE) || "''";
+    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
     const code = `(${value}.length() == 0)`;
     return [code, GeneratorOrder.Arduino.EQUALITY];
 };
 
 const textIndexOf = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE) || "''";
-    const substring = generator.valueToCode(block, 'FIND', GeneratorOrder.Arduino.NONE) || "''";
+    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
+    const substring = generator.valueToCode(block, 'FIND', GeneratorOrder.Arduino.NONE);
     const mode = block.getFieldValue('END') === 'FIRST' ? 'indexOf' : 'lastIndexOf';
     const code = `${value}.${mode}(${substring})`;
     return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
@@ -41,7 +41,7 @@ const textIndexOf = function (block: Blockly.Block, generator: typeof Generators
 const textCharAt = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
     const where = block.getFieldValue('WHERE') || 'FROM_START';
     const textOrder = where === 'RANDOM' ? GeneratorOrder.Arduino.NONE : GeneratorOrder.Arduino.UNARY_POSTFIX;
-    const text = generator.valueToCode(block, 'VALUE', textOrder) || "''";
+    const text = generator.valueToCode(block, 'VALUE', textOrder);
     let code;
     switch (where) {
         case 'FIRST':
@@ -51,12 +51,12 @@ const textCharAt = function (block: Blockly.Block, generator: typeof Generators.
             code = `${text}.charAt(${text}.length() - 1)`;
             break;
         case 'FROM_START': {
-            const index = generator.valueToCode(block, 'AT', GeneratorOrder.Arduino.NONE) || '1';
+            const index = generator.valueToCode(block, 'AT', GeneratorOrder.Arduino.NONE);
             code = `${text}.charAt(${index} - 1)`;
             break;
         }
         case 'FROM_END': {
-            const index = generator.valueToCode(block, 'AT', GeneratorOrder.Arduino.NONE) || '1';
+            const index = generator.valueToCode(block, 'AT', GeneratorOrder.Arduino.NONE);
             code = `${text}.charAt(${text}.length() - ${index})`;
             break;
         }
