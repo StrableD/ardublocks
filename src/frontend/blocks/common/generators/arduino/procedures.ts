@@ -3,8 +3,6 @@ import { Generators, GeneratorOrder } from '@/frontend/blocks';
 import { guessTypeFromValue } from './variables';
 import { Names } from '@/frontend/blocks/names'
 
-// TODO: Implement procedure definitions and calls for Arduino
-
 function prepareProcedureBlock(block: Blockly.Block, generator: typeof Generators.Arduino) {
     const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
     let statement_fix = '';

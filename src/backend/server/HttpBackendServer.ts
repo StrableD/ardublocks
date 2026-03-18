@@ -21,8 +21,7 @@ export class HttpBackendServer {
 
     /**
      * Initializes the HTTP backend server and sets up routes and WebSocket connections.
-     * @param port The port number for the communication with the server
-     * @constructor
+     * @param port - The port number for the communication with the server
      */
     constructor(private port: number = 3001) {
         this.app = express();
@@ -53,7 +52,7 @@ export class HttpBackendServer {
 
     /**
      * Broadcasts an event to all connected WebSocket clients.
-     * @param event The {@link BackendEvent} to pass on to the clients
+     * @param event - The {@link BackendEvent} to pass on to the clients
      */
     private broadcast(event: BackendEvent) {
         const message = JSON.stringify(event);
@@ -71,7 +70,7 @@ export class HttpBackendServer {
     private setupRoutes() {
         // Health check
         this.app.get('/health', (_req: Request, res: Response) => {
-            res.json({ status: 'ok' });
+            res.json({ status: 'ok' }); // DISCUSSION: Is this enough for a health check? Maybe we should also check if the Arduino service is responsive?
         });
 
         // Initialize Arduino service

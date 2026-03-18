@@ -28,7 +28,7 @@ export class IpcBackendServer {
 
     /**
      * Sets the main window instance for sending events back to the renderer process.
-     * @param window The {@link Electron.BrowserWindow} instance to use for sending events back to the renderer process.
+     * @param window - The {@link Electron.BrowserWindow} instance to use for sending events back to the renderer process.
      */
     setMainWindow(window: Electron.BrowserWindow) {
         this.mainWindow = window;
@@ -258,6 +258,7 @@ export class IpcBackendServer {
             }
         });
 
+        // List loaded devices
         ipcMain.handle('arduino:devices', async () => {
             try {
                 const devices = await this.deviceServer.getLoadedDevices();
@@ -276,6 +277,7 @@ export class IpcBackendServer {
             }
         });
 
+        // Get device by FQBN
         ipcMain.handle('arduino:device', async (_event: IpcMainInvokeEvent, request: { fqbn: string }) => {
             try {
                 const device = await this.deviceServer.getDeviceByFQBN(request.fqbn);

@@ -21,9 +21,7 @@ import { ArduinoDaemonManager } from './ArduinoDaemonManager';
  * This class communicates with the Arduino CLI gRPC server to perform various operations
  * such as initializing the service, getting version information, listing boards,
  * compiling code, uploading code, and managing serial communication.
- * @class CliArduinoGrpcClient
- * @extends {ArduinoService}
- * @memberof link.desktop
+ * @see {@link ArduinoService}
  */
 class CliArduinoGrpcClient extends ArduinoService {
     private address: string;
@@ -38,8 +36,6 @@ class CliArduinoGrpcClient extends ArduinoService {
      * This sets the options for the gRPC client communication.
      * If an option is not provided, a default value is used.
      * @param options - The {@link SerialOptions} and {@link CliOptions} to use for the communication with the gRPC server.
-     * @memberof CliArduinoGrpcClient
-     * @constructor
      */
     constructor(options: SerialOptions & CliOptions = { serialPort: '', baudRate: 9600 }) {
         super();
@@ -60,9 +56,8 @@ class CliArduinoGrpcClient extends ArduinoService {
     /**
      * Loads the proto files from the specified directory and returns the gRPC object.
      * The directory structure is expected to match the package definitions used in the Arduino CLI gRPC server.
-     * @returns {grpc.GrpcObject} The {@link grpc.GrpcObject} loaded with the definitions from the proto files.
-     * @private
-     * @memberof CliArduinoGrpcClient
+     * @returns The {@link grpc.GrpcObject} loaded with the definitions from the proto files.
+     * @internal
      */
     private loadProtoFiles(): grpc.GrpcObject {
         const commandDir = path.join(this.protoDir, 'cc', 'arduino', 'cli', 'commands', 'v1');
@@ -96,8 +91,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * Then it creates a new instance in the Arduino CLI and initializes it.
      * Finally, it updates the index and re-initializes the instance to ensure it's ready for use.
      * @param options - The {@link SerialOptions} and {@link CliOptions} to use for the communication with the gRPC server. This will override any options set in the constructor.
-     * @returns {Promise<void>} A promise that resolves when the initialization is complete.
-     * @memberof CliArduinoGrpcClient
+     * @returns  A {@link Promise} that resolves when the initialization is complete.
      * @override
      */
     async init(options?: SerialOptions & CliOptions): Promise<void> {
@@ -136,16 +130,15 @@ class CliArduinoGrpcClient extends ArduinoService {
     /**
      * Performs a unary gRPC call to the specified method with the given request data as a resolvable promise.
      * The method handles success and error responses using the provided callbacks.
-     * @template RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
-     * @template ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
-     * @template Response - The type of the final response after processing.
+     * @typeParam RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+     * @typeParam ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+     * @typeParam Response - The type of the final response after processing.
      * @param method - The {@link UnaryMethod} of the client to call. Has to be a {@link grpc.ClientUnaryCall}.
      * @param requestData - The data to send in the request with the {@link grpc.ClientUnaryCall}.
      * @param onSuccess - The callback to handle the response on success. This should return the desired response data.
      * @param onError - The callback to handle the error on failure.
      * @returns - A promise that resolves to the response data on success or rejects with an error on failure.
-     * @private
-     * @memberof CliArduinoGrpcClient
+     * @internal
      */
     private unaryCall<RequestType, ResponseType, Response>(
         method: UnaryMethod<RequestType, ResponseType>,
@@ -169,8 +162,8 @@ class CliArduinoGrpcClient extends ArduinoService {
      * Performs a streaming gRPC call to the specified method with the given request data as a resolvable promise.
      * The stream delivers multiple responses over time that are handled by the provided success callback.
      * The method handles success and error responses using the provided callbacks.
-     * @template RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
-     * @template ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+     * @typeParam RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+     * @typeParam ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
      * @param method - The {@link UnaryMethod} of the client to call. Has to be a {@link grpc.ClientReadableStream}.
      * @param requestData - The data to send in the request with the {@link grpc.ClientReadableStream}.
      * @param onSuccess - The callback to handle each response data received from the stream.
@@ -178,8 +171,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * @param onEnd - The callback to handle the end of the stream. This defaults to a no-op.
      * @param onError - The callback to handle errors from the stream. This defaults to a function that returns the error as is.
      * @returns - A promise that resolves when the stream ends or rejects on error.
-     * @private
-     * @memberof CliArduinoGrpcClient
+     * @internal
      */
     private streamCall<RequestType, ResponseType>(
         method: StreamMethod<RequestType, ResponseType>,
@@ -211,8 +203,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * including updating the index and re-initializing the instance.
      * Without a valid instance most operations will fail!
      * @returns - The {@link Instance} created and initialized as resolvable promise.
-     * @private
-     * @memberof CliArduinoGrpcClient
+     * @internal
      */
     private async getInstance(): Promise<Instance> {
         if (!this.client) throw new Error('Client not initialized');
@@ -231,8 +222,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * This method streams the initialization progress and logs relevant information to the console. (TODO: Use logger)
      * @param instance - The {@link Instance} to initialize.
      * @returns - A promise that resolves when the initialization is complete.
-     * @private
-     * @memberof CliArduinoGrpcClient
+     * @internal
      */
     private async initializeInstance(instance: Instance): Promise<void> {
         if (!this.client) throw new Error('Client not initialized');
@@ -275,8 +265,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * This method streams the index update progress and logs relevant information to the console. (TODO: Use logger)
      * @param instance - The {@link Instance} to update the index for.
      * @returns - A promise that resolves when the index update is complete.
-     * @private
-     * @memberof CliArduinoGrpcClient
+     * @internal
      */
     private async updateIndex(instance: Instance): Promise<void> {
         if (!this.client) throw new Error('Client not initialized');
@@ -299,8 +288,7 @@ class CliArduinoGrpcClient extends ArduinoService {
     /**
      * Checks if the Arduino service is ready for use.
      * The implementation should return true if the service has been successfully initialized and is ready to handle requests, false otherwise.
-     * @returns {boolean} True if the service is ready, false otherwise.
-     * @memberof CliArduinoGrpcClient
+     * @returns True if the service is ready, false otherwise.
      * @override
      */
     isReady(): boolean {
@@ -310,8 +298,7 @@ class CliArduinoGrpcClient extends ArduinoService {
     /**
      * Gets the version of the Arduino CLI.
      * This method performs a unary gRPC call to retrieve the version information.
-     * @returns - A promise that resolves to the version string.
-     * @memberof CliArduinoGrpcClient
+     * @returns A promise that resolves to the version string.
      * @override
      */
     async getVersion(): Promise<string> {
@@ -323,8 +310,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * Lists the connected Arduino boards.
      * This method performs a unary gRPC call to retrieve information about all connected boards.
      * The matching field is empty if the board is not recognized.
-     * @returns - A promise that resolves to an array of {@link BoardInfo} objects.
-     * @memberof CliArduinoGrpcClient
+     * @returns A promise that resolves to an array of {@link BoardInfo} objects.
      * @override
      */
     async listBoards(): Promise<BoardInfo[]> {
@@ -351,8 +337,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * Installs the specified platform using the Arduino CLI.
      * The implementation should handle the installation process and ensure the platform is available for use.
      * @param platform_id - The id of the platform to install (e.g. arduino:avr)
-     * @returns {Promise<void>} A promise that resolves when the platform is installed.
-     * @memberof CliArduinoGrpcClient
+     * @returns A {@link Promise} that resolves when the platform is installed.
      * @override
      */
     installPlatform(platform_id: string): Promise<void> {
@@ -372,8 +357,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * Lists the installed Arduino boards.
      * The implementation should return information about all boards for which the platform is installed.
      * The matching field contains all board definitions available for the installed platforms.
-     * @returns {Promise<Board[]>} A promise that resolves to an array of {@link Board} objects.
-     * @memberof CliArduinoGrpcClient
+     * @returns A {@link Promise} that resolves to an array of {@link Board} objects.
      * @override
      */
     listInstalledBoards(): Promise<Board[]> {
@@ -395,9 +379,8 @@ class CliArduinoGrpcClient extends ArduinoService {
      * A helper method to create a new temporary sketch file.
      * This method uses the gRPC client to request a new sketch creation from the Arduino CLI.
      * This can be used to prepare a sketch file for compilation.
-     * @returns - A promise that resolves to the path of the new sketch's main file.
-     * @memberof CliArduinoGrpcClient
-     * @private
+     * @returns A {@link Promise} that resolves to the path of the new sketch's main file.
+     * @internal
      */
     private async newSketch(): Promise<string> {
         if (!this.client) throw new Error('Sketch service not available');
@@ -431,8 +414,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * The compilation progress and results are logged to the console. (TODO: Use logger)
      * @param code - The code of the sketch generated by the frontend from the blocks.
      * @param board - The {@link Board} the sketch should be compiled for, including the fqbn.
-     * @returns - A promise that resolves to the path of the sketch containing the compiled build.
-     * @memberof CliArduinoGrpcClient
+     * @returns A {@link Promise} that resolves to the path of the sketch containing the compiled build.
      * @override
      */
     async compileCode(code: string, board: Board): Promise<string> {
@@ -491,8 +473,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * The upload progress and results are logged to the console. (TODO: Use logger)
      * @param sketchPath - {@link PathLike} The path to the sketch directory containing the compiled code.
      * @param board - The {@link Board} and {@link Port} information for the target Arduino board.
-     * @returns - A promise that resolves when the upload is complete.
-     * @memberof CliArduinoGrpcClient
+     * @returns A {@link Promise} that resolves when the upload is complete.
      * @override
      */
     async uploadCode(sketchPath: PathLike, board: Board & Port): Promise<void> {
@@ -535,8 +516,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * The method also allows configuring the serial port and baud rate.
      * @param onData - The callback function to handle incoming serial data as a string.
      * @param options - Optional {@link SerialOptions} to configure the serial connection.
-     * @returns {Promise<void>} A promise that resolves when the serial connection is successfully opened.
-     * @memberof CliArduinoGrpcClient
+     * @returns A {@link Promise} that resolves when the serial connection is successfully opened.
      * @override
      */
     async openSerial(onData: (data: string) => void, options?: SerialOptions): Promise<void> {
@@ -605,8 +585,7 @@ class CliArduinoGrpcClient extends ArduinoService {
     /**
      * Closes the currently open serial connection to the Arduino board.
      * This method sends a close request over the gRPC stream and ends the connection.
-     * @returns {Promise<void>} A promise that resolves when the serial connection is successfully closed.
-     * @memberof CliArduinoGrpcClient
+     * @returns A {@link Promise} that resolves when the serial connection is successfully closed.
      * @override
      */
     async closeSerial(): Promise<void> {
@@ -621,8 +600,7 @@ class CliArduinoGrpcClient extends ArduinoService {
     /**
      * Cleanup method to stop the Arduino CLI daemon and close any open connections.
      * Should be called when shutting down the application.
-     * @returns {Promise<void>} A promise that resolves when cleanup is complete.
-     * @memberof CliArduinoGrpcClient
+     * @returns A {@link Promise} that resolves when cleanup is complete.
      */
     async cleanup(): Promise<void> {
         // Close serial connection if open
@@ -646,8 +624,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * This method should throw an error if no serial connection is open.
      * The data has to have a EOL character. If not the implementation should add a default (`\n`).
      * @param data - The string data to send over the serial connection.
-     * @returns {Promise<void>} A promise that resolves when the data has been sent.
-     * @memberof CliArduinoGrpcClient
+     * @returns A {@link Promise} that resolves when the data has been sent.
      * @override
      */
     // TODO: Find a way to confirm Serial is ready for receiving data
@@ -667,8 +644,7 @@ class CliArduinoGrpcClient extends ArduinoService {
     /**
      * Checks if the serial connection to the Arduino board is currently open.
      * This method should return true if a serial connection is open and the connection can receive data, false otherwise.
-     * @returns {boolean} True if the serial connection is open and the connection can receive data, false otherwise.
-     * @memberof CliArduinoGrpcClient
+     * @returns A {@link Promise} that resolves to a boolean indicating whether the serial connection is open and can receive data.
      * @override
      */
     isSerialOpen(): boolean {
@@ -679,8 +655,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * Updates the baud rate for the currently open serial connection.
      * If no connection is open, this method should throw an error.
      * @param baudRate - The new baud rate to set for the serial communication.
-     * @returns {Promise<void>} A promise that resolves when the baud rate has been updated.
-     * @memberof CliArduinoGrpcClient
+     * @returns A {@link Promise} that resolves when the baud rate has been updated.
      * @override
      */
     async updateBaudRate(baudRate: number): Promise<void> {
@@ -704,39 +679,34 @@ class CliArduinoGrpcClient extends ArduinoService {
 
 /**
  * A callback type for unary gRPC methods.
- * @template ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+ * @typeParam ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
  * @param error - The {@link grpc.ServiceError} if an error occurred, or null if the call was successful.
  * @param response - The response data of type {@link ResponseType} returned from the gRPC call.
- * @memberof link.desktop
  */
 type UnaryCallback<ResponseType> = (error: grpc.ServiceError | null, response: ResponseType) => void;
 
 /**
  * A type representing a unary gRPC method ({@link grpc.ClientUnaryCall}).
- * @template RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
- * @template ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+ * @typeParam RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
+ * @typeParam ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientUnaryCall}.
  * @param request - The request data of type {@link RequestType} to send with the gRPC call.
  * @param callback - The {@link UnaryCallback} to handle the response or error from the gRPC call.
- * @memberof link.desktop
  */
 type UnaryMethod<RequestType, ResponseType> = (request: RequestType, callback: UnaryCallback<ResponseType>) => void;
 
 /**
  * A type representing a streaming gRPC method ({@link grpc.ClientReadableStream}).
- * @template RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientReadableStream}.
- * @template ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientReadableStream}.
+ * @typeParam RequestType - The type of the request data as specified in the proto definition for the {@link grpc.ClientReadableStream}.
+ * @typeParam ResponseType - The type of the response data as specified in the proto definition for the {@link grpc.ClientReadableStream}.
  * @param request - The request data of type {@link RequestType} to send with the gRPC call.
  * @param metadata - The {@link grpc.Metadata} to send with the gRPC call.
  * @returns - A {@link grpc.ClientReadableStream} that delivers responses of type {@link ResponseType}.
- * @memberof link.desktop
  */
 type StreamMethod<RequestType, ResponseType> = (request: RequestType, metadata: grpc.Metadata) => grpc.ClientReadableStream<ResponseType>;
 
 /**
  * Options specific to the CLI gRPC client.
  * These options include the address of the gRPC server and the directory containing the proto files.
- * @interface CliOptions
- * @memberof link.desktop
  */
 interface CliOptions {
     address?: string;

@@ -1,6 +1,7 @@
 import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
+import tsdoc from "eslint-plugin-tsdoc";
 import reactPlugin from "eslint-plugin-react";
 import prettierConfig from "eslint-config-prettier";
 import { defineConfig } from "eslint/config";
@@ -20,7 +21,10 @@ export default defineConfig(
     // Prettier config disables formatting rules; normalize to array
     ...(Array.isArray(prettierConfig) ? prettierConfig : [prettierConfig]),
     {
-        files: ["**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}"],
+        files: ["**/*.{js,mjs,ts,mts,jsx,tsx}"],
+        plugins: {
+            tsdoc,
+        },
         languageOptions: {
             globals: { ...globals.browser, ...globals.node },
         },
@@ -42,6 +46,7 @@ export default defineConfig(
             ],
             "no-console": ["warn"],
             "no-constant-condition": ["warn"],
+            'tsdoc/syntax': "error"
         },
     }
 );
