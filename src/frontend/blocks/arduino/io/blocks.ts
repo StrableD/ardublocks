@@ -7,7 +7,7 @@ import { Names } from '@/frontend/blocks/names'
 export const io: typeof Blocks = {};
 
 function getPinOptions(type?: PinType): [string, string][] {
-    let pins: DevicePin[] = DeviceRegistry.getCurrentDevice()?.getPins() || [];
+    let pins: DevicePin[] = DeviceRegistry.getInstance().getCurrentDevice()?.getPins() || [];
     if (type) {
         pins = pins.filter(pin => pin.type.includes(type));
     }

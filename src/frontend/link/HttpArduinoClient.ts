@@ -114,7 +114,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             const deviceFQBNs = await this.request<string[]>('/api/devices');
             const rawDevices: DeviceData[] = await Promise.all(deviceFQBNs.map(fqbn => this.request<DeviceData>(`/api/device/${fqbn}`)));
             const devices: Device[] = rawDevices.map(Device.fromJson);
-            DeviceRegistry.loadDevices(devices);
+            DeviceRegistry.getInstance().loadDevices(devices);
         } catch (error) {
             console.error('Failed to fetch devices:', error);
         }
@@ -217,6 +217,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
         await this.requestUsbPermission();
         // Get the list of connected boards from the WebSerial API or the WebUSB API and return it in the expected format
         const devices = await navigator.usb.getDevices();
+        const deviceRegistry = DeviceRegistry.getInstance();
         console.log('Connected USB devices:', devices);
         if (devices.length === 0) {
             console.warn('No USB devices found');
@@ -228,7 +229,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
                     matching: [
                         {
                             name: device.productName || 'Unknown Device',
-                            fqbn: DeviceRegistry.getFQBNForDevice({ vendorId: device.vendorId.toString(), productId: device.productId.toString() }) || 'unknown:unknown:unknown'
+                            fqbn: deviceRegistry.getFQBNForDevice({ vendorId: device.vendorId.toString(), productId: device.productId.toString() }) || 'unknown:unknown:unknown'
                         }
                     ],
                     port: 'USB', // TODO: This is a placeholder, as USB devices don't have traditional serial ports. You may want to implement a more specific logic to determine the port or connection method.
@@ -240,7 +241,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
                 };
                 return board;
             })
-            .filter(board => board.matching.some(match => DeviceRegistry.hasDevice(match.fqbn)));
+            .filter(board => board.matching.some(match => deviceRegistry.hasDevice(match.fqbn)));
         return Promise.resolve(boards);
     }
 
@@ -269,7 +270,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      */
     async listInstalledDevices(): Promise<Board[]> {
         return await this.request<Board[]>('/api/installed-devices').then(boards => {
-            return boards.filter(board => !board.fqbn || DeviceRegistry.hasDevice(board.fqbn));
+            return boards.filter(board => !board.fqbn || DeviceRegistry.getInstance().hasDevice(board.fqbn));
         });
     }
 
@@ -300,13 +301,15 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      * @override
      */
     async uploadCode(buildPath: string, board: Board & Port): Promise<void> {
-        // Get the compiled binary from the server and then upload it via WebUSB API or WebBluetooth API to the board
-        if (board.fqbn && DeviceRegistry.getCurrentDevice()?.getFQBN() !== board.fqbn) {
-            DeviceRegistry.setCurrentDevice(board.fqbn);
+        // TODO: Get the compiled binary from the server and then upload it via WebUSB API or WebBluetooth API to the board
+        const deviceRegistry = DeviceRegistry.getInstance();
+        if (board.fqbn && deviceRegistry.getCurrentDevice()?.getFQBN() !== board.fqbn) {
+            deviceRegistry.setCurrentDevice(board.fqbn);
         }
         const usbDevice = await navigator.usb.getDevices().then(devices =>
             devices.find(device =>
-                DeviceRegistry.getCurrentDevice()
+                deviceRegistry
+                    .getCurrentDevice()
                     ?.getVendors()
                     .some(vendor => vendor.vendorId === device.vendorId.toString() && vendor.productId === device.productId.toString())
             )

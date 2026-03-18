@@ -29,12 +29,13 @@ export default function App() {
     const selectFqbn = async (fqbn?: string) => {
         setSelectedFqbn(fqbn);
         if (fqbn) {
+            const deviceRegistry = DeviceRegistry.getInstance();
             try {
-                DeviceRegistry.setCurrentDevice(fqbn);
+                deviceRegistry.setCurrentDevice(fqbn);
             } catch (error) {
                 console.warn(`Failed to load device for ${fqbn}:`, error);
             }
-            console.log('loaded device' + DeviceRegistry.getCurrentDevice());
+            console.log('loaded device' + deviceRegistry.getCurrentDevice());
         }
     };
 
