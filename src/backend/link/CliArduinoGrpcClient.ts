@@ -388,7 +388,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         mkdirSync(tmpSketchPath, { recursive: true });
         return new Promise((resolve, reject) => {
             this.unaryCall(
-                this.client!.newSketch,
+                this.client!.newSketch /* eslint-disable-line @typescript-eslint/no-non-null-assertion */,
                 {
                     sketch_name: 'sketch_' + Date.now(),
                     sketch_dir: tmpSketchPath,
@@ -432,7 +432,7 @@ class CliArduinoGrpcClient extends ArduinoService {
 
         const output = await new Promise<BuilderResult__Output>((resolve, reject) => {
             this.streamCall(
-                this.client!.compile,
+                this.client!.compile /* eslint-disable-line @typescript-eslint/no-non-null-assertion */,
                 {
                     instance: this.instance,
                     fqbn: board.fqbn,

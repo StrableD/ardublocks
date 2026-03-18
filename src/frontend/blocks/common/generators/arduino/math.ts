@@ -75,8 +75,11 @@ const mathConstant = function (block: Blockly.Block, generator: typeof Generator
         INFINITY: 'INFINITY'
     };
     const constant = block.getFieldValue('CONSTANT');
+    if (!constant || !(constant in CONSTANTS)) {
+        throw new Error(`Unknown math constant: ${constant}`);
+    }
     const code = CONSTANTS[constant];
-    if (constant! in ['PI', 'E']) {
+    if (constant in ['PI', 'E']) {
         generator._includes['math.h'] = '#include <math.h>';
     }
     return [code, GeneratorOrder.Arduino.ATOMIC];

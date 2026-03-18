@@ -345,8 +345,11 @@ export class HttpBackendServer {
             this.server = this.app.listen(this.port, () => {
                 console.log(`Backend HTTP server running on port ${this.port}`);
 
+                if (!this.server) {
+                    throw new Error('Failed to start server');
+                }
                 // Set up WebSocket server
-                this.wss = new WebSocketServer({ server: this.server! });
+                this.wss = new WebSocketServer({ server: this.server });
 
                 this.wss.on('connection', (ws: WebSocket) => {
                     console.log('WebSocket client connected');

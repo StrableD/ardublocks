@@ -166,8 +166,7 @@ export class ArduinoDaemonManager {
         }
 
         return new Promise(resolve => {
-
-            const process = this.daemonProcess!;
+            const process = this.daemonProcess!; /* eslint-disable-line @typescript-eslint/no-non-null-assertion */
             this.daemonProcess = null;
 
             // Set a timeout to force kill if graceful shutdown fails

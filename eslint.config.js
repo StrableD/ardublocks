@@ -9,10 +9,10 @@ import { defineConfig } from "eslint/config";
 // Compose flat config using typescript-eslint helper to avoid undefined/array issues
 export default defineConfig(
     {
-        ignores: ["dist/**/*", "node_modules/**/*", "**/*.min.js"],
+        ignores: ["dist/**/*", "node_modules/**/*", "**/*.min.js", "**/proto_gen/", "**/*.{cts,cjs}"],
     },
     js.configs.recommended,
-    ...tseslint.configs.recommended,
+    ...tseslint.configs.strict,
     // React flat configs; normalize to array then spread
     ...(Array.isArray(reactPlugin.configs?.flat?.recommended)
         ? reactPlugin.configs.flat.recommended
