@@ -52,6 +52,7 @@ export default function App() {
     };
 
     const selectFqbn = async (fqbn?: string) => {
+        if (!link || !linkReady) return;
         setSelectedFqbn(fqbn);
         if (fqbn) {
             const deviceRegistry = DeviceRegistry.getInstance();
@@ -65,8 +66,8 @@ export default function App() {
     };
 
     const selectPort = async (port?: string) => {
-        setSelectedPort(port);
         if (!link || !linkReady) return;
+        setSelectedPort(port);
         if (await link.isSerialOpen()) {
             await link.closeSerial();
         }
