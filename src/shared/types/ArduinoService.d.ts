@@ -3,9 +3,9 @@
  */
 interface SerialOptions {
     /** The serial port to use for communication. */
-    serialPort: string;
+    serialPort?: string;
     /** The baud rate for the serial communication. */
-    baudRate: number;
+    baudRate?: number;
 }
 
 /**

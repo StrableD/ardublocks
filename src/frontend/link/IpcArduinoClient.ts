@@ -2,6 +2,8 @@ import { ArduinoServiceClient } from './ArduinoServiceClient';
 import type { Board, Port } from '.';
 import { SerialOptions, BoardInfo } from '@/shared/types/ArduinoService';
 import { ApiResponse, ElectronAPI } from '@/shared/types/electron';
+import DeviceRegistry from '../devices/common/DeviceRegistry';
+import { Device, DeviceData } from '@/shared/types/Devices';
 
 /**
  * IPC client for Electron renderer process.
@@ -22,6 +24,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
         }
         this.ipc = window.electron.ipcRenderer;
         this.setupEventListeners();
+        this.fetchDevices();
     }
 
     /**
@@ -38,6 +41,32 @@ export class IpcArduinoClient extends ArduinoServiceClient {
             }
             this.emit('serial-data', data);
         });
+    }
+
+    private async fetchDevices() {
+        try {
+            const deviceFQBNs: ApiResponse<string[]> = await this.ipc.invoke('arduino:devices');
+            if (!deviceFQBNs.success) {
+                throw new Error(deviceFQBNs.error || 'Failed to fetch device FQBNs');
+            }
+            const rawDevices: ApiResponse<DeviceData>[] = await Promise.all(
+                deviceFQBNs.data?.map(fqbn => this.ipc.invoke<{ fqbn: string }, DeviceData>('arduino:device', { fqbn })) || []
+            );
+            if (rawDevices.some(res => !res.success)) {
+                console.warn(
+                    'Some devices failed to fetch:',
+                    rawDevices.filter(res => !res.success).map(res => res.error)
+                );
+            }
+            const devices: Device[] = rawDevices
+                .filter(res => res.success)
+                .map(res => res.data)
+                .filter((data): data is DeviceData => !!data)
+                .map(Device.fromJson);
+            DeviceRegistry.getInstance().loadDevices(devices);
+        } catch (error) {
+            console.error('Error fetching devices:', error);
+        }
     }
 
     /**
@@ -208,6 +237,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
         if (!response.success) {
             throw new Error(response.error || 'Failed to check serial status');
         }
+        console.log('Checked serial status:', response);
 
         return response.data ?? false;
     }

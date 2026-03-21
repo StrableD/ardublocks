@@ -8,10 +8,12 @@ type Props = {
     onUpload: () => void;
     hasBoard?: boolean;
     isCompiled?: boolean;
+    serialConsole: React.RefObject<HTMLDivElement | null>;
     isSerialAvailable?: boolean;
+    sendSerialData: (data: string) => void;
 };
 
-export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isCompiled, isSerialAvailable }: Props) {
+export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isCompiled, serialConsole, isSerialAvailable, sendSerialData }: Props) {
     const [codeValue, setCodeValue] = useState('// Generated code will appear here');
 
     useEffect(() => {
@@ -26,6 +28,25 @@ export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isC
         observer.observe(el, { childList: true, characterData: true, subtree: true });
         return () => observer.disconnect();
     }, [codeRef]);
+
+    const sendSerial = (data: FormData) => {
+        const input = data.get('serialInput') as string | null;
+        if (input && serialConsole.current) {
+            const serialLogContainer = serialConsole.current.parentElement;
+            const shouldAutoScroll = serialLogContainer
+                ? serialLogContainer.scrollHeight - serialLogContainer.scrollTop - serialLogContainer.clientHeight < 16
+                : true;
+            sendSerialData(input);
+            if (serialConsole.current.innerText && !serialConsole.current.innerText.endsWith('\n')) {
+                serialConsole.current.innerText += '\n';
+            }
+            serialConsole.current.innerText += `> ${input}\n`;
+            if (serialLogContainer && shouldAutoScroll) {
+                serialLogContainer.scrollTop = serialLogContainer.scrollHeight;
+            }
+            data.set('serialInput', '');
+        }
+    }
 
     return (
         <aside className="right-panel" aria-label="Code and Serial">
@@ -64,13 +85,15 @@ export default function RightPanel({ codeRef, onCompile, onUpload, hasBoard, isC
                     <div className="serial-status">
                         <p>Serial not available</p>
                     </div>}
-                    <div className="serial-log" aria-label="Serial log" />
-                    <div className="serial-input-row">
-                        <input className="serial-input" placeholder="Type a command" disabled={!isSerialAvailable} />
-                        <button className="btn small" disabled={!isSerialAvailable}>
+                    <div className="serial-log" aria-label="Serial log">
+                        <div className="serial-log-content" ref={serialConsole} />
+                    </div>
+                    <form className="serial-input-row" action={sendSerial}>
+                        <input className="serial-input" placeholder="Type a command" disabled={!isSerialAvailable} name="serialInput" />
+                        <button className="btn small" disabled={!isSerialAvailable} type="submit">
                             Send
                         </button>
-                    </div>
+                    </form>
                 </div>
             </div>
         </aside>

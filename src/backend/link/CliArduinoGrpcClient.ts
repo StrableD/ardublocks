@@ -29,6 +29,7 @@ class CliArduinoGrpcClient extends ArduinoService {
     private client: ArduinoCoreServiceClient | null;
     private instance: Instance | null;
     private serialConnection: grpc.ClientDuplexStream<MonitorRequest, MonitorResponse> | null = null;
+    private serialIsReady: boolean = false;
     private daemonManager: ArduinoDaemonManager;
 
     /**
@@ -37,15 +38,17 @@ class CliArduinoGrpcClient extends ArduinoService {
      * If an option is not provided, a default value is used.
      * @param options - The {@link SerialOptions} and {@link CliOptions} to use for the communication with the gRPC server.
      */
-    constructor(options: SerialOptions & CliOptions = { serialPort: '', baudRate: 9600 }) {
+    constructor(options?: SerialOptions & CliOptions) {
         super();
-        this.options = options;
-        this.address = options.address || `localhost:50051`;
-        this.protoDir = options.protoDir || path.join(__dirname, 'proto');
+        this.options = { serialPort: '', baudRate: 9600 };
+        if(options?.serialPort) this.options.serialPort = options.serialPort;
+        if(options?.baudRate) this.options.baudRate = options.baudRate;
+        this.address = options?.address || `localhost:50051`;
+        this.protoDir = options?.protoDir || path.join(__dirname, 'proto');
         this.client = null;
 
         // Initialize daemon manager with the packaged CLI
-        const port = options.address ? parseInt(options.address.split(':')[1]) : 50051;
+        const port = options?.address ? parseInt(options.address.split(':')[1]) : 50051;
         this.daemonManager = new ArduinoDaemonManager({
             cliPath: path.join(__dirname, 'bin', 'arduino-cli'),
             port: port
@@ -95,7 +98,8 @@ class CliArduinoGrpcClient extends ArduinoService {
      * @override
      */
     async init(options?: SerialOptions & CliOptions): Promise<void> {
-        if (options) this.options = options;
+        if (options?.serialPort) this.options.serialPort = options.serialPort;
+        if (options?.baudRate) this.options.baudRate = options.baudRate;
         if (this.options.serialPort) {
             this.address = 'localhost:' + this.options.serialPort;
         }
@@ -522,9 +526,8 @@ class CliArduinoGrpcClient extends ArduinoService {
     async openSerial(onData: (data: string) => void, options?: SerialOptions): Promise<void> {
         if (!this.client) throw new Error('Serial service not available');
         if (!this.instance) throw new Error('Instance not initialized');
-        if (options) {
-            this.options = options;
-        }
+        if (options?.serialPort) this.options.serialPort = options.serialPort;
+        if (options?.baudRate) this.options.baudRate = options.baudRate;
         const req: MonitorRequest = {
             open_request: {
                 instance: this.instance,
@@ -553,6 +556,7 @@ class CliArduinoGrpcClient extends ArduinoService {
                 console.log('Serial monitor applied settings:', response.applied_settings);
             } else if (response.success !== undefined) {
                 console.log('Serial monitor success status:', response.success);
+                this.serialIsReady = response.success;
             }
         });
         duplex.on('error', err => {
@@ -627,9 +631,9 @@ class CliArduinoGrpcClient extends ArduinoService {
      * @returns A {@link Promise} that resolves when the data has been sent.
      * @override
      */
-    // TODO: Find a way to confirm Serial is ready for receiving data
     async sendSerial(data: string): Promise<void> {
         if (!this.serialConnection) throw new Error('Serial connection not open');
+        if (!this.serialIsReady) throw new Error('Serial connection not ready for sending data');
         const message = new TextEncoder().encode(data);
         console.log('Sending serial data:', data, 'encoded as', message);
         const req: MonitorRequest = {
@@ -648,7 +652,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * @override
      */
     isSerialOpen(): boolean {
-        return this.serialConnection !== null; //TODO: Check if connection can receive data (how?) (look #sendSerial)
+        return this.serialConnection !== null && this.serialIsReady;
     }
 
     /**

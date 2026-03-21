@@ -1,13 +1,6 @@
 import { ipcMain, IpcMainInvokeEvent } from 'electron';
 import CliArduinoGrpcClient from '@/backend/link/CliArduinoGrpcClient';
-import type {
-    InitRequest,
-    CompileRequest,
-    UploadRequest,
-    OpenSerialRequest,
-    SendSerialRequest,
-    UpdateBaudRateRequest,
-} from './types';
+import type { InitRequest, CompileRequest, UploadRequest, OpenSerialRequest, SendSerialRequest, UpdateBaudRateRequest } from './types';
 import type { ApiResponse } from '@/shared/types/electron';
 import { DeviceServer } from './DeviceServer';
 
@@ -55,14 +48,14 @@ export class IpcBackendServer {
             try {
                 await this.arduinoService.init({
                     serialPort: request.serialPort || '',
-                    baudRate: request.baudRate || 9600,
+                    baudRate: request.baudRate || 9600
                 });
                 const response: ApiResponse = { success: true };
                 return response;
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -77,7 +70,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -92,7 +85,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -107,7 +100,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -122,7 +115,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -137,7 +130,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -152,7 +145,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -167,7 +160,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -177,22 +170,20 @@ export class IpcBackendServer {
         ipcMain.handle('arduino:serial:open', async (_event: IpcMainInvokeEvent, request: OpenSerialRequest) => {
             try {
                 await this.arduinoService.openSerial(
-                    (data) => {
+                    data => {
                         // Data is forwarded via event handlers
                         if (this.mainWindow && !this.mainWindow.isDestroyed()) {
                             this.mainWindow.webContents.send('arduino:serial-data', data);
                         }
                     },
-                    request.serialPort && request.baudRate
-                        ? { serialPort: request.serialPort, baudRate: request.baudRate }
-                        : undefined
+                    { serialPort: request.serialPort, baudRate: request.baudRate }
                 );
                 const response: ApiResponse = { success: true };
                 return response;
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -207,7 +198,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -222,7 +213,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -237,7 +228,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -252,7 +243,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -271,7 +262,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -290,7 +281,7 @@ export class IpcBackendServer {
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error',
+                    error: error instanceof Error ? error.message : 'Unknown error'
                 };
                 return response;
             }
@@ -302,12 +293,12 @@ export class IpcBackendServer {
      */
     async cleanup() {
         console.log('Cleaning up IPC backend server...');
-        
+
         // Cleanup Arduino service (stop daemon)
         if (this.arduinoService) {
             await this.arduinoService.cleanup();
         }
-        
+
         // Remove IPC listeners
         ipcMain.removeAllListeners();
     }

@@ -22,7 +22,7 @@ export class DeviceServer {
      * @internal
      */
     private constructor() {
-        this.loading = this.loadDevices().catch((error) => {
+        this.loading = this.loadDevices().catch(error => {
             console.error('Failed to load devices during DeviceServer initialization:', error);
         });
     }
@@ -66,7 +66,7 @@ export class DeviceServer {
 
     /**
      * Adds a new path to load device definitions from. If the path has already been added, it will not be added again.
-     * Device definitions from the new path will be loaded and added to the device cache. 
+     * Device definitions from the new path will be loaded and added to the device cache.
      * Device definitions must be in JSON format and follow the expected directory structure for their FQBN.
      * @param path - the path to the device definitions to be loaded
      * @returns A {@link Promise} that resolves when the device definitions from the new path have been loaded and added to the cache
@@ -92,7 +92,7 @@ export class DeviceServer {
         for (const path of this.loadedDevicePaths) {
             for await (const definitionPath of this.traverseDirectory(path)) {
                 const fqbn = definitionPath
-                    .replace(RegExp('^' + await resolve(path) + '/?'), '')
+                    .replace(RegExp('^' + (await resolve(path)) + '/?'), '')
                     .split(sep)
                     .join(':');
                 const device = await this.loadDeviceDefinition(fqbn, path);
@@ -118,6 +118,8 @@ export class DeviceServer {
                 yield* await this.traverseDirectory(resolve(resolvedPath, entry.name));
             } else if (entry.isFile() && entry.name === 'definition.json') {
                 yield resolvedPath;
+            } else if (entry.isFile() && entry.name === 'schema.json') {
+                continue; // Ignore schema files
             } else {
                 throw new Error(`Unexpected file ${entry.name} in device definitions directory ${resolvedPath}`);
             }

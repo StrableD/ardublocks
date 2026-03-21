@@ -303,6 +303,11 @@ export class HttpBackendServer {
                     res.status(400).json(response);
                     return;
                 }
+                if (Array.isArray(fqbn)) {
+                    const response: ApiResponse = { success: false, error: 'FQBN parameter must be a single value' };
+                    res.status(400).json(response);
+                    return;
+                }
                 const device = await this.deviceServer.getDeviceByFQBN(fqbn);
                 if (device) {
                     const response: ApiResponse = { success: true, data: device };

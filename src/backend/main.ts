@@ -67,6 +67,12 @@ process.on('SIGTERM', async () => {
     }
     app.quit();
 });
+process.on('SIGINT', async () => {
+    if (backendServer) {
+        await backendServer.cleanup();
+    }
+    app.quit();
+});
 
 /**
  * Handle before-quit event to ensure cleanup happens
