@@ -528,6 +528,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         if (!this.instance) throw new Error('Instance not initialized');
         if (options?.serialPort) this.options.serialPort = options.serialPort;
         if (options?.baudRate) this.options.baudRate = options.baudRate;
+        this.serialIsReady = false;
         const req: MonitorRequest = {
             open_request: {
                 instance: this.instance,
@@ -599,6 +600,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
         this.serialConnection.end();
         this.serialConnection = null;
+        this.serialIsReady = false;
     }
 
     /**

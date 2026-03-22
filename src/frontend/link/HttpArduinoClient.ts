@@ -439,8 +439,12 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             console.error('Failed to get writer for serial port');
             return;
         }
-        await writer.write(new TextEncoder().encode(data));
-        writer.releaseLock();
+        const encodedData = new TextEncoder().encode(data);
+        try {
+            await writer.write(encodedData);
+        } finally {
+            writer.releaseLock();
+        }
     }
 
     /**

@@ -75,7 +75,7 @@ export class DeviceRegistry {
 
     /**
      * Gets the currently selected device.
-     * @returns The currently selected {@link Device}, or null if no device is currently selected
+     * @returns The currently selected {@link Device}, or undefined if no device is currently selected
      */
     getCurrentDevice(): Device | undefined {
         if (!this.currentDevice) {
