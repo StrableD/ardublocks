@@ -8,9 +8,17 @@ import { defineBlocks } from './blocks';
 
 type Callbacks = {
     promptCallback: (message: string, defaultValue: string, callback: (result: string | null) => void) => void;
-}
+};
 
-type BlockGuiOptions = Blockly.BlocklyOptions & Partial<Callbacks>;
+type BlockGuiOptions = Blockly.BlocklyOptions &
+    Partial<Callbacks> & {
+        language?: string;
+    };
+
+const codeGenerators: { [language: string]: GuiCodeGenerator } = {
+    arduino: Generators.Arduino,
+    // Add more languages and their corresponding code generators here
+};
 
 export class BlockGui {
     private static instance: BlockGui | null = null;
@@ -18,12 +26,12 @@ export class BlockGui {
     private codeElement: HTMLElement;
     private codeGenerator: GuiCodeGenerator;
 
-    private constructor(workspace: Blockly.WorkspaceSvg, codeElement: HTMLElement) {
+    private constructor(workspace: Blockly.WorkspaceSvg, codeElement: HTMLElement, language?: string) {
         this.workspace = workspace;
         this.codeElement = codeElement;
-        this.codeGenerator = Generators.Arduino;
-        defineBlocks() // BUG: Needs the language from the frontend or the serialization
-        registerToolbox(this.workspace);  // BUG: Needs the language from the frontend or the serialization
+        this.codeGenerator = language && codeGenerators[language] ? codeGenerators[language] : codeGenerators['arduino'];
+        defineBlocks(language);
+        registerToolbox(this.workspace, language);
 
         load(this.workspace);
         this.updateCode();
@@ -47,6 +55,16 @@ export class BlockGui {
         // }
     }
 
+    public changeLanguage(language: string) {
+        defineBlocks(language);
+        registerToolbox(this.workspace, language);
+        if (!codeGenerators[language]) {
+            throw new Error(`No code generator found for language: ${language}`);
+        }
+        this.codeGenerator = codeGenerators[language];
+        this.updateCode();
+    }
+
     public static init(workspaceElement: HTMLElement, codeElement: HTMLElement, options?: BlockGuiOptions): BlockGui {
         if (this.instance) {
             return this.instance;
@@ -62,7 +80,7 @@ export class BlockGui {
             sounds: true,
             ...options
         });
-        this.instance = new BlockGui(workspace, codeElement);
+        this.instance = new BlockGui(workspace, codeElement, options?.language);
         return this.instance;
     }
 }
