@@ -106,7 +106,7 @@ const rendererConfig = {
                 { from: path.resolve(__dirname, 'src', 'media'), to: 'media' },
                 { from: path.resolve(__dirname, 'node_modules', 'blockly', 'media'), to: '../renderer/media' },
                 { from: path.resolve(__dirname, 'node_modules', 'blockly', 'media'), to: 'media' },
-                { from: path.resolve(__dirname, 'src', 'frontend', 'devices'), to: '../devices/', globOptions: { ignore: ['**/common/**'] } }
+                { from: path.resolve(__dirname, 'src', 'backend', 'devices'), to: '../devices/', globOptions: { ignore: ['**/schema.json'] } }
             ]
         }),
         new MonacoWebpackPlugin({

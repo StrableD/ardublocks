@@ -28,6 +28,8 @@ export class HttpArduinoClient extends ArduinoServiceClient {
     private ws: WebSocket | null = null;
     private serialDataCallback: ((data: string) => void) | null = null;
     private reconnectInterval: number | null = null;
+    private serialAbortController: AbortController | null = null;
+    private serialPort: SerialPort | undefined = undefined;
 
     /**
      * Initializes the HTTP Arduino client.
@@ -136,6 +138,24 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             .catch(error => {
                 console.error('USB permission denied:', error);
             });
+    }
+
+    /**
+     * Finds a serial port that matches the currently selected device in the DeviceRegistry by comparing the vendor and product IDs of the connected serial ports with those of the selected device.
+     * @returns A {@link Promise} that resolves with the matching serial port or undefined if no match is found.
+     */
+    private async findMatchingPort(): Promise<SerialPort | undefined> {
+        if (!navigator.serial) {
+            console.error('WebSerial API is not supported in this browser');
+            return;
+        }
+        const ports = await navigator.serial.getPorts();
+        const device = DeviceRegistry.getInstance().getCurrentDevice();
+        return ports.find(port => {
+            const info = port.getInfo();
+            console.log('Checking port with info:', info);
+            return device?.getVendors().some(vendor => Number(vendor.vendorId) === info.usbVendorId && Number(vendor.productId) === info.usbProductId) ?? false;
+        });
     }
 
     /**
@@ -329,15 +349,59 @@ export class HttpArduinoClient extends ArduinoServiceClient {
 
     /**
      * Opens a serial connection to the board and sets up a callback to handle incoming serial data.
-     * @param onData -
-     * @param _options -
+     * @param onData - A callback function that will be called whenever new serial data is received from the board. The data will be passed as a string argument to the callback.
+     * @param options - Optional {@link SerialOptions|serial configuration options} that may include the {@link SerialOptions.serialPort|serial port} to connect to and the {@link SerialOptions.baudRate|baud rate} for the connection. These options will be used to configure the serial connection when it is opened.
      * @returns A {@link Promise} that resolves when the serial connection has been successfully opened, or rejects with an error if the connection fails to open.
      * @override
      */
-    async openSerial(onData: (data: string) => void, _options?: SerialOptions): Promise<void> {
+    async openSerial(onData: (data: string) => void, options?: SerialOptions): Promise<void> {
         this.serialDataCallback = onData;
+        if (!navigator.serial) {
+            console.error('WebSerial API is not supported in this browser');
+            return;
+        }
+        const device = DeviceRegistry.getInstance().getCurrentDevice();
+        let selectedPort: SerialPort | undefined;
+        await navigator.serial
+            .requestPort({ filters: device?.getVendors().map(vendor => ({ usbVendorId: Number(vendor.vendorId), usbProductId: Number(vendor.productId) })) || [] })
+            .then(port => {
+                console.log('Serial port selected:', port);
+                selectedPort = port;
+            })
+            .catch(error => {
+                console.error('Serial port selection failed:', error);
+            });
+        this.serialPort = selectedPort || (await this.findMatchingPort());
+        if (!this.serialPort) {
+            console.error('No matching serial port found');
+            return;
+        }
+        await this.serialPort.open({ baudRate: options?.baudRate || 9600 });
+        this.serialAbortController = new AbortController();
+        const signal = this.serialAbortController.signal;
+        this.readSerialLoop(signal).catch(error => {
+            if (error.name !== 'AbortError') {
+                console.error('Error in serial read loop:', error);
+            }
+        });
+    }
 
-        // TODO: Open a serial connection to the board via the WebSerial API
+    private async readSerialLoop(signal: AbortSignal): Promise<void> {
+        const reader = this.serialPort?.readable?.getReader();
+        if (!reader) return;
+        const textDecoder = new TextDecoder();
+        try {
+            while (!signal.aborted) {
+                const { value, done } = await reader.read();
+                if (done || signal.aborted) break;
+                if (value && this.serialDataCallback) {
+                    const data = textDecoder.decode(value);
+                    this.serialDataCallback(data);
+                }
+            }
+        } finally {
+            reader.releaseLock();
+        }
     }
 
     /**
@@ -346,19 +410,41 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      * @override
      */
     async closeSerial(): Promise<void> {
-        // TODO: Close the serial connection
+        if (this.serialAbortController) {
+            this.serialAbortController.abort();
+            this.serialAbortController = null;
+        }
+        if (!this.serialPort) {
+            console.warn('No serial port found to close');
+            return;
+        }
+        await this.serialPort.close();
 
         this.serialDataCallback = null;
     }
 
     /**
      * Sends data to the board via the serial connection.
-     * @param _data -
+     * @param data - The string data to send to the board over the serial connection. This data will be encoded and transmitted to the board using the WebSerial API.
      * @returns A {@link Promise} that resolves when the data has been sent, or rejects with an error if the send operation fails.
      * @override
      */
-    async sendSerial(_data: string): Promise<void> {
-        // TODO: Send the given data to the board via the WebSerial API
+    async sendSerial(data: string): Promise<void> {
+        if (!this.serialPort) {
+            console.error('No serial port found to send data');
+            return;
+        }
+        const writer = this.serialPort.writable?.getWriter();
+        if (!writer) {
+            console.error('Failed to get writer for serial port');
+            return;
+        }
+        const encodedData = new TextEncoder().encode(data);
+        try {
+            await writer.write(encodedData);
+        } finally {
+            writer.releaseLock();
+        }
     }
 
     /**
@@ -367,18 +453,29 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      * @override
      */
     async isSerialOpen(): Promise<boolean> {
-        // TODO: Check if the serial connection is open
-        return Promise.resolve(false);
+        return this.serialPort ? this.serialPort.readable !== null && this.serialPort.writable !== null : false;
     }
 
     /**
      * Updates the baud rate of the serial connection to the board.
-     * @param _baudRate -
+     * @param baudRate - The new baud rate to set for the serial connection. This value will be sent to the backend to update the configuration of the serial connection. Note that changing the baud rate may require reopening the serial connection for the changes to take effect.
      * @returns A {@link Promise} that resolves when the baud rate has been updated, or rejects with an error if the update fails.
      * @override
      */
-    async updateBaudRate(_baudRate: number): Promise<void> {
-        // TODO: Update the baud rate of the serial connection
+    async updateBaudRate(baudRate: number): Promise<void> {
+        if (!this.serialPort) {
+            console.error('No serial port found to update baud rate');
+            return;
+        }
+        if (!this.serialDataCallback) {
+            console.error('No serial data callback found to maintain during baud rate update');
+            return;
+        }
+        const callback = this.serialDataCallback;
+        if (this.serialPort.readable || this.serialPort.writable) {
+            await this.closeSerial();
+        }
+        await this.openSerial(callback, { baudRate });
     }
 
     /**

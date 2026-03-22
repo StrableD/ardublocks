@@ -18,7 +18,7 @@ abstract class ArduinoService extends EventEmitter {
      * @internal
      * @see {@link SerialOptions}
      */
-    protected options!: SerialOptions;
+    protected options!: Required<SerialOptions>;
 
     /**
      * Initializes the Arduino service.

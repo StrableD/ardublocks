@@ -16,6 +16,7 @@ export default function App() {
     const blocklyRef = useRef<HTMLDivElement>(null);
     const codeRef = useRef<HTMLPreElement>(null);
     const guiInstance = useRef<BlockGui | null>(null);
+    const serialConsoleRef = useRef<HTMLDivElement>(null);
     const [link, setLink] = useState<ArduinoServiceClient | null>(null);
     const [linkReady, setLinkReady] = useState(false);
     const [boards, setBoards] = useState<Array<BoardInfo>>([]);
@@ -26,7 +27,32 @@ export default function App() {
     const [lastBuildPath, setLastBuildPath] = useState<string | undefined>(undefined);
     const [serialOpen, setSerialOpen] = useState(false);
 
+    const writeData = (data: string) => {
+        if (serialConsoleRef.current) {
+            const serialLogContainer = serialConsoleRef.current.parentElement;
+            const shouldAutoScroll = serialLogContainer
+                ? serialLogContainer.scrollHeight - serialLogContainer.scrollTop - serialLogContainer.clientHeight < 16
+                : true;
+            serialConsoleRef.current.innerText += data;
+            if (serialLogContainer && shouldAutoScroll) {
+                serialLogContainer.scrollTop = serialLogContainer.scrollHeight;
+            }
+            console.log('Serial data received:', data);
+        }
+    };
+
+    const sendSerial = async (data: string) => {
+        if (!link || !linkReady) return;
+        try {
+            await link.sendSerial(data);
+            console.log('Sent serial data:', data);
+        } catch (e) {
+            console.warn('Failed to send serial data:', e);
+        }
+    };
+
     const selectFqbn = async (fqbn?: string) => {
+        if (!link || !linkReady) return;
         setSelectedFqbn(fqbn);
         if (fqbn) {
             const deviceRegistry = DeviceRegistry.getInstance();
@@ -39,8 +65,23 @@ export default function App() {
         }
     };
 
-    const selectPort = (port?: string) => {
+    const selectPort = async (port?: string) => {
+        if (!link || !linkReady) return;
         setSelectedPort(port);
+        if (await link.isSerialOpen()) {
+            await link.closeSerial();
+        }
+        if (port) {
+            await link.openSerial(
+                data => {
+                    writeData(data);
+                },
+                { serialPort: port }
+            );
+            setSerialOpen((await link.isSerialOpen()) || false);
+        } else {
+            setSerialOpen(false);
+        }
     };
 
     useEffect(() => {
@@ -50,7 +91,7 @@ export default function App() {
                 try {
                     const { fqbn, port, language } = JSON.parse(savedInfo);
                     await selectFqbn(fqbn);
-                    setSelectedPort(port);
+                    await selectPort(port);
                     setSelectedLanguage(language);
                 } catch (e) {
                     console.warn('Failed to parse saved info:', e);
@@ -193,7 +234,9 @@ export default function App() {
                     onUpload={upload}
                     hasBoard={!!selectedFqbn}
                     isCompiled={!!(lastBuildPath && selectedPort)}
+                    serialConsole={serialConsoleRef}
                     isSerialAvailable={serialOpen}
+                    sendSerialData={sendSerial}
                 />
             </main>
         </div>
