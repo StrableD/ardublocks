@@ -41,8 +41,8 @@ class CliArduinoGrpcClient extends ArduinoService {
     constructor(options?: SerialOptions & CliOptions) {
         super();
         this.options = { serialPort: '', baudRate: 9600 };
-        if(options?.serialPort) this.options.serialPort = options.serialPort;
-        if(options?.baudRate) this.options.baudRate = options.baudRate;
+        if (options?.serialPort) this.options.serialPort = options.serialPort;
+        if (options?.baudRate) this.options.baudRate = options.baudRate;
         this.address = options?.address || `localhost:50051`;
         this.protoDir = options?.protoDir || path.join(__dirname, 'proto');
         this.client = null;

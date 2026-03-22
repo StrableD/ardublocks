@@ -28,6 +28,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
     private ws: WebSocket | null = null;
     private serialDataCallback: ((data: string) => void) | null = null;
     private reconnectInterval: number | null = null;
+    private serialAbortController: AbortController | null = null;
 
     /**
      * Initializes the HTTP Arduino client.
@@ -136,6 +137,24 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             .catch(error => {
                 console.error('USB permission denied:', error);
             });
+    }
+
+    /**
+     * Finds a serial port that matches the currently selected device in the DeviceRegistry by comparing the vendor and product IDs of the connected serial ports with those of the selected device.
+     * @returns A {@link Promise} that resolves with the matching serial port or undefined if no match is found.
+     */
+    private async findMatchingPort(): Promise<SerialPort | undefined> {
+        if (!navigator.serial) {
+            console.error('WebSerial API is not supported in this browser');
+            return;
+        }
+        const ports = await navigator.serial.getPorts();
+        const device = DeviceRegistry.getInstance().getCurrentDevice();
+        return ports.find(port => {
+            const info = port.getInfo();
+            console.log('Checking port with info:', info);
+            return device?.getVendors().some(vendor => vendor.vendorId === info.usbVendorId?.toString() && vendor.productId === info.usbProductId?.toString());
+        });
     }
 
     /**
@@ -341,35 +360,47 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             return;
         }
         const device = DeviceRegistry.getInstance().getCurrentDevice();
+        let selectedPort: SerialPort | undefined;
         await navigator.serial
             .requestPort({ filters: device?.getVendors().map(vendor => ({ usbVendorId: Number(vendor.vendorId), usbProductId: Number(vendor.productId) })) || [] })
             .then(port => {
                 console.log('Serial port selected:', port);
+                selectedPort = port;
             })
             .catch(error => {
                 console.error('Serial port selection failed:', error);
             });
-        const ports = await navigator.serial.getPorts();
-        const matchingPort = ports.find(port => {
-            const info = port.getInfo();
-            console.log('Checking port with info:', info);
-            return device?.getVendors().some(vendor => vendor.vendorId === info.usbVendorId?.toString() && vendor.productId === info.usbProductId?.toString());
-        });
+        const matchingPort = selectedPort || (await this.findMatchingPort());
         if (!matchingPort) {
             console.error('No matching serial port found');
             return;
         }
         await matchingPort.open({ baudRate: options?.baudRate || 9600 });
-        matchingPort.readable?.pipeTo(
-            new WritableStream({
-                write: chunk => {
-                    const data = new TextDecoder().decode(chunk);
-                    if (this.serialDataCallback) {
-                        this.serialDataCallback(data);
-                    }
+        this.serialAbortController = new AbortController();
+        const signal = this.serialAbortController.signal;
+        this.readSerialLoop(matchingPort, signal).catch(error => {
+            if (error.name !== 'AbortError') {
+                console.error('Error in serial read loop:', error);
+            }
+        });
+    }
+
+    private async readSerialLoop(port: SerialPort, signal: AbortSignal): Promise<void> {
+        const reader = port.readable?.getReader();
+        if (!reader) return;
+        const textDecoder = new TextDecoder();
+        try {
+            while (!signal.aborted) {
+                const { value, done } = await reader.read();
+                if (done || signal.aborted) break;
+                if (value && this.serialDataCallback) {
+                    const data = textDecoder.decode(value);
+                    this.serialDataCallback(data);
                 }
-            })
-        );
+            }
+        } finally {
+            reader.releaseLock();
+        }
     }
 
     /**
@@ -378,16 +409,11 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      * @override
      */
     async closeSerial(): Promise<void> {
-        if (!navigator.serial) {
-            console.error('WebSerial API is not supported in this browser');
-            return;
+        if (this.serialAbortController) {
+            this.serialAbortController.abort();
+            this.serialAbortController = null;
         }
-        const ports = await navigator.serial.getPorts();
-        const device = DeviceRegistry.getInstance().getCurrentDevice();
-        const matchingPort = ports.find(port => {
-            const info = port.getInfo();
-            return device?.getVendors().some(vendor => vendor.vendorId === info.usbVendorId?.toString() && vendor.productId === info.usbProductId?.toString());
-        });
+        const matchingPort = await this.findMatchingPort();
         if (!matchingPort) {
             console.error('No matching serial port found to close');
             return;
@@ -404,16 +430,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      * @override
      */
     async sendSerial(data: string): Promise<void> {
-        if (!navigator.serial) {
-            console.error('WebSerial API is not supported in this browser');
-            return;
-        }
-        const ports = await navigator.serial.getPorts();
-        const device = DeviceRegistry.getInstance().getCurrentDevice();
-        const matchingPort = ports.find(port => {
-            const info = port.getInfo();
-            return device?.getVendors().some(vendor => vendor.vendorId === info.usbVendorId?.toString() && vendor.productId === info.usbProductId?.toString());
-        });
+        const matchingPort = await this.findMatchingPort();
         if (!matchingPort) {
             console.error('No matching serial port found to send data');
             return;
@@ -433,16 +450,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      * @override
      */
     async isSerialOpen(): Promise<boolean> {
-        if (!navigator.serial) {
-            console.error('WebSerial API is not supported in this browser');
-            return false;
-        }
-        const ports = await navigator.serial.getPorts();
-        const device = DeviceRegistry.getInstance().getCurrentDevice();
-        const matchingPort = ports.find(port => {
-            const info = port.getInfo();
-            return device?.getVendors().some(vendor => vendor.vendorId === info.usbVendorId?.toString() && vendor.productId === info.usbProductId?.toString());
-        });
+        const matchingPort = await this.findMatchingPort();
         return matchingPort ? matchingPort.readable !== null && matchingPort.writable !== null : false;
     }
 
@@ -453,16 +461,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      * @override
      */
     async updateBaudRate(baudRate: number): Promise<void> {
-        if (!navigator.serial) {
-            console.error('WebSerial API is not supported in this browser');
-            return;
-        }
-        const ports = await navigator.serial.getPorts();
-        const device = DeviceRegistry.getInstance().getCurrentDevice();
-        const matchingPort = ports.find(port => {
-            const info = port.getInfo();
-            return device?.getVendors().some(vendor => vendor.vendorId === info.usbVendorId?.toString() && vendor.productId === info.usbProductId?.toString());
-        });
+        const matchingPort = await this.findMatchingPort();
         if (!matchingPort) {
             console.error('No matching serial port found to update baud rate');
             return;

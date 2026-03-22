@@ -237,7 +237,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
         if (!response.success) {
             throw new Error(response.error || 'Failed to check serial status');
         }
-        console.log('Checked serial status:', response);
+
 
         return response.data ?? false;
     }
