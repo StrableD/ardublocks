@@ -84,6 +84,13 @@ export default function App() {
         }
     };
 
+    const selectLanguage = (language?: string) => {
+        setSelectedLanguage(language);
+        if (guiInstance.current) {
+            guiInstance.current.changeLanguage(language || '');
+        }
+    }
+
     useEffect(() => {
         const loadData = async () => {
             const savedInfo = window.localStorage.getItem(savedInfoKey);
@@ -222,9 +229,11 @@ export default function App() {
                 devices={devices}
                 selectedPort={selectedPort}
                 selectedFqbn={selectedFqbn}
+                selectedLanguage={selectedLanguage}
                 onRefreshBoards={refreshBoards}
                 onSelectPort={selectPort}
                 onSelectFqbn={selectFqbn}
+                onSelectLanguage={selectLanguage}
             />
             <main className="app-main two-column">
                 <Workspace blocklyRef={blocklyRef} />
