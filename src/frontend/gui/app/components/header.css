@@ -43,10 +43,6 @@
     flex-wrap: nowrap;
 }
 
-.project-actions .btn.small {
-    height: 28px;
-}
-
 .app-header .btn.small,
 .app-header select {
     height: 32px;

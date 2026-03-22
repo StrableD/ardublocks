@@ -30,9 +30,7 @@ export default function App() {
     const writeData = (data: string) => {
         if (serialConsoleRef.current) {
             const serialLogContainer = serialConsoleRef.current.parentElement;
-            const shouldAutoScroll = serialLogContainer
-                ? serialLogContainer.scrollHeight - serialLogContainer.scrollTop - serialLogContainer.clientHeight < 16
-                : true;
+            const shouldAutoScroll = serialLogContainer ? serialLogContainer.scrollHeight - serialLogContainer.scrollTop - serialLogContainer.clientHeight < 16 : true;
             serialConsoleRef.current.innerText += data;
             if (serialLogContainer && shouldAutoScroll) {
                 serialLogContainer.scrollTop = serialLogContainer.scrollHeight;
@@ -89,7 +87,7 @@ export default function App() {
         if (guiInstance.current) {
             guiInstance.current.changeLanguage(language || '');
         }
-    }
+    };
 
     useEffect(() => {
         const loadData = async () => {
@@ -99,7 +97,7 @@ export default function App() {
                     const { fqbn, port, language } = JSON.parse(savedInfo);
                     await selectFqbn(fqbn);
                     await selectPort(port);
-                    setSelectedLanguage(language);
+                    selectLanguage(language);
                 } catch (e) {
                     console.warn('Failed to parse saved info:', e);
                 }
@@ -108,7 +106,7 @@ export default function App() {
         };
         const initialize = () => {
             if (blocklyRef.current && codeRef.current) {
-                guiInstance.current = BlockGui.init(blocklyRef.current, codeRef.current, { promptCallback: Prompt });
+                guiInstance.current = BlockGui.init(blocklyRef.current, codeRef.current, { promptCallback: Prompt, language: selectedLanguage });
                 console.log('initialized GUI');
             }
         };

@@ -15,6 +15,11 @@ type BlockGuiOptions = Blockly.BlocklyOptions &
         language?: string;
     };
 
+const codeGenerators: { [language: string]: GuiCodeGenerator } = {
+    arduino: Generators.Arduino,
+    // Add more languages and their corresponding code generators here
+};
+
 export class BlockGui {
     private static instance: BlockGui | null = null;
     private workspace: Blockly.WorkspaceSvg;
@@ -24,7 +29,7 @@ export class BlockGui {
     private constructor(workspace: Blockly.WorkspaceSvg, codeElement: HTMLElement, language?: string) {
         this.workspace = workspace;
         this.codeElement = codeElement;
-        this.codeGenerator = Generators.Arduino;
+        this.codeGenerator = language && codeGenerators[language] ? codeGenerators[language] : codeGenerators['arduino'];
         defineBlocks(language);
         registerToolbox(this.workspace, language);
 
@@ -53,6 +58,10 @@ export class BlockGui {
     public changeLanguage(language: string) {
         defineBlocks(language);
         registerToolbox(this.workspace, language);
+        if (!codeGenerators[language]) {
+            throw new Error(`No code generator found for language: ${language}`);
+        }
+        this.codeGenerator = codeGenerators[language];
         this.updateCode();
     }
 
