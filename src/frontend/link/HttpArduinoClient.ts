@@ -29,7 +29,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
     private serialDataCallback: ((data: string) => void) | null = null;
     private reconnectInterval: number | null = null;
     private serialAbortController: AbortController | null = null;
-    private serialPort: SerialPort | null = null;
+    private serialPort: SerialPort | undefined = undefined;
 
     /**
      * Initializes the HTTP Arduino client.
