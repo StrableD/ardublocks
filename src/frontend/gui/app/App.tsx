@@ -71,13 +71,17 @@ export default function App() {
         if (await link.isSerialOpen()) {
             await link.closeSerial();
         }
-        await link.openSerial(
-            data => {
-                writeData(data);
-            },
-            { serialPort: port }
-        );
-        setSerialOpen((await link.isSerialOpen()) || false);
+        if (port) {
+            await link.openSerial(
+                data => {
+                    writeData(data);
+                },
+                { serialPort: port }
+            );
+            setSerialOpen((await link.isSerialOpen()) || false);
+        } else {
+            setSerialOpen(false);
+        }
     };
 
     useEffect(() => {

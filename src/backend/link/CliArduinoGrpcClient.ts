@@ -633,7 +633,9 @@ class CliArduinoGrpcClient extends ArduinoService {
      */
     async sendSerial(data: string): Promise<void> {
         if (!this.serialConnection) throw new Error('Serial connection not open');
-        if (!this.serialIsReady) throw new Error('Serial connection not ready for sending data');
+        if (!this.serialIsReady) {
+            throw new Error('Serial connection not ready: waiting for initialization to complete before sending data');
+        }
         const message = new TextEncoder().encode(data);
         console.log('Sending serial data:', data, 'encoded as', message);
         const req: MonitorRequest = {

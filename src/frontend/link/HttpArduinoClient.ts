@@ -29,6 +29,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
     private serialDataCallback: ((data: string) => void) | null = null;
     private reconnectInterval: number | null = null;
     private serialAbortController: AbortController | null = null;
+    private serialPort: SerialPort | null = null;
 
     /**
      * Initializes the HTTP Arduino client.
@@ -153,7 +154,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
         return ports.find(port => {
             const info = port.getInfo();
             console.log('Checking port with info:', info);
-            return device?.getVendors().some(vendor => vendor.vendorId === info.usbVendorId?.toString() && vendor.productId === info.usbProductId?.toString());
+            return device?.getVendors().some(vendor => Number(vendor.vendorId) === info.usbVendorId && Number(vendor.productId) === info.usbProductId) ?? false;
         });
     }
 
@@ -370,23 +371,23 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             .catch(error => {
                 console.error('Serial port selection failed:', error);
             });
-        const matchingPort = selectedPort || (await this.findMatchingPort());
-        if (!matchingPort) {
+        this.serialPort = selectedPort || (await this.findMatchingPort());
+        if (!this.serialPort) {
             console.error('No matching serial port found');
             return;
         }
-        await matchingPort.open({ baudRate: options?.baudRate || 9600 });
+        await this.serialPort.open({ baudRate: options?.baudRate || 9600 });
         this.serialAbortController = new AbortController();
         const signal = this.serialAbortController.signal;
-        this.readSerialLoop(matchingPort, signal).catch(error => {
+        this.readSerialLoop(signal).catch(error => {
             if (error.name !== 'AbortError') {
                 console.error('Error in serial read loop:', error);
             }
         });
     }
 
-    private async readSerialLoop(port: SerialPort, signal: AbortSignal): Promise<void> {
-        const reader = port.readable?.getReader();
+    private async readSerialLoop(signal: AbortSignal): Promise<void> {
+        const reader = this.serialPort?.readable?.getReader();
         if (!reader) return;
         const textDecoder = new TextDecoder();
         try {
@@ -413,12 +414,11 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             this.serialAbortController.abort();
             this.serialAbortController = null;
         }
-        const matchingPort = await this.findMatchingPort();
-        if (!matchingPort) {
-            console.error('No matching serial port found to close');
+        if (!this.serialPort) {
+            console.warn('No serial port found to close');
             return;
         }
-        await matchingPort.close();
+        await this.serialPort.close();
 
         this.serialDataCallback = null;
     }
@@ -430,12 +430,11 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      * @override
      */
     async sendSerial(data: string): Promise<void> {
-        const matchingPort = await this.findMatchingPort();
-        if (!matchingPort) {
-            console.error('No matching serial port found to send data');
+        if (!this.serialPort) {
+            console.error('No serial port found to send data');
             return;
         }
-        const writer = matchingPort.writable?.getWriter();
+        const writer = this.serialPort.writable?.getWriter();
         if (!writer) {
             console.error('Failed to get writer for serial port');
             return;
@@ -450,8 +449,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      * @override
      */
     async isSerialOpen(): Promise<boolean> {
-        const matchingPort = await this.findMatchingPort();
-        return matchingPort ? matchingPort.readable !== null && matchingPort.writable !== null : false;
+        return this.serialPort ? this.serialPort.readable !== null && this.serialPort.writable !== null : false;
     }
 
     /**
@@ -461,15 +459,19 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      * @override
      */
     async updateBaudRate(baudRate: number): Promise<void> {
-        const matchingPort = await this.findMatchingPort();
-        if (!matchingPort) {
-            console.error('No matching serial port found to update baud rate');
+        if (!this.serialPort) {
+            console.error('No serial port found to update baud rate');
             return;
         }
-        if (matchingPort.readable || matchingPort.writable) {
-            await matchingPort.close();
+        if (!this.serialDataCallback) {
+            console.error('No serial data callback found to maintain during baud rate update');
+            return;
         }
-        await matchingPort.open({ baudRate });
+        const callback = this.serialDataCallback;
+        if (this.serialPort.readable || this.serialPort.writable) {
+            await this.closeSerial();
+        }
+        await this.openSerial(callback, { baudRate });
     }
 
     /**
