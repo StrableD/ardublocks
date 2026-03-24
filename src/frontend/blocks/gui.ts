@@ -2,8 +2,7 @@ import * as Blockly from 'blockly/core';
 import { registerToolbox, toolbox } from './toolbox';
 import { theme } from './theme';
 import { load, save } from './serialization';
-import { Generators } from '@/frontend/blocks';
-import { GuiCodeGenerator } from './generators';
+import { GuiCodeGenerator, Generators } from './generators';
 import { defineBlocks } from './blocks';
 
 type Callbacks = {
@@ -16,7 +15,7 @@ type BlockGuiOptions = Blockly.BlocklyOptions &
     };
 
 const codeGenerators: { [language: string]: GuiCodeGenerator } = {
-    arduino: Generators.Arduino,
+    arduino: Generators.Arduino
     // Add more languages and their corresponding code generators here
 };
 

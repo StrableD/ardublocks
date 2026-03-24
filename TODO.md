@@ -56,7 +56,7 @@
     - [ ] Servo?
     - [ ] Stepper?
   - Implement missing generators for all blocks
-    - [ ] Implement missing generators for list blocks (NOTE: a library is needed for list handling in c, either a custom one or an existing one, likely a linked list implementation)
+    - [ ] Implement missing generators for list blocks (with arrays)
     - [ ] Implement missing generators for math blocks (NOTE: some math functions are dependent on the list handling library, e.g. math on lists, ...)
     - [ ] Implement missing generators for text blocks (NOTE: some text functions are dependent on the list handling library, e.g. text join, ...)
   - [ ] Implement/fix comment generator for all blocks
