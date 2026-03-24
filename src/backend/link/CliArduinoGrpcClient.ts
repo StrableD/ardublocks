@@ -1,13 +1,13 @@
 import { existsSync, mkdirSync, PathLike, readdirSync, writeFileSync } from 'fs';
 import ArduinoService from './ArduinoService';
 import path from 'path';
+import { logger } from '@/backend/logger';
 import * as protoLoader from '@grpc/proto-loader';
 import * as grpc from '@grpc/grpc-js';
 import type { ProtoGrpcType } from './proto_gen/commands';
 import type { ArduinoCoreServiceClient } from './proto_gen/cc/arduino/cli/commands/v1/ArduinoCoreService';
 import { BoardInfo, SerialOptions } from '@/shared/types/ArduinoService';
 import { Instance } from './proto_gen/cc/arduino/cli/commands/v1/Instance';
-import { finished } from 'stream/promises';
 import { BuilderResult__Output } from './proto_gen/cc/arduino/cli/commands/v1/BuilderResult';
 import { tmpdir } from 'os';
 import { MonitorRequest } from './proto_gen/cc/arduino/cli/commands/v1/MonitorRequest';
@@ -185,20 +185,20 @@ class CliArduinoGrpcClient extends ArduinoService {
         onEnd?: () => void,
         onError?: (err: grpc.ServiceError | Error) => Error
     ): Promise<void> {
-        if (!metadata) metadata = new grpc.Metadata();
-        if (!onEnd) onEnd = () => {};
-        if (!onError) onError = err => err;
-        const stream = method.call(this.client, requestData, metadata);
-        stream.on('data', onSuccess);
-        stream.on('error', err => {
-            throw onError(err);
+        return new Promise((resolve, reject) => {
+            if (!metadata) metadata = new grpc.Metadata();
+            if (!onEnd) onEnd = () => {};
+            const handleError = onError ?? ((err: grpc.ServiceError | Error) => err);
+            const stream = method.call(this.client, requestData, metadata);
+            stream.on('data', onSuccess);
+            stream.on('error', err => {
+                reject(handleError(err));
+            });
+            stream.on('end', () => {
+                if (onEnd) onEnd();
+                resolve();
+            });
         });
-        stream.on('end', onEnd);
-        try {
-            return finished(stream);
-        } catch (err) {
-            return Promise.reject(err);
-        }
     }
 
     /**
@@ -552,19 +552,26 @@ class CliArduinoGrpcClient extends ArduinoService {
                 const dataStr = new TextDecoder().decode(response.rx_data);
                 onData(dataStr);
             } else if (response.error) {
-                console.error('Serial monitor error:', response.error);
+                logger.error('Serial monitor error received', {
+                    error: response.error,
+                });
+                this.emitServiceError('serial-open', new Error(response.error));
             } else if (response.applied_settings) {
-                console.log('Serial monitor applied settings:', response.applied_settings);
+                logger.debug('Serial monitor applied settings', { settings: response.applied_settings });
             } else if (response.success !== undefined) {
-                console.log('Serial monitor success status:', response.success);
+                logger.debug('Serial monitor success status', { success: response.success });
                 this.serialIsReady = response.success;
             }
         });
-        duplex.on('error', err => {
-            console.error('Serial monitor stream error:', err);
+        duplex.on('error', (err: Error) => {
+            logger.error('Serial monitor stream error', {
+                error: err.message,
+                stack: err.stack,
+            });
+            this.emitServiceError('serial-stream', err);
         });
         duplex.on('end', () => {
-            console.log('Serial monitor stream ended');
+            logger.info('Serial monitor stream ended');
         });
         await new Promise<void>(resolve => {
             duplex.write(req, () => {

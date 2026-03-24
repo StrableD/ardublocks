@@ -2,10 +2,20 @@ import express, { Express, Request, Response } from 'express';
 import cors from 'cors';
 import { Server as HTTPServer } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
+import { randomUUID } from 'crypto';
 import CliArduinoGrpcClient from '@/backend/link/CliArduinoGrpcClient';
 import type { InitRequest, CompileRequest, UploadRequest, OpenSerialRequest, SendSerialRequest, UpdateBaudRateRequest, BackendEvent } from './types';
 import type { ApiResponse } from '@/shared/types/electron';
 import { DeviceServer } from './DeviceServer';
+import { logger } from '@/backend/logger';
+
+/**
+ * Extended Request interface to include correlationId and startTime added by middleware.
+ */
+interface RequestWithContext extends Request {
+    correlationId?: string;
+    startTime?: number;
+}
 
 /**
  * HTTP/WebSocket server for web deployments.
@@ -33,11 +43,29 @@ export class HttpBackendServer {
 
     /**
      * Sets up middleware for the Express app.
-     * Currently includes CORS and JSON body parsing middleware.
+     * Currently includes CORS, JSON body parsing, and correlationId tracking middleware.
      */
     private setupMiddleware() {
         this.app.use(cors());
         this.app.use(express.json());
+
+        // Middleware to generate and track correlationId for each request
+        this.app.use((req: RequestWithContext, _res: Response, next) => {
+            const correlationId = randomUUID();
+            const startTime = Date.now();
+
+            // Store correlationId and startTime in request object for use in route handlers
+            req.correlationId = correlationId;
+            req.startTime = startTime;
+
+            logger.debug('Request started', {
+                correlationId,
+                method: req.method,
+                path: req.path,
+            });
+
+            next();
+        });
     }
 
     /**
@@ -47,6 +75,10 @@ export class HttpBackendServer {
         // Forward Arduino service events to connected WebSocket clients
         this.arduinoService.on('serial-data', (data: string) => {
             this.broadcast({ type: 'serial-data', data });
+        });
+
+        this.arduinoService.on('error', (payload: unknown) => {
+            logger.error('Arduino service emitted error event', { payload });
         });
     }
 
@@ -73,17 +105,61 @@ export class HttpBackendServer {
             res.json({ status: 'ok' }); // DISCUSSION: Is this enough for a health check? Maybe we should also check if the Arduino service is responsive?
         });
 
-        // Initialize Arduino service
-        this.app.post('/api/init', async (req: Request, res: Response) => {
+        // Frontend error reporting
+        this.app.post('/api/errors', (req: Request, res: Response) => {
             try {
-                const { serialPort, baudRate }: InitRequest = req.body;
-                await this.arduinoService.init({ serialPort: serialPort || '', baudRate: baudRate || 9600 });
+                const { message, stack, correlationId, timestamp } = req.body;
+                logger.error('Frontend error reported', {
+                    message,
+                    stack,
+                    correlationId: correlationId || 'unknown',
+                    timestamp,
+                    source: 'frontend',
+                });
                 const response: ApiResponse = { success: true };
                 res.json(response);
             } catch (error) {
+                logger.error('Error while processing frontend error report', {
+                    error: error instanceof Error ? error.message : String(error),
+                    stack: error instanceof Error ? error.stack : undefined,
+                });
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: 'Failed to log error'
+                };
+                res.status(500).json(response);
+            }
+        });
+
+        // Initialize Arduino service
+        this.app.post('/api/init', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'init';
+            try {
+                const { serialPort, baudRate }: InitRequest = req.body;
+                await this.arduinoService.init({ serialPort: serialPort || '', baudRate: baudRate || 9600 });
+                const response: ApiResponse = {
+                    success: true,
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
+                };
+                logger.info('Arduino service initialized', { correlationId, operation });
+                res.json(response);
+            } catch (error) {
+                const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+                logger.error('Failed to initialize Arduino service', {
+                    correlationId,
+                    operation,
+                    error: errorMessage,
+                    stack: error instanceof Error ? error.stack : undefined,
+                });
+                const response: ApiResponse = {
+                    success: false,
+                    error: errorMessage,
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
@@ -166,32 +242,71 @@ export class HttpBackendServer {
         });
 
         // Compile code
-        this.app.post('/api/compile', async (req: Request, res: Response) => {
+        this.app.post('/api/compile', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'compile';
             try {
                 const { code, board }: CompileRequest = req.body;
+                logger.info('Compile started', { correlationId, operation, board });
                 const buildPath = await this.arduinoService.compileCode(code, board);
-                const response: ApiResponse<string> = { success: true, data: buildPath };
+                const response: ApiResponse<string> = {
+                    success: true,
+                    data: buildPath,
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
+                };
+                logger.info('Compile succeeded', { correlationId, operation, buildPath });
                 res.json(response);
             } catch (error) {
+                const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+                logger.error('Compile failed', {
+                    correlationId,
+                    operation,
+                    error: errorMessage,
+                    stack: error instanceof Error ? error.stack : undefined,
+                });
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: errorMessage,
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
         // Upload code
-        this.app.post('/api/upload', async (req: Request, res: Response) => {
+        this.app.post('/api/upload', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'upload';
             try {
                 const { buildPath, board }: UploadRequest = req.body;
+                logger.info('Upload started', { correlationId, operation, board });
                 await this.arduinoService.uploadCode(buildPath, board);
-                const response: ApiResponse = { success: true };
+                const response: ApiResponse = {
+                    success: true,
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
+                };
+                logger.info('Upload succeeded', { correlationId, operation });
                 res.json(response);
             } catch (error) {
+                const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+                logger.error('Upload failed', {
+                    correlationId,
+                    operation,
+                    error: errorMessage,
+                    stack: error instanceof Error ? error.stack : undefined,
+                });
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: errorMessage,
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }

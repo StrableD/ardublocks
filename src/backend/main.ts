@@ -1,9 +1,33 @@
 import { app, BrowserWindow } from 'electron';
 import * as path from 'path';
 import { IpcBackendServer } from './server';
+import { logger } from './logger';
 
 let mainWindow: BrowserWindow | null = null;
 let backendServer: IpcBackendServer | null = null;
+
+/**
+ * Global error handlers to catch uncaught exceptions and unhandled promise rejections.
+ * These prevent silent crashes and ensure all errors are logged.
+ */
+process.on('uncaughtException', (error) => {
+    logger.error('Uncaught exception', {
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+    });
+    // In production, exit gracefully; in development, continue for convenience
+    if (process.env.NODE_ENV === 'production') {
+        process.exit(1);
+    }
+});
+
+process.on('unhandledRejection', (reason) => {
+    logger.error('Unhandled promise rejection', {
+        error: reason instanceof Error ? reason.message : String(reason),
+        stack: reason instanceof Error ? reason.stack : undefined,
+    });
+    // Don't exit on unhandled rejection, but ensure it's logged
+});
 
 /**
  * Creates the main application window for electron and initializes the backend IPC server.

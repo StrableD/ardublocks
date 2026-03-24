@@ -7,6 +7,12 @@ import { Port, Board } from '.'
  * This is implemented by different backends (IPC for Electron, HTTP for Web).
  */
 export abstract class ArduinoServiceClient extends EventEmitter {
+    protected lastRequestId: string | undefined;
+
+    getLastRequestId(): string | undefined {
+        return this.lastRequestId;
+    }
+
     /**
      * Initializes the Arduino service.
      * @param options - Optional {@link SerialOptions|serial connection options} to use when initializing the service.

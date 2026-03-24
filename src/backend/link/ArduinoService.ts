@@ -20,6 +20,18 @@ abstract class ArduinoService extends EventEmitter {
      */
     protected options!: Required<SerialOptions>;
 
+    protected emitServiceError(operation: string, error: unknown, requestId?: string): void {
+        const message = error instanceof Error ? error.message : String(error);
+        const stack = error instanceof Error ? error.stack : undefined;
+        this.emit('error', {
+            operation,
+            message,
+            stack,
+            requestId,
+            timestamp: Date.now(),
+        });
+    }
+
     /**
      * Initializes the Arduino service.
      * The implementation should set up any necessary resources or connections.

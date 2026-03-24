@@ -17,6 +17,7 @@
         "start:web:backend": "TARGET=backend webpack --config webpack.config.mjs --mode development && chmod +x dist/bin/arduino-cli && node dist/backend-server.js",
         "build:mobile": "echo \"Mobile is not implemented yet\" && exit 1",
         "start:mobile": "echo \"Mobile is not implemented yet\" && exit 1",
+        "test:logging": "tsx --test tests/logging/requestId.test.ts",
         "lint": "eslint src/",
         "lint:fix": "eslint src/ --fix"
     },
@@ -40,6 +41,7 @@
         "react": "^19.2.4",
         "react-dom": "^19.2.4",
         "react-monaco-editor": "^0.59.0",
+        "winston": "^3.19.0",
         "ws": "^8.19.0"
     },
     "devDependencies": {

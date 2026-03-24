@@ -10,6 +10,12 @@ interface ApiResponse<T = unknown> {
     data?: T;
     /** The error message if the request failed */
     error?: string;
+    /** Unique identifier for this request, used for correlation and tracing */
+    requestId?: string;
+    /** When the response was generated (epoch milliseconds) */
+    timestamp?: number;
+    /** The type of operation (e.g., 'compile', 'upload', 'list_devices', 'serial_open') */
+    operation?: string;
 }
 
 /**
