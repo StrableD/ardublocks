@@ -57,7 +57,7 @@
     - [ ] Servo?
     - [ ] Stepper?
   - Implement missing generators for all blocks
-    - [ ] Implement missing generators for list blocks (with arrays)
+    - [x] Implement missing generators for list blocks (with arrays)
     - [ ] Implement missing generators for math blocks (NOTE: some math functions are dependent on the list handling library, e.g. math on lists, ...)
     - [ ] Implement missing generators for text blocks (NOTE: some text functions are dependent on the list handling library, e.g. text join, ...)
   - [ ] Implement/fix comment generator for all blocks
@@ -69,7 +69,7 @@
   - [ ] add web support via WebUSB, WebBluetooth and WebSerial
     - [x] WebUSB for connecting to devices
     - [ ] uploader for the different devices using either WebUSB or WebSerial (depending on the device) (big task, needs reworking the current c implementation of them and therefore a lot of research and testing)
-    - [ ] serial monitor using WebSerial
+    - [x] serial monitor using WebSerial
   - [x] use arduino-cli for compiling and uploading
   - [x] package arduino-cli with the electron app
   - [x] backend service for web version
@@ -78,18 +78,18 @@
     - [x] device detection and selection working on desktop
     - [x] compiling
     - [x] uploading (desktop, see above for web upload)
-    - [ ] serial monitor (desktop, see above for web serial monitor)
+    - [x] serial monitor (desktop, see above for web serial monitor)
     - [ ] library manager
     - [ ] core/board manager
   - test all features of the link (web, desktop, mobile)
     - [x] device detection and selection on web working (only with Chrome and Edge currently have the capability)
     - [x] compiling working on web (using arduino-cli backend service)
     - [ ] uploading on web
-    - [ ] serial monitor on web
+    - [x] serial monitor on web
     - [ ] library manager on web
     - [ ] core/board manager on web
     - [x] device detection, selection, compiling and uploading working on desktop (linux)
-    - [ ] serial monitor working on desktop
+    - [x] serial monitor working on desktop
     - [ ] library manager working on desktop
     - [ ] core/board manager working on desktop
   - [ ] test all platforms (windows, macos, linux)

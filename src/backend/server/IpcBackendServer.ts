@@ -106,30 +106,30 @@ export class IpcBackendServer {
             });
         };
 
-        registerHandler<InitRequest, void>('arduino:init', 'init', async (_event, request) => {
+        registerHandler('arduino:init', 'init', async (_event, request: InitRequest) => {
             await this.arduinoService.init({
                 serialPort: request.serialPort || '',
                 baudRate: request.baudRate || 9600,
             });
         });
 
-        registerHandler<void, boolean>('arduino:ready', 'ready', async () => this.arduinoService.isReady());
-        registerHandler<void, string>('arduino:version', 'version', async () => this.arduinoService.getVersion());
-        registerHandler<void, unknown>('arduino:boards', 'boards', async () => this.arduinoService.listBoards());
+        registerHandler('arduino:ready', 'ready', async () => this.arduinoService.isReady());
+        registerHandler('arduino:version', 'version', async () => this.arduinoService.getVersion());
+        registerHandler('arduino:boards', 'boards', async () => this.arduinoService.listBoards());
 
-        registerHandler<{ platform_id: string }, void>('arduino:install-platform', 'install-platform', async (_event, request) => {
+        registerHandler('arduino:install-platform', 'install-platform', async (_event, request: { platform_id: string }) => {
             await this.arduinoService.installPlatform(request.platform_id);
         });
 
-        registerHandler<void, unknown>('arduino:installed-devices', 'installed-devices', async () => this.arduinoService.listInstalledBoards());
+        registerHandler('arduino:installed-devices', 'installed-devices', async () => this.arduinoService.listInstalledBoards());
 
-        registerHandler<CompileRequest, string>('arduino:compile', 'compile', async (_event, request) => this.arduinoService.compileCode(request.code, request.board));
+        registerHandler('arduino:compile', 'compile', async (_event, request: CompileRequest) => this.arduinoService.compileCode(request.code, request.board));
 
-        registerHandler<UploadRequest, void>('arduino:upload', 'upload', async (_event, request) => {
+        registerHandler('arduino:upload', 'upload', async (_event, request: UploadRequest) => {
             await this.arduinoService.uploadCode(request.buildPath, request.board);
         });
 
-        registerHandler<OpenSerialRequest, void>('arduino:serial:open', 'serial-open', async (_event, request) => {
+        registerHandler('arduino:serial:open', 'serial-open', async (_event, request: OpenSerialRequest) => {
             await this.arduinoService.openSerial(
                 data => {
                     if (this.mainWindow && !this.mainWindow.isDestroyed()) {
@@ -140,21 +140,21 @@ export class IpcBackendServer {
             );
         });
 
-        registerHandler<void, void>('arduino:serial:close', 'serial-close', async () => {
+        registerHandler('arduino:serial:close', 'serial-close', async () => {
             await this.arduinoService.closeSerial();
         });
 
-        registerHandler<SendSerialRequest, void>('arduino:serial:send', 'serial-send', async (_event, request) => {
+        registerHandler('arduino:serial:send', 'serial-send', async (_event, request: SendSerialRequest) => {
             await this.arduinoService.sendSerial(request.data);
         });
 
-        registerHandler<void, boolean>('arduino:serial:status', 'serial-status', async () => this.arduinoService.isSerialOpen());
+        registerHandler('arduino:serial:status', 'serial-status', async () => this.arduinoService.isSerialOpen());
 
-        registerHandler<UpdateBaudRateRequest, void>('arduino:serial:baudrate', 'serial-baudrate', async (_event, request) => {
+        registerHandler('arduino:serial:baudrate', 'serial-baudrate', async (_event, request: UpdateBaudRateRequest) => {
             await this.arduinoService.updateBaudRate(request.baudRate);
         });
 
-        registerHandler<void, unknown>('arduino:devices', 'devices', async () => {
+        registerHandler('arduino:devices', 'devices', async () => {
             const devices = await this.deviceServer.getLoadedDevices();
             if (!devices || devices.length === 0) {
                 throw new Error('No devices loaded');
@@ -162,7 +162,7 @@ export class IpcBackendServer {
             return devices;
         });
 
-        registerHandler<{ fqbn: string }, unknown>('arduino:device', 'device', async (_event, request) => {
+        registerHandler('arduino:device', 'device', async (_event, request: { fqbn: string }) => {
             const device = await this.deviceServer.getDeviceByFQBN(request.fqbn);
             if (!device) {
                 throw new Error(`Device with FQBN ${request.fqbn} not found`);
@@ -175,7 +175,7 @@ export class IpcBackendServer {
      * Cleans up resources used by the IPC backend server, including stopping the Arduino service and removing IPC listeners.
      */
     async cleanup() {
-        console.log('Cleaning up IPC backend server...');
+        logger.info('Cleaning up IPC backend server...');
 
         // Cleanup Arduino service (stop daemon)
         if (this.arduinoService) {

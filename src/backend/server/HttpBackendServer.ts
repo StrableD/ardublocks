@@ -449,7 +449,7 @@ export class HttpBackendServer {
     async start(): Promise<void> {
         return new Promise(resolve => {
             this.server = this.app.listen(this.port, () => {
-                console.log(`Backend HTTP server running on port ${this.port}`);
+                logger.info(`Backend HTTP server running on port ${this.port}`);
 
                 if (!this.server) {
                     throw new Error('Failed to start server');
@@ -458,16 +458,16 @@ export class HttpBackendServer {
                 this.wss = new WebSocketServer({ server: this.server });
 
                 this.wss.on('connection', (ws: WebSocket) => {
-                    console.log('WebSocket client connected');
+                    logger.debug('WebSocket client connected');
                     this.clients.add(ws);
 
                     ws.on('close', () => {
-                        console.log('WebSocket client disconnected');
+                        logger.debug('WebSocket client disconnected');
                         this.clients.delete(ws);
                     });
 
                     ws.on('error', error => {
-                        console.error('WebSocket error:', error);
+                        logger.error('WebSocket error:', error);
                         this.clients.delete(ws);
                     });
                 });
@@ -483,11 +483,11 @@ export class HttpBackendServer {
      */
     async stop(): Promise<void> {
         return new Promise((resolve, reject) => {
-            console.log('Stopping HTTP backend server...');
+            logger.info('Stopping HTTP backend server...');
 
             // Cleanup Arduino service (stop daemon)
             this.arduinoService.cleanup().catch(err => {
-                console.error('Error cleaning up Arduino service:', err);
+                logger.error('Error cleaning up Arduino service:', err);
             });
 
             // Close all WebSocket connections

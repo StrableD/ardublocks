@@ -106,7 +106,7 @@ class CliArduinoGrpcClient extends ArduinoService {
 
         // Start the Arduino CLI daemon if not already running
         if (!this.daemonManager.isRunning()) {
-            console.log('Starting Arduino CLI daemon...');
+            logger.debug('Starting Arduino CLI daemon...');
             try {
                 await this.daemonManager.start();
             } catch (err) {
@@ -223,7 +223,7 @@ class CliArduinoGrpcClient extends ArduinoService {
 
     /**
      * A helper method to initialize the given instance.
-     * This method streams the initialization progress and logs relevant information to the console. (TODO: Use logger)
+     * This method streams the initialization progress and logs relevant information.
      * @param instance - The {@link Instance} to initialize.
      * @returns - A promise that resolves when the initialization is complete.
      * @internal
@@ -235,38 +235,39 @@ class CliArduinoGrpcClient extends ArduinoService {
             { instance: instance },
             response => {
                 if (response.error) {
-                    console.error('Instance initialization error:', response.error);
+                    logger.error('Instance initialization error:', response.error);
                 } else if (response.init_progress) {
                     const process = response.init_progress;
                     if (process.download_progress) {
                         if (process.download_progress.start) {
-                            console.log('Start download:', process.download_progress.start.label);
+                            logger.debug('Start download:', process.download_progress.start.label);
                         } else if (process.download_progress.update) {
-                            console.log(`Download progress: ${process.download_progress.update.downloaded}/${process.download_progress.update.total_size} bytes`);
+                            logger.debug(`Download progress: ${process.download_progress.update.downloaded}/${process.download_progress.update.total_size} bytes`);
                         } else if (process.download_progress.end) {
-                            console.log('Download completed:', process.download_progress.end.success ? 'successfully' : 'with errors');
+                            logger.debug('Download completed:', process.download_progress.end.success ? 'successfully' : 'with errors');
                         }
                     } else if (process.task_progress) {
-                        console.log(`Task progress: ${process.task_progress.percent}% - ${process.task_progress.message}`);
+                        logger.debug(`Task progress: ${process.task_progress.percent}% - ${process.task_progress.message}`);
                     }
                 } else if (response.profile) {
-                    console.log('Instance initialized with profile:');
-                    console.log('\tName:', response.profile.name);
-                    console.log('\tFQBN:', response.profile.fqbn);
-                    console.log('\tPort:', response.profile.port);
-                    console.log('\tPort Config:', response.profile.port_config);
-                    console.log('\tProgrammer:', response.profile.programmer);
-                    console.log('\tProtocol:', response.profile.protocol);
+                    logger.info('Instance initialized with profile', {
+                        name: response.profile.name,
+                        fqbn: response.profile.fqbn,
+                        port: response.profile.port,
+                        portConfig: response.profile.port_config,
+                        programmer: response.profile.programmer,
+                        protocol: response.profile.protocol,
+                    });
                 }
             },
             undefined,
-            () => console.log('Instance initialization completed')
+            () => logger.debug('Instance initialization completed')
         );
     }
 
     /**
      * A helper method to update the index for the given instance.
-     * This method streams the index update progress and logs relevant information to the console. (TODO: Use logger)
+     * This method streams the index update progress and logs relevant information.
      * @param instance - The {@link Instance} to update the index for.
      * @returns - A promise that resolves when the index update is complete.
      * @internal
@@ -277,14 +278,14 @@ class CliArduinoGrpcClient extends ArduinoService {
             if (response.download_progress) {
                 const process = response.download_progress;
                 if (process.start) {
-                    console.log('Start index download:', process.start.label);
+                    logger.debug('Start index download:', process.start.label);
                 } else if (process.update) {
-                    console.log(`Index download progress: ${process.update.downloaded}/${process.update.total_size} bytes`);
+                    logger.debug(`Index download progress: ${process.update.downloaded}/${process.update.total_size} bytes`);
                 } else if (process.end) {
-                    console.log('Index download completed:', process.end.success ? 'successfully' : 'with errors');
+                    logger.debug('Index download completed:', process.end.success ? 'successfully' : 'with errors');
                 }
             } else if (response.result) {
-                console.log('Index update result:\n\t', response.result.updated_indexes.map(idx => idx.index_url + ' - ' + idx.status.toLowerCase()).join('\n\t'), '\n\n');
+                logger.info('Index update result:\n\t', response.result.updated_indexes.map(idx => idx.index_url + ' - ' + idx.status.toLowerCase()).join('\n\t'), '\n\n');
             }
         });
     }
@@ -321,10 +322,10 @@ class CliArduinoGrpcClient extends ArduinoService {
         if (!this.client) throw new Error('Board service not available');
         return this.unaryCall(this.client.boardList, { instance: this.instance, skip_cloud_api_for_board_detection: true, timeout: 200 }, response => {
             if (response?.warnings && response.warnings.length > 0) {
-                console.warn('Board list warnings:', response.warnings);
+                logger.warn('Board list warnings:', response.warnings);
             }
             const boards: BoardInfo[] = (response?.ports || []).map(entry => {
-                console.log('Found port entry:', entry);
+                logger.debug('Found port entry:', entry);
                 return {
                     port: entry.port?.address,
                     hardware_id: entry.port?.hardware_id,
@@ -348,11 +349,11 @@ class CliArduinoGrpcClient extends ArduinoService {
         if (!this.client) throw new Error('Platform installation service not available');
         return this.streamCall(this.client.platformInstall, { instance: this.instance, platform_id }, response => {
             if (response.result) {
-                console.log('Platform installation result:', response.result);
+                logger.info('Platform installation result:', response.result);
             } else if (response.task_progress) {
-                console.log(`Platform installation progress: ${response.task_progress.percent}% - ${response.task_progress.message}`);
+                logger.debug(`Platform installation progress: ${response.task_progress.percent}% - ${response.task_progress.message}`);
             } else {
-                console.log('Platform installation response:', response);
+                logger.debug('Platform installation response:', response);
             }
         });
     }
@@ -399,9 +400,9 @@ class CliArduinoGrpcClient extends ArduinoService {
                     overwrite: true
                 },
                 response => {
-                    console.log('New sketch created at:', tmpSketchPath);
+                    logger.info('New sketch created at:', tmpSketchPath);
                     if (response?.main_file) {
-                        console.log('Sketch main file:', response?.main_file);
+                        logger.debug('Sketch main file:', response?.main_file);
                         resolve(response.main_file);
                     } else {
                         reject(new Error('Failed to create new sketch'));
@@ -415,7 +416,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * Compiles the given Arduino code for the specified board.
      * This method creates a temporary sketch file for the code, compiles it using the Arduino CLI,
      * and returns the path to the compiled build.
-     * The compilation progress and results are logged to the console. (TODO: Use logger)
+     * The compilation progress and results are logged.
      * @param code - The code of the sketch generated by the frontend from the blocks.
      * @param board - The {@link Board} the sketch should be compiled for, including the fqbn.
      * @returns A {@link Promise} that resolves to the path of the sketch containing the compiled build.
@@ -429,7 +430,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         writeFileSync(tmpSketchPath, code, { encoding: 'utf-8' });
 
         const tmpBuildPath = path.join(path.dirname(tmpSketchPath), 'build');
-        console.log('Temporary build path:', tmpBuildPath);
+        logger.debug('Temporary build path:', tmpBuildPath);
         if (!existsSync(tmpBuildPath)) {
             mkdirSync(tmpBuildPath, { recursive: true });
         }
@@ -449,21 +450,21 @@ class CliArduinoGrpcClient extends ArduinoService {
                     if (response.result) {
                         resolve(response.result);
                     } else if (response.progress) {
-                        console.log(`Compile progress: ${response.progress.percent}% - ${response.progress.message}`);
+                        logger.debug(`Compile progress: ${response.progress.percent}% - ${response.progress.message}`);
                     }
                 },
                 undefined,
                 () => reject(new Error('Compilation stream ended without result')),
                 err => {
                     const errMsg = `Compilation failed: ${err.message}`;
-                    console.log(errMsg);
+                    logger.error(errMsg);
                     throw new Error(errMsg);
                 }
             ).catch(reject);
         });
 
         if (output?.build_path) {
-            console.log('Compilation successful, sketch path:', tmpSketchPath, ', build path:', output.build_path);
+            logger.info('Compilation successful, sketch path:', tmpSketchPath, ', build path:', output.build_path);
             return tmpSketchPath;
         } else {
             throw new Error('Compilation failed: No binary path received in output');
@@ -474,7 +475,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * Uploads the compiled code to the specified Arduino board.
      * The method should be called after {@link compileCode}.
      * This method uses the Arduino CLI to upload the code located at the given build path.
-     * The upload progress and results are logged to the console. (TODO: Use logger)
+     * The upload progress and results are logged.
      * @param sketchPath - {@link PathLike} The path to the sketch directory containing the compiled code.
      * @param board - The {@link Board} and {@link Port} information for the target Arduino board.
      * @returns A {@link Promise} that resolves when the upload is complete.
@@ -496,18 +497,18 @@ class CliArduinoGrpcClient extends ArduinoService {
             },
             response => {
                 if (response.result) {
-                    console.log('Upload result to:', response.result.updated_upload_port);
+                    logger.debug('Upload result to:', response.result.updated_upload_port);
                 } else if (response.err_stream) {
-                    console.error('Upload error:', response.err_stream);
+                    logger.error('Upload error:', response.err_stream);
                 } else if (response.out_stream) {
-                    console.log('Upload output:', response.out_stream);
+                    logger.debug('Upload output:', response.out_stream);
                 }
             },
             undefined,
-            () => console.log('Upload completed'),
+            () => logger.info('Upload completed'),
             err => {
                 const errMsg = `Upload failed: ${err.message}`;
-                console.log(errMsg);
+                logger.error(errMsg);
                 throw new Error(errMsg);
             }
         );
@@ -575,7 +576,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
         await new Promise<void>(resolve => {
             duplex.write(req, () => {
-                console.log('Serial monitor opened on port:', this.options.serialPort, 'with baud rate:', this.options.baudRate);
+                logger.debug('Serial monitor opened on port:', this.options.serialPort, 'with baud rate:', this.options.baudRate);
                 resolve();
             });
         });
@@ -621,13 +622,13 @@ class CliArduinoGrpcClient extends ArduinoService {
             try {
                 await this.closeSerial();
             } catch (err) {
-                console.error('Error closing serial connection during cleanup:', err);
+                logger.error('Error closing serial connection during cleanup:', err);
             }
         }
 
         // Stop the daemon
         if (this.daemonManager.isRunning()) {
-            console.log('Stopping Arduino CLI daemon...');
+            logger.info('Stopping Arduino CLI daemon...');
             await this.daemonManager.stop();
         }
     }
@@ -646,13 +647,13 @@ class CliArduinoGrpcClient extends ArduinoService {
             throw new Error('Serial connection not ready: waiting for initialization to complete before sending data');
         }
         const message = new TextEncoder().encode(data);
-        console.log('Sending serial data:', data, 'encoded as', message);
+        logger.debug('Sending serial data:', data, 'encoded as', message);
         const req: MonitorRequest = {
             message: 'tx_data',
             tx_data: message
         };
         this.serialConnection.write(req, () => {
-            console.log('Wrote data to serial monitor stream');
+            logger.debug('Wrote data to serial monitor stream');
         });
     }
 
