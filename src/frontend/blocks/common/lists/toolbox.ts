@@ -64,18 +64,7 @@ export const listsToolbox = {
                 }
             }
         },
-        {
-            kind: 'block',
-            type: Names.Common.Lists.GET_SUBLIST,
-            inputs: {
-                LIST: {
-                    block: {
-                        type: Names.Common.Variables.GET
-                    }
-                }
-            }
-        },
-        {
+        /* {
             kind: 'block',
             type: Names.Common.Lists.SPLIT,
             inputs: {
@@ -92,7 +81,7 @@ export const listsToolbox = {
         {
             kind: 'block',
             type: Names.Common.Lists.SORT
-        },
+        }, */ // DISCUSSION: Are these blocks/functions useful enough to be included in the toolbox?
         {
             kind: 'block',
             type: Names.Common.Lists.REVERSE
