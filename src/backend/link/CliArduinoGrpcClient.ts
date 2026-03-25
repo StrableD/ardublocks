@@ -285,7 +285,7 @@ class CliArduinoGrpcClient extends ArduinoService {
                     logger.debug('Index download completed:', process.end.success ? 'successfully' : 'with errors');
                 }
             } else if (response.result) {
-                logger.info('Index update result:\n\t', response.result.updated_indexes.map(idx => idx.index_url + ' - ' + idx.status.toLowerCase()).join('\n\t'), '\n\n');
+                logger.info('Index update result:', response.result.updated_indexes.map(idx => idx.index_url + ' - ' + idx.status.toLowerCase()).join('\n\t'), '\n\n');
             }
         });
     }

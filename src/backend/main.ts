@@ -83,22 +83,6 @@ app.on('activate', () => {
 });
 
 /**
- * Handle app termination
- */
-process.on('SIGTERM', async () => {
-    if (backendServer) {
-        await backendServer.cleanup();
-    }
-    app.quit();
-});
-process.on('SIGINT', async () => {
-    if (backendServer) {
-        await backendServer.cleanup();
-    }
-    app.quit();
-});
-
-/**
  * Handle before-quit event to ensure cleanup happens
  */
 app.on('before-quit', async event => {
