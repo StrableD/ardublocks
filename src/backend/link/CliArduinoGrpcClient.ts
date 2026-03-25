@@ -106,7 +106,7 @@ class CliArduinoGrpcClient extends ArduinoService {
 
         // Start the Arduino CLI daemon if not already running
         if (!this.daemonManager.isRunning()) {
-            logger.debug('Starting Arduino CLI daemon...');
+            logger.info('Starting Arduino CLI daemon');
             try {
                 await this.daemonManager.start();
             } catch (err) {
@@ -240,14 +240,24 @@ class CliArduinoGrpcClient extends ArduinoService {
                     const process = response.init_progress;
                     if (process.download_progress) {
                         if (process.download_progress.start) {
-                            logger.debug('Start download:', process.download_progress.start.label);
+                            logger.debug('Init download started', {
+                                label: process.download_progress.start.label,
+                            });
                         } else if (process.download_progress.update) {
-                            logger.debug(`Download progress: ${process.download_progress.update.downloaded}/${process.download_progress.update.total_size} bytes`);
+                            logger.debug('Init download progress', {
+                                downloaded: process.download_progress.update.downloaded,
+                                totalSize: process.download_progress.update.total_size,
+                            });
                         } else if (process.download_progress.end) {
-                            logger.debug('Download completed:', process.download_progress.end.success ? 'successfully' : 'with errors');
+                            logger.debug('Init download completed', {
+                                success: process.download_progress.end.success,
+                            });
                         }
                     } else if (process.task_progress) {
-                        logger.debug(`Task progress: ${process.task_progress.percent}% - ${process.task_progress.message}`);
+                        logger.debug('Init task progress', {
+                            percent: process.task_progress.percent,
+                            message: process.task_progress.message,
+                        });
                     }
                 } else if (response.profile) {
                     logger.info('Instance initialized with profile', {
@@ -261,7 +271,7 @@ class CliArduinoGrpcClient extends ArduinoService {
                 }
             },
             undefined,
-            () => logger.debug('Instance initialization completed')
+            () => logger.info('Instance initialization completed')
         );
     }
 
@@ -278,14 +288,17 @@ class CliArduinoGrpcClient extends ArduinoService {
             if (response.download_progress) {
                 const process = response.download_progress;
                 if (process.start) {
-                    logger.debug('Start index download:', process.start.label);
+                    logger.debug('Index download started', { label: process.start.label });
                 } else if (process.update) {
-                    logger.debug(`Index download progress: ${process.update.downloaded}/${process.update.total_size} bytes`);
+                    logger.debug('Index download progress', {
+                        downloaded: process.update.downloaded,
+                        totalSize: process.update.total_size,
+                    });
                 } else if (process.end) {
-                    logger.debug('Index download completed:', process.end.success ? 'successfully' : 'with errors');
+                    logger.debug('Index download completed', { success: process.end.success });
                 }
             } else if (response.result) {
-                logger.info('Index update result:', response.result.updated_indexes.map(idx => idx.index_url + ' - ' + idx.status.toLowerCase()).join('\n\t'), '\n\n');
+                logger.info('Index update result:', response.result.updated_indexes.map(idx => idx.index_url + ' - ' + idx.status.toLowerCase()));
             }
         });
     }
@@ -325,7 +338,7 @@ class CliArduinoGrpcClient extends ArduinoService {
                 logger.warn('Board list warnings:', response.warnings);
             }
             const boards: BoardInfo[] = (response?.ports || []).map(entry => {
-                logger.debug('Found port entry:', entry);
+                logger.debug('Board port entry discovered', { entry });
                 return {
                     port: entry.port?.address,
                     hardware_id: entry.port?.hardware_id,
@@ -351,9 +364,12 @@ class CliArduinoGrpcClient extends ArduinoService {
             if (response.result) {
                 logger.info('Platform installation result:', response.result);
             } else if (response.task_progress) {
-                logger.debug(`Platform installation progress: ${response.task_progress.percent}% - ${response.task_progress.message}`);
+                logger.debug('Platform installation progress', {
+                    percent: response.task_progress.percent,
+                    message: response.task_progress.message,
+                });
             } else {
-                logger.debug('Platform installation response:', response);
+                logger.debug('Platform installation response', { response });
             }
         });
     }
@@ -402,7 +418,7 @@ class CliArduinoGrpcClient extends ArduinoService {
                 response => {
                     logger.info('New sketch created at:', tmpSketchPath);
                     if (response?.main_file) {
-                        logger.debug('Sketch main file:', response?.main_file);
+                        logger.debug('Sketch main file created', { mainFile: response.main_file });
                         resolve(response.main_file);
                     } else {
                         reject(new Error('Failed to create new sketch'));
@@ -430,7 +446,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         writeFileSync(tmpSketchPath, code, { encoding: 'utf-8' });
 
         const tmpBuildPath = path.join(path.dirname(tmpSketchPath), 'build');
-        logger.debug('Temporary build path:', tmpBuildPath);
+        logger.debug('Temporary build path prepared', { buildPath: tmpBuildPath });
         if (!existsSync(tmpBuildPath)) {
             mkdirSync(tmpBuildPath, { recursive: true });
         }
@@ -450,7 +466,10 @@ class CliArduinoGrpcClient extends ArduinoService {
                     if (response.result) {
                         resolve(response.result);
                     } else if (response.progress) {
-                        logger.debug(`Compile progress: ${response.progress.percent}% - ${response.progress.message}`);
+                        logger.debug('Compile progress update', {
+                            percent: response.progress.percent,
+                            message: response.progress.message,
+                        });
                     }
                 },
                 undefined,
@@ -497,11 +516,11 @@ class CliArduinoGrpcClient extends ArduinoService {
             },
             response => {
                 if (response.result) {
-                    logger.debug('Upload result to:', response.result.updated_upload_port);
+                    logger.info('Upload result', { updatedUploadPort: response.result.updated_upload_port });
                 } else if (response.err_stream) {
                     logger.error('Upload error:', response.err_stream);
                 } else if (response.out_stream) {
-                    logger.debug('Upload output:', response.out_stream);
+                    logger.debug('Upload output stream', { output: response.out_stream });
                 }
             },
             undefined,
@@ -576,7 +595,10 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
         await new Promise<void>(resolve => {
             duplex.write(req, () => {
-                logger.debug('Serial monitor opened on port:', this.options.serialPort, 'with baud rate:', this.options.baudRate);
+                logger.info('Serial monitor opened', {
+                    serialPort: this.options.serialPort,
+                    baudRate: this.options.baudRate,
+                });
                 resolve();
             });
         });
@@ -647,13 +669,18 @@ class CliArduinoGrpcClient extends ArduinoService {
             throw new Error('Serial connection not ready: waiting for initialization to complete before sending data');
         }
         const message = new TextEncoder().encode(data);
-        logger.debug('Sending serial data:', data, 'encoded as', message);
+        logger.debug('Sending serial data', {
+            payload: data,
+            encodedLength: message.length,
+        });
         const req: MonitorRequest = {
             message: 'tx_data',
             tx_data: message
         };
         this.serialConnection.write(req, () => {
-            logger.debug('Wrote data to serial monitor stream');
+            logger.debug('Serial data written to monitor stream', {
+                encodedLength: message.length,
+            });
         });
     }
 

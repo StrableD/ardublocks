@@ -458,12 +458,16 @@ export class HttpBackendServer {
                 this.wss = new WebSocketServer({ server: this.server });
 
                 this.wss.on('connection', (ws: WebSocket) => {
-                    logger.debug('WebSocket client connected');
                     this.clients.add(ws);
+                    logger.debug('WebSocket client connected', {
+                        activeClients: this.clients.size,
+                    });
 
                     ws.on('close', () => {
-                        logger.debug('WebSocket client disconnected');
                         this.clients.delete(ws);
+                        logger.debug('WebSocket client disconnected', {
+                            activeClients: this.clients.size,
+                        });
                     });
 
                     ws.on('error', error => {
