@@ -96,8 +96,8 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
         const variables = Blockly.Variables.allUsedVarModels(workspace);
         for (let i = 0; i < variables.length; i++) {
             if (variables[i].getType() == 'list') {
-                this._includes['simpleList'] = '#include <SimpleList.h>';
-                defvars.push(`SimpleList ${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}`);
+                // TODO: support list variable (maybe own type of variable with own VariableModel subclass?) with types
+                defvars.push(`${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}[]`);
             } else {
                 defvars.push(`${variables[i].getType()} ${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}`);
             }
