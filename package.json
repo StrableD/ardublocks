@@ -5,6 +5,7 @@
     "main": "dist/main.js",
     "private": true,
     "scripts": {
+        "postinstall": "tsx setup.ts",
         "build": "npm run build:web && npm run build:electron",
         "start": "echo \"Specify a target to start: npm run start:web or npm run start:electron\" && exit 1",
         "build:web": "npm run build:web:frontend && npm run build:web:backend",
