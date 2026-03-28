@@ -18,18 +18,24 @@ export interface RequestContext {
 const asyncLocalStorage = new AsyncLocalStorage<RequestContext>();
 
 /**
+ * Default process-wide context used when no AsyncLocalStorage context is active.
+ * Provides a stable correlationId instead of generating a new one on every call.
+ */
+const defaultContext: RequestContext = {
+    correlationId: randomUUID(),
+};
+
+/**
  * Get the current request context (correlationId, operation, startTime).
- * Returns a default context with a new correlationId if no context is set.
+ * Returns the active context if set, otherwise a stable default process-wide context.
  */
 export function getContext(): RequestContext {
     const ctx = asyncLocalStorage.getStore();
     if (ctx) {
         return ctx;
     }
-    // Fallback: return a default context with a new correlationId
-    return {
-        correlationId: randomUUID(),
-    };
+    // Fallback: return a stable default context when no AsyncLocalStorage context is active
+    return defaultContext;
 }
 
 /**

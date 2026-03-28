@@ -32,7 +32,7 @@ async function reportErrorToBackend(message: string, stack?: string, correlation
         });
         return response.ok;
     } catch {
-        // Silently fail if error reporting fails
+        return false;
     }
 }
 
@@ -212,7 +212,6 @@ export default function App() {
         try {
             const buildPath = await link.compileCode(code, { fqbn: selectedFqbn });
             setLastBuildPath(buildPath);
-            console.log('Compile succeeded');
         } catch (e) {
             const errorMessage = e instanceof Error ? e.message : String(e);
             const requestId = extractRequestId(e) || link.getLastRequestId();
@@ -231,7 +230,6 @@ export default function App() {
         if (!link || !linkReady || !selectedFqbn || !selectedPort || !lastBuildPath) return;
         try {
             await link.uploadCode(lastBuildPath, { fqbn: selectedFqbn, address: selectedPort });
-            console.log('Upload succeeded');
         } catch (e) {
             const errorMessage = e instanceof Error ? e.message : String(e);
             const requestId = extractRequestId(e) || link.getLastRequestId();

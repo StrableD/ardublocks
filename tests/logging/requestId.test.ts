@@ -3,18 +3,36 @@ import assert from 'node:assert/strict';
 
 import { HttpBackendServer } from '../../src/backend/server/HttpBackendServer';
 import { IpcBackendServer } from '../../src/backend/server/IpcBackendServer';
+import { createServer } from 'node:net';
 
-const TEST_PORT = 39111;
+async function getAvailablePort(): Promise<number> {
+    return await new Promise((resolve, reject) => {
+        const server = createServer();
+        server.listen(0, () => {
+            const address = server.address();
+            if (address && typeof address === 'object') {
+                const port = address.port;
+                server.close(() => resolve(port));
+            } else {
+                server.close(() => reject(new Error('Failed to obtain an available port')));
+            }
+        });
+        server.on('error', (error) => {
+            server.close(() => reject(error));
+        });
+    });
+}
 
 test('HTTP error response includes requestId for failed compile', async () => {
-    const server = new HttpBackendServer(TEST_PORT);
+    const port = await getAvailablePort();
+    const server = new HttpBackendServer(port);
     await server.start();
 
     try {
-        const response = await fetch(`http://localhost:${TEST_PORT}/api/compile`, {
+        const response = await fetch(`http://localhost:${port}/api/compile`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ code: 'void setup(){} void loop(){}', board: { fqbn: 'arduino:avr:uno' } }),
+            body: JSON.stringify({ code: 'void setup(){} void loop(){}', board: { fqbn: 'invalid:fqbn' } }),
         });
 
         assert.equal(response.status, 500);

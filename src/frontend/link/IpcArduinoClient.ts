@@ -47,9 +47,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
     private async fetchDevices() {
         try {
             const deviceFQBNs: ApiResponse<string[]> = await this.ipc.invoke('arduino:devices');
-            if (!deviceFQBNs.success) {
-                throw new Error(deviceFQBNs.error || 'Failed to fetch device FQBNs');
-            }
+            this.throwIfFailed(deviceFQBNs, 'Failed to fetch device FQBNs');
             const rawDevices: ApiResponse<DeviceData>[] = await Promise.all(
                 deviceFQBNs.data?.map(fqbn => this.ipc.invoke<{ fqbn: string }, DeviceData>('arduino:device', { fqbn })) || []
             );

@@ -173,7 +173,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
         });
 
         const data: ApiResponse<T> = await response.json();
-        this.lastRequestId = data.requestId;
+        this.lastRequestId = data.requestId ?? this.lastRequestId;
 
         if (!data.success) {
             throw toBackendRequestError('Request failed', data.requestId, data.operation, data.error);

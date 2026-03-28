@@ -23,7 +23,7 @@ abstract class ArduinoService extends EventEmitter {
     protected emitServiceError(operation: string, error: unknown, requestId?: string): void {
         const message = error instanceof Error ? error.message : String(error);
         const stack = error instanceof Error ? error.stack : undefined;
-        this.emit('error', {
+        this.emit('service-error', {
             operation,
             message,
             stack,

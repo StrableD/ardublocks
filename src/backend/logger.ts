@@ -3,39 +3,36 @@ import winston from 'winston';
 /**
  * Structured logger instance for the backend.
  * Uses Winston for JSON-formatted logs with environment-aware levels.
- * In development: debug level (verbose)
- * In production: info level (only important events)
+ * In development: debug level (verbose) in human-readable format to console
+ * In production: info level (only important events) in JSON format to files
  */
 export const logger = winston.createLogger({
     level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
-    format: winston.format.combine(
-        winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss.SSS' }),
-        winston.format.errors({ stack: true }),
-        winston.format.json()
-    ),
+    format: winston.format.combine(winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss.SSS' }), winston.format.errors({ stack: true }), winston.format.json()),
     defaultMeta: { service: 'ardublocks-backend' },
-    transports: [
+    transports:
         // Console transport for immediate visibility
-        new winston.transports.Console({
-            format: winston.format.combine(
-                winston.format.colorize(),
-                winston.format.printf(({ level, message, timestamp, ...meta }) => {
-                    const metaStr = Object.keys(meta).length ? JSON.stringify(meta) : '';
-                    return `${timestamp} [${level}] ${message} ${metaStr}`.trim();
-                })
-            ),
-        }),
-        // Optional: uncomment for file persistence
-        // new winston.transports.File({
-        //     filename: 'logs/error.log',
-        //     level: 'error',
-        //     format: winston.format.json(),
-        // }),
-        // new winston.transports.File({
-        //     filename: 'logs/combined.log',
-        //     format: winston.format.json(),
-        // }),
-    ],
+        process.env.NODE_ENV !== 'production'
+            ? new winston.transports.Console({
+                  format: winston.format.combine(
+                      winston.format.colorize(),
+                      winston.format.printf(({ level, message, timestamp, ...meta }) => {
+                          const metaStr = Object.keys(meta).length ? JSON.stringify(meta) : '';
+                          return `${timestamp} [${level}] ${message} ${metaStr}`.trim();
+                      })
+                  )
+              })
+            : [
+                  new winston.transports.File({
+                      filename: 'logs/error.log',
+                      level: 'error',
+                      format: winston.format.json()
+                  }),
+                  new winston.transports.File({
+                      filename: 'logs/combined.log',
+                      format: winston.format.json()
+                  })
+              ]
 });
 
 /**

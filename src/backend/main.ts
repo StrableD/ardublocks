@@ -15,9 +15,24 @@ process.on('uncaughtException', (error) => {
         error: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
     });
-    // In production, exit gracefully; in development, continue for convenience
+
+    // In production, attempt a graceful shutdown before forcing exit
     if (process.env.NODE_ENV === 'production') {
-        process.exit(1);
+        logger.error('Uncaught exception in production; attempting graceful shutdown before exit');
+
+        // Force exit if graceful shutdown takes too long or hangs
+        const forceExitTimeout = setTimeout(() => {
+            logger.error('Graceful shutdown timed out after uncaught exception; forcing process exit');
+            process.exit(1);
+        }, 10000);
+
+        // Once Electron is actually quitting, cancel the forced-exit timeout
+        app.once('will-quit', () => {
+            clearTimeout(forceExitTimeout);
+        });
+
+        // Trigger normal Electron shutdown flow (before-quit/window-all-closed handlers)
+        app.quit();
     }
 });
 

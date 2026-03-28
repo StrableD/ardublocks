@@ -24,7 +24,13 @@ export class DeviceServer {
      */
     private constructor() {
         this.loading = this.loadDevices().catch(error => {
-            logger.error('Failed to load devices during DeviceServer initialization:', error);
+            logger.error(
+                'Failed to load devices during DeviceServer initialization:',
+                {
+                    error: error instanceof Error ? error.message : String(error),
+                    stack: error instanceof Error ? error.stack : undefined,
+                },
+            );
         });
     }
 

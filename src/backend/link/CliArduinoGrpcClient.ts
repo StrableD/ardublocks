@@ -190,13 +190,29 @@ class CliArduinoGrpcClient extends ArduinoService {
             if (!onEnd) onEnd = () => {};
             const handleError = onError ?? ((err: grpc.ServiceError | Error) => err);
             const stream = method.call(this.client, requestData, metadata);
-            stream.on('data', onSuccess);
+            stream.on('data', (response: ResponseType) => {
+                try {
+                    onSuccess(response);
+                } catch (err) {
+                    reject(err as Error);
+                }
+            });
             stream.on('error', err => {
-                reject(handleError(err));
+                try {
+                    reject(handleError(err));
+                } catch (handlerError) {
+                    reject(handlerError as Error);
+                }
             });
             stream.on('end', () => {
-                if (onEnd) onEnd();
-                resolve();
+                try {
+                    if (onEnd) {
+                        onEnd();
+                    }
+                    resolve();
+                } catch (err) {
+                    reject(err as Error);
+                }
             });
         });
     }
@@ -477,7 +493,7 @@ class CliArduinoGrpcClient extends ArduinoService {
                 err => {
                     const errMsg = `Compilation failed: ${err.message}`;
                     logger.error(errMsg);
-                    throw new Error(errMsg);
+                    return new Error(errMsg);
                 }
             ).catch(reject);
         });
@@ -528,7 +544,7 @@ class CliArduinoGrpcClient extends ArduinoService {
             err => {
                 const errMsg = `Upload failed: ${err.message}`;
                 logger.error(errMsg);
-                throw new Error(errMsg);
+                return new Error(errMsg);
             }
         );
     }

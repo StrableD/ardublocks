@@ -14,6 +14,7 @@ export class IpcBackendServer {
     private arduinoService: CliArduinoGrpcClient;
     private mainWindow: Electron.BrowserWindow | null = null;
     private deviceServer = DeviceServer.getInstance();
+    private channels: string[] = [];
 
     constructor() {
         this.arduinoService = new CliArduinoGrpcClient();
@@ -64,7 +65,7 @@ export class IpcBackendServer {
             data,
             requestId,
             timestamp: Date.now(),
-            operation,
+            operation
         };
     }
 
@@ -74,14 +75,14 @@ export class IpcBackendServer {
             requestId,
             operation,
             error: errorMessage,
-            stack: error instanceof Error ? error.stack : undefined,
+            stack: error instanceof Error ? error.stack : undefined
         });
         return {
             success: false,
             error: errorMessage,
             requestId,
             timestamp: Date.now(),
-            operation,
+            operation
         };
     }
 
@@ -92,7 +93,7 @@ export class IpcBackendServer {
         const registerHandler = <TRequest, TResponse>(
             channel: string,
             operation: string,
-            handler: (_event: IpcMainInvokeEvent, request: TRequest) => Promise<TResponse> | TResponse
+            handler: (event: IpcMainInvokeEvent, request: TRequest) => Promise<TResponse> | TResponse
         ) => {
             ipcMain.handle(channel, async (event: IpcMainInvokeEvent, request: TRequest) => {
                 const requestId = this.extractRequestId(request);
@@ -104,12 +105,13 @@ export class IpcBackendServer {
                     return this.errorResponse(requestId, operation, error);
                 }
             });
+            this.channels.push(channel);
         };
 
         registerHandler('arduino:init', 'init', async (_event, request: InitRequest) => {
             await this.arduinoService.init({
                 serialPort: request.serialPort || '',
-                baudRate: request.baudRate || 9600,
+                baudRate: request.baudRate || 9600
             });
         });
 
@@ -182,7 +184,12 @@ export class IpcBackendServer {
             await this.arduinoService.cleanup();
         }
 
-        // Remove IPC listeners
-        ipcMain.removeAllListeners();
+        // Remove IPC handlers
+        this.channels.forEach(channel => {
+            ipcMain.removeHandler(channel);
+        });
+        this.channels = [];
+
+        logger.info('IPC backend server cleanup complete.');
     }
 }

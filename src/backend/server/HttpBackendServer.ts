@@ -61,7 +61,7 @@ export class HttpBackendServer {
             logger.debug('Request started', {
                 correlationId,
                 method: req.method,
-                path: req.path,
+                path: req.path
             });
 
             next();
@@ -101,31 +101,42 @@ export class HttpBackendServer {
      */
     private setupRoutes() {
         // Health check
-        this.app.get('/health', (_req: Request, res: Response) => {
-            res.json({ status: 'ok' }); // DISCUSSION: Is this enough for a health check? Maybe we should also check if the Arduino service is responsive?
+        this.app.get('/health', (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'health-check';
+            res.json({ status: 'ok', correlationId, operation, timestamp: Date.now() }); // DISCUSSION: Is this enough for a health check? Maybe we should also check if the Arduino service is responsive?
         });
 
         // Frontend error reporting
-        this.app.post('/api/errors', (req: Request, res: Response) => {
+        this.app.post('/api/errors', (req: RequestWithContext, res: Response) => {
+            const serverCorrelationId = req.correlationId || randomUUID();
             try {
-                const { message, stack, correlationId, timestamp } = req.body;
+                const { message, stack, correlationId: clientCorrelationId, timestamp } = req.body;
                 logger.error('Frontend error reported', {
                     message,
                     stack,
-                    correlationId: correlationId || 'unknown',
+                    correlationId: serverCorrelationId,
+                    relatedRequestId: clientCorrelationId || 'unknown',
                     timestamp,
-                    source: 'frontend',
+                    source: 'frontend'
                 });
-                const response: ApiResponse = { success: true };
+                const response: ApiResponse = {
+                    success: true,
+                    requestId: serverCorrelationId,
+                    timestamp: Date.now()
+                };
                 res.json(response);
             } catch (error) {
                 logger.error('Error while processing frontend error report', {
+                    correlationId: serverCorrelationId,
                     error: error instanceof Error ? error.message : String(error),
-                    stack: error instanceof Error ? error.stack : undefined,
+                    stack: error instanceof Error ? error.stack : undefined
                 });
                 const response: ApiResponse = {
                     success: false,
-                    error: 'Failed to log error'
+                    error: 'Failed to log error',
+                    requestId: serverCorrelationId,
+                    timestamp: Date.now()
                 };
                 res.status(500).json(response);
             }
@@ -152,7 +163,7 @@ export class HttpBackendServer {
                     correlationId,
                     operation,
                     error: errorMessage,
-                    stack: error instanceof Error ? error.stack : undefined,
+                    stack: error instanceof Error ? error.stack : undefined
                 });
                 const response: ApiResponse = {
                     success: false,
@@ -166,76 +177,101 @@ export class HttpBackendServer {
         });
 
         // Check if service is ready
-        this.app.get('/api/ready', (_req: Request, res: Response) => {
+        this.app.get('/api/ready', (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'ready';
             try {
                 const ready = this.arduinoService.isReady();
-                const response: ApiResponse<boolean> = { success: true, data: ready };
+                const response: ApiResponse<boolean> = { success: true, data: ready, requestId: correlationId, timestamp: Date.now(), operation };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
         // Get Arduino CLI version
-        this.app.get('/api/version', async (_req: Request, res: Response) => {
+        this.app.get('/api/version', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'version';
             try {
                 const version = await this.arduinoService.getVersion();
-                const response: ApiResponse<string> = { success: true, data: version };
+                const response: ApiResponse<string> = { success: true, data: version, requestId: correlationId, timestamp: Date.now(), operation };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
         // List connected boards
-        this.app.get('/api/boards', async (_req: Request, res: Response) => {
+        this.app.get('/api/boards', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'boards';
             try {
                 const boards = await this.arduinoService.listBoards();
-                const response: ApiResponse = { success: true, data: boards };
+                const response: ApiResponse = { success: true, data: boards, requestId: correlationId, timestamp: Date.now(), operation };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
         // Install a arduino platform
-        this.app.post('/api/install-platform', async (req: Request, res: Response) => {
+        this.app.post('/api/install-platform', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'install-platform';
             try {
                 const { platform_id }: { platform_id: string } = req.body;
                 await this.arduinoService.installPlatform(platform_id);
-                const response: ApiResponse = { success: true };
+                const response: ApiResponse = { success: true, requestId: correlationId, timestamp: Date.now(), operation };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
         // List installed devices
-        this.app.get('/api/installed-devices', async (_req: Request, res: Response) => {
+        this.app.get('/api/installed-devices', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'installed-devices';
             try {
                 const devices = await this.arduinoService.listInstalledBoards();
-                const response: ApiResponse = { success: true, data: devices };
+                const response: ApiResponse = { success: true, data: devices, requestId: correlationId, timestamp: Date.now(), operation };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
@@ -264,7 +300,7 @@ export class HttpBackendServer {
                     correlationId,
                     operation,
                     error: errorMessage,
-                    stack: error instanceof Error ? error.stack : undefined,
+                    stack: error instanceof Error ? error.stack : undefined
                 });
                 const response: ApiResponse = {
                     success: false,
@@ -299,7 +335,7 @@ export class HttpBackendServer {
                     correlationId,
                     operation,
                     error: errorMessage,
-                    stack: error instanceof Error ? error.stack : undefined,
+                    stack: error instanceof Error ? error.stack : undefined
                 });
                 const response: ApiResponse = {
                     success: false,
@@ -313,7 +349,9 @@ export class HttpBackendServer {
         });
 
         // Open serial connection
-        this.app.post('/api/serial/open', async (req: Request, res: Response) => {
+        this.app.post('/api/serial/open', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'serial-open';
             try {
                 const { serialPort, baudRate }: OpenSerialRequest = req.body;
                 await this.arduinoService.openSerial(
@@ -323,118 +361,151 @@ export class HttpBackendServer {
                     },
                     serialPort && baudRate ? { serialPort, baudRate } : undefined
                 );
-                const response: ApiResponse = { success: true };
+                const response: ApiResponse = { success: true, requestId: correlationId, timestamp: Date.now(), operation };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
         // Close serial connection
-        this.app.post('/api/serial/close', async (_req: Request, res: Response) => {
+        this.app.post('/api/serial/close', async (_req: RequestWithContext, res: Response) => {
+            const correlationId = _req.correlationId || randomUUID();
+            const operation = 'serial-close';
             try {
                 await this.arduinoService.closeSerial();
-                const response: ApiResponse = { success: true };
+                const response: ApiResponse = { success: true, requestId: correlationId, timestamp: Date.now(), operation };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
         // Send serial data
-        this.app.post('/api/serial/send', async (req: Request, res: Response) => {
+        this.app.post('/api/serial/send', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'serial-send';
             try {
                 const { data }: SendSerialRequest = req.body;
                 await this.arduinoService.sendSerial(data);
-                const response: ApiResponse = { success: true };
+                const response: ApiResponse = { success: true, requestId: correlationId, timestamp: Date.now(), operation };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
         // Check if serial is open
-        this.app.get('/api/serial/status', (_req: Request, res: Response) => {
+        this.app.get('/api/serial/status', (_req: RequestWithContext, res: Response) => {
+            const correlationId = _req.correlationId || randomUUID();
+            const operation = 'serial-status';
             try {
                 const isOpen = this.arduinoService.isSerialOpen();
-                const response: ApiResponse<boolean> = { success: true, data: isOpen };
+                const response: ApiResponse<boolean> = { success: true, requestId: correlationId, timestamp: Date.now(), operation, data: isOpen };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
         // Update baud rate
-        this.app.post('/api/serial/baudrate', async (req: Request, res: Response) => {
+        this.app.post('/api/serial/baudrate', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'serial-baudrate';
             try {
                 const { baudRate }: UpdateBaudRateRequest = req.body;
                 await this.arduinoService.updateBaudRate(baudRate);
-                const response: ApiResponse = { success: true };
+                const response: ApiResponse = { success: true, requestId: correlationId, timestamp: Date.now(), operation };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
-        this.app.get('/api/devices', async (_req: Request, res: Response) => {
+        this.app.get('/api/devices', async (_req: RequestWithContext, res: Response) => {
+            const correlationId = _req.correlationId || randomUUID();
+            const operation = 'devices-list';
             try {
                 const devices = await this.deviceServer.getLoadedDevices();
-                const response: ApiResponse = { success: true, data: devices };
+                const response: ApiResponse = { success: true, requestId: correlationId, timestamp: Date.now(), operation, data: devices };
                 res.json(response);
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
         });
 
-        this.app.get('/api/device/:fqbn', async (req: Request, res: Response) => {
+        this.app.get('/api/device/:fqbn', async (req: RequestWithContext, res: Response) => {
+            const correlationId = req.correlationId || randomUUID();
+            const operation = 'device-get';
             try {
                 const { fqbn } = req.params;
                 if (!fqbn) {
-                    const response: ApiResponse = { success: false, error: 'FQBN parameter is required' };
+                    const response: ApiResponse = { success: false, error: 'FQBN parameter is required', requestId: correlationId, timestamp: Date.now(), operation };
                     res.status(400).json(response);
                     return;
                 }
                 if (Array.isArray(fqbn)) {
-                    const response: ApiResponse = { success: false, error: 'FQBN parameter must be a single value' };
+                    const response: ApiResponse = { success: false, error: 'FQBN parameter must be a single value', requestId: correlationId, timestamp: Date.now(), operation };
                     res.status(400).json(response);
                     return;
                 }
                 const device = await this.deviceServer.getDeviceByFQBN(fqbn);
                 if (device) {
-                    const response: ApiResponse = { success: true, data: device };
+                    const response: ApiResponse = { success: true, requestId: correlationId, timestamp: Date.now(), operation, data: device };
                     res.json(response);
                 } else {
-                    const response: ApiResponse = { success: false, error: 'Device not found' };
+                    const response: ApiResponse = { success: false, error: 'Device not found', requestId: correlationId, timestamp: Date.now(), operation };
                     res.status(404).json(response);
                 }
             } catch (error) {
                 const response: ApiResponse = {
                     success: false,
-                    error: error instanceof Error ? error.message : 'Unknown error'
+                    error: error instanceof Error ? error.message : 'Unknown error',
+                    requestId: correlationId,
+                    timestamp: Date.now(),
+                    operation
                 };
                 res.status(500).json(response);
             }
@@ -460,13 +531,13 @@ export class HttpBackendServer {
                 this.wss.on('connection', (ws: WebSocket) => {
                     this.clients.add(ws);
                     logger.debug('WebSocket client connected', {
-                        activeClients: this.clients.size,
+                        activeClients: this.clients.size
                     });
 
                     ws.on('close', () => {
                         this.clients.delete(ws);
                         logger.debug('WebSocket client disconnected', {
-                            activeClients: this.clients.size,
+                            activeClients: this.clients.size
                         });
                     });
 
