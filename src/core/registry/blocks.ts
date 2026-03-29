@@ -28,6 +28,10 @@ export class BlockRegistry implements Registry<BlockMetadata> {
         return this.blocks.get(type);
     }
 
+    getByLanguage(language: string): BlockMetadata[] {
+        return Array.from(this.blocks.values()).filter(block => block.supportedLanguages.includes(language));
+    }
+
     has(type: string): boolean {
         return this.blocks.has(type);
     }

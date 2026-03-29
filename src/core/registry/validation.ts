@@ -1,3 +1,4 @@
+import { CodeGenerator } from 'blockly';
 import { ExtensionError, ExtensionErrorCode } from '../extensions/errors';
 import { Author, BlockArgument, BlockMetadata, ExtensionManifest } from '../extensions/types';
 
@@ -157,5 +158,15 @@ export function validateExtensionManifest(manifest: unknown): manifest is Extens
         blocks,
         programmingLanguages.map(lang => lang.name)
     );
+    return true;
+}
+
+export function validateGeneratorKey(codeGenerator: CodeGenerator, blockTypes: string[]): boolean {
+    const generationKeys = Object.keys(codeGenerator.forBlock);
+    for (const key of blockTypes) {
+        if (!generationKeys.includes(key)) {
+            throw new ExtensionError(ExtensionErrorCode.MissingGeneratorKey, `Code generator is missing a key for block type "${key}".`);
+        }
+    }
     return true;
 }

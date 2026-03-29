@@ -1,6 +1,8 @@
 import { CodeGenerator } from 'blockly';
 import { ExtensionError, ExtensionErrorCode } from '../extensions/errors';
 import { Registry } from '.';
+import { validateGeneratorKey } from './validation';
+import { BlockRegistry } from './blocks';
 
 type GeneratorEntry = {
     language: string;
@@ -24,6 +26,12 @@ export class GeneratorRegistry implements Registry<GeneratorEntry> {
         if (this.generators.has(entry.language)) {
             throw new ExtensionError(ExtensionErrorCode.DuplicateGeneratorLanguage);
         }
+        validateGeneratorKey(
+            entry.generator,
+            BlockRegistry.getInstance()
+                .getByLanguage(entry.language)
+                .map(block => block.type)
+        );
         this.generators.set(entry.language, entry.generator);
     }
 
