@@ -68,4 +68,4 @@ If a generator validation error is encountered, the extension will be rejected a
 
 This rule is in compliance with the overall extension validation framework and is designed to ensure that all extensions provide a complete and functional code generation experience for users. By enforcing this rule, we can maintain a high standard of quality and reliability for all extensions in the Ardublock ecosystem.
 
-For more information on extension validation and error handling, please refer to the [Extension Validation Rules](./extension-validation-rules.md) document.
+For more information on extension validation and error handling, please refer to the [Extension Manifest V1](./extension-manifest-v1.md) document.

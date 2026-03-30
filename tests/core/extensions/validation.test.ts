@@ -1,7 +1,6 @@
 import { ExtensionError } from '@/core/extensions/errors';
 import { validateExtensionManifest, validateGeneratorKey } from '@/core/registry/validation';
 import { CodeGenerator } from 'blockly';
-import test from 'node:test';
 
 const baseManifest = {
     manifestVersion: 1,
