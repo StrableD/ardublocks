@@ -1,9 +1,48 @@
 import { app, BrowserWindow } from 'electron';
 import * as path from 'path';
 import { IpcBackendServer } from './server';
+import { logger } from './logger';
 
 let mainWindow: BrowserWindow | null = null;
 let backendServer: IpcBackendServer | null = null;
+
+/**
+ * Global error handlers to catch uncaught exceptions and unhandled promise rejections.
+ * These prevent silent crashes and ensure all errors are logged.
+ */
+process.on('uncaughtException', (error) => {
+    logger.error('Uncaught exception', {
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+    });
+
+    // In production, attempt a graceful shutdown before forcing exit
+    if (process.env.NODE_ENV === 'production') {
+        logger.error('Uncaught exception in production; attempting graceful shutdown before exit');
+
+        // Force exit if graceful shutdown takes too long or hangs
+        const forceExitTimeout = setTimeout(() => {
+            logger.error('Graceful shutdown timed out after uncaught exception; forcing process exit');
+            process.exit(1);
+        }, 10000);
+
+        // Once Electron is actually quitting, cancel the forced-exit timeout
+        app.once('will-quit', () => {
+            clearTimeout(forceExitTimeout);
+        });
+
+        // Trigger normal Electron shutdown flow (before-quit/window-all-closed handlers)
+        app.quit();
+    }
+});
+
+process.on('unhandledRejection', (reason) => {
+    logger.error('Unhandled promise rejection', {
+        error: reason instanceof Error ? reason.message : String(reason),
+        stack: reason instanceof Error ? reason.stack : undefined,
+    });
+    // Don't exit on unhandled rejection, but ensure it's logged
+});
 
 /**
  * Creates the main application window for electron and initializes the backend IPC server.
@@ -56,22 +95,6 @@ app.on('activate', () => {
     if (mainWindow === null) {
         createWindow();
     }
-});
-
-/**
- * Handle app termination
- */
-process.on('SIGTERM', async () => {
-    if (backendServer) {
-        await backendServer.cleanup();
-    }
-    app.quit();
-});
-process.on('SIGINT', async () => {
-    if (backendServer) {
-        await backendServer.cleanup();
-    }
-    app.quit();
 });
 
 /**

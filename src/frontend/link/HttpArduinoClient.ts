@@ -1,14 +1,10 @@
 import { ArduinoServiceClient } from './ArduinoServiceClient';
 import { Board, Port } from '.';
 import { SerialOptions, BoardInfo } from '@/shared/types/ArduinoService';
+import { ApiResponse } from '@/shared/types/electron';
 import DeviceRegistry from '../devices/common/DeviceRegistry';
 import { Device, DeviceData } from '@/shared/types/Devices';
-
-interface ApiResponse<T = unknown> {
-    success: boolean;
-    data?: T;
-    error?: string;
-}
+import { toBackendRequestError } from './errors';
 
 interface BackendEvent {
     type: 'serial-data';
@@ -177,9 +173,10 @@ export class HttpArduinoClient extends ArduinoServiceClient {
         });
 
         const data: ApiResponse<T> = await response.json();
+        this.lastRequestId = data.requestId ?? this.lastRequestId;
 
         if (!data.success) {
-            throw new Error(data.error || 'Request failed');
+            throw toBackendRequestError('Request failed', data.requestId, data.operation, data.error);
         }
 
         return data.data as T;

@@ -4,6 +4,7 @@ import { SerialOptions, BoardInfo } from '@/shared/types/ArduinoService';
 import { ApiResponse, ElectronAPI } from '@/shared/types/electron';
 import DeviceRegistry from '../devices/common/DeviceRegistry';
 import { Device, DeviceData } from '@/shared/types/Devices';
+import { toBackendRequestError } from './errors';
 
 /**
  * IPC client for Electron renderer process.
@@ -46,9 +47,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
     private async fetchDevices() {
         try {
             const deviceFQBNs: ApiResponse<string[]> = await this.ipc.invoke('arduino:devices');
-            if (!deviceFQBNs.success) {
-                throw new Error(deviceFQBNs.error || 'Failed to fetch device FQBNs');
-            }
+            this.throwIfFailed(deviceFQBNs, 'Failed to fetch device FQBNs');
             const rawDevices: ApiResponse<DeviceData>[] = await Promise.all(
                 deviceFQBNs.data?.map(fqbn => this.ipc.invoke<{ fqbn: string }, DeviceData>('arduino:device', { fqbn })) || []
             );
@@ -69,6 +68,13 @@ export class IpcArduinoClient extends ArduinoServiceClient {
         }
     }
 
+    private throwIfFailed<T>(response: ApiResponse<T>, fallbackMessage: string): void {
+        this.lastRequestId = response.requestId;
+        if (!response.success) {
+            throw toBackendRequestError(fallbackMessage, response.requestId, response.operation, response.error);
+        }
+    }
+
     /**
      * {@inheritDoc ArduinoServiceClient.init}
      * @override
@@ -78,10 +84,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
             serialPort: options?.serialPort,
             baudRate: options?.baudRate
         });
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to initialize Arduino service');
-        }
+        this.throwIfFailed(response, 'Failed to initialize Arduino service');
     }
 
     /**
@@ -90,10 +93,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
      */
     async isReady(): Promise<boolean> {
         const response: ApiResponse<boolean> = await this.ipc.invoke('arduino:ready');
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to check if Arduino service is ready');
-        }
+        this.throwIfFailed(response, 'Failed to check if Arduino service is ready');
 
         return response.data ?? false;
     }
@@ -104,10 +104,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
      */
     async getVersion(): Promise<string> {
         const response: ApiResponse<string> = await this.ipc.invoke('arduino:version');
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to get Arduino CLI version');
-        }
+        this.throwIfFailed(response, 'Failed to get Arduino CLI version');
 
         return response.data ?? 'unknown';
     }
@@ -118,10 +115,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
      */
     async listBoards(): Promise<BoardInfo[]> {
         const response: ApiResponse<BoardInfo[]> = await this.ipc.invoke('arduino:boards');
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to list boards');
-        }
+        this.throwIfFailed(response, 'Failed to list boards');
 
         return response.data ?? [];
     }
@@ -132,10 +126,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
      */
     async installPlatform(platform_id: string): Promise<void> {
         const response: ApiResponse<void> = await this.ipc.invoke('arduino:install-platform', { platform_id });
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to install platform');
-        }
+        this.throwIfFailed(response, 'Failed to install platform');
     }
 
     /**
@@ -144,10 +135,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
      */
     async listInstalledDevices(): Promise<Board[]> {
         const response: ApiResponse<Board[]> = await this.ipc.invoke('arduino:installed-devices');
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to list installed devices');
-        }
+        this.throwIfFailed(response, 'Failed to list installed devices');
 
         return response.data ?? [];
     }
@@ -161,10 +149,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
             code,
             board
         });
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to compile code');
-        }
+        this.throwIfFailed(response, 'Failed to compile code');
 
         return response.data ?? '';
     }
@@ -178,10 +163,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
             buildPath,
             board
         });
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to upload code');
-        }
+        this.throwIfFailed(response, 'Failed to upload code');
     }
 
     /**
@@ -195,10 +177,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
             serialPort: options?.serialPort,
             baudRate: options?.baudRate
         });
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to open serial connection');
-        }
+        this.throwIfFailed(response, 'Failed to open serial connection');
     }
 
     /**
@@ -207,10 +186,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
      */
     async closeSerial(): Promise<void> {
         const response: ApiResponse<void> = await this.ipc.invoke('arduino:serial:close');
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to close serial connection');
-        }
+        this.throwIfFailed(response, 'Failed to close serial connection');
 
         this.serialDataCallback = null;
     }
@@ -221,10 +197,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
      */
     async sendSerial(data: string): Promise<void> {
         const response: ApiResponse<void> = await this.ipc.invoke('arduino:serial:send', { data });
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to send serial data');
-        }
+        this.throwIfFailed(response, 'Failed to send serial data');
     }
 
     /**
@@ -233,10 +206,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
      */
     async isSerialOpen(): Promise<boolean> {
         const response: ApiResponse<boolean> = await this.ipc.invoke('arduino:serial:status');
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to check serial status');
-        }
+        this.throwIfFailed(response, 'Failed to check serial status');
 
 
         return response.data ?? false;
@@ -249,10 +219,7 @@ export class IpcArduinoClient extends ArduinoServiceClient {
 
     async updateBaudRate(baudRate: number): Promise<void> {
         const response: ApiResponse<void> = await this.ipc.invoke('arduino:serial:baudrate', { baudRate });
-
-        if (!response.success) {
-            throw new Error(response.error || 'Failed to update baud rate');
-        }
+        this.throwIfFailed(response, 'Failed to update baud rate');
     }
 
     /**

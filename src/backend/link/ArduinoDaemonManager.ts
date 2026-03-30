@@ -161,12 +161,12 @@ export class ArduinoDaemonManager {
      * @returns Promise that resolves when the process has been stopped
      */
     async stop(): Promise<void> {
-        if (!this.daemonProcess) {
-            return;
-        }
-
         return new Promise(resolve => {
-            const process = this.daemonProcess!; /* eslint-disable-line @typescript-eslint/no-non-null-assertion */
+            if (!this.daemonProcess) {
+                resolve();
+                return;
+            }
+            const process = this.daemonProcess;
             this.daemonProcess = null;
 
             // Set a timeout to force kill if graceful shutdown fails

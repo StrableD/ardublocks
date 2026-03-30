@@ -12,6 +12,40 @@ import Prompt from './components/Prompt';
 
 const savedInfoKey = 'ardublocksSavedInfo';
 
+/**
+ * Report an error to the backend for logging and analysis.
+ * This helps track frontend-side errors that may not be visible on the backend.
+ */
+async function reportErrorToBackend(message: string, stack?: string, correlationId?: string) {
+    try {
+        const response = await fetch(`${window.__BACKEND_URL__}/api/errors`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                message,
+                stack,
+                correlationId,
+                timestamp: Date.now(),
+            }),
+        });
+        return response.ok;
+    } catch {
+        return false;
+    }
+}
+
+function extractRequestId(error: unknown): string | undefined {
+    if (error && typeof error === 'object' && 'requestId' in error) {
+        const maybeRequestId = (error as { requestId?: unknown }).requestId;
+        if (typeof maybeRequestId === 'string') {
+            return maybeRequestId;
+        }
+    }
+    return undefined;
+}
+
 export default function App() {
     const blocklyRef = useRef<HTMLDivElement>(null);
     const codeRef = useRef<HTMLPreElement>(null);
@@ -179,7 +213,16 @@ export default function App() {
             const buildPath = await link.compileCode(code, { fqbn: selectedFqbn });
             setLastBuildPath(buildPath);
         } catch (e) {
-            console.error('Compile failed:', e);
+            const errorMessage = e instanceof Error ? e.message : String(e);
+            const requestId = extractRequestId(e) || link.getLastRequestId();
+            console.error('Compile failed:', errorMessage);
+            // Report error to backend for debugging
+            await reportErrorToBackend(
+                `Compile failed: ${errorMessage}`,
+                e instanceof Error ? e.stack : undefined,
+                requestId
+            );
+            // TODO: Show error alert to user
         }
     };
 
@@ -188,7 +231,16 @@ export default function App() {
         try {
             await link.uploadCode(lastBuildPath, { fqbn: selectedFqbn, address: selectedPort });
         } catch (e) {
-            console.error('Upload failed:', e);
+            const errorMessage = e instanceof Error ? e.message : String(e);
+            const requestId = extractRequestId(e) || link.getLastRequestId();
+            console.error('Upload failed:', errorMessage);
+            // Report error to backend for debugging
+            await reportErrorToBackend(
+                `Upload failed: ${errorMessage}`,
+                e instanceof Error ? e.stack : undefined,
+                requestId
+            );
+            // TODO: Show error alert to user
         }
     };
 

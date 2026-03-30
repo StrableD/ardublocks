@@ -1,6 +1,7 @@
 import { Device } from '@/shared/types/Devices';
 import { resolve, sep } from 'path';
 import { open, opendir } from 'fs/promises';
+import { logger } from '@/backend/logger';
 
 /**
  * The DeviceServer class is responsible for managing device definitions on the backend.
@@ -23,7 +24,13 @@ export class DeviceServer {
      */
     private constructor() {
         this.loading = this.loadDevices().catch(error => {
-            console.error('Failed to load devices during DeviceServer initialization:', error);
+            logger.error(
+                'Failed to load devices during DeviceServer initialization:',
+                {
+                    error: error instanceof Error ? error.message : String(error),
+                    stack: error instanceof Error ? error.stack : undefined,
+                },
+            );
         });
     }
 
@@ -77,7 +84,7 @@ export class DeviceServer {
             this.loadedDevicePaths.add(path);
             await this.loadDevices();
         } else {
-            console.warn(`Device path ${path} is already loaded.`);
+            logger.warn(`Device path ${path} is already loaded.`);
         }
     }
 
