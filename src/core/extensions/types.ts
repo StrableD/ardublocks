@@ -1,3 +1,5 @@
+import { LanguageId } from "../languages";
+
 export type Extension = {
     manifest: ExtensionManifest;
     activate: () => Promise<void>;
@@ -37,6 +39,6 @@ export interface BlockArgument {
 }
 
 export interface ProgrammingLanguage {
-    name: string;
+    name: LanguageId;
     codeGenerator: string;
 }
