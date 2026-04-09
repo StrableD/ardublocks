@@ -1,9 +1,8 @@
 import { ExtensionError, ExtensionErrorCode } from '../extensions/errors';
-import { Registry } from './index';
 import { Extension } from '../extensions/types';
 import { validateExtensionManifest } from './validation';
 
-export class ExtensionRegistry implements Registry<Extension> {
+export class ExtensionRegistry {
     private extensions: Map<string, Extension> = new Map();
     private static instance: ExtensionRegistry;
 

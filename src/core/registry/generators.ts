@@ -1,16 +1,24 @@
-import { CodeGenerator } from 'blockly';
+import { Block, CodeGenerator } from 'blockly';
 import { ExtensionError, ExtensionErrorCode } from '../extensions/errors';
-import { Registry } from '.';
 import { validateGeneratorKey } from './validation';
 import { BlockRegistry } from './blocks';
+import { LanguageId } from '../languages';
 
 type GeneratorEntry = {
-    language: string;
-    generator: CodeGenerator;
+    language: LanguageId;
+    codeGenerator: typeof CodeGenerator;
+    blockGeneratorFunctions: GeneratorRegistryEntry[];
 };
 
-export class GeneratorRegistry implements Registry<GeneratorEntry> {
-    private generators: Map<string, CodeGenerator> = new Map();
+type GeneratorFunction = (block: Block, generator: CodeGenerator) => [string, number] | string | null;
+
+type GeneratorRegistryEntry = {
+    blockType: string;
+    generatorFunction: GeneratorFunction;
+};
+
+export class GeneratorRegistry {
+    private generators: Map<GeneratorEntry['language'], Omit<GeneratorEntry, 'language'>> = new Map();
     private static instance: GeneratorRegistry;
 
     private constructor() {}
@@ -27,32 +35,45 @@ export class GeneratorRegistry implements Registry<GeneratorEntry> {
             throw new ExtensionError(ExtensionErrorCode.DuplicateGeneratorLanguage);
         }
         validateGeneratorKey(
-            entry.generator,
+            entry.blockGeneratorFunctions.reduce((acc, curr) => ((acc[curr.blockType] = curr.generatorFunction), acc), {} as CodeGenerator['forBlock']),
             BlockRegistry.getInstance()
-                .getByLanguage(entry.language)
+                .listByLanguage(entry.language)
                 .map(block => block.type)
         );
-        this.generators.set(entry.language, entry.generator);
+        this.generators.set(entry.language, { blockGeneratorFunctions: entry.blockGeneratorFunctions, codeGenerator: entry.codeGenerator });
     }
 
-    get(language: string): GeneratorEntry | undefined {
-        const generator = this.generators.get(language);
-        if (generator) {
-            return { language: language, generator: generator };
+    getCodeGeneratorByLanguage(language: LanguageId): typeof CodeGenerator | undefined {
+        const entry = this.generators.get(language);
+        return entry?.codeGenerator || undefined;
+    }
+
+    getGeneratorFunction(language: string, blockType: string): GeneratorFunction | undefined {
+        const generatorEntries = this.generators.get(language);
+        if (generatorEntries) {
+            const generatorEntry = generatorEntries.blockGeneratorFunctions.find(entry => entry.blockType === blockType);
+            if (generatorEntry) {
+                return generatorEntry.generatorFunction;
+            }
         }
         return undefined;
     }
 
-    getGenerator(language: string): CodeGenerator | undefined {
-        return this.generators.get(language);
-    }
-
-    has(language: string): boolean {
+    hasLanguage(language: string): boolean {
         return this.generators.has(language);
     }
 
-    list(): { language: string; generator: CodeGenerator }[] {
-        return Array.from(this.generators.entries()).map(([language, generator]) => ({ language, generator }));
+    hasBlockTypeForLanguage(language: string, blockType: string): boolean {
+        const generatorEntries = this.generators.get(language);
+        if (generatorEntries) {
+            return generatorEntries.blockGeneratorFunctions.some(entry => entry.blockType === blockType);
+        }
+        return false;
+    }
+
+    listByLanguage(language: LanguageId): GeneratorRegistryEntry[] {
+        const entry = this.generators.get(language);
+        return entry?.blockGeneratorFunctions || [];
     }
 
     clear(): void {

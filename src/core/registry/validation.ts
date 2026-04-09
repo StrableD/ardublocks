@@ -161,7 +161,7 @@ export function validateExtensionManifest(manifest: unknown): manifest is Extens
     return true;
 }
 
-export function validateGeneratorKey(codeGenerator: CodeGenerator, blockTypes: string[]): boolean {
+export function validateGeneratorKey(codeGenerator: CodeGenerator["forBlock"], blockTypes: string[]): boolean {
     if (typeof codeGenerator !== 'object' || codeGenerator === null || typeof codeGenerator.forBlock !== 'object' || codeGenerator.forBlock === null) {
         throw new ExtensionError(ExtensionErrorCode.MissingGeneratorKey, 'Code generator must be an object with a forBlock property.');
     }

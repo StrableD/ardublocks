@@ -1,10 +1,16 @@
-import { Registry } from './index';
 import { ExtensionError, ExtensionErrorCode } from '../extensions/errors';
-import { BlockMetadata } from '../extensions/types';
+import { BlockMetadata, ExtensionManifest } from '../extensions/types';
+import { LanguageId } from '../languages';
 import { validateBlockMetadata } from './validation';
 
-export class BlockRegistry implements Registry<BlockMetadata> {
-    private blocks: Map<string, BlockMetadata> = new Map();
+export type ExtensionBlock = {
+    extensionId: string;
+    blockMetadata: BlockMetadata;
+};
+
+export class BlockRegistry {
+    private blocksById: Map<ExtensionManifest['id'], BlockMetadata[]> = new Map();
+    private blocksByLanguage: Map<LanguageId, BlockMetadata[]> = new Map();
     private static instance: BlockRegistry;
 
     private constructor() {}
@@ -16,31 +22,51 @@ export class BlockRegistry implements Registry<BlockMetadata> {
         return BlockRegistry.instance;
     }
 
-    register(block: BlockMetadata): void {
-        if (this.blocks.has(block.type)) {
+    register(block: ExtensionBlock): void {
+        const { extensionId, blockMetadata } = block;
+        validateBlockMetadata(blockMetadata);
+        const existingBlocks = this.blocksById.get(extensionId) || [];
+        if (existingBlocks.some(existingBlock => existingBlock.type === blockMetadata.type)) {
             throw new ExtensionError(ExtensionErrorCode.DuplicateBlockType);
         }
-        validateBlockMetadata(block);
-        this.blocks.set(block.type, block);
+        this.blocksById.set(extensionId, [...existingBlocks, blockMetadata]);
+
+        blockMetadata.supportedLanguages.forEach(language => {
+            const existingLanguageBlocks = this.blocksByLanguage.get(language) || [];
+            this.blocksByLanguage.set(language, [...existingLanguageBlocks, blockMetadata]);
+        });
     }
 
-    get(type: string): BlockMetadata | undefined {
-        return this.blocks.get(type);
+    getById(extensionId: string, blockType: string): BlockMetadata[] {
+        const blockMetadata = this.blocksById.get(extensionId) || [];
+        return blockMetadata.filter(b => b.type === blockType);
     }
 
-    getByLanguage(language: string): BlockMetadata[] {
-        return Array.from(this.blocks.values()).filter(block => block.supportedLanguages.includes(language));
+    getByLanguage(language: string, blockType: string): BlockMetadata[] {
+        const blocks = this.blocksByLanguage.get(language) || [];
+        return blocks.filter(b => b.type === blockType);
     }
 
-    has(type: string): boolean {
-        return this.blocks.has(type);
+    hasType(blockType: string): boolean {
+        for (const blockMetadataArray of this.blocksById.values()) {
+            if (blockMetadataArray.some(metadata => metadata.type === blockType)) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    list(): BlockMetadata[] {
-        return Array.from(this.blocks.values());
+    listById(extensionId: string): BlockMetadata[] {
+        const blockMetadataArray = this.blocksById.get(extensionId);
+        return blockMetadataArray || [];
+    }
+
+    listByLanguage(language: string): BlockMetadata[] {
+        const blocks: BlockMetadata[] = this.blocksByLanguage.get(language) || [];
+        return blocks || [];
     }
 
     clear(): void {
-        this.blocks.clear();
+        this.blocksById.clear();
     }
 }
