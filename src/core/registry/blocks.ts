@@ -38,7 +38,11 @@ export class BlockRegistry {
     }
 
     /**
-     * 
+     * Registers a {@link ExtensionBlock} in the registry.
+     * After the registration is completed the block can be accessed by the extension ID and the block type or by the supported programming language and the block type.
+     * @param block The {@link ExtensionBlock} to be registered
+     * @throws {@link ExtensionError} 
+     * If a block with the same type already exists for the same extension or if the block metadata is invalid
      */
     register(block: ExtensionBlock): void {
         const { extensionId, blockMetadata } = block;
@@ -55,16 +59,36 @@ export class BlockRegistry {
         });
     }
 
+    /**
+     * Retrieves block metadata by extension ID and block type. 
+     * It returns an array of block metadata that matches the given extension ID and block type.
+     * @param extensionId The ID of the extension to retrieve blocks for
+     * @param blockType The type of blocks to retrieve
+     * @returns An array of block metadata that matches the given extension ID and block type
+     */
     getById(extensionId: string, blockType: string): BlockMetadata[] {
         const blockMetadata = this.blocksById.get(extensionId) || [];
         return blockMetadata.filter(b => b.type === blockType);
     }
 
+    /**
+     * Retrieves block metadata by programming language and block type. 
+     * It returns an array of block metadata that matches the given programming language and block type.
+     * @param language The programming language to retrieve blocks for
+     * @param blockType The type of blocks to retrieve
+     * @returns An array of block metadata that matches the given programming language and block type
+     */
     getByLanguage(language: string, blockType: string): BlockMetadata[] {
         const blocks = this.blocksByLanguage.get(language) || [];
         return blocks.filter(b => b.type === blockType);
     }
 
+    /**
+     * Looks if the registry has a block of the given type. 
+     * It checks all registered blocks for all extensions and returns true if at least one block of the given type is found, otherwise it returns false.
+     * @param blockType The type of block to check for
+     * @returns True if at least one block of the given type is found, otherwise false
+     */
     hasType(blockType: string): boolean {
         for (const blockMetadataArray of this.blocksById.values()) {
             if (blockMetadataArray.some(metadata => metadata.type === blockType)) {
@@ -74,17 +98,36 @@ export class BlockRegistry {
         return false;
     }
 
+    /**
+     * Lists all block metadata for a given extension ID. 
+     * It returns an array of block metadata that belongs to the extension with the given ID. 
+     * If no blocks are found for the given extension ID, it returns an empty array.
+     * @param extensionId The ID of the extension to list blocks for
+     * @returns An array of block metadata that belongs to the extension with the given ID, or an empty array if no blocks are found
+     */
     listById(extensionId: string): BlockMetadata[] {
         const blockMetadataArray = this.blocksById.get(extensionId);
         return blockMetadataArray || [];
     }
 
+    /**
+     * Lists all block metadata for a given programming language. 
+     * It returns an array of block metadata that supports the given programming language. 
+     * If no blocks are found for the given programming language, it returns an empty array.
+     * @param language The programming language to list blocks for
+     * @returns An array of block metadata that supports the given programming language, or an empty array if no blocks are found
+     */
     listByLanguage(language: string): BlockMetadata[] {
         const blocks: BlockMetadata[] = this.blocksByLanguage.get(language) || [];
         return blocks || [];
     }
 
+    /**
+     * Clears all registered blocks from the registry.
+     * This method is useful for testing purposes or when the registry needs to be reset to an empty state.
+     */
     clear(): void {
         this.blocksById.clear();
+        this.blocksByLanguage.clear();
     }
 }
