@@ -132,7 +132,12 @@ const mainConfig = {
         rules: [
             {
                 test: /\.ts$/,
-                use: 'ts-loader',
+                use: {
+                    loader: 'ts-loader',
+                    options: {
+                        onlyCompileBundledFiles: true,
+                    },
+                },
                 exclude: /node_modules/,
             },
         ],
@@ -178,7 +183,12 @@ const preloadConfig = {
         rules: [
             {
                 test: /\.ts$/,
-                use: 'ts-loader',
+                use: {
+                    loader: 'ts-loader',
+                    options: {
+                        onlyCompileBundledFiles: true,
+                    },
+                },
                 exclude: /node_modules/,
             },
         ],
@@ -207,7 +217,12 @@ const backendConfig = {
         rules: [
             {
                 test: /\.ts$/,
-                use: 'ts-loader',
+                use: {
+                    loader: 'ts-loader',
+                    options: {
+                        onlyCompileBundledFiles: true,
+                    },
+                },
                 exclude: /node_modules/,
             },
         ],
@@ -260,7 +275,10 @@ export default (env, argv) => {
     }
 
     // Return appropriate configs based on target
-    if (target === 'electron') {
+    if (target === 'electron-shell') {
+        console.log('Building Electron shell (main + preload)...');
+        return [mainConfig, preloadConfig];
+    } else if (target === 'electron') {
         console.log('Building for Electron...');
         return [rendererConfig, mainConfig, preloadConfig];
     } else if (target === 'backend') {
