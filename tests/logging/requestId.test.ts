@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { HttpBackendServer } from '../../src/backend/server/HttpBackendServer';
-import { IpcBackendServer } from '../../src/backend/server/IpcBackendServer';
+import { HttpBackendServer } from '../../src/platform/backend/server/HttpBackendServer';
+import { IpcBackendServer } from '../../src/platform/backend/server/IpcBackendServer';
 import { createServer } from 'node:net';
 
 async function getAvailablePort(): Promise<number> {

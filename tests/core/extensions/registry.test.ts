@@ -1,8 +1,9 @@
-import { ExtensionRegistry } from '@/core/registry/extensions';
-import { BlockRegistry } from '@/core/registry/blocks';
-import { GeneratorRegistry } from '@/core/registry/generators';
-import { Extension } from '@/core/extensions/types';
-import { CodeGenerator } from 'blockly';
+import {
+    BlockRegistry,
+    ExtensionRegistry,
+    type RegisteredExtension
+} from '@/features/extensions';
+import { GeneratorRegistry, type BlockGeneratorHandler } from '@/features/generators';
 
 describe('ExtensionRegistry', () => {
     afterEach(() => {
@@ -10,7 +11,7 @@ describe('ExtensionRegistry', () => {
     });
     test('should register and retrieve an extension', () => {
         const registry = ExtensionRegistry.getInstance();
-        const mockExtension: Extension = {
+        const mockExtension: RegisteredExtension = {
             manifest: {
                 manifestVersion: 1,
                 id: 'test-extension',
@@ -24,13 +25,13 @@ describe('ExtensionRegistry', () => {
             deactivate: jest.fn().mockResolvedValue(undefined)
         };
         registry.register(mockExtension);
-        const retrieved = registry.get('test-extension');
+        const retrieved = registry.getById('test-extension');
         expect(retrieved).toBe(mockExtension);
     });
 
     test('should throw error on duplicate extension id', () => {
         const registry = ExtensionRegistry.getInstance();
-        const mockExtension: Extension = {
+        const mockExtension: RegisteredExtension = {
             manifest: {
                 manifestVersion: 1,
                 id: 'duplicate-extension',
@@ -49,7 +50,7 @@ describe('ExtensionRegistry', () => {
 
     test('should clear all extensions', () => {
         const registry = ExtensionRegistry.getInstance();
-        const mockExtension: Extension = {
+        const mockExtension: RegisteredExtension = {
             manifest: {
                 manifestVersion: 1,
                 id: 'test-extension',
@@ -64,13 +65,13 @@ describe('ExtensionRegistry', () => {
         };
         registry.register(mockExtension);
         registry.clear();
-        expect(registry.get('test-extension')).toBeUndefined();
+        expect(registry.getById('test-extension')).toBeUndefined();
     });
 
     describe('getting behavior', () => {
         beforeEach(() => {
             const registry = ExtensionRegistry.getInstance();
-            const mockExtension: Extension = {
+            const mockExtension: RegisteredExtension = {
                 manifest: {
                     manifestVersion: 1,
                     id: 'test-extension',
@@ -92,25 +93,25 @@ describe('ExtensionRegistry', () => {
 
         test('should return undefined for non-existent extension', () => {
             const registry = ExtensionRegistry.getInstance();
-            const retrieved = registry.get('non-existent-extension');
+            const retrieved = registry.getById('non-existent-extension');
             expect(retrieved).toBeUndefined();
         });
 
         test('should return the correct extension for existing id', () => {
             const registry = ExtensionRegistry.getInstance();
-            const retrieved = registry.get('test-extension');
+            const retrieved = registry.getById('test-extension');
             expect(retrieved).toBeDefined();
             expect(retrieved?.manifest.id).toBe('test-extension');
         });
 
         test('has() should return true for existing extension', () => {
             const registry = ExtensionRegistry.getInstance();
-            expect(registry.has('test-extension')).toBe(true);
+            expect(registry.hasId('test-extension')).toBe(true);
         });
 
         test('has() should return false for non-existent extension', () => {
             const registry = ExtensionRegistry.getInstance();
-            expect(registry.has('non-existent-extension')).toBe(false);
+            expect(registry.hasId('non-existent-extension')).toBe(false);
         });
 
         test('list() should return all registered extensions', () => {
@@ -133,7 +134,7 @@ describe('BlockRegistry', () => {
     test('should register and retrieve an extension', () => {
         const registry = BlockRegistry.getInstance();
         registry.register(mockBlock);
-        const retrieved = registry.get('test-block');
+        const retrieved = registry.getById('test-block');
         expect(retrieved).toBe(mockBlock);
     });
 
@@ -147,7 +148,7 @@ describe('BlockRegistry', () => {
         const registry = BlockRegistry.getInstance();
         registry.register(mockBlock);
         registry.clear();
-        expect(registry.get('test-block')).toBeUndefined();
+        expect(registry.getById('test-block')).toBeUndefined();
     });
 
     describe('getting behavior', () => {
@@ -162,25 +163,25 @@ describe('BlockRegistry', () => {
 
         test('should return undefined for non-existent extension', () => {
             const registry = BlockRegistry.getInstance();
-            const retrieved = registry.get('non-existent-block');
+            const retrieved = registry.getById('non-existent-block');
             expect(retrieved).toBeUndefined();
         });
 
         test('should return the correct extension for existing id', () => {
             const registry = BlockRegistry.getInstance();
-            const retrieved = registry.get('test-block');
+            const retrieved = registry.getById('test-block');
             expect(retrieved).toBeDefined();
             expect(retrieved?.type).toBe('test-block');
         });
 
         test('has() should return true for existing extension', () => {
             const registry = BlockRegistry.getInstance();
-            expect(registry.has('test-block')).toBe(true);
+            expect(registry.hasId('test-block')).toBe(true);
         });
 
         test('has() should return false for non-existent extension', () => {
             const registry = BlockRegistry.getInstance();
-            expect(registry.has('non-existent-block')).toBe(false);
+            expect(registry.hasId('non-existent-block')).toBe(false);
         });
 
         test('list() should return all registered extensions', () => {
@@ -193,112 +194,39 @@ describe('BlockRegistry', () => {
 });
 
 describe('GeneratorRegistry', () => {
-    const mockGenerator = {
-        forBlock: {
-            'test-block': jest.fn().mockReturnValue('generated code')
+    const registered: Record<string, BlockGeneratorHandler> = {};
+    const mockAdapter = {
+        clearBlockHandlers: () => {
+            Object.keys(registered).forEach(key => delete registered[key]);
+        },
+        registerBlockHandlers: (handlers: Record<string, BlockGeneratorHandler>) => {
+            Object.assign(registered, handlers);
         }
-    } as unknown as CodeGenerator;
-
-    beforeAll(() => {
-        // Register a block for the generator validation to pass
-        const blockRegistry = BlockRegistry.getInstance();
-        blockRegistry.register({
-            type: 'test-block',
-            supportedLanguages: ['test-language']
-        });
-    });
+    };
 
     afterEach(() => {
         GeneratorRegistry.getInstance().clear();
     });
 
-    test('should register and retrieve a generator', () => {
+    test('should register language adapter', () => {
         const registry = GeneratorRegistry.getInstance();
-        registry.register({ language: 'test-language', generator: mockGenerator });
-        const retrieved = registry.get('test-language');
-        expect(retrieved).toBeDefined();
-        expect(retrieved?.generator).toBe(mockGenerator);
+        registry.registerLanguage('test-language', mockAdapter);
+        expect(registry.hasLanguage('test-language')).toBe(true);
     });
 
-    test('should throw error on duplicate generator language', () => {
+    test('should replace handlers for language', () => {
         const registry = GeneratorRegistry.getInstance();
-        registry.register({ language: 'test-language', generator: mockGenerator });
-        expect(() => registry.register({ language: 'test-language', generator: mockGenerator })).toThrow();
+        registry.registerLanguage('test-language', mockAdapter);
+
+        registry.replaceHandlers('test-language', {
+            'test-block': () => 'generated code'
+        });
+
+        expect(typeof registered['test-block']).toBe('function');
     });
 
-    test('should return undefined for non-existent generator', () => {
+    test('should throw for unknown language', () => {
         const registry = GeneratorRegistry.getInstance();
-        const retrieved = registry.get('non-existent-language');
-        expect(retrieved).toBeUndefined();
-    });
-
-    test('should throw error if generator does not have handler for block type', () => {
-        const registry = GeneratorRegistry.getInstance();
-        const invalidGenerator = {
-            forBlock: {
-                // Missing handler for 'test-block'
-            }
-        } as unknown as CodeGenerator;
-        expect(() => registry.register({ language: 'test-language', generator: invalidGenerator })).toThrow();
-    });
-
-    test('should clear all generators', () => {
-        const registry = GeneratorRegistry.getInstance();
-        registry.register({ language: 'test-language', generator: mockGenerator });
-        registry.clear();
-        expect(registry.get('test-language')).toBeUndefined();
-    });
-
-    describe('getting behavior', () => {
-        beforeEach(() => {
-            const registry = GeneratorRegistry.getInstance();
-            registry.register({ language: 'test-language', generator: mockGenerator });
-        });
-
-        afterEach(() => {
-            GeneratorRegistry.getInstance().clear();
-        });
-
-        test('getGenerator() should return the generator for existing language', () => {
-            const registry = GeneratorRegistry.getInstance();
-            const generator = registry.getGenerator('test-language');
-            expect(generator).toBeDefined();
-        });
-
-        test('getGenerator() should return undefined for non-existent language', () => {
-            const registry = GeneratorRegistry.getInstance();
-            const generator = registry.getGenerator('non-existent-language');
-            expect(generator).toBeUndefined();
-        });
-
-        test('has() should return true for existing generator language', () => {
-            const registry = GeneratorRegistry.getInstance();
-            expect(registry.has('test-language')).toBe(true);
-        });
-
-        test('has() should return false for non-existent generator language', () => {
-            const registry = GeneratorRegistry.getInstance();
-            expect(registry.has('non-existent-language')).toBe(false);
-        });
-
-        test('list() should return all registered generators', () => {
-            const registry = GeneratorRegistry.getInstance();
-            const generators = registry.list();
-            expect(generators.length).toBe(1);
-            expect(generators[0].language).toBe('test-language');
-        });
-
-        test('get() should return the correct generator entry for existing language', () => {
-            const registry = GeneratorRegistry.getInstance();
-            const entry = registry.get('test-language');
-            expect(entry).toBeDefined();
-            expect(entry?.language).toBe('test-language');
-        });
-
-        test('get() should return undefined for non-existent language', () => {
-            const registry = GeneratorRegistry.getInstance();
-            const entry = registry.get('non-existent-language');
-            expect(entry).toBeUndefined();
-        });
+        expect(() => registry.replaceHandlers('unknown-language', {})).toThrow();
     });
 });

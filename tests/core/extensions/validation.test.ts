@@ -1,6 +1,4 @@
-import { ExtensionError } from '@/core/extensions/errors';
-import { validateExtensionManifest, validateGeneratorKey } from '@/core/registry/validation';
-import { CodeGenerator } from 'blockly';
+import { ExtensionError, validateExtensionManifest, validateGeneratorKey } from '@/features/extensions';
 
 const baseManifest = {
     manifestVersion: 1,
@@ -94,21 +92,21 @@ describe('Extension Validation', () => {
 
     test('Validate generator coverage for blocks and languages', () => {
         const blocks = ['test-block'];
-        const codeGenerator: CodeGenerator = {
+        const codeGenerator = {
             forBlock: {
                 'test-block': () => 'generated code'
             },
-        } as unknown as CodeGenerator;
+        };
         expect(() => validateGeneratorKey(codeGenerator, blocks)).not.toThrow();
     });
 
     test('Validate generator coverage with missing generator key', () => {
         const blocks = ['test-block'];
-        const codeGenerator: CodeGenerator = {
+        const codeGenerator = {
             forBlock: {
                 // Missing generator for 'test-block'
             },
-        } as unknown as CodeGenerator;
+        };
         expect(() => validateGeneratorKey(codeGenerator, blocks)).toThrow(ExtensionError);
     });
 });

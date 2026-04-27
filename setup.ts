@@ -1,11 +1,11 @@
 /* eslint-disable no-console */
 import { existsSync } from 'fs';
-import { globSync } from 'glob';
+import { globSync } from 'fast-glob';
 import { execSync } from 'child_process';
 import { join } from 'path';
 import { chdir } from 'process';
 
-const link_path = join(__dirname, 'src', 'backend', 'link');
+const link_path = join(__dirname, 'src', 'platform', 'backend', 'link');
 const script_path = join(link_path, 'scripts');
 const proto_gen_path = join(link_path, 'proto_gen');
 

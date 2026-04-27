@@ -1,5 +1,5 @@
-import CliArduinoGrpcClient from '@/backend/link/CliArduinoGrpcClient';
-import type { BoardInfo } from '@/shared/types/ArduinoService';
+import CliArduinoGrpcClient from '@/platform/backend/link/CliArduinoGrpcClient';
+import type { BoardInfo } from '@/contracts/types/ArduinoService';
 import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 import os from 'os';

@@ -1,0 +1,15 @@
+{
+    "manifestVersion": 1,
+    "id": "builtin.common.blocks",
+    "name": "Builtin Common Blocks",
+    "version": "1.0.0",
+    "license": "MIT",
+    "description": "Core Blockly blocks and Arduino generators used by every project.",
+    "blocks": [
+        { "type": "event_setup", "supportedLanguages": ["arduino"] },
+        { "type": "event_loop", "supportedLanguages": ["arduino"] },
+        { "type": "procedures_defnoreturn", "supportedLanguages": ["arduino"] },
+        { "type": "procedures_defreturn", "supportedLanguages": ["arduino"] }
+    ],
+    "programmingLanguages": [{ "name": "arduino", "codeGenerator": "arduino" }]
+}

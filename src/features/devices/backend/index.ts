@@ -1,0 +1,1 @@
+export { DeviceCatalogService } from './DeviceCatalogService';
