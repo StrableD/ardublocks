@@ -1,5 +1,5 @@
 import { Device } from '@/contracts/types/Devices';
-import { DeviceCatalogService } from '@/features/devices/backend';
+import { DeviceCatalogService } from './DeviceCatalogService';
 import { logger } from '@/features/logging/logger';
 
 /**
@@ -15,20 +15,17 @@ export class DeviceServer {
     /**
      * Initializes the DeviceServer.
      * The constructor is private to enforce the singleton pattern. Use {@link getInstance} to access the single instance of DeviceServer.
-    * Device definitions are loaded from the default feature-owned paths under `src/devices/` upon initialization.
+     * Device definitions are loaded from the default feature-owned paths under `src/devices/` upon initialization.
      * @see {@link getInstance} for accessing the DeviceServer instance
      * @see {@link addDevicePath} for adding additional paths to load device definitions from
      * @internal
      */
     private constructor() {
         this.loading = this.catalog.loadAll().catch(error => {
-            logger.error(
-                'Failed to load devices during DeviceServer initialization:',
-                {
-                    error: error instanceof Error ? error.message : String(error),
-                    stack: error instanceof Error ? error.stack : undefined,
-                },
-            );
+            logger.error('Failed to load devices during DeviceServer initialization:', {
+                error: error instanceof Error ? error.message : String(error),
+                stack: error instanceof Error ? error.stack : undefined
+            });
         });
     }
 

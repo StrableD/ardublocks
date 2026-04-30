@@ -1,1 +1,1 @@
-export { DeviceCatalogService } from './DeviceCatalogService';
+export { DeviceServer } from './DeviceServer';

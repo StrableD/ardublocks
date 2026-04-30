@@ -43,7 +43,7 @@ export class DeviceRegistry {
      * @param fqbn - The FQBN to get the {@link Device} for
      * @returns The {@link Device} corresponding to the given FQBN, or null if not found
      */
-    private getDevice(fqbn: string): Device | null {
+    getDevice(fqbn: string): Device | null {
         const device = this.devices.get(fqbn);
         if (!device) {
             console.warn(`Device with FQBN ${fqbn} not found in registry`);
@@ -98,6 +98,10 @@ export class DeviceRegistry {
         }
         console.warn(`No matching device found for vendorId ${vendorInfo.vendorId} and productId ${vendorInfo.productId}`);
         return null;
+    }
+
+    getLoadedDevices(): Device[] {
+        return Array.from(this.devices.values());
     }
 }
 
