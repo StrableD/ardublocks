@@ -2,7 +2,7 @@ import { ArduinoServiceClient } from './ArduinoServiceClient';
 import type { Board, Port } from '.';
 import { SerialOptions, BoardInfo } from '@/contracts/types/ArduinoService';
 import { ApiResponse, ElectronAPI } from '@/contracts/types/electron';
-import DeviceRegistry from '@/features/devices/frontend/common/DeviceRegistry';
+import DeviceRegistry from '@/features/devices/frontend/DeviceRegistry';
 import { Device, DeviceData } from '@/contracts/types/Devices';
 import { toBackendRequestError } from './errors';
 
@@ -25,7 +25,6 @@ export class IpcArduinoClient extends ArduinoServiceClient {
         }
         this.ipc = window.electron.ipcRenderer;
         this.setupEventListeners();
-        this.fetchDevices();
     }
 
     /**
@@ -42,30 +41,6 @@ export class IpcArduinoClient extends ArduinoServiceClient {
             }
             this.emit('serial-data', data);
         });
-    }
-
-    private async fetchDevices() {
-        try {
-            const deviceFQBNs: ApiResponse<string[]> = await this.ipc.invoke('arduino:devices');
-            this.throwIfFailed(deviceFQBNs, 'Failed to fetch device FQBNs');
-            const rawDevices: ApiResponse<DeviceData>[] = await Promise.all(
-                deviceFQBNs.data?.map(fqbn => this.ipc.invoke<{ fqbn: string }, DeviceData>('arduino:device', { fqbn })) || []
-            );
-            if (rawDevices.some(res => !res.success)) {
-                console.warn(
-                    'Some devices failed to fetch:',
-                    rawDevices.filter(res => !res.success).map(res => res.error)
-                );
-            }
-            const devices: Device[] = rawDevices
-                .filter(res => res.success)
-                .map(res => res.data)
-                .filter((data): data is DeviceData => !!data)
-                .map(Device.fromJson);
-            DeviceRegistry.getInstance().loadDevices(devices);
-        } catch (error) {
-            console.error('Error fetching devices:', error);
-        }
     }
 
     private throwIfFailed<T>(response: ApiResponse<T>, fallbackMessage: string): void {

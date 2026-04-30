@@ -2,8 +2,7 @@ import { ArduinoServiceClient } from './ArduinoServiceClient';
 import { Board, Port } from '.';
 import { SerialOptions, BoardInfo } from '@/contracts/types/ArduinoService';
 import { ApiResponse } from '@/contracts/types/electron';
-import DeviceRegistry from '@/features/devices/frontend/common/DeviceRegistry';
-import { Device, DeviceData } from '@/contracts/types/Devices';
+import DeviceRegistry from '@/features/devices/frontend/DeviceRegistry';
 import { toBackendRequestError } from './errors';
 
 interface BackendEvent {
@@ -39,7 +38,6 @@ export class HttpArduinoClient extends ArduinoServiceClient {
     ) {
         super();
         this.connectWebSocket();
-        this.fetchDevices();
     }
 
     /**
@@ -101,22 +99,6 @@ export class HttpArduinoClient extends ArduinoServiceClient {
         }
     }
 
-    /**
-     * Fetches the list of available devices from the backend server and loads them into the DeviceRegistry.
-     * This method first retrieves the list of device FQBNs from the backend, then makes individual requests for each device's details, and finally constructs Device instances and loads them into the registry.
-     * @returns A {@link Promise} that resolves when the devices have been fetched and loaded, or rejects if there was an error during the process.
-     * @internal
-     */
-    private async fetchDevices(): Promise<void> {
-        try {
-            const deviceFQBNs = await this.request<string[]>('/api/devices');
-            const rawDevices: DeviceData[] = await Promise.all(deviceFQBNs.map(fqbn => this.request<DeviceData>(`/api/device/${fqbn}`)));
-            const devices: Device[] = rawDevices.map(Device.fromJson);
-            DeviceRegistry.getInstance().loadDevices(devices);
-        } catch (error) {
-            console.error('Failed to fetch devices:', error);
-        }
-    }
 
     /**
      * Requests permission from the user to access USB devices using the WebUSB API.

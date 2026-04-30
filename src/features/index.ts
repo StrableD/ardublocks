@@ -1,4 +1,4 @@
 export * from './extensions';
 export * from './generators';
 export * from './devices';
-export * from './link';
+export * from './arduino-cli';
