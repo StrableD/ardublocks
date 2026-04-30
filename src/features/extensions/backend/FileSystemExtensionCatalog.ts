@@ -12,8 +12,12 @@ import { logger } from '@/features/logging/logger';
  */
 export class FileSystemExtensionCatalog {
     private static instance: FileSystemExtensionCatalog | null = null;
+    private extensions: CatalogExtension[] = [];
+    private loadState: Promise<void> | null = null;
 
-    private constructor() {}
+    private constructor() {
+        this.loadExtensions();
+    }
 
     /** Returns singleton catalog instance. */
     static getInstance(): FileSystemExtensionCatalog {
@@ -25,10 +29,23 @@ export class FileSystemExtensionCatalog {
 
     /** Lists all known extension manifests. */
     async listExtensions(): Promise<CatalogExtension[]> {
-        const builtin = await this.readManifestDirectories(this.getBuiltinRoots(), 'builtin');
-        const firstParty = await this.readManifestDirectories(this.getFirstPartyRoots(), 'first-party');
-        const thirdParty = await this.readManifestDirectories(this.getThirdPartyRoots(), 'third-party');
-        return [...builtin, ...firstParty, ...thirdParty];
+        if (this.loadState) {
+            await this.loadState;
+        }
+        return this.extensions;
+    }
+
+    async reloadExtensions(): Promise<void> {
+        this.loadExtensions();
+    }
+
+    private loadExtensions(): void {
+        const builtin = this.readManifestDirectories(this.getBuiltinRoots(), 'builtin');
+        const firstParty = this.readManifestDirectories(this.getFirstPartyRoots(), 'first-party');
+        const thirdParty = this.readManifestDirectories(this.getThirdPartyRoots(), 'third-party');
+        this.loadState = Promise.all([builtin, firstParty, thirdParty]).then(([builtin, firstParty, thirdParty]) => {
+            this.extensions = [...builtin, ...firstParty, ...thirdParty];
+        });
     }
 
     private getBuiltinRoots(): string[] {
@@ -43,15 +60,17 @@ export class FileSystemExtensionCatalog {
         const roots = [resolve(homedir(), '.ardublocks/extensions')];
         const fromEnv = process.env.ARDUBLOCKS_THIRD_PARTY_EXTENSIONS_DIR;
         if (typeof fromEnv === 'string' && fromEnv.trim().length > 0) {
-            roots.push(...fromEnv.split(':').map(entry => resolve(entry.trim())).filter(Boolean));
+            roots.push(
+                ...fromEnv
+                    .split(':')
+                    .map(entry => resolve(entry.trim()))
+                    .filter(Boolean)
+            );
         }
         return roots;
     }
 
-    private async readManifestDirectories(
-        roots: string[],
-        origin: ExtensionOrigin
-    ): Promise<CatalogExtension[]> {
+    private async readManifestDirectories(roots: string[], origin: ExtensionOrigin): Promise<CatalogExtension[]> {
         const result: CatalogExtension[] = [];
 
         for (const root of roots) {
