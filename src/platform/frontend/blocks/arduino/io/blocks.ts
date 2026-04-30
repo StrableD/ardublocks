@@ -1,5 +1,5 @@
 import * as Blockly from 'blockly/core';
-import { DeviceRegistry } from '@/features/devices/frontend/common/DeviceRegistry';
+import { DeviceRegistry } from '@/features/devices/frontend/DeviceRegistry';
 import { DevicePin, PinType } from '@/contracts/types/Devices';
 import { Blocks } from 'blockly/core';
 import { Names } from '@/platform/frontend/blocks/names'

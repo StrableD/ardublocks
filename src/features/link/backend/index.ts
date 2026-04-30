@@ -1,5 +1,3 @@
-import CliArduinoGrpcClient from './CliArduinoGrpcClient';
-import ArduinoService from './ArduinoService';
-
-export { CliArduinoGrpcClient, ArduinoService };
-export default CliArduinoGrpcClient;
+export { HttpServer as HttpBackendServer } from './HttpServer';
+export { IpcServer as IpcBackendServer } from './IpcBackendServer';
+export * from '../../arduino-cli/types';

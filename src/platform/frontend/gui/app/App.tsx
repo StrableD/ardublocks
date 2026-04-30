@@ -3,10 +3,10 @@ import './app.css';
 import Header from './components/Header';
 import Workspace from './components/Workspace';
 import RightPanel from './components/RightPanel';
-import { Board, createArduinoServiceClient } from '@/features/link/frontend';
-import type { ArduinoServiceClient } from '@/features/link/frontend/ArduinoServiceClient';
+import { Board, createArduinoServiceClient } from '@/features/arduino-cli/frontend';
+import type { ArduinoServiceClient } from '@/features/arduino-cli/frontend/ArduinoServiceClient';
 import { BoardInfo } from '@/contracts/types/ArduinoService';
-import DeviceRegistry from '@/features/devices/frontend/common/DeviceRegistry';
+import DeviceRegistry from '@/features/devices/frontend/DeviceRegistry';
 import { BlockGui } from '@/platform/frontend/blocks';
 import Prompt from './components/Prompt';
 

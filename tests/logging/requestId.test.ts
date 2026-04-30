@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { HttpBackendServer } from '../../src/platform/backend/server/HttpBackendServer';
-import { IpcBackendServer } from '../../src/platform/backend/server/IpcBackendServer';
+import { HttpServer } from '../../src/features/link/backend/HttpServer';
+import { IpcServer } from '../../src/features/link/backend/IpcBackendServer';
 import { createServer } from 'node:net';
 
 async function getAvailablePort(): Promise<number> {
@@ -25,7 +25,7 @@ async function getAvailablePort(): Promise<number> {
 
 test('HTTP error response includes requestId for failed compile', async () => {
     const port = await getAvailablePort();
-    const server = new HttpBackendServer(port);
+    const server = new HttpServer(port);
     await server.start();
 
     try {
@@ -53,7 +53,7 @@ test('HTTP error response includes requestId for failed compile', async () => {
 
 test('IPC error response includes requestId for failed operation', () => {
     // Avoid constructor side-effects (ipc registration / daemon setup) and exercise the response path directly.
-    const server = Object.create(IpcBackendServer.prototype) as IpcBackendServer;
+    const server = Object.create(IpcServer.prototype) as IpcServer;
     const response = (server as unknown as {
         errorResponse: (requestId: string, operation: string, error: unknown) => {
             success: boolean;

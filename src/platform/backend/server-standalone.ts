@@ -1,10 +1,10 @@
-import { HttpBackendServer } from './server/HttpBackendServer';
+import { HttpServer } from '../../features/link/backend/HttpServer';
 import { logger } from '@/features/logging/logger';
 import { ExtensionBackendOrchestrator } from '@/features/extensions/backend';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3001;
 
-const server = new HttpBackendServer(PORT);
+const server = new HttpServer(PORT);
 const extensionOrchestrator = new ExtensionBackendOrchestrator();
 
 /**

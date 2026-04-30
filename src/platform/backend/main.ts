@@ -1,6 +1,6 @@
 import { app, BrowserWindow } from 'electron';
 import * as path from 'path';
-import { IpcBackendServer } from './server';
+import { IpcBackendServer } from '../../features/link/backend';
 import { logger } from '@/features/logging/logger';
 import { ExtensionBackendOrchestrator } from '@/features/extensions/backend';
 
