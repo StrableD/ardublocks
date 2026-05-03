@@ -1,16 +1,17 @@
-import * as path from 'path';
+import path from 'path';
+import tsconfig from '../tsconfig.json' with {type: 'json'};
 
-const __dirname = import.meta.dirname;
+const rootDir = global.rootDir;
 
 export default {
-    entry: './src/platform/backend/preload.ts',
+    entry: path.resolve(rootDir, 'src', 'platform', 'backend', 'preload.ts'),
     target: 'electron-preload',
     node: {
         __dirname: false,
     },
     output: {
         filename: 'preload.js',
-        path: path.resolve(__dirname, 'dist'),
+        path: path.resolve(rootDir, tsconfig.compilerOptions.outDir),
         clean: false,
     },
     module: {

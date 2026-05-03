@@ -1,27 +1,16 @@
-import { HttpServer } from '../../features/link/backend/HttpServer';
+import { ServerFactory } from '@/features/link/backend';
 import { logger } from '@/features/logging/logger';
-import { ExtensionBackendOrchestrator } from '@/features/extensions/backend';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3001;
 
-const server = new HttpServer(PORT);
-const extensionOrchestrator = new ExtensionBackendOrchestrator();
-
-/**
- * Start the server and log the endpoints. The server will continue running until the process is terminated.
- */
-extensionOrchestrator.processExtensions().then(() => server.start()).then(() => {
-    logger.info(`ArduBlocks backend server started on port ${PORT}`);
-    logger.info(`HTTP API: http://localhost:${PORT}/api`);
-    logger.info(`WebSocket: ws://localhost:${PORT}`);
-});
+const servers = ServerFactory.createHttpServer('http://localhost:' + PORT);
 
 /**
  * Handle graceful shutdown
  */
 process.on('SIGTERM', async () => {
     logger.info('SIGTERM received, shutting down gracefully...');
-    await server.stop();
+    await Promise.all(Object.values(servers).map(server => server.stop()));
     process.exit(0);
 });
 
@@ -30,6 +19,6 @@ process.on('SIGTERM', async () => {
  */
 process.on('SIGINT', async () => {
     logger.info('SIGINT received, shutting down gracefully...');
-    await server.stop();
+    await Promise.all(Object.values(servers).map(server => server.stop()));
     process.exit(0);
 });

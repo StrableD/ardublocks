@@ -3,28 +3,28 @@ import { createRequire } from 'module';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
+import tsconfig from '../tsconfig.json' with {type: 'json'};
 
-const require = createRequire(import.meta.url);
-const __dirname = import.meta.dirname;
-const MONACO_DIR = path.join(__dirname, 'node_modules', 'monaco-editor');
+const rootDir = global.rootDir;
+const MONACO_DIR = path.resolve(rootDir, 'node_modules', 'monaco-editor');
 
 export default {
-    entry: './src/platform/frontend/gui/index.tsx',
+    entry: path.resolve(rootDir, 'src', 'platform', 'frontend', 'gui', 'index.tsx'),
     target: 'web',
     node: {
         __dirname: false,
     },
     output: {
         filename: 'renderer.js',
-        path: path.resolve(__dirname, 'dist/renderer'),
+        path: path.resolve(rootDir, tsconfig.compilerOptions.outDir, 'renderer'),
         clean: true,
     },
     devServer: {
         static: [
             './build',
-            { directory: path.resolve(__dirname, 'public') },
-            { directory: path.resolve(__dirname, 'dist', 'devices'), publicPath: '/devices' },
-            { directory: path.resolve(__dirname, 'dist', 'extensions'), publicPath: '/extensions' },
+            { directory: path.resolve(rootDir, 'public') },
+            { directory: path.resolve(rootDir, tsconfig.compilerOptions.outDir, 'devices'), publicPath: '/devices' },
+            { directory: path.resolve(rootDir, tsconfig.compilerOptions.outDir, 'extensions'), publicPath: '/extensions' },
         ],
         hot: true,
         historyApiFallback: true,
@@ -34,20 +34,9 @@ export default {
         rules: [
             {
                 test: /\.ts$/,
-                use: {
-                    loader: 'ts-loader',
-                    options: {
-                        onlyCompileBundledFiles: true,
-                    },
-                },
-                exclude: /node_modules/,
-                include: path.resolve(__dirname, 'src/platform/frontend'),
-            },
-            {
-                test: /\.ts$/,
                 use: 'ts-loader',
                 exclude: /node_modules/,
-                include: path.resolve(__dirname, 'src/contracts'),
+                include: path.resolve(rootDir, 'src' ),
             },
             {
                 test: /\.css$/i,
@@ -62,7 +51,7 @@ export default {
             {
                 test: /\.[jt]sx$/,
                 exclude: /node_modules/,
-                include: path.resolve(__dirname, 'src/platform/frontend'),
+                include: path.resolve(rootDir, 'src', 'platform', 'frontend'),
                 use: {
                     loader: 'babel-loader',
                     options: {
@@ -78,16 +67,23 @@ export default {
                 test: /\.(png|svg|jpg|jpeg|gif)$/i,
                 type: 'asset/resource',
                 generator: {
-                    filename: 'media/[name][ext]',
+                    filename: path.resolve('media', '[name][ext]'),
                 },
             }
         ],
     },
     resolve: {
         extensions: ['.tsx', '.ts', '.js', '.jsx'],
-        alias: {
-            '@': path.resolve(__dirname, 'src'),
-        },
+        alias: Object.fromEntries(Object.entries(tsconfig.compilerOptions.paths).map(
+            ([aliasKey, aliasPaths]) => {
+                if (!Array.isArray(aliasPaths) || typeof aliasPaths[0] !== "string") {
+                    throw new Error(`Invalid tsconfig path mapping in renderer for ${aliasKey}: ${JSON.stringify(aliasPaths)}`);
+                }
+                const key = aliasKey.replace('/*', '');
+                const value = path.resolve(rootDir, aliasPaths[0].replace(/\/?\*/, ''));
+                return [key, value];
+            }
+        )),
         fallback: {
             fs: false,
             path: false,
@@ -98,16 +94,16 @@ export default {
     },
     plugins: [
         new HtmlWebpackPlugin({
-            template: 'src/platform/frontend/gui/index.html',
+            template: path.resolve('src', 'platform', 'frontend', 'gui', 'index.html'),
         }),
         new CopyWebpackPlugin({
             patterns: [
-                { from: path.resolve(__dirname, 'src', 'media'), to: '../renderer/media' },
-                { from: path.resolve(__dirname, 'src', 'media'), to: 'media' },
-                { from: path.resolve(__dirname, 'node_modules', 'blockly', 'media'), to: '../renderer/media' },
-                { from: path.resolve(__dirname, 'node_modules', 'blockly', 'media'), to: 'media' },
-                { from: path.resolve(__dirname, 'src', 'extensions', 'builtin'), to: '../extensions/builtin' },
-                { from: path.resolve(__dirname, 'src', 'features', 'devices', 'builtin'), to: '../devices/' }
+                { from: path.resolve(rootDir, 'src', 'media'), to: path.resolve('..', 'renderer', 'media') },
+                { from: path.resolve(rootDir, 'src', 'media'), to: 'media' },
+                { from: path.resolve(rootDir, 'node_modules', 'blockly', 'media'), to: path.resolve('..', 'renderer', 'media') },
+                { from: path.resolve(rootDir, 'node_modules', 'blockly', 'media'), to: 'media' },
+                { from: path.resolve(rootDir, 'src', 'extensions', 'builtin'), to: path.resolve('..', 'extensions', 'builtin') },
+                { from: path.resolve(rootDir, 'src', 'features', 'devices', 'builtin'), to: path.resolve('..', 'devices', '/') }
             ]
         }),
         new MonacoWebpackPlugin({

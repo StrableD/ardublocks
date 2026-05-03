@@ -1,12 +1,10 @@
 import { app, BrowserWindow } from 'electron';
 import * as path from 'path';
-import { IpcBackendServer } from '../../features/link/backend';
 import { logger } from '@/features/logging/logger';
-import { ExtensionBackendOrchestrator } from '@/features/extensions/backend';
+import { ServerFactory } from '@/features/link/backend';
 
 let mainWindow: BrowserWindow | null = null;
-let backendServer: IpcBackendServer | null = null;
-const extensionOrchestrator = new ExtensionBackendOrchestrator();
+let servers: ReturnType<typeof ServerFactory.createIpcServer> | null = null;
 
 /**
  * Global error handlers to catch uncaught exceptions and unhandled promise rejections.
@@ -50,7 +48,6 @@ process.on('unhandledRejection', (reason) => {
  * Creates the main application window for electron and initializes the backend IPC server.
  */
 async function createWindow() {
-    await extensionOrchestrator.processExtensions();
 
     mainWindow = new BrowserWindow({
         width: 1200,
@@ -63,8 +60,7 @@ async function createWindow() {
     });
 
     // Initialize backend IPC server
-    backendServer = new IpcBackendServer();
-    backendServer.setMainWindow(mainWindow);
+    servers = ServerFactory.createIpcServer(mainWindow);
 
     // Load the app from the bundled renderer output
     mainWindow.loadFile(path.join(__dirname, 'renderer/index.html'));
@@ -85,8 +81,8 @@ app.whenReady().then(() => createWindow());
  */
 app.on('window-all-closed', async () => {
     if (process.platform !== 'darwin') {
-        if (backendServer) {
-            await backendServer.cleanup();
+        if (servers) {
+            await Promise.all(Object.values(servers).map(server => server.stop()));
         }
         app.quit();
     }
@@ -105,10 +101,10 @@ app.on('activate', () => {
  * Handle before-quit event to ensure cleanup happens
  */
 app.on('before-quit', async event => {
-    if (backendServer) {
+    if (servers) {
         event.preventDefault();
-        await backendServer.cleanup();
-        backendServer = null;
+        await Promise.all(Object.values(servers).map(server => server.stop()));
+        servers = null;
         app.quit();
     }
 });
