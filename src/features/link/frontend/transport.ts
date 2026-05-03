@@ -1,6 +1,10 @@
-import { ApiResponse } from "@/contracts/types/electron";
-import { ReducedRoute } from "../types";
+import { ApiMap, ApiRoute } from "../types";
 
 export interface Transport {
-    request<Req, Res>(feature: string, route: ReducedRoute, payload?: Req): Promise<ApiResponse<Res>>;
+    request<API extends ApiMap, RouteKey extends keyof ApiMap['routes']>(req: {
+        prefix: API['prefix'];
+        route: RouteKey;
+        method: API['routes'][RouteKey]['method'];
+        body?: API['routes'][RouteKey]['req'];
+    }): Promise<API['routes'][RouteKey]['res'] extends ApiRoute<any, infer Res> ? Res : never>;
 }

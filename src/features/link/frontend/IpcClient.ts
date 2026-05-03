@@ -1,6 +1,6 @@
-import { ApiResponse, ElectronAPI } from "@/contracts/types/electron";
-import { ReducedRoute } from "../types";
-import { Transport } from "./transport";
+import { ElectronAPI } from '@/contracts/types/electron';
+import { ApiMap, ApiRoute } from '../types';
+import { Transport } from './transport';
 
 class IpcTransport implements Transport {
     private ipc: ElectronAPI['ipcRenderer'];
@@ -11,12 +11,16 @@ class IpcTransport implements Transport {
         }
         this.ipc = window.electron.ipcRenderer;
     }
-
-    async request<Req, Res>(feature: string, route: ReducedRoute, payload?: Req): Promise<ApiResponse<Res>> {
+    async request<API extends ApiMap, RouteKey extends keyof ApiMap['routes']>(req: {
+        prefix: API['prefix'];
+        route: RouteKey;
+        method: API['routes'][RouteKey]['method'];
+        body?: API['routes'][RouteKey]['req'];
+    }): Promise<API['routes'][RouteKey]['res'] extends ApiRoute<any, infer Res> ? Res : never> {
         if (!this.ipc) {
             throw new Error('IPC transport is not available');
         }
-        return (await this.ipc.invoke(`${feature}:${route.name}`, payload));
+        return await this.ipc.invoke(`${req.prefix}:${req.route}`, req);
     }
 }
 

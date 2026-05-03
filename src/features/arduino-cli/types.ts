@@ -77,17 +77,17 @@ export interface UpdateBaudRateRequest {
 }
 
 // Response types
-export type InitResponse = ApiResponse<void>;
-export type IsReadyResponse = ApiResponse<boolean>;
-export type VersionResponse = ApiResponse<string>;
-export type ListBoardsResponse = ApiResponse<BoardInfo[]>;
-export type CompileResponse = ApiResponse<string>;
-export type UploadResponse = ApiResponse<void>;
-export type OpenSerialResponse = ApiResponse<void>;
-export type CloseSerialResponse = ApiResponse<void>;
-export type SendSerialResponse = ApiResponse<void>;
-export type IsSerialOpenResponse = ApiResponse<boolean>;
-export type UpdateBaudRateResponse = ApiResponse<void>;
+export type InitResponse = void;
+export type IsReadyResponse = boolean;
+export type VersionResponse = string;
+export type ListBoardsResponse = BoardInfo[];
+export type CompileResponse = string;
+export type UploadResponse = void;
+export type OpenSerialResponse = void;
+export type CloseSerialResponse = void;
+export type SendSerialResponse = void;
+export type IsSerialOpenResponse = boolean;
+export type UpdateBaudRateResponse = void;
 
 // Events
 export interface SerialDataEvent {

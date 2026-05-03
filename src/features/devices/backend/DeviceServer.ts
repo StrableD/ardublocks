@@ -1,16 +1,16 @@
 import { Device } from '@/contracts/types/Devices';
 import { DeviceCatalogService } from './DeviceCatalogService';
-import { logger } from '@/features/logging/logger';
+import { DeviceApi } from '../api';
+import { Server } from '@/features/link/backend/Server';
+import { Handler } from '@/features/link/backend/handler';
 
 /**
  * The DeviceServer class is responsible for managing device definitions on the backend.
  * It loads device definitions from specified directories, caches them, and provides methods to retrieve devices.
  * Device definitions are expected to be in JSON format ([see schema](src/devices/schema.json)) and located in a directory structure that reflects their FQBN (Fully Qualified Board Name).
  */
-export class DeviceServer {
-    private static instance: DeviceServer | null = null;
+export class DeviceServer extends Server<typeof DeviceApi> {
     private catalog = new DeviceCatalogService();
-    private loading: Promise<void> | null = null;
 
     /**
      * Initializes the DeviceServer.
@@ -20,24 +20,16 @@ export class DeviceServer {
      * @see {@link addDevicePath} for adding additional paths to load device definitions from
      * @internal
      */
-    private constructor() {
-        this.loading = this.catalog.loadAll().catch(error => {
-            logger.error('Failed to load devices during DeviceServer initialization:', {
-                error: error instanceof Error ? error.message : String(error),
-                stack: error instanceof Error ? error.stack : undefined
-            });
+    constructor(handler: Handler) {
+        super(DeviceApi, handler);
+        this.setupHandlers({
+            list: async () => {
+                return this.getLoadedDevices();
+            },
+            'by-fqbn': async req => {
+                return this.getDeviceByFQBN(req.fqbn);
+            }
         });
-    }
-
-    /**
-     * Gets the singleton instance of the DeviceServer. If the instance does not exist, it is created.
-     * @returns The singleton instance of the server
-     */
-    static getInstance(): DeviceServer {
-        if (!DeviceServer.instance) {
-            DeviceServer.instance = new DeviceServer();
-        }
-        return DeviceServer.instance;
     }
 
     /**
@@ -46,10 +38,7 @@ export class DeviceServer {
      * @param deviceFQBN - the FQBN to get the {@link Device} for
      * @returns The {@link Device} with the specified FQBN or null if it isn't loaded
      */
-    async getDeviceByFQBN(deviceFQBN: string): Promise<Device | null> {
-        if (this.loading) {
-            await this.loading;
-        }
+    private async getDeviceByFQBN(deviceFQBN: string): Promise<Device | null> {
         return this.catalog.getDeviceByFqbn(deviceFQBN);
     }
 
@@ -59,11 +48,11 @@ export class DeviceServer {
      * Devices must be loaded into the cache (via {@link loadDevices}) before they can be retrieved.
      * @returns A {@link Promise} that resolves to a {@link Array} of the FQBNs loaded in the device cache
      */
-    async getLoadedDevices(): Promise<string[]> {
-        if (this.loading) {
-            await this.loading;
-        }
-        return this.catalog.listDeviceFqbns();
+    private async getLoadedDevices(): Promise<Device[]> {
+        return await this.catalog
+            .listDeviceFqbns()
+            .then(fqbns => Promise.all(fqbns.map(fqbn => this.catalog.getDeviceByFqbn(fqbn))))
+            .then(devices => devices.filter((device): device is Device => device !== null));
     }
 
     /**

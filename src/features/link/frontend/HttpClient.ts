@@ -1,5 +1,4 @@
-import { ApiResponse } from '@/contracts/types/electron';
-import { Route } from '../types';
+import { ApiMap, ApiRoute } from '../types';
 import { Transport } from './transport';
 
 class HttpTransport implements Transport {
@@ -9,22 +8,25 @@ class HttpTransport implements Transport {
         this.baseUrl = baseUrl;
     }
 
-    async request<Req, Res>(feature: string, route: Route, payload?: Req): Promise<ApiResponse<Res>> {
-        const response = await fetch(`${this.baseUrl}/${feature}/${route.name}` + (route.arguments?.join('/') ?? ''), {
-            method: route.method,
+    async request<API extends ApiMap, RouteKey extends keyof ApiMap['routes']>(req: {
+        prefix: API['prefix'];
+        route: RouteKey;
+        method: API['routes'][RouteKey]['method'];
+        body?: API['routes'][RouteKey]['req'];
+    }): Promise<API['routes'][RouteKey]['res'] extends ApiRoute<any, infer Res> ? Res : never> {
+        const response = await fetch(`${this.baseUrl}/${req.prefix}/${req.route}`, {
+            method: req.method,
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: payload && !route.arguments ? JSON.stringify(payload) : undefined
+            body: req.body ? JSON.stringify(req.body) : undefined
         });
 
         if (!response.ok) {
             throw new Error(`HTTP request failed with status ${response.status}`);
         }
 
-        const apiResponse: ApiResponse<Res> = await response.json();
-        if (apiResponse.error) throw new Error(apiResponse.error);
-        return apiResponse;
+        return await response.json();
     }
 }
 export class HttpClient extends HttpTransport implements Transport {

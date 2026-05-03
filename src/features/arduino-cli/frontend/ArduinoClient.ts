@@ -1,123 +1,82 @@
 import { Client } from '@/features/link/frontend/Client';
 import { ArduinoApi } from '../api';
 import { Method } from '@/features/link/types';
-import { BoardInfo, SerialOptions } from '@/contracts/types/ArduinoService';
+import { SerialOptions } from '@/contracts/types/ArduinoService';
 import { Board } from '../backend/ArduinoService';
+import { Transport } from '@/features/link/frontend/transport';
 
-export class ArduinoClient extends Client<ArduinoApi> {
-    protected featurePrefix: string = 'arduino';
+export class ArduinoClient extends Client<typeof ArduinoApi> {
+    constructor(transport: Transport) {
+        super(ArduinoApi, transport);
+    }
+    protected readonly routes = {
+        init: { method: Method.POST },
+        isReady: { method: Method.GET },
+        getVersion: { method: Method.GET },
+        listBoards: { method: Method.GET },
+        installPlatform: { method: Method.POST },
+        listInstalledDevices: { method: Method.GET },
+        compileCode: { method: Method.POST },
+        uploadCode: { method: Method.POST },
+        openSerial: { method: Method.POST },
+        closeSerial: { method: Method.POST },
+        sendSerial: { method: Method.POST },
+        serialStatus: { method: Method.GET },
+        updateBaudRate: { method: Method.POST }
+    } as const;
 
     init(options?: SerialOptions) {
-        return this.call<'init'>(
-            {
-                name: 'init',
-                method: Method.POST
-            },
-            options
-        );
+        return this.call('init', {
+            baudRate: options?.baudRate,
+            serialPort: options?.serialPort
+        });
     }
 
     isReady() {
-        return this.call<'isReady'>({
-            name: 'isReady',
-            method: Method.GET
-        });
+        return this.call('isReady');
     }
 
     getVersion() {
-        return this.call<'getVersion'>({
-            name: 'getVersion',
-            method: Method.GET
-        });
+        return this.call('getVersion');
     }
 
     listBoards() {
-        return this.call<'listBoards'>({
-            name: 'listBoards',
-            method: Method.GET
-        });
+        return this.call('listBoards');
     }
 
-    installPlatform(platform_id: string) {
-        return this.call<'installPlatform'>(
-            {
-                name: 'installPlatform',
-                method: Method.POST
-            },
-            { platform_id }
-        );
+    installPlatform(platform: string) {
+        return this.call('installPlatform', { platform });
     }
 
     listInstalledDevices() {
-        return this.call<'listInstalledDevices'>({
-            name: 'listInstalledDevices',
-            method: Method.GET
-        });
+        return this.call('listInstalledDevices');
     }
 
     compileCode(code: string, board: Board) {
-        return this.call<'compileCode'>(
-            {
-                name: 'compileCode',
-                method: Method.POST
-            },
-            { code, board }
-        );
+        return this.call('compileCode', { code, board });
     }
 
     uploadCode(sketchPath: string, board: Board) {
-        return this.call<'uploadCode'>(
-            {
-                name: 'uploadCode',
-                method: Method.POST
-            },
-            { buildPath: sketchPath, board }
-        );
+        return this.call('uploadCode', { buildPath: sketchPath, board });
     }
 
-    openSerial(onData: (data: string) => void, options?: SerialOptions) {
-        return this.call<'openSerial'>(
-            {
-                name: 'openSerial',
-                method: Method.POST
-            },
-            { baudRate: options?.baudRate, serialPort: options?.serialPort }
-        );
+    openSerial(_onData: (data: string) => void, options?: SerialOptions) { //TODO: handle onData callback
+        return this.call('openSerial', { baudRate: options?.baudRate, serialPort: options?.serialPort });
     }
 
     closeSerial() {
-        return this.call<'closeSerial'>(
-            {
-                name: 'closeSerial',
-                method: Method.POST
-            }
-        );
+        return this.call('closeSerial');
     }
 
     sendSerial(data: string) {
-        return this.call<'sendSerial'>(
-            {
-                name: 'sendSerial',
-                method: Method.POST
-            },
-            { data }
-        );
+        return this.call('sendSerial', { data });
     }
 
     isSerialOpen() {
-        return this.call<'isSerialOpen'>({
-            name: 'isSerialOpen',
-            method: Method.GET
-        });
+        return this.call('serialStatus');
     }
 
     updateBaudRate(baudRate: number) {
-        return this.call<'updateBaudRate'>(
-            {
-                name: 'updateBaudRate',
-                method: Method.POST
-            },
-            { baudRate }
-        );
+        return this.call('updateBaudRate', { baudRate });
     }
 }

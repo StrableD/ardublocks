@@ -1,13 +1,18 @@
-import { ApiResponse } from "@/contracts/types/electron";
-import { ApiMap, ReducedRoute } from "../types";
-import { Transport } from "./transport";
+import { ApiMap, ApiRoute } from '../types';
+import { Transport } from './transport';
 
 export abstract class Client<API extends ApiMap> {
-    constructor(protected transport: Transport) {}
+    constructor(private api: API, protected transport: Transport) {}
 
-    protected abstract featurePrefix: string;
-
-    protected call<Name extends ReducedRoute['name']>(route: ReducedRoute, req?: API[Name]['req']): Promise<ApiResponse<API[Name]['res']>> {
-        return this.transport.request<typeof req, API[Name]['res']>(this.featurePrefix, route, req);
+    protected call<RouteKey extends keyof ApiMap['routes'], Route extends API['routes'][RouteKey]>(
+        route: RouteKey,
+        req?: Route extends ApiRoute<infer Req, any> ? Req : never
+    ): Promise<Route extends ApiRoute<any, infer Res> ? Res : never> {
+        return this.transport.request({
+            prefix: this.api.prefix,
+            route,
+            method: this.api.routes[route].method,
+            body: req
+        });
     }
 }

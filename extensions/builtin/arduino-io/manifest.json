@@ -1,0 +1,18 @@
+{
+    "manifestVersion": 1,
+    "id": "builtin.arduino.io",
+    "name": "Builtin Arduino IO Blocks",
+    "version": "1.0.0",
+    "license": "MIT",
+    "description": "Arduino hardware and time block set with code generators.",
+    "blocks": [
+        { "type": "io_digital_read", "supportedLanguages": ["arduino"] },
+        { "type": "io_digital_write", "supportedLanguages": ["arduino"] },
+        { "type": "io_analog_read", "supportedLanguages": ["arduino"] },
+        { "type": "io_analog_write", "supportedLanguages": ["arduino"] },
+        { "type": "io_pin_mode", "supportedLanguages": ["arduino"] },
+        { "type": "time_delay", "supportedLanguages": ["arduino"] },
+        { "type": "time_millis", "supportedLanguages": ["arduino"] }
+    ],
+    "programmingLanguages": [{ "name": "arduino", "codeGenerator": "arduino" }]
+}

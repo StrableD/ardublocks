@@ -1,3 +1,6 @@
-export { HttpServer as HttpBackendServer } from './HttpServer';
-export { IpcServer as IpcBackendServer } from './IpcBackendServer';
+export * from './ServerFactory';
+export type * from './Server';
+export type * from './handler';
+export type * from './HttpServer';
+export type * from './IpcServer';
 export * from '../../arduino-cli/types';

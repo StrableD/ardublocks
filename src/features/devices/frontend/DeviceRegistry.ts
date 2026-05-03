@@ -9,7 +9,7 @@ import { Device, VendorInfo } from '@/contracts/types/Devices';
  * The registry is designed to be simple and efficient, using a Map for quick lookups by FQBN.
  */
 export class DeviceRegistry {
-    private static instance: DeviceRegistry | null = null;
+    private static instance: DeviceRegistry;
     private devices: Map<string, Device> = new Map();
     private currentDevice: Device | null = null;
 

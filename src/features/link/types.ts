@@ -1,28 +1,26 @@
-export type ApiMap = {
-    [route: string]: {
-        req: unknown;
-        res: unknown;
-    };
-};
+export type ApiMap = Readonly<{
+    prefix: Path;
+    routes: Readonly<Record<string, ApiRoute<unknown, unknown>>>;
+}>;
+
+export type ApiRoute<Req, Res> = Readonly<{
+    method: Method;
+
+    req: Req;
+    res: Res;
+}>;
+
+type Path = string;
 
 export enum Method {
     GET = 'GET',
     POST = 'POST'
 }
-export type Route = {
-    method: Method;
-    name: string;
-    arguments?: any[];
-    handler: (request: any) => Promise<any>;
-};
-
-export type ReducedRoute = Omit<Route, 'handler'>;
-
 
 export type ErrorInfo = {
-    message: string,
-    stack: any,
-    correlationId: string,
-    relatedRequestId: string,
-    timestamp: string
-}
+    message: string;
+    stack: any;
+    correlationId: string;
+    relatedRequestId: string;
+    timestamp: string;
+};

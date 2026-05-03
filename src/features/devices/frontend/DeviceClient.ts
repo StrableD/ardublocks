@@ -1,29 +1,23 @@
 import { Client } from '@/features/link/frontend/Client';
-import { Device } from '@/contracts/types/Devices';
 import { Method } from '@/features/link/types';
+import { DeviceApi } from '../api';
+import { Transport } from '@/features/link/frontend/transport';
 
-export type DeviceApi = {
-    list: { req: void; res: Device[] };
-    'by-fqbn': { req: { fqbn: string }; res: Device | null };
-};
+export class DeviceClient extends Client<typeof DeviceApi> {
 
-export class DeviceClient extends Client<DeviceApi> {
-    protected featurePrefix: string = 'device';
+    constructor(transport: Transport) {
+        super(DeviceApi, transport);
+    }
+    protected readonly routes = {
+        list: { method: Method.GET },
+        'by-fqbn': { method: Method.GET }
+    } as const;
 
-    list(): Promise<Device[]> {
-        return this.call<'list'>({
-            name: 'list',
-            method: Method.GET
-        }).then(res => res.data || []);
+    list() {
+        return this.call('list');
     }
 
-    getByFqbn(fqbn: string): Promise<Device | null> {
-        return this.call<'by-fqbn'>(
-            {
-                name: 'by-fqbn',
-                method: Method.GET
-            },
-            { fqbn }
-        ).then(res => res.data || null);
+    getByFqbn(fqbn: string) {
+        return this.call('by-fqbn', { fqbn });
     }
 }

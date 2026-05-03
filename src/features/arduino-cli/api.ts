@@ -1,58 +1,66 @@
-import { BoardInfo, SerialOptions } from "@/contracts/types/ArduinoService";
-import { Board } from "./frontend";
-import { CloseSerialResponse, CompileRequest, CompileResponse, InitRequest, InitResponse, IsReadyResponse, IsSerialOpenResponse, ListBoardsResponse, OpenSerialRequest, OpenSerialResponse, SendSerialRequest, SendSerialResponse, UpdateBaudRateRequest, UpdateBaudRateResponse, UploadRequest, UploadResponse, VersionResponse } from "../link/backend";
+import { ApiMap, ApiRoute, Method } from '../link/types';
+import { Board } from './frontend';
+import {
+    CloseSerialResponse,
+    CompileRequest,
+    CompileResponse,
+    InitRequest,
+    InitResponse,
+    IsReadyResponse,
+    IsSerialOpenResponse,
+    ListBoardsResponse,
+    OpenSerialRequest,
+    OpenSerialResponse,
+    SendSerialRequest,
+    SendSerialResponse,
+    UpdateBaudRateRequest,
+    UpdateBaudRateResponse,
+    UploadRequest,
+    UploadResponse,
+    VersionResponse
+} from './types';
 
-export type ArduinoApi = {
-    init: {
-        req: InitRequest;
-        res: InitResponse;
-    };
-    isReady: {
-        req: void;
-        res: IsReadyResponse;
-    };
-    getVersion: {
-        req: void;
-        res: VersionResponse;
-    };
-    listBoards: {
-        req: void;
-        res: ListBoardsResponse;
-    };
-    installPlatform: {
-        req: { platform_id: string };
-        res: void;
-    };
-    listInstalledDevices: {
-        req: void;
-        res: Board[];
-    };
-    compileCode: {
-        req: CompileRequest;
-        res: CompileResponse;
-    };
-    uploadCode: {
-        req: UploadRequest;
-        res: UploadResponse;
-    };
-    openSerial: {
-        req: OpenSerialRequest;
-        res: OpenSerialResponse;
-    },
-    closeSerial: {
-        req: void;
-        res: CloseSerialResponse;
-    },
-    sendSerial: {
-        req: SendSerialRequest;
-        res: SendSerialResponse;
-    },
-    serialStatus: {
-        req: void;
-        res: IsSerialOpenResponse;
-    },
-    updateBaudRate: {
-        req: UpdateBaudRateRequest;
-        res: UpdateBaudRateResponse
+export const ArduinoApi = {
+    prefix: 'arduino',
+    routes: {
+        init: {
+            method: Method.POST
+        } as ApiRoute<InitRequest, InitResponse>,
+        isReady: {
+            method: Method.GET
+        } as ApiRoute<void, IsReadyResponse>,
+        getVersion: {
+            method: Method.GET
+        } as ApiRoute<void, VersionResponse>,
+        listBoards: {
+            method: Method.GET
+        } as ApiRoute<void, ListBoardsResponse>,
+        installPlatform: {
+            method: Method.POST
+        } as ApiRoute<{ platform: string }, void>,
+        listInstalledDevices: {
+            method: Method.GET
+        } as ApiRoute<void, Board[]>,
+        compileCode: {
+            method: Method.POST
+        } as ApiRoute<CompileRequest, CompileResponse>,
+        uploadCode: {
+            method: Method.POST
+        } as ApiRoute<UploadRequest, UploadResponse>,
+        openSerial: {
+            method: Method.POST
+        } as ApiRoute<OpenSerialRequest, OpenSerialResponse>,
+        closeSerial: {
+            method: Method.POST
+        } as ApiRoute<void, CloseSerialResponse>,
+        sendSerial: {
+            method: Method.POST
+        } as ApiRoute<SendSerialRequest, SendSerialResponse>,
+        serialStatus: {
+            method: Method.GET
+        } as ApiRoute<void, IsSerialOpenResponse>,
+        updateBaudRate: {
+            method: Method.POST
+        } as ApiRoute<UpdateBaudRateRequest, UpdateBaudRateResponse>
     }
-};
+} satisfies ApiMap;

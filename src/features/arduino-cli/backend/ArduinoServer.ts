@@ -1,77 +1,59 @@
 import CliArduinoGrpcClient from './CliArduinoGrpcClient';
-import { BoardInfo } from '@/contracts/types/ArduinoService';
 import { Board } from './ArduinoService';
+import { Server } from '@/features/link/backend/Server';
+import { ArduinoApi } from '../api';
+import { Handler } from '@/features/link/backend/handler';
 
-export class ArduinoServer {
-    private static instance: ArduinoServer;
+export class ArduinoServer extends Server<typeof ArduinoApi> {
     private arduinoService: CliArduinoGrpcClient = new CliArduinoGrpcClient();
 
-    private constructor() {}
-
-    public static getInstance() {
-        if (!this.instance) {
-            this.instance = new ArduinoServer();
-        }
-        return this.instance;
+    constructor(handler: Handler) {
+        super(ArduinoApi, handler);
+        this.setupHandlers({
+            init: async ({ serialPort, baudRate }) => await this.init(serialPort, baudRate),
+            getVersion: async () => await this.version(),
+            listBoards: async () => await this.listBoards(),
+            compileCode: async ({ code, board }) => await this.compile(code, board),
+            uploadCode: async ({ buildPath, board }) => await this.upload(buildPath, board),
+            installPlatform: async ({ platform }) => await this.installPlatform(platform),
+            listInstalledDevices: async () => await this.listInstalledBoards(),
+            openSerial: async ({ baudRate, serialPort }) => await this.serialOpen(data => this.handleData('serial-data', data), { serialPort, baudRate }),
+            closeSerial: async () => await this.serialClose(),
+            sendSerial: async ({ data }) => await this.sendSerial(data),
+            updateBaudRate: async ({ baudRate }) => await this.updateBaudRate(baudRate),
+            serialStatus: async () => this.isSerialOpen(),
+            isReady: async () => await this.ready()
+        });
     }
 
-    async init(serialPort?: string , baudRate?: number): Promise<void> {
-        this.arduinoService.init({ serialPort, baudRate });
-    }
+    private init = async (serialPort?: string, baudRate?: number) => await this.arduinoService.init({ serialPort, baudRate });
 
-    async ready(): Promise<boolean> {
-        return await this.arduinoService.isReady();
-    }
+    private ready = async () => await this.arduinoService.isReady();
 
-    async version(): Promise<string> {
-        return await this.arduinoService.getVersion();
-    }
+    private version = async () => await this.arduinoService.getVersion();
 
-    async listBoards(): Promise<BoardInfo[]> {
-        return await this.arduinoService.listBoards();
-    }
+    private listBoards = async () => await this.arduinoService.listBoards();
 
-    async compile(sourceCode: string, board: Board): Promise<void> {
-        await this.arduinoService.compileCode(sourceCode, board);
-    }
+    private compile = async (sourceCode: string, board: Board) => await this.arduinoService.compileCode(sourceCode, board);
 
-    async upload(sketchPath: string, board: Board): Promise<void> {
-        await this.arduinoService.uploadCode(sketchPath, board);
-    }
+    private upload = async (sketchPath: string, board: Board) => await this.arduinoService.uploadCode(sketchPath, board);
 
-    async installPlatform(platformId: string): Promise<void> {
-        await this.arduinoService.installPlatform(platformId);
-    }
+    private installPlatform = async (platformId: string) => await this.arduinoService.installPlatform(platformId);
 
-    async listInstalledBoards(): Promise<Board[]> {
-        return await this.arduinoService.listInstalledBoards();
-    }
+    private listInstalledBoards = async () => await this.arduinoService.listInstalledBoards();
 
-    async serialOpen(onData: (data: string) => void, options?: { serialPort: string; baudRate: number }): Promise<void> {
-        await this.arduinoService.openSerial(onData, options);
-    }
+    private serialOpen = async (onData: (data: string) => void, options?: { serialPort?: string; baudRate?: number }) => await this.arduinoService.openSerial(onData, options);
 
-    async serialClose(): Promise<void> {
-        await this.arduinoService.closeSerial();
-    }
+    private serialClose = async () => await this.arduinoService.closeSerial();
 
-    async sendSerial(data: string): Promise<void> {
-        await this.arduinoService.sendSerial(data);
-    }
+    private sendSerial = async (data: string) => await this.arduinoService.sendSerial(data);
 
-    async updateBaudRate(baudRate: number): Promise<void> {
-        await this.arduinoService.updateBaudRate(baudRate);
-    }
+    private updateBaudRate = async (baudRate: number) => await this.arduinoService.updateBaudRate(baudRate);
 
-    isSerialOpen(): boolean {
-        return this.arduinoService.isSerialOpen();
-    }
+    private isSerialOpen = async () => await this.arduinoService.isSerialOpen();
 
-    async cleanup(): Promise<void> {
+    async stop(): Promise<void> {
+        super.stop();
         await this.arduinoService.cleanup();
-    }
-
-    on(event: string, listener: (...args: any[]) => void) {
-        this.arduinoService.on(event, listener);
     }
 }

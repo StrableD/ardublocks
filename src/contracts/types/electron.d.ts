@@ -26,7 +26,7 @@ interface ApiResponse<T = unknown> {
  */
 interface ElectronAPI {
     ipcRenderer: {
-        invoke: <A, T>(channel: string, ...args: A[]) => Promise<ApiResponse<T>>;
+        invoke: <A, T>(channel: string, ...args: A[]) => Promise<T>;
         on: <A>(channel: string, callback: (...args: A[]) => void) => void;
         removeAllListeners: (channel: string) => void;
     };
