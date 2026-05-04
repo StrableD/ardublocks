@@ -98,12 +98,12 @@ export default {
         }),
         new CopyWebpackPlugin({
             patterns: [
-                { from: path.resolve(rootDir, 'src', 'media'), to: path.resolve('..', 'renderer', 'media') },
+                { from: path.resolve(rootDir, 'src', 'media'), to: path.resolve('renderer', 'media') },
                 { from: path.resolve(rootDir, 'src', 'media'), to: 'media' },
-                { from: path.resolve(rootDir, 'node_modules', 'blockly', 'media'), to: path.resolve('..', 'renderer', 'media') },
+                { from: path.resolve(rootDir, 'node_modules', 'blockly', 'media'), to: path.resolve('renderer', 'media') },
                 { from: path.resolve(rootDir, 'node_modules', 'blockly', 'media'), to: 'media' },
-                { from: path.resolve(rootDir, 'src', 'extensions', 'builtin'), to: path.resolve('..', 'extensions', 'builtin') },
-                { from: path.resolve(rootDir, 'src', 'features', 'devices', 'builtin'), to: path.resolve('..', 'devices', '/') }
+                { from: path.resolve(rootDir, 'src', 'extensions'), to:  'extensions' },
+                { from: path.resolve(rootDir, 'src', 'devices'), to: 'devices', globOptions: {ignore: [path.resolve('**', 'schema.json')]} }
             ]
         }),
         new MonacoWebpackPlugin({

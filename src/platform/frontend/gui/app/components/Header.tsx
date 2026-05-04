@@ -1,7 +1,7 @@
 import React from 'react';
 import './header.css';
 import { BoardInfo } from '@/contracts/types/ArduinoService';
-import { Board } from '@/platform/frontend/link';
+import { Board } from '@/features/arduino-cli/frontend';
 
 type Props = {
     devices: Board[];

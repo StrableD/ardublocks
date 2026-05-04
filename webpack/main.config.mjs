@@ -45,8 +45,8 @@ export default {
             patterns: [
                 { from: path.resolve(rootDir, 'src', 'features', 'link', 'backend', 'proto'), to: 'proto' },
                 { from: path.resolve(rootDir, 'src', 'features', 'link', 'backend', 'bin'), to: 'bin' },
-                { from: path.resolve(rootDir, 'src', 'extensions', 'builtin'), to: path.resolve('extensions', 'builtin') },
-                { from: path.resolve(rootDir, 'src', 'features', 'devices', 'builtin'), to: path.resolve('devices', 'builtin') }
+                { from: path.resolve(rootDir, 'src', 'extensions'), to: 'extensions' },
+                { from: path.resolve(rootDir, 'src', 'devices'), to: 'devices', globOptions: {ignore: [path.resolve('**', 'schema.json')]} }
             ],
         }),
     ],

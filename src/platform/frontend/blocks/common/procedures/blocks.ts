@@ -1,6 +1,5 @@
 import * as Blockly from 'blockly';
 import { blocks, ObservableProcedureModel, unregisterProcedureBlocks, ObservableParameterModel, ProcedureCreate } from '@blockly/block-shareable-procedures';
-import { IParameterModel, IProcedureBlock } from 'node_modules/blockly/core/procedures';
 import { Names } from '@/platform/frontend/blocks/names'
 
 unregisterProcedureBlocks();
@@ -514,7 +513,7 @@ interface ProcedureCall extends Blockly.Block {
 
 interface ProcedureCall {
     _model: ObservableProcedureModel;
-    _prevParams: IParameterModel[];
+    _prevParams: any[];
     _argsMap: Map<string, Blockly.Block>;
     _getTargetWorkspace: () => Blockly.Workspace;
     _findProcedureModel: (name: string, params?: string[]) => ObservableProcedureModel;
@@ -847,7 +846,7 @@ const procedureCallerOnChangeMixin = {
             fields: {NAME: newName}
         };
         const block = Blockly.serialization.blocks.append(blockDef, this._getTargetWorkspace(), { recordUndo: true });
-        return (block as unknown as IProcedureBlock).getProcedureModel() as ObservableProcedureModel;
+        return (block as any).getProcedureModel() as ObservableProcedureModel;
     }
 };
 Blockly.Extensions.registerMixin('procedureCaller_onchange_mixin', procedureCallerOnChangeMixin);

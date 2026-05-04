@@ -1,9 +1,9 @@
 {
     "compilerOptions": {
-        "rootDir": ".",
         "paths": {
             "@/*": ["./src/*"]
         },
+        "types": ["node", "jest", "w3c-web-serial", "w3c-web-usb", "react", "react-dom"],
         "outDir": "dist",
         "declaration": true,
         "declarationMap": true,
