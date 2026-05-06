@@ -31,7 +31,8 @@ This is used to manage updates and compatibility with the Ardublocks editor.
 This should be a string that specifies the license for the extension, such as "MIT", "GPL-3.0", or "Apache-2.0". 
 This is used to inform users about the terms of use and distribution for the extension. 
 The license name must be provided or else the extension will be considered invalid and may not be loaded by the Ardublocks editor. 
-If it is a custom license, it must be shipped with the extension package as a text file named `LICENSE` or the name specified in this property. The file extension can be `.txt`, `.md` or be omitted.
+It can be either a standard open source license identifier (from the SPDX License List with a yes for FSF Free/Libre or OSI Approved, see https://spdx.org/licenses/),
+a file named `LICENSE` with or without an `md` or `txt` extension in the root of the extension package, or a custom license file (only `md` and `txt` files are allowed) with the name specified here.
 - `blocks`: An array of block metadata. 
 Each block needs to follow the [Blockly block definition format](https://developers.google.com/blockly/guides/create-custom-blocks/overview) and have a unique `type` property. 
 This is used to identify the block and reference it in the Ardublocks editor. 
@@ -65,7 +66,7 @@ The following validation rules apply to the extension manifest:
 The easiest way to ensure uniqueness is to use a reverse domain name notation, such as `com.example.myextension`.
 3. Every block defined in the `blocks` property must have a unique `type` property. 
 The `type` property is used to identify the block and reference it in the Ardublocks editor, so it must be unique across all blocks defined in the extension.
-4. Each block must have a `supportedLanguages` property that is an array of objects, where each object has a `name` property that matches the name of a programming language defined in the `programmingLanguages` property. 
+4. Each block must have a `supportedLanguages` property that is an array of strings, where each string matches the `name` property of a programming language defined in the `programmingLanguages` property. 
 This ensures that the block is applied to the correct programming language in the Ardublocks editor.
 5. Each programming language defined in the `programmingLanguages` property must have a corresponding `codeGenerator` property.
 The property is the registry key for the code generator.

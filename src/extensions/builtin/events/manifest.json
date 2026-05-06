@@ -1,0 +1,34 @@
+{
+    "manifestVersion": 1,
+    "name": "Events",
+    "id": "events",
+    "version": "1.0.0",
+    "description": "An extension that provides blocks for handling events.",
+    "authors": [
+        {
+            "name": "David Raichle",
+            "url": "https://github.com/StrableD"
+        }
+    ],
+    "license": "MIT",
+    "blocks": [
+        {
+            "type": "event_do_setup",
+            "supportedLanguages": [
+                "arduino"
+            ]
+        },
+        {
+            "type": "event_start_loop",
+            "supportedLanguages": [
+                "arduino"
+            ]
+        }
+    ],
+    "programmingLanguages": [
+        {
+            "name": "arduino",
+            "codeGenerator": "arduino"
+        }
+    ]
+}

@@ -1,8 +1,8 @@
 import * as Blockly from 'blockly/core';
-import { Names } from '@/platform/frontend/blocks/names'
+import { EventNames } from './names'
 
 const doSetup = {
-    type: Names.Common.Events.SETUP,
+    type: EventNames.SETUP,
     message0: 'Do setup',
     message1: '%1',
     args1: [
@@ -17,7 +17,7 @@ const doSetup = {
 };
 
 const startLoop = {
-    type: Names.Common.Events.LOOP,
+    type: EventNames.LOOP,
     message0: 'Start loop',
     message1: '%1',
     args1: [

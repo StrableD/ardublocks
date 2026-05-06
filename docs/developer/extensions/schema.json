@@ -1,0 +1,325 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema#",
+    "$id": "/extensions/manifest/v1",
+    "title": "Extension Manifest Schema v1",
+    "description": "A schema for validating Ardublock extension manifests. This is used to ensure that the extension manifests are in the correct format and contain all the necessary information. This schema is used for version 1 of the extension manifest.",
+    "type": "object",
+    "$ref": "#/$defs/ExtensionManifest",
+    "$defs": {
+        "ExtensionManifest": {
+            "additionalProperties": false,
+            "properties": {
+                "manifestVersion": {
+                    "const": 1,
+                    "description": "The version of the extension manifest. This is used to determine which schema to use for validation."
+                },
+                "id": {
+                    "type": "string",
+                    "description": "The unique identifier for the extension. This is used to identify the extension in the UI and when loading the extension."
+                },
+                "name": {
+                    "type": "string",
+                    "description": "The name of the extension. This is used to display the extension in the UI."
+                },
+                "version": {
+                    "type": "string",
+                    "description": "The version of the extension. This is used to determine if the extension is up to date and to display the version in the UI.",
+                    "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9]+)?$"
+                },
+                "license": {
+                    "type": "string",
+                    "description": "The licence of the extension. This is used to display the licence in the UI and to determine if the extension can be used in certain environments.",
+                    "oneOf": [
+                        {
+                            "pattern": "^LICENCE(\\.(txt|md))?$"
+                        },
+                        {
+                            "enum": [
+                                "0BSD",
+                                "AAL",
+                                "AFL-1.1",
+                                "AFL-1.2",
+                                "AFL-2.0",
+                                "AFL-2.1",
+                                "AFL-3.0",
+                                "AGPL-3.0-only",
+                                "AGPL-3.0-or-later",
+                                "Aladdin",
+                                "Apache-1.0",
+                                "Apache-1.1",
+                                "Apache-2.0",
+                                "ALP-1.0",
+                                "APSL-1.0",
+                                "APSL-1.1",
+                                "APSL-1.2",
+                                "APSL-2.0",
+                                "Artistic-1.0",
+                                "Artistic-1.0-Perl",
+                                "Artistic-1.0-cl8",
+                                "Artistic-2.0",
+                                "BitTorrent-1.1",
+                                "BlueOak-1.0.0",
+                                "BSD-1-Clause",
+                                "BSD-2-Clause",
+                                "BSD-2-Clause-Patent",
+                                "BSD-3-Clause",
+                                "BSD-3-Clause-Clear",
+                                "BSD-3-Clause-LBNL",
+                                "BSD-3-Clause-Open-MPI",
+                                "BSD-4-Clause",
+                                "BSL-1.0",
+                                "CAL-1.0",
+                                "CAL-1.0-Combined-Work-Exception",
+                                "CATOSL-1.1",
+                                "CC-BY-4.0",
+                                "CC-BY-SA-4.0",
+                                "CC0-1.0",
+                                "CDDL-1.0",
+                                "CECILL-2.0",
+                                "CECILL-2.1",
+                                "CECILL-B",
+                                "CECILL-C",
+                                "CERN-OHL-P-2.0",
+                                "CERN-OHL-S-2.0",
+                                "CERN-OHL-W-2.0",
+                                "ClArtistic",
+                                "CNRI-Python",
+                                "Condor-1.1",
+                                "CPAL-1.0",
+                                "CPL-1.0",
+                                "CUA-OPL-1.0",
+                                "ECL-1.0",
+                                "ECL-2.0",
+                                "EFL-1.0",
+                                "EFL-2.0",
+                                "Entessa",
+                                "EPL-1.0",
+                                "EPL-2.0",
+                                "EUDatagrid",
+                                "EUPL-1.1",
+                                "EUPL-1.2",
+                                "Fair",
+                                "Frameworx-1.0",
+                                "FSFAP",
+                                "FTL",
+                                "GFDL-1.1-only",
+                                "GFDL-1.2-only",
+                                "GFDL-1.2-or-later",
+                                "GFDL-1.3-only",
+                                "GFDL-1.3-or-later",
+                                "gnuplot",
+                                "GPL-2.0-only",
+                                "GPL-2.0-or-later",
+                                "GPL-3.0-only",
+                                "GPL-3.0-or-later",
+                                "HPND",
+                                "ICU",
+                                "IJG",
+                                "iMatix",
+                                "Imlib2",
+                                "Intel",
+                                "IPA",
+                                "IPL-1.0",
+                                "ISC",
+                                "Jam",
+                                "LGPL-2.0-only",
+                                "LGPL-2.0-or-later",
+                                "LGPL-2.1-only",
+                                "LGPL-2.1-or-later",
+                                "LGPL-3.0-only",
+                                "LGPL-3.0-or-later",
+                                "LiLiQ-P-1.1",
+                                "LiLiQ-R-1.1",
+                                "LiLiQ-Rplus-1.1",
+                                "LPL-1.0",
+                                "LPL-1.02",
+                                "LPPL-1.2",
+                                "LPPL-1.3a",
+                                "LPPL-1.3c",
+                                "MirOS",
+                                "MIT",
+                                "MIT-0",
+                                "MIT-Modern-Variant",
+                                "Motosoto",
+                                "MPL-1.0",
+                                "MPL-1.1",
+                                "MPL-2.0",
+                                "MPL-2.0-no-copyleft-exception",
+                                "MS-PL",
+                                "MS-RL",
+                                "MulanPSL-2.0",
+                                "Multics",
+                                "NASA-1.3",
+                                "Naumen",
+                                "NCSA",
+                                "NGPL",
+                                "Nokia",
+                                "NOSL",
+                                "NPL-1.0",
+                                "NPL-1.1",
+                                "NPOSL-3.0",
+                                "NTP",
+                                "OCLC-2.0",
+                                "ODbL-1.0",
+                                "OFL-1.0",
+                                "OFL-1.1",
+                                "OFL-1.1-no-RFN",
+                                "OFL-1.1-RFN",
+                                "OGTSL",
+                                "OLDAP-2.3",
+                                "OLDAP-2.7",
+                                "OLDAP-2.8",
+                                "OLFL-1.3",
+                                "OpenSSL",
+                                "OSC-1.0",
+                                "OSET-PL-2.1",
+                                "OSL-1.0",
+                                "OSL-1.1",
+                                "OSL-2.0",
+                                "OSL-2.1",
+                                "OSL-3.0",
+                                "PHP-3.0",
+                                "PHP-3.01",
+                                "Python-2.0",
+                                "QPL-1.0",
+                                "RPL-1.1",
+                                "RPL-1.5",
+                                "RPSL-1.0",
+                                "RSCPL", 
+                                "Ruby",
+                                "SGI-B-2.0",
+                                "SimPL-2.0",
+                                "SISSL",
+                                "Sleepycat",
+                                "SMLNJ",
+                                "SPL-1.0",
+                                "UCL-1.0",
+                                "Unicode-3.0",
+                                "Unicode-DFS-2016",
+                                "Unlicense",
+                                "UPL-1.0",
+                                "Vim",
+                                "VSL-1.0",
+                                "W3C",
+                                "W3C-20150513",
+                                "Watcom-1.0",
+                                "WordNet",
+                                "WTFPL",
+                                "X11",
+                                "XFree86-1.1",
+                                "xinetd",
+                                "Xnet",
+                                "YPL-1.1",
+                                "Zend-2.0",
+                                "Zimbra-1.3",
+                                "Zlib",
+                                "ZPL-2.0",
+                                "ZPL-2.1"
+                            ]
+                        },
+                        {
+                            "pattern": "^[a-zA-Z0-9_-]+\\.(txt|md)$"
+                        }
+                    ]
+                },
+                "description": {
+                    "type": "string",
+                    "description": "The description of the extension. This is used to display the description in the UI."
+                },
+                "authors": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/AuthorInfo"
+                    },
+                    "description": "The authors of the extension. This is used to display the authors in the UI.",
+                    "minItems": 1,
+                    "uniqueItems": true
+                },
+                "repository": {
+                    "type": "string",
+                    "description": "The repository of the extension. This is used to display the repository in the UI and to determine where to check for updates.",
+                    "format": "uri"                    
+                },
+                "blocks": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/BlockDefinition"
+                    }
+                },
+                "programmingLanguages": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/$defs/ProgrammingLanguage"
+                    }
+                }
+            },
+            "required": ["manifestVersion", "id", "name", "version", "license", "blocks", "programmingLanguages"],
+            "type": "object",
+            "description": "The manifest of the extension. This is used to define the properties of the extension, such as its name, version, licence and the blocks it provides."
+        },
+        "AuthorInfo": {
+            "additionalProperties": false,
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "description": "The name of the author. This is used to display the author in the UI."
+                },
+                "email": {
+                    "type": "string",
+                    "description": "The email of the author. This is used to display the author in the UI and to contact the author.",
+                    "format": "email"
+                },
+                "url": {
+                    "type": "string",
+                    "description": "The URL of the author. This is used to display the author in the UI and to contact the author.",
+                    "format": "uri"
+                }
+            },
+            "required": ["name"],
+            "type": "object",
+            "description": "The information about an author. This is used to display the author in the UI. The properties of the author can be defined by the extension developer, but must be unique for each author."
+        },
+        "BlockDefinition": {
+            "additionalProperties": false,
+            "properties": {
+                "type": {
+                    "type": "string",
+                    "description": "The type of the block. This is used to identify the block and to determine which block to use when generating the code."
+                },
+                "supportedLanguages": {
+                    "type": "array",
+                    "description": "The programming languages supported by the block. This is used to determine which blocks to show in the UI for each programming language.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "allOf": [
+                        {
+                            "contain": "#/$defs/ProgrammingLanguage/name"
+                        }
+                    ],
+                    "minItems": 1,
+                    "uniqueItems": true
+                }
+            },
+            "required": ["type"],
+            "type": "object",
+            "description": "The definition of a block. This is used to define the properties of a block, such as its name, category and the programming languages it supports."
+        },
+        "ProgrammingLanguage": {
+            "additionalProperties": false,
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "description": "The name of the programming language. This should match the name of the programming language defined in the manifest."
+                },
+                "codeGenerator": {
+                    "type": "string",
+                    "description": "The code generator to use for this programming language. This is used to determine which code generator to use when generating the code for this programming language."
+                }
+            },
+            "required": ["name"],
+            "type": "object",
+            "description": "The definition of a programming language. This is used to define the properties of a programming language, such as its name."
+        }
+    }
+}

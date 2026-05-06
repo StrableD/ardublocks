@@ -1,4 +1,4 @@
-import { events } from './events';
+import { events } from '../../../../../../extensions/builtin/events/generator';
 import { lists } from './lists';
 import { logic } from './logic';
 import { loops } from './loops';

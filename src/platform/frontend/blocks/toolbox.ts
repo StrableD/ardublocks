@@ -1,5 +1,5 @@
 import * as Blockly from 'blockly';
-import { eventToolbox } from './common/events/toolbox';
+import { eventToolbox } from '../../../extensions/builtin/events/toolbox';
 import { proceduresToolbox, registerProcedureToolbox } from './common/procedures/toolbox';
 import { logicToolbox } from './common/logic/toolbox';
 import { loopsToolbox } from './common/loops/toolbox';

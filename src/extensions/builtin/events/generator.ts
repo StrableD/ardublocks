@@ -1,6 +1,6 @@
 import { Generators } from '@/platform/frontend/blocks';
 import * as Blockly from 'blockly/core';
-import { Names } from '@/platform/frontend/blocks/names';
+import { EventNames } from './names';
 
 const doSetup = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
     const statements = generator.statementToCode(block, 'DO_SETUP');
@@ -17,6 +17,6 @@ const startLoop = function (block: Blockly.Block, generator: typeof Generators.A
 };
 
 export const events = {
-    [Names.Common.Events.SETUP]: doSetup,
-    [Names.Common.Events.LOOP]: startLoop
+    [EventNames.SETUP]: doSetup,
+    [EventNames.LOOP]: startLoop
 };
