@@ -22,12 +22,12 @@ const codeGenerators: { [language: string]: GuiCodeGenerator } = {
 export class BlockGui {
     private static instance: BlockGui | null = null;
     private workspace: Blockly.WorkspaceSvg;
-    private codeElement: HTMLElement;
+    private onCode: (code: string) => void;
     private codeGenerator: GuiCodeGenerator;
 
-    private constructor(workspace: Blockly.WorkspaceSvg, codeElement: HTMLElement, language?: string) {
+    private constructor(workspace: Blockly.WorkspaceSvg, onCode: (code: string) => void, language?: string) {
         this.workspace = workspace;
-        this.codeElement = codeElement;
+        this.onCode = onCode;
         this.codeGenerator = language && codeGenerators[language] ? codeGenerators[language] : codeGenerators['arduino'];
         defineBlocks(language);
         registerToolbox(this.workspace, language);
@@ -48,10 +48,7 @@ export class BlockGui {
 
     private updateCode() {
         const code = this.codeGenerator.workspaceToCode(this.workspace); //TODO: Implement some way to get the blocks to warn the user about (for Arduino mostly those not attached to a loop, setup or function block)
-        this.codeElement.textContent = code;
-        // if (warnings) {
-        //     console.warn('Code generation warnings:', warnings);
-        // }
+        this.onCode(code);
     }
 
     public changeLanguage(language: string) {
@@ -64,7 +61,7 @@ export class BlockGui {
         this.updateCode();
     }
 
-    public static init(workspaceElement: HTMLElement, codeElement: HTMLElement, options?: BlockGuiOptions): BlockGui {
+    public static init(workspaceElement: HTMLElement, onCode: (code: string) => void, options?: BlockGuiOptions): BlockGui {
         if (this.instance) {
             return this.instance;
         }
@@ -79,7 +76,7 @@ export class BlockGui {
             sounds: true,
             ...options
         });
-        this.instance = new BlockGui(workspace, codeElement, options?.language);
+        this.instance = new BlockGui(workspace, onCode, options?.language);
         return this.instance;
     }
 }
