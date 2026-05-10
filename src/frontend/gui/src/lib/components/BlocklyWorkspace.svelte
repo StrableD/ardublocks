@@ -1,6 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import * as Blockly from 'blockly/core';
+	import Prompt from '$lib/components/Prompt.svelte';
 
     interface WorkspaceProps {
         language: string;
@@ -12,6 +13,8 @@
     let workspaceHost: HTMLDivElement | undefined;
 	let resizeObserver: ResizeObserver | undefined;
     let mounted = false;
+
+    let prompt: Prompt | undefined;
 
     onMount(() => {
         if (!workspaceHost) {
@@ -47,8 +50,9 @@
                 {
                     language: data.language,
                     promptCallback: (message, defaultValue, callback) => {
-                        const result = window.prompt(message, defaultValue);
-                        callback(result === null ? null : result);
+                        prompt?.showPrompt(message, defaultValue, result => {
+                            callback(result);
+                        });
                     }
                 }
             );
@@ -64,6 +68,8 @@
         };
     });
 </script>
+
+<Prompt bind:this={prompt} />
 
 <div class="workspace-shell">
     <div class="workspace-host" bind:this={workspaceHost}></div>
@@ -81,5 +87,10 @@
     .workspace-host {
         height: 100%;
         width: 100%;
+    }
+
+    :global(.workspace-host svg[display="none"]),
+    :global(.workspace-host svg[display="none"]) {
+        display: none !important;
     }
 </style>
