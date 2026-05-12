@@ -2,6 +2,8 @@
     import { onMount } from 'svelte';
     import * as Blockly from 'blockly/core';
 	import Prompt from '$lib/components/Prompt.svelte';
+    import UnsupportedBrowserWarning from '$lib/components/UnsupportedBrowserWarning.svelte';
+    import { settings } from '$lib/settings.svelte';
 
     interface WorkspaceProps {
         language: string;
@@ -16,10 +18,15 @@
 
     let prompt: Prompt | undefined;
 
+    let usbSupported = $state<boolean | undefined>(undefined);
+
     onMount(() => {
         if (!workspaceHost) {
             return;
         }
+
+        usbSupported = 'usb' in navigator;
+        console.log('USB Supported:', usbSupported);
 
         const resizeWorkspace = () => {
             const mainWorkspace = Blockly.getMainWorkspace();
@@ -70,6 +77,12 @@
 </script>
 
 <Prompt bind:this={prompt} />
+
+{#if usbSupported === false && settings.value.hideUnsupportedBrowserWarning !== true}
+    <UnsupportedBrowserWarning onUnderstood={() => {
+        settings.value.hideUnsupportedBrowserWarning = true;
+    }} />
+{/if}
 
 <div class="workspace-shell">
     <div class="workspace-host" bind:this={workspaceHost}></div>
