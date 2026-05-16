@@ -1,11 +1,11 @@
-import { ArduinoServiceClient } from './ArduinoServiceClient';
+/* import { ArduinoServiceClient } from './ArduinoServiceClient';
 import { IpcArduinoClient } from './IpcArduinoClient';
-import { HttpArduinoClient } from './HttpArduinoClient';
+import { HttpArduinoClient } from './HttpArduinoClient'; */
 
 /**
  * Detects the runtime environment and creates the appropriate Arduino service client.
  */
-export const createArduinoServiceClient = async (): Promise<ArduinoServiceClient> => {
+/* export const createArduinoServiceClient = async (): Promise<ArduinoServiceClient> => {
     // Check if running in Electron by looking for the exposed electron object
     const isElectron = Boolean(typeof window !== 'undefined' && window.electron);
 
@@ -20,8 +20,7 @@ export const createArduinoServiceClient = async (): Promise<ArduinoServiceClient
         const wsUrl = window.__BACKEND_WS_URL__ || 'ws://localhost:3001';
         return new HttpArduinoClient(backendUrl, wsUrl);
     }
-};
+}; *///TODO: Remove when refactor is complete
 
 export { ArduinoClient } from './ArduinoClient';
-export { ArduinoServiceClient, IpcArduinoClient, HttpArduinoClient };
-export type { Board, Port } from '@/features/arduino-cli/backend/ArduinoService';
+//export { ArduinoServiceClient, IpcArduinoClient, HttpArduinoClient };

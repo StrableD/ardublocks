@@ -1,5 +1,5 @@
 import CliArduinoGrpcClient from './CliArduinoGrpcClient';
-import { Board } from './ArduinoService';
+import { Board, Port } from '../types';
 import { Server } from '@/features/link/backend/Server';
 import { ArduinoApi } from '../api';
 import { Handler } from '@/features/link/backend/handler';
@@ -36,7 +36,7 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
 
     private compile = async (sourceCode: string, board: Board) => await this.arduinoService.compileCode(sourceCode, board);
 
-    private upload = async (sketchPath: string, board: Board) => await this.arduinoService.uploadCode(sketchPath, board);
+    private upload = async (sketchPath: string, board: Board & Port) => await this.arduinoService.uploadCode(sketchPath, board);
 
     private installPlatform = async (platformId: string) => await this.arduinoService.installPlatform(platformId);
 

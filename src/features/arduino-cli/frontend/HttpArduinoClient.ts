@@ -1,9 +1,10 @@
 import { ArduinoServiceClient } from './ArduinoServiceClient';
-import { Board, Port } from '.';
+
 import { SerialOptions, BoardInfo } from '@/contracts/types/ArduinoService';
 import { ApiResponse } from '@/contracts/types/electron';
 import DeviceRegistry from '@/features/devices/frontend/DeviceRegistry';
 import { toBackendRequestError } from './errors';
+import { Board, Port } from '../types';
 
 interface BackendEvent {
     type: 'serial-data';

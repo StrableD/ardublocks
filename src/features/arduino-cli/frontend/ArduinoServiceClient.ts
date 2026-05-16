@@ -1,6 +1,6 @@
 import { BoardInfo, SerialOptions } from '@/contracts/types/ArduinoService';
 import EventEmitter from 'events';
-import { Port, Board } from '.'
+import { Board, Port } from '../types';
 
 /**
  * Frontend interface for Arduino services.

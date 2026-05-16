@@ -2,8 +2,8 @@ import { Client } from '@/features/link/frontend/Client';
 import { ArduinoApi } from '../api';
 import { Method } from '@/features/link/types';
 import { SerialOptions } from '@/contracts/types/ArduinoService';
-import { Board } from '../backend/ArduinoService';
 import { Transport } from '@/features/link/frontend/transport';
+import { Board, Port } from '../types';
 
 export class ArduinoClient extends Client<typeof ArduinoApi> {
     constructor(transport: Transport) {
@@ -56,7 +56,7 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
         return this.call('compileCode', { code, board });
     }
 
-    uploadCode(sketchPath: string, board: Board) {
+    uploadCode(sketchPath: string, board: Board & Port) {
         return this.call('uploadCode', { buildPath: sketchPath, board });
     }
 

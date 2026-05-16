@@ -1,20 +1,12 @@
 import { existsSync, mkdirSync, PathLike, readdirSync, writeFileSync } from 'fs';
-import ArduinoService from './ArduinoService';
 import path from 'path';
+import { tmpdir } from 'os';
+import ArduinoService from './ArduinoService';
+import { ArduinoDaemonManager } from './ArduinoDaemonManager';
 import { logger } from '@/features/logging/logger';
 import * as protoLoader from '@grpc/proto-loader';
 import * as grpc from '@grpc/grpc-js';
-import type { ProtoGrpcType } from './proto_gen/commands';
-import type { ArduinoCoreServiceClient } from './proto_gen/cc/arduino/cli/commands/v1/ArduinoCoreService';
-import { BoardInfo, SerialOptions } from '@/contracts/types/ArduinoService';
-import { Instance } from './proto_gen/cc/arduino/cli/commands/v1/Instance';
-import { BuilderResult__Output } from './proto_gen/cc/arduino/cli/commands/v1/BuilderResult';
-import { tmpdir } from 'os';
-import { MonitorRequest } from './proto_gen/cc/arduino/cli/commands/v1/MonitorRequest';
-import { MonitorResponse, MonitorResponse__Output } from './proto_gen/cc/arduino/cli/commands/v1/MonitorResponse';
-import { Board } from './proto_gen/cc/arduino/cli/commands/v1/Board';
-import { Port } from './proto_gen/cc/arduino/cli/commands/v1/Port';
-import { ArduinoDaemonManager } from './ArduinoDaemonManager';
+import { ProtoGrpcType, ArduinoCoreServiceClient, BoardInfo, SerialOptions, Instance, BuilderResult__Output, MonitorRequest, MonitorResponse__Output, Board, Port, MonitorResponse } from './types';
 
 /**
  * A gRPC client implementation of the ArduinoService for desktop platforms.

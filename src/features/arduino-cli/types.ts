@@ -3,9 +3,9 @@
  */
 
 import type { BoardInfo } from '@/contracts/types/ArduinoService';
-import type { Board } from '@/features/arduino-cli/backend/proto_gen/cc/arduino/cli/commands/v1/Board';
-import type { Port } from '@/features/arduino-cli/backend/proto_gen/cc/arduino/cli/commands/v1/Port';
-import type { ApiResponse } from '@/contracts/types/electron';
+import type { Board, Port } from '@/features/arduino-cli/backend/types';
+
+export type { Board, Port };
 
 /**
  * Request types for the Init endpoint.

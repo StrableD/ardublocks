@@ -1,10 +1,7 @@
 import EventEmitter from 'events';
-import { Board } from './proto_gen/cc/arduino/cli/commands/v1/Board';
-import { Port } from './proto_gen/cc/arduino/cli/commands/v1/Port';
+import { Board, Port } from '../types';
 import { PathLike } from 'fs';
 import { SerialOptions, BoardInfo } from '@/contracts/types/ArduinoService';
-
-export type { Board, Port };
 
 /**
  * An abstract class defining the interface for Arduino services.

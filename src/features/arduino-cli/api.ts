@@ -1,6 +1,6 @@
 import { ApiMap, ApiRoute, Method } from '../link/types';
-import { Board } from './frontend';
 import {
+    Board,
     CloseSerialResponse,
     CompileRequest,
     CompileResponse,

@@ -1,9 +1,7 @@
 import { ArduinoServiceClient } from './ArduinoServiceClient';
-import type { Board, Port } from '.';
+import type { Board, Port } from '../types';
 import { SerialOptions, BoardInfo } from '@/contracts/types/ArduinoService';
 import { ApiResponse, ElectronAPI } from '@/contracts/types/electron';
-import DeviceRegistry from '@/features/devices/frontend/DeviceRegistry';
-import { Device, DeviceData } from '@/contracts/types/Devices';
 import { toBackendRequestError } from './errors';
 
 /**
