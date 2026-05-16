@@ -1,0 +1,16 @@
+{
+    "manifestVersion": 1,
+    "name": "Variables",
+    "id": "variables",
+    "version": "1.0.0",
+    "description": "An extension that provides variable blocks and helpers.",
+    "authors": [ { "name": "David Raichle", "url": "https://github.com/StrableD" } ],
+    "license": "MIT",
+    "blocks": [
+        { "type": "variables_get", "supportedLanguages": ["arduino"] },
+        { "type": "variables_set", "supportedLanguages": ["arduino"] },
+        { "type": "variables_get_dynamic", "supportedLanguages": ["arduino"] },
+        { "type": "variables_set_dynamic", "supportedLanguages": ["arduino"] }
+    ],
+    "programmingLanguages": [ { "name": "arduino", "codeGenerator": "arduino" } ]
+}

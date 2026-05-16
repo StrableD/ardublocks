@@ -1,0 +1,54 @@
+{
+    "manifestVersion": 1,
+    "id": "logic",
+    "name": "Logic",
+    "description": "Blocks for logic operations, comparisons, and boolean values.",
+    "version": "1.0.0",
+    "authors": [
+        {
+            "name": "David Raichle",
+            "url": "https://github.com/StrableD"
+        }
+    ],
+    "license": "MIT",
+    "blocks": [
+        {
+            "type": "controls_if",
+            "supportedLanguages": ["arduino"]
+        },
+        {
+            "type": "controls_if_else",
+            "supportedLanguages": ["arduino"]
+        },
+        {
+            "type": "logic_boolean",
+            "supportedLanguages": ["arduino"]
+        },
+        {
+            "type": "logic_compare",
+            "supportedLanguages": ["arduino"]
+        },
+        {
+            "type": "logic_operation",
+            "supportedLanguages": ["arduino"]
+        },
+        {
+            "type": "logic_negate",
+            "supportedLanguages": ["arduino"]
+        },
+        {
+            "type": "logic_null",
+            "supportedLanguages": ["arduino"]
+        },
+        {
+            "type": "logic_ternary",
+            "supportedLanguages": ["arduino"]
+        }
+    ],
+    "programmingLanguages": [
+        {
+            "name": "arduino",
+            "codeGenerator": "arduino"
+        }
+    ]
+}
