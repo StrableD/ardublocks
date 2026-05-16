@@ -1,5 +1,4 @@
 import { Client } from '@/features/link/frontend/Client';
-import { CatalogExtension } from '../manifest';
 import { Transport } from '@/features/link/frontend/transport';
 import { ExtensionApi } from '../api';
 

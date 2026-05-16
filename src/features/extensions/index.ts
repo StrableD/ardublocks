@@ -1,5 +1,6 @@
-export * from './manifest';
+export type * from './manifest';
 export * from './errors';
-export * from './validation';
-export * from './registry';
-export * from './blockRegistry';
+export type * from './api';
+export type * from './registry';
+export type * from './validation';
+export type * from './blockRegistry';
