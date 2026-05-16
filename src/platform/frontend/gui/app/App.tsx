@@ -3,12 +3,13 @@ import './app.css';
 import Header from './components/Header';
 import Workspace from './components/Workspace';
 import RightPanel from './components/RightPanel';
-import { Board, createArduinoServiceClient } from '@/features/arduino-cli/frontend';
-import type { ArduinoServiceClient } from '@/features/arduino-cli/frontend/ArduinoServiceClient';
 import { BoardInfo } from '@/contracts/types/ArduinoService';
 import DeviceRegistry from '@/features/devices/frontend/DeviceRegistry';
 import { BlockGui } from '@/platform/frontend/blocks';
 import Prompt from './components/Prompt';
+import { Board } from '@/features';
+import { createClients } from '@/features/link/frontend';
+import { ArduinoClient } from '@/features/arduino-cli/frontend';
 
 const savedInfoKey = 'ardublocksSavedInfo';
 
@@ -51,7 +52,7 @@ export default function App() {
     const codeRef = useRef<HTMLPreElement>(null);
     const guiInstance = useRef<BlockGui | null>(null);
     const serialConsoleRef = useRef<HTMLDivElement>(null);
-    const [link, setLink] = useState<ArduinoServiceClient | null>(null);
+    const [link, setLink] = useState<ArduinoClient | null>(null);
     const [linkReady, setLinkReady] = useState(false);
     const [boards, setBoards] = useState<Array<BoardInfo>>([]);
     const [devices, setDevices] = useState<Array<Board>>([]);
@@ -171,7 +172,7 @@ export default function App() {
         let cancelled = false;
         (async () => {
             try {
-                const svc = await createArduinoServiceClient();
+                const svc = (await createClients()).arduino;
                 await svc.init();
                 if (cancelled) return;
                 setLink(svc);
@@ -214,7 +215,7 @@ export default function App() {
             setLastBuildPath(buildPath);
         } catch (e) {
             const errorMessage = e instanceof Error ? e.message : String(e);
-            const requestId = extractRequestId(e) || link.getLastRequestId();
+            const requestId = extractRequestId(e);
             console.error('Compile failed:', errorMessage);
             // Report error to backend for debugging
             await reportErrorToBackend(
@@ -232,7 +233,7 @@ export default function App() {
             await link.uploadCode(lastBuildPath, { fqbn: selectedFqbn, address: selectedPort });
         } catch (e) {
             const errorMessage = e instanceof Error ? e.message : String(e);
-            const requestId = extractRequestId(e) || link.getLastRequestId();
+            const requestId = extractRequestId(e);
             console.error('Upload failed:', errorMessage);
             // Report error to backend for debugging
             await reportErrorToBackend(

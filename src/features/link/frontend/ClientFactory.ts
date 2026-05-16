@@ -1,11 +1,10 @@
 import { DeviceClient } from "@/features/devices/frontend";
-import { HttpClient } from "./HttpClient";
 import { ExtensionClient } from "@/features/extensions/frontend/ExtensionClient";
-import { IpcClient } from "./IpcClient";
-import { ArduinoClient } from "@/features/arduino-cli";
+import { ArduinoClient } from "@/features/arduino-cli/frontend";
 
 export class ClientFactory {
-    static createHttpClients(baseUrl?: string) {
+    static async createHttpClients(baseUrl?: string) {
+        const { HttpClient } = await import("./HttpClient");
         const transport = new HttpClient(baseUrl);
         return {
             device: new DeviceClient(transport),
@@ -14,7 +13,8 @@ export class ClientFactory {
         }
     }
 
-    static createIpcClients() {
+    static async createIpcClients() {
+        const { IpcClient } = await import("./IpcClient");
         const transport = new IpcClient();
         return {
             device: new DeviceClient(transport),
