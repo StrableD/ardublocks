@@ -8,6 +8,7 @@ import { ApiMap } from '../types';
 
 class HttpHandler implements Handler {
     private baseUrl: string;
+    private routeBase: string;
     private app: Express;
     private server: HTTPServer;
     private readonly wsServer: WebSocketServer;
@@ -15,6 +16,7 @@ class HttpHandler implements Handler {
 
     constructor(baseUrl: string = 'http://localhost:3000/api') {
         this.baseUrl = baseUrl;
+        this.routeBase = new URL(baseUrl).pathname.replace(/\/$/, '');
         this.app = express();
         this.setupMiddleware();
         const port = new URL(baseUrl).port || '3000';
@@ -44,7 +46,7 @@ class HttpHandler implements Handler {
     ): void {
         switch (req.method) {
             case 'GET':
-                this.app.get(`${this.baseUrl}/${req.prefix}/${req.route}`, async (req: Request, res: Response) => {
+                this.app.get(`${this.routeBase}/${req.prefix}/${req.route}`, async (req: Request, res: Response) => {
                     try {
                         const result = await handler(req.body);
                         res.json(result);
@@ -55,7 +57,7 @@ class HttpHandler implements Handler {
                 });
                 break;
             case 'POST':
-                this.app.post(`${this.baseUrl}/${req.prefix}/${req.route}`, async (req: Request, res: Response) => {
+                this.app.post(`${this.routeBase}/${req.prefix}/${req.route}`, async (req: Request, res: Response) => {
                     try {
                         const result = await handler(req.body);
                         res.json(result);

@@ -20,7 +20,7 @@ class IpcTransport implements Transport {
         if (!this.ipc) {
             throw new Error('IPC transport is not available');
         }
-        return await this.ipc.invoke(`${req.prefix}:${req.route}`, req.body);
+        return await this.ipc.invoke(`api:${req.prefix}:${req.route}`, req.body);
     }
 }
 
