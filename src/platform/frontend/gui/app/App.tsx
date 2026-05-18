@@ -139,9 +139,9 @@ export default function App() {
             }
             console.log('reinstated saved info');
         };
-        const initialize = () => {
+        const initialize = async () => {
             if (blocklyRef.current && codeRef.current) {
-                guiInstance.current = BlockGui.init(blocklyRef.current, codeRef.current, { promptCallback: Prompt, language: selectedLanguage });
+                guiInstance.current = await BlockGui.init(blocklyRef.current, codeRef.current, { promptCallback: Prompt, language: selectedLanguage });
                 console.log('initialized GUI');
             }
         };

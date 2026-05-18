@@ -1,5 +1,6 @@
 import type * as Blockly from 'blockly/core';
 import type { BlockDefinition, FrontendExtension } from './types';
+import type { ExtensionManifest } from '@/features/extensions/manifest';
 import type { BlockGeneratorHandler } from '@/features/generators';
 import { GeneratorRegistry } from '@/features/generators';
 
@@ -63,6 +64,19 @@ export class FrontendExtensionRuntime {
 
     registerExtension(extension: FrontendExtension): void {
         this.extensions.push(extension);
+    }
+
+    /** Unregisters an extension by its manifest id. */
+    unregisterExtensionById(id: string): void {
+        const idx = this.extensions.findIndex(e => e.manifest.id === id);
+        if (idx >= 0) {
+            this.extensions.splice(idx, 1);
+        }
+    }
+
+    /** Lists registered extension manifests. */
+    listRegisteredExtensions(): ExtensionManifest[] {
+        return this.extensions.map(e => e.manifest);
     }
 
     private supportsLanguage(extension: FrontendExtension, language: string): boolean {

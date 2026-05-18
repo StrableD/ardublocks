@@ -14,4 +14,8 @@ export class ExtensionClient extends Client<typeof ExtensionApi> {
     reload() {
         return this.call('reload')
     }
+
+    bundle(id: string) {
+        return this.call('bundle', { id });
+    }
 }

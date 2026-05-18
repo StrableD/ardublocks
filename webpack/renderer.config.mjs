@@ -17,11 +17,11 @@ export default {
     output: {
         filename: 'renderer.js',
         path: path.resolve(rootDir, tsconfig.compilerOptions.outDir, 'renderer'),
-        clean: true,
+        clean: false
     },
     devServer: {
         static: [
-            './build',
+            './dist',
             { directory: path.resolve(rootDir, 'public') },
             { directory: path.resolve(rootDir, tsconfig.compilerOptions.outDir, 'devices'), publicPath: '/devices' },
             { directory: path.resolve(rootDir, tsconfig.compilerOptions.outDir, 'extensions'), publicPath: '/extensions' },
@@ -98,11 +98,8 @@ export default {
         }),
         new CopyWebpackPlugin({
             patterns: [
-                { from: path.resolve(rootDir, 'src', 'media'), to: path.resolve('renderer', 'media') },
                 { from: path.resolve(rootDir, 'src', 'media'), to: 'media' },
-                { from: path.resolve(rootDir, 'node_modules', 'blockly', 'media'), to: path.resolve('renderer', 'media') },
                 { from: path.resolve(rootDir, 'node_modules', 'blockly', 'media'), to: 'media' },
-                { from: path.resolve(rootDir, 'src', 'extensions'), to:  'extensions' },
                 { from: path.resolve(rootDir, 'src', 'devices'), to: 'devices', globOptions: {ignore: [path.resolve('**', 'schema.json')]} }
             ]
         }),

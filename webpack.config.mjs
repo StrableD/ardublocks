@@ -14,7 +14,14 @@ export default async (env, argv) => {
 
     if (target === 'backend') {
         console.log('Building backend server...');
-        return await import('./webpack/backend.config.mjs').then(module => module.default);
+        const backendConfig  = await import('./webpack/backend.config.mjs').then(module => module.default);
+        const extensionsConfig = await import('./webpack/extensions.config.mjs').then(module => module.default);
+        return [backendConfig, extensionsConfig];
+    }
+
+    if (target === 'extensions') {
+        console.log('Building extension bundles...');
+        return await import('./webpack/extensions.config.mjs').then(module => module.default);
     }
 
     if ((argv?.mode || 'development') === 'development') {

@@ -3,6 +3,8 @@ import { CatalogExtension } from '../manifest';
 import { FileSystemExtensionCatalog } from './FileSystemExtensionCatalog';
 import { ExtensionApi } from '../api';
 import { Handler } from '@/features/link/backend/handler';
+import { readFile } from 'fs/promises';
+import { resolve } from 'path';
 
 export class ExtensionServer extends Server<typeof ExtensionApi> {
     private extensionCatalog = FileSystemExtensionCatalog.getInstance();
@@ -10,12 +12,9 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
     constructor(handler: Handler) {
         super(ExtensionApi, handler);
         this.setupHandlers({
-            list: async () => {
-                return this.getLoadedExtensions();
-            },
-            reload: async () => {
-                await this.reloadExtensions();
-            }
+            list: async () => await this.getLoadedExtensions(),
+            reload: async () => await this.reloadExtensions(),
+            bundle: async ({ id }) => await this.getExtensionBundle(id)
         });
     }
 
@@ -34,5 +33,67 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
      */
     private async reloadExtensions(): Promise<void> {
         await this.extensionCatalog.reloadExtensions();
+    }
+
+    /**
+     * Gets the bundled extension module code for a specific extension ID.
+     * The bundle should be pre-built by webpack and located at dist/backend/extensions/<origin>/<id>/index.js
+     * @param id The extension ID to load
+     * @returns The bundled extension module code as a string
+     * @throws An error if the extension is not found or the bundle file does not exist
+     */
+    private async getExtensionBundle(id: string) {
+        const extensions = await this.getLoadedExtensions();
+        const extension = extensions.find(ext => ext.manifest.id === id);
+        if (!extension) {
+            throw new Error(`Extension not found: ${id}`);
+        }
+
+        // Bundle should be pre-built by webpack and located at:
+        // dist/backend/extensions/<origin>/<id>/index.js
+        const bundlePath = resolve(process.cwd(), 'dist', 'backend', 'extensions', extension.origin, extension.manifest.id, 'index.js');
+
+        try {
+            const bundleCode = await readFile(bundlePath, 'utf-8');
+            return bundleCode;
+        } catch (error) {
+            // If pre-built bundle is not available, attempt to build on-demand from source
+            // to support third-party extensions located outside the repository.
+            const candidates = [resolve(extension.rootPath, 'index.js'), resolve(extension.rootPath, 'index.ts'), resolve(extension.rootPath, 'dist', 'index.js')];
+
+            for (const candidate of candidates) {
+                try {
+                    const src = await readFile(candidate, 'utf-8');
+                    // Use esbuild programmatic API to bundle the extension for browser consumption
+                    try {
+                        const esbuild = await import(/* webpackIgnore: true */ 'esbuild');
+                        const buildResult = await esbuild.build({
+                            entryPoints: [candidate],
+                            bundle: true,
+                            platform: 'browser',
+                            format: 'iife',
+                            globalName: '__ardublocksLoadedExtension',
+                            write: false,
+                            sourcemap: false,
+                            loader: { '.ts': 'ts', '.js': 'js' }
+                        });
+
+                        if (buildResult && buildResult.outputFiles && buildResult.outputFiles.length > 0) {
+                            return buildResult.outputFiles[0].text;
+                        }
+                    } catch (esError) {
+                        // fallthrough to next candidate
+                        continue;
+                    }
+                } catch (_candidateErr) {
+                    // file doesn't exist, continue
+                    continue;
+                }
+            }
+
+            throw new Error(
+                `Failed to load extension bundle: ${id}\nExpected at: ${bundlePath}\n${error instanceof Error ? error.message : String(error)} (and on-demand bundling failed)`
+            );
+        }
     }
 }

@@ -21,7 +21,7 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
             closeSerial: async () => await this.serialClose(),
             sendSerial: async ({ data }) => await this.sendSerial(data),
             updateBaudRate: async ({ baudRate }) => await this.updateBaudRate(baudRate),
-            serialStatus: async () => this.isSerialOpen(),
+            serialStatus: async () => await this.isSerialOpen(),
             isReady: async () => await this.ready()
         });
     }
