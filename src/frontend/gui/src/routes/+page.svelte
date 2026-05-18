@@ -1,15 +1,26 @@
 <script lang="ts">
+    import { Settings } from '@lucide/svelte';
+
     import * as Resizable from '$lib/components/ui/resizable/index.js';
     import { Button } from '$lib/components/ui/button/index.js';
 
     import BlocklyWorkspace from '$lib/components/BlocklyWorkspace.svelte';
 	import CodeEditor from '$lib/components/CodeEditor.svelte';
+    import SerialConsole from '$lib/components/SerialConsole.svelte';
+    import SettingsSheet from '$lib/components/settings/SettingsSheet.svelte';
 
     let codeString = $state('');
+    let serialLog = $state<string[]>([]);
+    let settingsOpen = $state(false)
+
 
     function handleUpdatedCode(updatedCodeString: string) {
         console.log('Updated code string:', updatedCodeString);
         codeString = updatedCodeString;
+    }
+
+    function sendSerialData(data: string) {
+        console.log('Serial send:', data);
     }
 </script>
 
@@ -18,8 +29,12 @@
         <div>
             <h1 class="text-xl font-semibold">ArduBlocks</h1>
         </div>
-        <Button variant="outline">shadcn Button</Button>
+        <Button variant="outline" size="icon-lg" onclick={() => (settingsOpen = true)}>
+            <Settings />
+        </Button>
     </header>
+
+    <SettingsSheet bind:open={settingsOpen} />
 
     <Resizable.PaneGroup direction="horizontal" class="flex-1 min-h-0 border">
         <Resizable.Pane defaultSize={75} class="min-h-0">
@@ -36,9 +51,14 @@
                     </div>
                 </Resizable.Pane>
                 <Resizable.Handle />
-                <Resizable.Pane defaultSize={40}>
-                    <div class="flex h-full items-center justify-center p-6">
-                        <span class="font-semibold">Three</span>
+                <Resizable.Pane defaultSize={40} class="min-h-0">
+                    <div class="flex h-full min-h-0 w-full p-2">
+                        <SerialConsole
+                            class="h-full min-h-0 w-full"
+                            bind:log={serialLog}
+                            isSerialAvailable={false}
+                            sendSerialData={sendSerialData}
+                        />
                     </div>
                 </Resizable.Pane>
             </Resizable.PaneGroup>

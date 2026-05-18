@@ -1,7 +1,8 @@
 const STORAGE_KEY = "app_settings";
 
 const defaultSettings = {
-  theme: "light",
+  theme: "system",
+  language: "en",
   hideUnsupportedBrowserWarning: false,
 };
 
