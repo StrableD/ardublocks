@@ -1,6 +1,7 @@
 import path from 'path';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
 import tsconfig from '../tsconfig.json' with { type: 'json' };
+import webpack from 'webpack';
 
 const rootDir = global.rootDir;
 
@@ -19,8 +20,17 @@ export default {
         rules: [
             {
                 test: /\.ts$/,
-                use: 'ts-loader',
-                exclude: /node_modules/,
+                use: {
+                    loader: 'ts-loader',
+                    options: {
+                        transpileOnly: true,
+                        onlyCompileBundledFiles: true,
+                        compilerOptions: {
+                            rootDir: path.resolve(rootDir, 'src'),
+                        },
+                    },
+                },
+                exclude: [/node_modules/, /tests/],
             },
         ],
     },
@@ -41,10 +51,11 @@ export default {
         electron: 'commonjs electron',
     },
     plugins: [
+        new webpack.IgnorePlugin({ resourceRegExp: /tests\// }),
         new CopyWebpackPlugin({
             patterns: [
-                { from: path.resolve(rootDir, 'src', 'features', 'link', 'backend', 'proto'), to: 'proto' },
-                { from: path.resolve(rootDir, 'src', 'features', 'link', 'backend', 'bin'), to: 'bin' },
+                { from: path.resolve(rootDir, 'src', 'features', 'arduino-cli', 'backend', 'proto'), to: 'proto' },
+                { from: path.resolve(rootDir, 'src', 'features', 'arduino-cli', 'backend', 'bin'), to: 'bin' },
                 { from: path.resolve(rootDir, 'src', 'devices'), to: 'devices', globOptions: {ignore: [path.resolve('**', 'schema.json')]} }
             ],
         }),

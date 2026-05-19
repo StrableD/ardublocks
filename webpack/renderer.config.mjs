@@ -3,6 +3,7 @@ import { createRequire } from 'module';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
+import webpack from 'webpack';
 import tsconfig from '../tsconfig.json' with {type: 'json'};
 
 const rootDir = global.rootDir;
@@ -26,7 +27,8 @@ export default {
             { directory: path.resolve(rootDir, tsconfig.compilerOptions.outDir, 'devices'), publicPath: '/devices' },
             { directory: path.resolve(rootDir, tsconfig.compilerOptions.outDir, 'extensions'), publicPath: '/extensions' },
         ],
-        hot: true,
+        hot: false,
+        liveReload: false,
         historyApiFallback: true,
         port: 8080
     },
@@ -34,8 +36,17 @@ export default {
         rules: [
             {
                 test: /\.ts$/,
-                use: 'ts-loader',
-                exclude: /node_modules/,
+                use: {
+                    loader: 'ts-loader',
+                    options: {
+                        transpileOnly: true,
+                        onlyCompileBundledFiles: true,
+                        compilerOptions: {
+                            rootDir: path.resolve(rootDir, 'src'),
+                        },
+                    },
+                },
+                exclude: [/node_modules/, /tests/],
                 include: path.resolve(rootDir, 'src' ),
             },
             {
@@ -50,7 +61,7 @@ export default {
             },
             {
                 test: /\.[jt]sx$/,
-                exclude: /node_modules/,
+                exclude: [/node_modules/, /tests/],
                 include: path.resolve(rootDir, 'src', 'platform', 'frontend'),
                 use: {
                     loader: 'babel-loader',
@@ -93,6 +104,7 @@ export default {
         },
     },
     plugins: [
+        new webpack.IgnorePlugin({ resourceRegExp: /tests\// }),
         new HtmlWebpackPlugin({
             template: path.resolve('src', 'platform', 'frontend', 'gui', 'index.html'),
         }),

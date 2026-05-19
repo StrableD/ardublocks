@@ -1,5 +1,6 @@
 import path from 'path';
 import tsconfig from '../tsconfig.json' with { type: 'json' };
+import webpack from 'webpack';
 
 const rootDir = global.rootDir;
 
@@ -45,8 +46,17 @@ export default {
         rules: [
             {
                 test: /\.ts$/,
-                use: 'ts-loader',
-                exclude: /node_modules/,
+                use: {
+                    loader: 'ts-loader',
+                    options: {
+                        transpileOnly: true,
+                        onlyCompileBundledFiles: true,
+                        compilerOptions: {
+                            rootDir: path.resolve(rootDir, 'src'),
+                        },
+                    },
+                },
+                exclude: [/node_modules/, /tests/],
                 include: path.resolve(rootDir, 'src')
             }
         ]
