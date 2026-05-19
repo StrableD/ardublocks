@@ -18,6 +18,11 @@ type Callbacks = {
 type BlockGuiOptions = Blockly.BlocklyOptions &
     Partial<Callbacks> & {
         language?: string;
+        clients?: {
+            extension?: ExtensionClient;
+            arduino?: ArduinoClient;
+            device?: DeviceClient;
+        };
     };
 
 const codeGenerators: { [language: string]: GuiCodeGenerator } = {
@@ -223,7 +228,7 @@ export class BlockGui {
             Blockly.dialog.setPrompt(options.promptCallback);
         }
 
-        const clients = await createClients();
+        const clients = options?.clients || await createClients();
 
         const workspace = Blockly.inject(workspaceElement, {
             toolbox: toolbox,

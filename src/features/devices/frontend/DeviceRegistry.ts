@@ -1,4 +1,4 @@
-import { Device, VendorInfo } from '@/contracts/types/Devices';
+import { Device, type DeviceData, VendorInfo } from '@/contracts/types/Devices';
 
 /**
  * Registry for managing available devices and the currently selected device.
@@ -30,12 +30,15 @@ export class DeviceRegistry {
      * Loads an array of devices into the registry.
      * @param devices - An {@link Array} of {@link Device}s to be loaded in the registry
      */
-    loadDevices(devices: Device[]) {
+    loadDevices(devices: Array<Device | DeviceData>) {
         if (devices.length === 0) {
             console.warn('No devices found in registry');
             return;
         }
-        devices.forEach(device => this.devices.set(device.getFQBN(), device));
+        devices.forEach(device => {
+            const normalized = device instanceof Device ? device : Device.fromJson(device);
+            this.devices.set(normalized.getFQBN(), normalized);
+        });
     }
 
     /**

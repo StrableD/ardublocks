@@ -3,6 +3,7 @@ import { DeviceCatalogService } from './DeviceCatalogService';
 import { DeviceApi } from '../api';
 import { Server } from '@/features/link/backend/Server';
 import { Handler } from '@/features/link/backend/handler';
+import { logger } from '@/features/logging/logger';
 
 /**
  * The DeviceServer class is responsible for managing device definitions on the backend.
@@ -22,6 +23,11 @@ export class DeviceServer extends Server<typeof DeviceApi> {
      */
     constructor(handler: Handler) {
         super(DeviceApi, handler);
+        void this.catalog.loadAll().catch(error => {
+            logger.warn('Failed to preload device catalog', {
+                error: error instanceof Error ? error.message : String(error)
+            });
+        });
         this.setupHandlers({
             list: async () => {
                 return this.getLoadedDevices();

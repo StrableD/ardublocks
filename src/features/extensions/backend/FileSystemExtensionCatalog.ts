@@ -2,7 +2,7 @@ import { constants } from 'fs';
 import { access, opendir, readFile } from 'fs/promises';
 import { join, resolve } from 'path';
 import { homedir } from 'os';
-import type { CatalogExtension, ExtensionManifest, ExtensionOrigin } from '@/features/extensions/manifest';
+import type { CatalogExtension, ExtensionCatalogEntry, ExtensionManifest, ExtensionOrigin } from '@/features/extensions/manifest';
 import { validateExtensionManifest } from '@/features/extensions/validation';
 import { logger } from '@/features/logging/logger';
 
@@ -28,11 +28,18 @@ export class FileSystemExtensionCatalog {
     }
 
     /** Lists all known extension manifests. */
-    async listExtensions(): Promise<CatalogExtension[]> {
+    async listExtensions(): Promise<ExtensionCatalogEntry[]> {
         if (this.loadState) {
             await this.loadState;
         }
-        return this.extensions;
+        return this.extensions.map(({ origin, manifest }) => ({ origin, manifest }));
+    }
+
+    async getExtensionById(id: string): Promise<CatalogExtension | null> {
+        if (this.loadState) {
+            await this.loadState;
+        }
+        return this.extensions.find(extension => extension.manifest.id === id) ?? null;
     }
 
     async reloadExtensions(): Promise<void> {
@@ -44,7 +51,19 @@ export class FileSystemExtensionCatalog {
         const firstParty = this.readManifestDirectories(this.getFirstPartyRoots(), 'first-party');
         const thirdParty = this.readManifestDirectories(this.getThirdPartyRoots(), 'third-party');
         this.loadState = Promise.all([builtin, firstParty, thirdParty]).then(([builtin, firstParty, thirdParty]) => {
-            this.extensions = [...builtin, ...firstParty, ...thirdParty];
+            const deduped = new Map<string, CatalogExtension>();
+            for (const extension of [...builtin, ...firstParty, ...thirdParty]) {
+                if (deduped.has(extension.manifest.id)) {
+                    logger.warn('Skipping duplicate extension id', {
+                        extensionId: extension.manifest.id,
+                        origin: extension.origin,
+                        manifestPath: extension.manifestPath
+                    });
+                    continue;
+                }
+                deduped.set(extension.manifest.id, extension);
+            }
+            this.extensions = Array.from(deduped.values());
         });
     }
 

@@ -10,24 +10,18 @@ class HttpHandler implements Handler {
     private baseUrl: string;
     private routeBase: string;
     private app: Express;
-    private server: HTTPServer;
-    private readonly wsServer: WebSocketServer;
+    private server: HTTPServer | null = null;
+    private wsServer: WebSocketServer | null = null;
     private wsClients: Set<WebSocket> = new Set();
+    private readonly port: number;
+    private started = false;
 
-    constructor(baseUrl: string = 'http://localhost:3000/api') {
+    constructor(baseUrl: string = 'http://localhost:3001/api') {
         this.baseUrl = baseUrl;
         this.routeBase = new URL(baseUrl).pathname.replace(/\/$/, '');
+        this.port = Number(new URL(baseUrl).port || '3000');
         this.app = express();
         this.setupMiddleware();
-        const port = new URL(baseUrl).port || '3000';
-        this.server = this.app.listen(port);
-        this.wsServer = new WebSocketServer({ server: this.server });
-        this.wsServer.on('connection', (ws) => {
-            this.wsClients.add(ws);
-            ws.on('close', () => {
-                this.wsClients.delete(ws);
-            });
-        });
     }
 
     private setupMiddleware() {
@@ -73,6 +67,22 @@ class HttpHandler implements Handler {
         }
     }
 
+    async start(): Promise<void> {
+        if (this.started) {
+            return;
+        }
+
+        this.server = this.app.listen(this.port);
+        this.wsServer = new WebSocketServer({ server: this.server });
+        this.wsServer.on('connection', (ws) => {
+            this.wsClients.add(ws);
+            ws.on('close', () => {
+                this.wsClients.delete(ws);
+            });
+        });
+        this.started = true;
+    }
+
     async emit(type: string, data: string): Promise<void> {
         for (const client of this.wsClients) {
             if (client.readyState === WebSocket.OPEN) {
@@ -86,13 +96,20 @@ class HttpHandler implements Handler {
             const timeout = setTimeout(() => {
                 reject(new Error('Failed to stop HTTP server within timeout'));
             }, 5000);
+            if (this.wsServer) {
+                this.wsServer.close();
+                this.wsServer = null;
+            }
             if (this.server) {
                 this.server.close(() => {
                     clearTimeout(timeout);
+                    this.server = null;
+                    this.started = false;
                     resolve();
                 });
             } else {
                 clearTimeout(timeout);
+                this.started = false;
                 resolve();
             }
         });

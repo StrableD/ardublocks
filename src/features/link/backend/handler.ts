@@ -1,4 +1,4 @@
-import { ApiMap, ApiRoute } from '../types';
+import { ApiMap } from '../types';
 
 export interface Handler {
     emit(type: string, data: string): void;
@@ -11,6 +11,8 @@ export interface Handler {
         },
         handler: (req: API['routes'][RouteKey]['req']) => Promise<API['routes'][RouteKey]['res']>
     ): void;
+
+    start(): Promise<void>;
 
     stop(): Promise<void>;
 }

@@ -1,5 +1,13 @@
 import { ClientFactory } from './ClientFactory';
 
+function getDefaultBackendApiUrl() {
+    if (typeof window !== 'undefined' && typeof window.__BACKEND_URL__ === 'string' && window.__BACKEND_URL__) {
+        return `${window.__BACKEND_URL__.replace(/\/$/, '')}/api`;
+    }
+
+    return 'http://localhost:3001/api';
+}
+
 export { ClientFactory } from './ClientFactory';
 export type * from './Client';
 export type * from './transport';
@@ -12,6 +20,6 @@ export async function createClients() {
     if (isElectron) {
         return await ClientFactory.createIpcClients();
     } else {
-        return await ClientFactory.createHttpClients(); //TODO: include backend URLs setting.
+        return await ClientFactory.createHttpClients(getDefaultBackendApiUrl());
     }
 }

@@ -90,6 +90,18 @@ export class Device {
         return new Device(data.fqbn, data.name, data.description, data.pins, data.capabilities, data.manufacturer, data.vendors);
     }
 
+    toJSON(): DeviceData {
+        return {
+            fqbn: this.fqbn,
+            name: this.name,
+            description: this.description,
+            pins: this.pins,
+            capabilities: this.capabilities,
+            manufacturer: this.manufacturer ?? '',
+            vendors: this.vendors
+        };
+    }
+
     getPins(): DevicePin[] {
         return this.pins;
     }

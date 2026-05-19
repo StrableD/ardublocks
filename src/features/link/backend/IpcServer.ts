@@ -25,10 +25,13 @@ class IpcHandler implements Handler {
         this.channels.push(channel);
     }
 
-    async emit (type: string, data: string): Promise<void> {
+    async emit(type: string, data: string): Promise<void> {
         if (this.mainWindow && !this.mainWindow.isDestroyed()) {
             this.mainWindow.webContents.send(type, data);
         }
+    }
+
+    async start(): Promise<void> {
     }
 
     async stop(): Promise<void> {

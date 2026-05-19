@@ -1,4 +1,4 @@
-import type { CatalogExtension } from '../manifest';
+import type { ExtensionCatalogEntry } from '../manifest';
 
 export type FrontendExtensionModule = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -24,7 +24,10 @@ export type LoadedExtensionModule = {
  * The backend serves pre-built extension bundles via GET /api/extension/:id/bundle
  */
 async function fetchExtensionBundleFromBackend(extensionId: string): Promise<string> {
-    const response = await fetch(`/api/extension/${extensionId}/bundle`);
+    const backendApiUrl = typeof window !== 'undefined' && typeof window.__BACKEND_URL__ === 'string' && window.__BACKEND_URL__
+        ? `${window.__BACKEND_URL__.replace(/\/$/, '')}/api`
+        : '/api';
+    const response = await fetch(`${backendApiUrl}/extension/${encodeURIComponent(extensionId)}/bundle`);
     if (!response.ok) {
         throw new Error(`Failed to fetch extension bundle: ${extensionId} (${response.statusText})`);
     }
@@ -45,7 +48,7 @@ export async function loadFrontendExtensionModuleFromCode(bundleCode: string): P
             // Dynamically import the module using the blob URL
             // The extension bundles are ES modules with a default export
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            const imported = await import(blobUrl as any);
+            const imported = await import(/* webpackIgnore: true */ blobUrl as any);
             const module = imported.default as FrontendExtensionModule;
 
             return { module, blobUrl };
@@ -77,7 +80,7 @@ export function unloadFrontendExtensionModule(loaded: LoadedExtensionModule): vo
  * Dynamically loads the frontend module for a discovered extension from the backend API.
  * Uses Blob URLs and dynamic import() for proper module isolation and lifecycle management.
  */
-export async function loadFrontendExtensionModule(extension: CatalogExtension): Promise<LoadedExtensionModule | null> {
+export async function loadFrontendExtensionModule(extension: ExtensionCatalogEntry): Promise<LoadedExtensionModule | null> {
     const extensionId = extension.manifest.id;
 
     try {

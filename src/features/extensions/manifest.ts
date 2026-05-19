@@ -62,3 +62,8 @@ export interface CatalogExtension {
     manifestPath?: string;
     manifest: ExtensionManifest;
 }
+
+/**
+ * Public extension catalog entry returned by backend APIs.
+ */
+export type ExtensionCatalogEntry = Pick<CatalogExtension, 'origin' | 'manifest'>;

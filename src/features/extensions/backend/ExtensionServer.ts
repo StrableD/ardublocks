@@ -1,5 +1,5 @@
 import { Server } from '@/features/link/backend/Server';
-import { CatalogExtension } from '../manifest';
+import { ExtensionCatalogEntry } from '../manifest';
 import { FileSystemExtensionCatalog } from './FileSystemExtensionCatalog';
 import { ExtensionApi } from '../api';
 import { Handler } from '@/features/link/backend/handler';
@@ -22,7 +22,7 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
      * Gets a list of all loaded extensions.
      * @returns A {@link Promise} that resolves to an array of extension metadata for all loaded extensions.
      */
-    private async getLoadedExtensions(): Promise<CatalogExtension[]> {
+    private async getLoadedExtensions(): Promise<ExtensionCatalogEntry[]> {
         return this.extensionCatalog.listExtensions();
     }
 
@@ -43,8 +43,7 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
      * @throws An error if the extension is not found or the bundle file does not exist
      */
     private async getExtensionBundle(id: string) {
-        const extensions = await this.getLoadedExtensions();
-        const extension = extensions.find(ext => ext.manifest.id === id);
+        const extension = await this.extensionCatalog.getExtensionById(id);
         if (!extension) {
             throw new Error(`Extension not found: ${id}`);
         }

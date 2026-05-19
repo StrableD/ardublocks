@@ -4,7 +4,7 @@ import { Transport } from './transport';
 class HttpTransport implements Transport {
     private baseUrl: string;
 
-    constructor(baseUrl: string = 'http://localhost:3000/api') {
+    constructor(baseUrl: string = 'http://localhost:3001/api') {
         this.baseUrl = baseUrl;
     }
 
