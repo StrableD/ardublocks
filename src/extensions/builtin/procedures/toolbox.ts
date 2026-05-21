@@ -1,4 +1,4 @@
-import * as Blockly from 'blockly';
+import * as Blockly from 'blockly/core';
 import { ProcedureNames } from './names';
 
 export const proceduresToolbox = {
@@ -29,4 +29,8 @@ const procedureFlyoutCallback = function (workspace: Blockly.WorkspaceSvg) {
 
 export const registerProcedureToolbox = function (workspace: Blockly.WorkspaceSvg) {
     workspace.registerToolboxCategoryCallback('PROCEDURE_FLYOUT', procedureFlyoutCallback);
+};
+
+export const activate = function (workspace: Blockly.WorkspaceSvg) {
+    registerProcedureToolbox(workspace);
 };

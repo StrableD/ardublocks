@@ -16,6 +16,9 @@ type Props = {
 };
 
 export default function Header({ devices, boards, selectedPort, selectedFqbn, selectedLanguage, onRefreshBoards, onSelectPort, onSelectFqbn, onSelectLanguage }: Props) {
+    const deviceOptions = Array.isArray(devices) ? devices : [];
+    const boardOptions = Array.isArray(boards) ? boards : [];
+
     return (
         <header className="app-header">
             <div className="brand">ArduBlocks</div>
@@ -42,7 +45,7 @@ export default function Header({ devices, boards, selectedPort, selectedFqbn, se
                 <option value="" disabled hidden>
                     Select Board
                 </option>
-                {devices.map(m => (
+                {deviceOptions.map(m => (
                     <option key={m.fqbn} value={m.fqbn}>
                         {m.name}
                     </option>
@@ -53,13 +56,13 @@ export default function Header({ devices, boards, selectedPort, selectedFqbn, se
                 className="port-select"
                 value={selectedPort || ''}
                 onChange={e => onSelectPort(e.target.value || undefined)}
-                disabled={boards.length === 0 && selectedFqbn === undefined}
+                disabled={boardOptions.length === 0 && selectedFqbn === undefined}
                 data-name="port"
             >
                 <option value="" disabled hidden>
                     Select Port
                 </option>
-                {boards.map(b => (
+                {boardOptions.map(b => (
                     <option key={b.hardware_id || b.port || 'unknown'} value={b.port}>
                         {b.port || 'Unknown Port'}
                     </option>

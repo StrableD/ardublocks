@@ -41,6 +41,13 @@ describe('DeviceRegistry', () => {
         expect(registry.getFQBNForDevice({ vendorId: '2341', productId: '0043' })).toBe('arduino:avr:nano');
     });
 
+    it('exposes the current device without logging when nothing is selected', () => {
+        const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+
+        expect(registry.peekCurrentDevice()).toBeUndefined();
+        expect(warnSpy).not.toHaveBeenCalled();
+    });
+
     it('returns null and warns for missing devices', () => {
         const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
 

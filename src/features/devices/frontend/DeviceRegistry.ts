@@ -89,6 +89,14 @@ export class DeviceRegistry {
     }
 
     /**
+     * Gets the currently selected device without logging when nothing is selected.
+     * This is useful for UI code that polls for pin options during workspace gestures.
+     */
+    peekCurrentDevice(): Device | undefined {
+        return this.currentDevice || undefined;
+    }
+
+    /**
      * Finds the FQBN for a device based on its vendor information. This is useful for auto-detecting devices when only vendor info is available (e.g., from WebUSB). If no matching device is found, it returns null.
      * @param vendorInfo - The {@link VendorInfo} containing the vendorId and productId to search for in the registry
      * @returns The FQBN of the matching device, or null if no matching device is found in the registry

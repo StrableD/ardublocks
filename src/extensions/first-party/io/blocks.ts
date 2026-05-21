@@ -7,10 +7,14 @@ import { IONames } from './names';
 export const io: typeof Blocks = {};
 
 function getPinOptions(type?: PinType): [string, string][] {
-    let pins: DevicePin[] = DeviceRegistry.getInstance().getCurrentDevice()?.getPins() || [];
+    let pins: DevicePin[] = DeviceRegistry.getInstance().peekCurrentDevice()?.getPins() || [];
     if (type) {
         pins = pins.filter(pin => pin.type.includes(type));
     }
+    if (pins.length === 0) {
+        return [['Select a board first', '__no_device__']];
+    }
+
     return pins.map(pin => [pin.label || String(pin.pinId), String(pin.pinId)]);
 }
 
@@ -40,7 +44,6 @@ const commonIOBlock = {
     onchange: function (this: CommonIOBlock, event: Blockly.Events.Abstract) {
         if (event.type === Blockly.Events.SELECTED) {
             const pinOptions = this.getPinOptions();
-            if (pinOptions.length === 0) pinOptions.push(['No digital pins available', '']);
             if (arrayEquals(pinOptions, this._pinOptions)) return; // No change in options, do not update dropdown
             this._pinOptions = pinOptions;
             const pinField = this.getField('PIN') as Blockly.FieldDropdown | null;
@@ -63,9 +66,6 @@ const digitalRead = {
         this.setTooltip('Reads the value from a specified digital pin.');
 
         const pinOptions = this.getPinOptions();
-        if (pinOptions.length === 0) {
-            pinOptions.push(['No digital pins available', '']);
-        }
 
         const dropdown = Blockly.fieldRegistry.fromJson({
             type: 'field_dropdown',
@@ -93,7 +93,6 @@ const digitalWrite = {
         this.setTooltip('Writes a HIGH or LOW value to a digital pin.');
 
         this._pinOptions = this.getPinOptions();
-        if (this._pinOptions.length === 0) this._pinOptions.push(['No digital pins available', '']);
 
         const pinDropdown = new Blockly.FieldDropdown(this._pinOptions);
         if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
@@ -127,9 +126,6 @@ const pinMode = {
         this.setTooltip('Sets the mode of a specified digital pin.');
 
         const pinOptions = this.getPinOptions();
-        if (pinOptions.length === 0) {
-            pinOptions.push(['No digital pins available', '']);
-        }
 
         const pinDropdown = Blockly.fieldRegistry.fromJson({
             type: 'field_dropdown',
@@ -166,9 +162,6 @@ const analogRead = {
         this.setTooltip('Reads the value from a specified analog pin.');
 
         const pinOptions = this.getPinOptions();
-        if (pinOptions.length === 0) {
-            pinOptions.push(['No analog pins available', '']);
-        }
 
         const dropdown = Blockly.fieldRegistry.fromJson({
             type: 'field_dropdown',
@@ -196,9 +189,6 @@ const analogWrite = {
         this.setTooltip('Writes an analog value (PWM wave) to a pin.');
 
         const pinOptions = this.getPinOptions();
-        if (pinOptions.length === 0) {
-            pinOptions.push(['No PWM pins available', '']);
-        }
 
         const pinDropdown = Blockly.fieldRegistry.fromJson({
             type: 'field_dropdown',

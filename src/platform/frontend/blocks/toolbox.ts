@@ -1,4 +1,4 @@
-import * as Blockly from 'blockly';
+import * as Blockly from 'blockly/core';
 import { FrontendExtensionRuntime } from '@/features/extensions/frontend';
 
 export const toolbox = {

@@ -1,4 +1,8 @@
-import type { ExtensionCatalogEntry } from '../manifest';
+import * as Blockly from 'blockly/core';
+import type { WorkspaceSvg } from 'blockly/core';
+import { defineBlocks } from '@/platform/frontend/blocks/blocks';
+import { registerToolbox } from '@/platform/frontend/blocks/toolbox';
+import { ExtensionFrontendState } from './state';
 
 export type FrontendExtensionModule = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -7,7 +11,7 @@ export type FrontendExtensionModule = {
     toolbox?: any;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     generator?: Record<string, any>;
-    activate?: () => void | Promise<void>;
+    activate?: (workspace: WorkspaceSvg) => void | Promise<void>;
     deactivate?: () => void | Promise<void>;
 };
 
@@ -20,18 +24,36 @@ export type LoadedExtensionModule = {
 };
 
 /**
- * Fetches the bundled extension module code from the backend API.
- * The backend serves pre-built extension bundles via GET /api/extension/:id/bundle
+ * Normalizes a dynamically imported module so we can consume either named exports or a default export.
  */
-async function fetchExtensionBundleFromBackend(extensionId: string): Promise<string> {
-    const backendApiUrl = typeof window !== 'undefined' && typeof window.__BACKEND_URL__ === 'string' && window.__BACKEND_URL__
-        ? `${window.__BACKEND_URL__.replace(/\/$/, '')}/api`
-        : '/api';
-    const response = await fetch(`${backendApiUrl}/extension/${encodeURIComponent(extensionId)}/bundle`);
-    if (!response.ok) {
-        throw new Error(`Failed to fetch extension bundle: ${extensionId} (${response.statusText})`);
+export function resolveFrontendExtensionModule(imported: unknown): FrontendExtensionModule {
+    if (imported && typeof imported === 'object') {
+        const moduleNamespace = imported as FrontendExtensionModule & { default?: FrontendExtensionModule };
+        return moduleNamespace.default ?? moduleNamespace;
     }
-    return response.text();
+
+    return {};
+}
+
+/**
+ * Ensures the module runs block, toolbox, and callback registration after activation.
+ */
+export function attachDefineBlocksToActivate(module: FrontendExtensionModule): FrontendExtensionModule {
+    const originalActivate = module.activate;
+    return {
+        ...module,
+        activate: async (workspace: WorkspaceSvg) => {
+            if (typeof originalActivate === 'function') {
+                await originalActivate.call(module, workspace);
+            }
+
+            const activeLanguage = ExtensionFrontendState.getInstance().getActiveLanguage();
+            defineBlocks(activeLanguage);
+            if (workspace) {
+                registerToolbox(workspace, activeLanguage);
+            }
+        }
+    };
 }
 
 
@@ -46,10 +68,9 @@ export async function loadFrontendExtensionModuleFromCode(bundleCode: string): P
 
         try {
             // Dynamically import the module using the blob URL
-            // The extension bundles are ES modules with a default export
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            // The extension bundles are ES modules with named exports from the index entrypoint.
             const imported = await import(/* webpackIgnore: true */ blobUrl as any);
-            const module = imported.default as FrontendExtensionModule;
+            const module = attachDefineBlocksToActivate(resolveFrontendExtensionModule(imported));
 
             return { module, blobUrl };
         } catch (error) {
@@ -76,22 +97,3 @@ export function unloadFrontendExtensionModule(loaded: LoadedExtensionModule): vo
     }
 }
 
-/**
- * Dynamically loads the frontend module for a discovered extension from the backend API.
- * Uses Blob URLs and dynamic import() for proper module isolation and lifecycle management.
- */
-export async function loadFrontendExtensionModule(extension: ExtensionCatalogEntry): Promise<LoadedExtensionModule | null> {
-    const extensionId = extension.manifest.id;
-
-    try {
-        // Fetch the bundled extension code from the backend API
-        const bundleCode = await fetchExtensionBundleFromBackend(extensionId);
-        
-        // Load the module from the code
-        const loaded = await loadFrontendExtensionModuleFromCode(bundleCode);
-        return loaded;
-    } catch (error) {
-        console.error(`Failed to load extension module: ${extensionId}`, error);
-        return null;
-    }
-}

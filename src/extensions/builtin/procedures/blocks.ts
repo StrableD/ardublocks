@@ -1,9 +1,15 @@
-import * as Blockly from 'blockly';
+import * as Blockly from 'blockly/core';
 import { blocks, ObservableProcedureModel, unregisterProcedureBlocks, ObservableParameterModel, ProcedureCreate } from '@blockly/block-shareable-procedures';
 import { ProcedureNames, VariablesNames } from './names';
 
-unregisterProcedureBlocks();
-Blockly.common.defineBlocks(blocks);
+const procedureBlocksAlreadyRegistered = Boolean(
+    Blockly.Blocks[ProcedureNames.PROCEDURE_DEFINITION] || Blockly.Blocks[ProcedureNames.PROCEDURE_CALL]
+);
+
+if (!procedureBlocksAlreadyRegistered) {
+    unregisterProcedureBlocks();
+    Blockly.common.defineBlocks(blocks);
+}
 
 export const procedures = Blockly.common.createBlockDefinitionsFromJsonArray([
     {
@@ -137,46 +143,52 @@ const procedureDefGetDefMixin = function (this: Blockly.Block) {
 
     this.mixin(mixin, true);
 };
-Blockly.Extensions.register('procedureDef_get_def_mixin', procedureDefGetDefMixin);
 
-interface ProcedureDef {
-    renameVarById: (oldId: string, newId: string) => void;
-    updateVarName: (variable: Blockly.VariableModel) => void;
-}
+    if (!Blockly.Extensions.isRegistered('procedureDef_get_def_mixin')) {
+        Blockly.Extensions.register('procedureDef_get_def_mixin', procedureDefGetDefMixin);
+    }
 
-const procedureDefVarMixin = function (this: Blockly.Block) {
-    const mixin = {
-        renameVarById: function (this: ProcedureDef, oldId: string, newId: string) {
-            const oldVar = this.workspace.getVariableMap().getVariableById(oldId);
-            const model = this.getProcedureModel();
-            const index = model.getParameters().findIndex(param => (param as ObservableParameterModel).getVariableModel() === oldVar);
-            if (index === -1) return;
-            const newVar = this.workspace.getVariableMap().getVariableById(newId)!;
-            const oldParam = model.getParameter(index);
-            oldParam.setName(newVar?.getName());
-        },
+    interface ProcedureDef {
+        renameVarById: (oldId: string, newId: string) => void;
+        updateVarName: (variable: Blockly.VariableModel) => void;
+    }
 
-        updateVarName: function (this: ProcedureDef, variable: Blockly.VariableModel) {
-            const containsVar = this.getProcedureModel()
-                .getParameters()
-                .some(param => (param as ObservableParameterModel).getVariableModel() === variable);
-            if (containsVar) {
-                this.doProcedureUpdate();
+    const procedureDefVarMixin = function (this: Blockly.Block) {
+        const mixin = {
+            renameVarById: function (this: ProcedureDef, oldId: string, newId: string) {
+                const oldVar = this.workspace.getVariableMap().getVariableById(oldId);
+                const model = this.getProcedureModel();
+                const index = model.getParameters().findIndex(param => (param as ObservableParameterModel).getVariableModel() === oldVar);
+                if (index === -1) return;
+                const newVar = this.workspace.getVariableMap().getVariableById(newId)!;
+                const oldParam = model.getParameter(index);
+                oldParam.setName(newVar?.getName());
+            },
+
+            updateVarName: function (this: ProcedureDef, variable: Blockly.VariableModel) {
+                const containsVar = this.getProcedureModel()
+                    .getParameters()
+                    .some(param => (param as ObservableParameterModel).getVariableModel() === variable);
+                if (containsVar) {
+                    this.doProcedureUpdate();
+                }
             }
-        }
+        };
+
+        this.mixin(mixin, true);
     };
 
-    this.mixin(mixin, true);
-};
-Blockly.Extensions.register('procedureDef_var_mixin', procedureDefVarMixin);
+    if (!Blockly.Extensions.isRegistered('procedureDef_var_mixin')) {
+        Blockly.Extensions.register('procedureDef_var_mixin', procedureDefVarMixin);
+    }
 
-interface ProcedureDef {
-    mutator: Blockly.icons.MutatorIcon;
-    _statementConnection: Blockly.Connection | null;
-    _updateParameters: () => void;
-    _updateMutator: () => void;
-    _setStatements: (hasStatements: boolean) => void;
-}
+    interface ProcedureDef {
+        mutator: Blockly.icons.MutatorIcon;
+        _statementConnection: Blockly.Connection | null;
+        _updateParameters: () => void;
+        _updateMutator: () => void;
+        _setStatements: (hasStatements: boolean) => void;
+    }
 
 const procedureDefUpdateShapeMixin = {
     doProcedureUpdate: function (this: ProcedureDef) {
@@ -237,14 +249,18 @@ const procedureDefUpdateShapeMixin = {
         this._hasStatements = hasStatements;
     }
 };
-Blockly.Extensions.registerMixin('procedureDef_update_shape_mixin', procedureDefUpdateShapeMixin);
+if (!Blockly.Extensions.isRegistered('procedureDef_update_shape_mixin')) {
+    Blockly.Extensions.registerMixin('procedureDef_update_shape_mixin', procedureDefUpdateShapeMixin);
+}
 
 const procedureDefValidatorHelper = function (this: ProcedureDef) {
     const nameField = this.getField('NAME') as Blockly.FieldTextInput;
     nameField.setValue(Blockly.Procedures.findLegalName('', this));
     nameField.setValidator(Blockly.Procedures.rename);
 };
-Blockly.Extensions.register('procedureDef_validator_helper', procedureDefValidatorHelper);
+if (!Blockly.Extensions.isRegistered('procedureDef_validator_helper')) {
+    Blockly.Extensions.register('procedureDef_validator_helper', procedureDefValidatorHelper);
+}
 
 interface ProcedureDef {
     _hasStatements: boolean;
@@ -438,7 +454,9 @@ const procedureDefMutator = {
         }
     }
 };
-Blockly.Extensions.registerMutator('procedureDef_mutator', procedureDefMutator, undefined, ['procedures_mutatorarg']);
+if (!Blockly.Extensions.isRegistered('procedureDef_mutator')) {
+    Blockly.Extensions.registerMutator('procedureDef_mutator', procedureDefMutator, undefined, ['procedures_mutatorarg']);
+}
 
 const procedureDefContextMixin = {
     customContextMenu: function (this: ProcedureDef, options: Array<Blockly.ContextMenuRegistry.ContextMenuOption | Blockly.ContextMenuRegistry.LegacyContextMenuOption>) {
@@ -479,7 +497,9 @@ const procedureDefContextMixin = {
         }
     }
 };
-Blockly.Extensions.registerMixin('procedureDef_context_menu_mixin', procedureDefContextMixin);
+if (!Blockly.Extensions.isRegistered('procedureDef_context_menu_mixin')) {
+    Blockly.Extensions.registerMixin('procedureDef_context_menu_mixin', procedureDefContextMixin);
+}
 
 const procedureDefOnChangeMixin = {
     onchange: function (this: ProcedureDef, event: Blockly.Events.Abstract) {
@@ -495,14 +515,18 @@ const procedureDefOnChangeMixin = {
         }
     }
 };
-Blockly.Extensions.registerMixin('procedureDef_onchange_mixin', procedureDefOnChangeMixin);
+if (!Blockly.Extensions.isRegistered('procedureDef_onchange_mixin')) {
+    Blockly.Extensions.registerMixin('procedureDef_onchange_mixin', procedureDefOnChangeMixin);
+}
 
 const procedureDefSetCommentHelper = function (this: ProcedureDef) {
     if (this.workspace.options.comments || (this.workspace.options.parentWorkspace && this.workspace.options.parentWorkspace.options.comments)) {
         this.setCommentText('Comment for procedure definition block');
     }
 };
-Blockly.Extensions.register('procedureDef_set_comment_helper', procedureDefSetCommentHelper);
+if (!Blockly.Extensions.isRegistered('procedureDef_set_comment_helper')) {
+    Blockly.Extensions.register('procedureDef_set_comment_helper', procedureDefSetCommentHelper);
+}
 
 interface ProcedureCall extends Blockly.Block {
     getProcedureModel: () => ObservableProcedureModel;
@@ -572,7 +596,9 @@ const procedureCallerGetDefMixin = function (this: Blockly.Block) {
 
     this.mixin(mixin, true);
 };
-Blockly.Extensions.register('procedureCaller_get_def_mixin', procedureCallerGetDefMixin);
+if (!Blockly.Extensions.isRegistered('procedureCaller_get_def_mixin')) {
+    Blockly.Extensions.register('procedureCaller_get_def_mixin', procedureCallerGetDefMixin);
+}
 
 interface ProcedureCall {
     updateVarName: (variable: Blockly.VariableModel) => void;
@@ -593,7 +619,9 @@ const procedureCallerVarMixin = function (this: Blockly.Block) {
 
     this.mixin(mixin, true);
 };
-Blockly.Extensions.register('procedureCaller_var_mixin', procedureCallerVarMixin);
+if (!Blockly.Extensions.isRegistered('procedureCaller_var_mixin')) {
+    Blockly.Extensions.register('procedureCaller_var_mixin', procedureCallerVarMixin);
+}
 
 type ProcedureCallerState = {
     name: string;
@@ -667,7 +695,9 @@ const procedureCallerMutator = {
         this._paramsFromSerializedState = params;
     }
 };
-Blockly.Extensions.registerMutator('procedureCaller_mutator', procedureCallerMutator);
+if (!Blockly.Extensions.isRegistered('procedureCaller_mutator')) {
+    Blockly.Extensions.registerMutator('procedureCaller_mutator', procedureCallerMutator);
+}
 
 interface ProcedureCall {
     _initBlockWithProcedureModel: () => void;
@@ -784,7 +814,9 @@ const procedureCallerUpdateShapeMixin = {
         }
     }
 };
-Blockly.Extensions.registerMixin('procedureCaller_update_shape_mixin', procedureCallerUpdateShapeMixin);
+if (!Blockly.Extensions.isRegistered('procedureCaller_update_shape_mixin')) {
+    Blockly.Extensions.registerMixin('procedureCaller_update_shape_mixin', procedureCallerUpdateShapeMixin);
+}
 
 interface ProcedureCall {
     onchange: (event: Blockly.Events.Abstract) => void;
@@ -849,7 +881,9 @@ const procedureCallerOnChangeMixin = {
         return (block as any).getProcedureModel() as ObservableProcedureModel;
     }
 };
-Blockly.Extensions.registerMixin('procedureCaller_onchange_mixin', procedureCallerOnChangeMixin);
+if (!Blockly.Extensions.isRegistered('procedureCaller_onchange_mixin')) {
+    Blockly.Extensions.registerMixin('procedureCaller_onchange_mixin', procedureCallerOnChangeMixin);
+}
 
 interface ProcedureCall {
     customContextMenu: (options: Array<Blockly.ContextMenuRegistry.ContextMenuOption | Blockly.ContextMenuRegistry.LegacyContextMenuOption>) => void;
@@ -875,4 +909,6 @@ const procedureCallerContextMenuMixin = {
         });
     }
 };
-Blockly.Extensions.registerMixin('procedureCaller_context_menu_mixin', procedureCallerContextMenuMixin);
+if (!Blockly.Extensions.isRegistered('procedureCaller_context_menu_mixin')) {
+    Blockly.Extensions.registerMixin('procedureCaller_context_menu_mixin', procedureCallerContextMenuMixin);
+}

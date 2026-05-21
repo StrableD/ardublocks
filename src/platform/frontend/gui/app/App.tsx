@@ -148,7 +148,7 @@ export default function App() {
             } catch (error) {
                 console.warn(`Failed to load device for ${fqbn}:`, error);
             }
-            console.log('loaded device' + deviceRegistry.getCurrentDevice());
+            console.log('loaded device' + deviceRegistry.peekCurrentDevice());
         }
     };
 
@@ -181,14 +181,6 @@ export default function App() {
     useEffect(() => {
         let cancelled = false;
 
-        const loadData = async () => {
-            const { fqbn, port, language } = readSavedInfo();
-            await selectFqbn(fqbn);
-            await selectPort(port);
-            selectLanguage(language);
-            console.log('reinstated saved info');
-        };
-
         const initialize = async () => {
             if (blocklyRef.current && codeRef.current) {
                 const clients = await createClients();
@@ -196,7 +188,6 @@ export default function App() {
 
                 const svc = clients.arduino;
                 await svc.init();
-                await waitForArduinoReady(() => svc.isReady());
                 if (!cancelled) {
                     setLink(svc);
                     setLinkReady(true);
@@ -204,6 +195,42 @@ export default function App() {
 
                 const deviceDefinitions = await clients.device.list();
                 DeviceRegistry.getInstance().loadDevices(deviceDefinitions);
+
+                const { fqbn, port, language } = readSavedInfo();
+                if (fqbn) {
+                    try {
+                        DeviceRegistry.getInstance().setCurrentDevice(fqbn);
+                        setSelectedFqbn(fqbn);
+                    } catch (error) {
+                        console.warn(`Failed to restore saved device ${fqbn}:`, error);
+                    }
+                }
+
+                if (port) {
+                    try {
+                        if (await svc.isSerialOpen()) {
+                            await svc.closeSerial();
+                        }
+                        await svc.openSerial(() => undefined, { serialPort: port });
+                        setSelectedPort(port);
+                        setSerialOpen((await svc.isSerialOpen()) || false);
+                    } catch (error) {
+                        console.warn(`Failed to restore saved serial port ${port}:`, error);
+                    }
+                }
+
+                setSelectedLanguage(language);
+
+                guiInstance.current = await BlockGui.init(blocklyRef.current, codeRef.current, {
+                    promptCallback: Prompt,
+                    language,
+                    clients
+                });
+                console.log('initialized GUI');
+
+                void waitForArduinoReady(() => svc.isReady()).catch(error => {
+                    console.warn('Arduino backend did not become ready in time, continuing without blocking GUI:', error);
+                });
 
                 try {
                     const list = await svc.listBoards();
@@ -217,20 +244,12 @@ export default function App() {
                 } catch (e) {
                     console.warn('Failed to list devices:', e);
                 }
-
-                guiInstance.current = await BlockGui.init(blocklyRef.current, codeRef.current, {
-                    promptCallback: Prompt,
-                    language: selectedLanguage,
-                    clients
-                });
-                console.log('initialized GUI');
             }
         };
-        loadData()
-            .then(initialize)
-            .catch(e => {
-                console.warn('Failed to load data or initialize GUI:', e);
-            });
+
+        initialize().catch(e => {
+            console.warn('Failed to load data or initialize GUI:', e);
+        });
 
         return () => {
             cancelled = true;

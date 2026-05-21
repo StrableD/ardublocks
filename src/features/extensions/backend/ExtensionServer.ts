@@ -70,8 +70,7 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
                             entryPoints: [candidate],
                             bundle: true,
                             platform: 'browser',
-                            format: 'iife',
-                            globalName: '__ardublocksLoadedExtension',
+                            format: 'esm',
                             write: false,
                             sourcemap: false,
                             loader: { '.ts': 'ts', '.js': 'js' }

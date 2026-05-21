@@ -57,6 +57,11 @@ export class HttpArduinoClient extends ArduinoServiceClient {
      */
     private connectWebSocket() {
         try {
+            // Ensure we don't have multiple connections or intervals
+            if (this.ws) {
+                this.ws.close();
+            }
+
             this.ws = new WebSocket(this.wsUrl);
 
             this.ws.onopen = () => {
@@ -88,12 +93,10 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             this.ws.onclose = () => {
                 console.log('WebSocket disconnected');
                 // Attempt to reconnect
-                if (!this.reconnectInterval) {
-                    this.reconnectInterval = window.setInterval(() => {
-                        console.log('Attempting to reconnect WebSocket...');
-                        this.connectWebSocket();
-                    }, 5000);
-                }
+                this.reconnectInterval = window.setTimeout(() => {
+                    console.log('Attempting to reconnect WebSocket...');
+                    this.connectWebSocket();
+                }, 5000);
             };
         } catch (error) {
             console.error('Failed to create WebSocket connection:', error);
@@ -134,7 +137,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             return;
         }
         const ports = await navigator.serial.getPorts();
-        const device = DeviceRegistry.getInstance().getCurrentDevice();
+        const device = DeviceRegistry.getInstance().peekCurrentDevice();
         return ports.find(port => {
             const info = port.getInfo();
             console.log('Checking port with info:', info);
@@ -313,7 +316,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
     async uploadCode(buildPath: string, board: Board & Port): Promise<void> {
         // TODO: Get the compiled binary from the server and then upload it via WebUSB API or WebBluetooth API to the board
         const deviceRegistry = DeviceRegistry.getInstance();
-        if (board.fqbn && deviceRegistry.getCurrentDevice()?.getFQBN() !== board.fqbn) {
+        if (board.fqbn && deviceRegistry.peekCurrentDevice()?.getFQBN() !== board.fqbn) {
             deviceRegistry.setCurrentDevice(board.fqbn);
         }
         const usb = navigator.usb;
@@ -324,7 +327,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
         const usbDevice = await usb.getDevices().then(devices =>
             devices.find(device =>
                 deviceRegistry
-                    .getCurrentDevice()
+                        .peekCurrentDevice()
                     ?.getVendors()
                     .some(vendor => vendor.vendorId === device.vendorId.toString() && vendor.productId === device.productId.toString())
             )
@@ -355,7 +358,7 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             console.error('WebSerial API is not supported in this browser');
             return;
         }
-        const device = DeviceRegistry.getInstance().getCurrentDevice();
+        const device = DeviceRegistry.getInstance().peekCurrentDevice();
         let selectedPort: SerialPort | undefined;
         await navigator.serial
             .requestPort({ filters: device?.getVendors().map(vendor => ({ usbVendorId: Number(vendor.vendorId), usbProductId: Number(vendor.productId) })) || [] })
@@ -386,16 +389,23 @@ export class HttpArduinoClient extends ArduinoServiceClient {
         if (!reader) return;
         const textDecoder = new TextDecoder();
         try {
-            while (!signal.aborted) {
+            while (true) {
                 const { value, done } = await reader.read();
                 if (done || signal.aborted) break;
+                
                 if (value && this.serialDataCallback) {
                     const data = textDecoder.decode(value);
                     this.serialDataCallback(data);
                 }
             }
+        } catch (error) {
+            if (!signal.aborted) {
+                console.error('Serial read error:', error);
+            }
         } finally {
-            reader.releaseLock();
+            if (this.serialPort?.readable) {
+                reader.releaseLock();
+            }
         }
     }
 
@@ -483,9 +493,10 @@ export class HttpArduinoClient extends ArduinoServiceClient {
             this.ws = null;
         }
         if (this.reconnectInterval) {
-            clearInterval(this.reconnectInterval);
+            clearTimeout(this.reconnectInterval);
             this.reconnectInterval = null;
         }
+        this.closeSerial().catch(console.error);
         this.serialDataCallback = null;
     }
 }

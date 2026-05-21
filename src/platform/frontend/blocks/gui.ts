@@ -5,11 +5,43 @@ import { load, save } from './serialization';
 import { GuiCodeGenerator, Generators } from './generators';
 import { defineBlocks } from './blocks';
 import { createClients } from '@/features/link/frontend';
-import { loadFrontendExtensionModule, loadFrontendExtensionModuleFromCode, unloadFrontendExtensionModule, type LoadedExtensionModule } from '@/features/extensions/frontend/builtinBootstrap';
+import { loadFrontendExtensionModuleFromCode, unloadFrontendExtensionModule, type LoadedExtensionModule } from '@/features/extensions/frontend/builtinBootstrap';
 import { FrontendExtensionRuntime } from '@/features/extensions/frontend/FrontendExtensionRuntime';
+import { ExtensionFrontendState } from '@/features/extensions/frontend/state';
 import { ExtensionClient } from '@/features/extensions/frontend';
+import type { ExtensionCatalogEntry, ExtensionOrigin } from '@/features/extensions/manifest';
 import { ArduinoClient } from '@/features/arduino-cli/frontend';
 import { DeviceClient } from '@/features/devices/frontend';
+
+type PreloadedExtension = {
+    entry: ExtensionCatalogEntry;
+    loaded: LoadedExtensionModule;
+};
+
+async function preloadBuiltinAndFirstPartyExtensions(extensionClient?: ExtensionClient): Promise<PreloadedExtension[]> {
+    if (!extensionClient) return [];
+
+    const catalog = await extensionClient.list();
+    const preloadedExtensions: PreloadedExtension[] = [];
+
+    for (const entry of catalog) {
+        if (entry.origin === 'third-party') {
+            continue;
+        }
+
+        try {
+            const bundleCode = await extensionClient.bundle(entry.manifest.id);
+            const loaded = await loadFrontendExtensionModuleFromCode(bundleCode);
+            if (loaded) {
+                preloadedExtensions.push({ entry, loaded });
+            }
+        } catch (error) {
+            console.warn('Failed to preload extension bundle', entry.manifest.id, error);
+        }
+    }
+
+    return preloadedExtensions;
+}
 
 type Callbacks = {
     promptCallback: (message: string, defaultValue: string, callback: (result: string | null) => void) => void;
@@ -35,20 +67,26 @@ export class BlockGui {
     private workspace: Blockly.WorkspaceSvg;
     private codeElement: HTMLElement;
     private codeGenerator: GuiCodeGenerator;
+    private activeLanguage: string;
     private extensionModules = new Map<string, LoadedExtensionModule>();
+    private extensionOrigins = new Map<string, ExtensionOrigin>();
+    private activatedExtensions = new Set<string>();
     private clients?: {
         extension?: ExtensionClient;
         arduino?: ArduinoClient;
         device?: DeviceClient;
     };
 
-    private constructor(workspace: Blockly.WorkspaceSvg, codeElement: HTMLElement, language?: string, clients?: { extension?: ExtensionClient; arduino?: ArduinoClient; device?: DeviceClient; }) {
+    private constructor(workspace: Blockly.WorkspaceSvg, codeElement: HTMLElement, language?: string, clients?: { extension?: ExtensionClient; arduino?: ArduinoClient; device?: DeviceClient; }, preloadedExtensions: PreloadedExtension[] = []) {
         this.workspace = workspace;
         this.codeElement = codeElement;
-        this.codeGenerator = language && codeGenerators[language] ? codeGenerators[language] : codeGenerators['arduino'];
+        this.activeLanguage = language && codeGenerators[language] ? language : 'arduino';
+        this.codeGenerator = codeGenerators[this.activeLanguage];
         this.clients = clients;
-        defineBlocks(language);
-        registerToolbox(this.workspace, language);
+        ExtensionFrontendState.getInstance().setActiveLanguage(this.activeLanguage);
+
+        this.registerPreloadedExtensions(preloadedExtensions);
+        defineBlocks(this.activeLanguage);
 
         load(this.workspace);
         this.updateCode();
@@ -70,30 +108,68 @@ export class BlockGui {
         return await this.clients.extension.list();
     }
 
+    /** Loads builtin and first-party extensions from the backend catalog. */
+    public async loadAvailableExtensions() {
+        if (!this.clients?.extension) return;
+        const catalog = await this.listAvailableExtensions();
+        for (const entry of catalog) {
+            if (entry.origin === 'third-party') {
+                continue;
+            }
+            await this.loadExtensionFromCatalogEntry(entry, { activate: false });
+        }
+    }
+
+    /** Activates all builtin extensions that were already loaded. */
+    public async activateBuiltinExtensions() {
+        if (!this.clients?.extension) return;
+        const catalog = await this.listAvailableExtensions();
+        for (const entry of catalog) {
+            if (entry.origin !== 'builtin') {
+                continue;
+            }
+            await this.activateExtension(entry.manifest.id);
+        }
+    }
+
     /** Load and register a frontend extension module by id (from backend catalog). */
-    public async loadExtension(id: string) {
+    public async loadExtension(id: string, options?: { activate?: boolean }) {
         if (!this.clients?.extension) return false;
-        if (this.extensionModules.has(id)) return true;
+        if (this.extensionModules.has(id)) {
+            if (options?.activate !== false) {
+                await this.activateExtension(id);
+            }
+            return true;
+        }
         const catalog = await this.clients.extension.list();
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const entry = catalog.find((c: any) => c.manifest.id === id);
+        const entry = catalog.find((c: ExtensionCatalogEntry) => c.manifest.id === id);
         if (!entry) return false;
-        
+
+        const loaded = await this.loadExtensionFromCatalogEntry(entry, { activate: options?.activate !== false });
+        return loaded !== null;
+    }
+
+    private async loadExtensionFromCatalogEntry(entry: ExtensionCatalogEntry, options?: { activate?: boolean }) {
         let loaded = null as LoadedExtensionModule | null;
-        if (this.clients?.extension && typeof (this.clients.extension as any).bundle === 'function') {
+        if (this.clients?.extension && typeof this.clients.extension.bundle === 'function') {
             try {
-                const bundleCode = await (this.clients.extension as any).bundle(entry.manifest.id);
-                loaded = await loadFrontendExtensionModuleFromCode(bundleCode as string);
+                const bundleCode = await this.clients.extension.bundle(entry.manifest.id);
+                loaded = await loadFrontendExtensionModuleFromCode(bundleCode);
             } catch (e) {
-                console.warn('Failed to fetch extension bundle via client, falling back to HTTP fetch', id, e);
+                console.warn('Failed to fetch extension bundle via client, falling back to HTTP fetch', entry.manifest.id, e);
             }
         }
-        if (!loaded) {
-            loaded = await loadFrontendExtensionModule(entry);
+
+        if (!loaded) return null;
+
+        this.registerLoadedExtension(entry, loaded);
+        if (options?.activate !== false) {
+            await this.activateExtension(entry.manifest.id);
         }
-        
-        if (!loaded) return false;
-        
+        return loaded;
+    }
+
+    private registerLoadedExtension(entry: ExtensionCatalogEntry, loaded: LoadedExtensionModule): void {
         const mod = loaded.module;
         const contribution = {
             blockDefinitions: mod.blocks ?? {},
@@ -101,14 +177,34 @@ export class BlockGui {
             generatorHandlers: { arduino: mod.generator ?? {} }
         };
         FrontendExtensionRuntime.getInstance().registerExtension({ manifest: entry.manifest, contribution });
-        this.extensionModules.set(id, loaded);
+        this.extensionModules.set(entry.manifest.id, loaded);
+        this.extensionOrigins.set(entry.manifest.id, entry.origin);
+    }
+
+    private registerPreloadedExtensions(preloadedExtensions: PreloadedExtension[]): void {
+        for (const { entry, loaded } of preloadedExtensions) {
+            this.registerLoadedExtension(entry, loaded);
+        }
+    }
+
+    public async activateExtension(id: string) {
+        if (this.activatedExtensions.has(id)) {
+            return true;
+        }
+        const loaded = this.extensionModules.get(id);
+        if (!loaded) {
+            return false;
+        }
+        const mod = loaded.module;
         if (typeof mod.activate === 'function') {
             try {
-                await mod.activate();
+                await mod.activate(this.workspace);
             } catch (e) {
                 console.warn('Extension activate failed', id, e);
+                return false;
             }
         }
+        this.activatedExtensions.add(id);
         return true;
     }
 
@@ -132,6 +228,8 @@ export class BlockGui {
         }
         runtime.unregisterExtensionById(id);
         this.extensionModules.delete(id);
+        this.extensionOrigins.delete(id);
+        this.activatedExtensions.delete(id);
         return true;
     }
 
@@ -211,12 +309,14 @@ export class BlockGui {
     }
 
     public changeLanguage(language: string) {
-        defineBlocks(language);
-        registerToolbox(this.workspace, language);
-        if (!codeGenerators[language]) {
+        this.activeLanguage = codeGenerators[language] ? language : 'arduino';
+        ExtensionFrontendState.getInstance().setActiveLanguage(this.activeLanguage);
+        defineBlocks(this.activeLanguage);
+        registerToolbox(this.workspace, this.activeLanguage);
+        if (!codeGenerators[this.activeLanguage]) {
             throw new Error(`No code generator found for language: ${language}`);
         }
-        this.codeGenerator = codeGenerators[language];
+        this.codeGenerator = codeGenerators[this.activeLanguage];
         this.updateCode();
     }
 
@@ -229,6 +329,7 @@ export class BlockGui {
         }
 
         const clients = options?.clients || await createClients();
+        const preloadedExtensions = await preloadBuiltinAndFirstPartyExtensions(clients.extension);
 
         const workspace = Blockly.inject(workspaceElement, {
             toolbox: toolbox,
@@ -238,41 +339,12 @@ export class BlockGui {
             sounds: true,
             ...options
         });
-        this.instance = new BlockGui(workspace, codeElement, options?.language, clients);
+        this.instance = new BlockGui(workspace, codeElement, options?.language, clients, preloadedExtensions);
 
         // Query backend for available extensions and register matching local modules.
         // Do this after instance creation so we can store module references
         try {
-            const extensionClient = clients.extension;
-            if (extensionClient && typeof extensionClient.list === 'function') {
-                const catalog = await extensionClient.list();
-                for (const entry of catalog) {
-                    let loaded = null as LoadedExtensionModule | null;
-                    if (extensionClient && typeof (extensionClient as any).bundle === 'function') {
-                        try {
-                            const bundleCode = await (extensionClient as any).bundle(entry.manifest.id);
-                            loaded = await loadFrontendExtensionModuleFromCode(bundleCode as string);
-                        } catch (e) {
-                            console.warn('Failed to load extension bundle via client, falling back to HTTP fetch', entry.manifest.id, e);
-                        }
-                    }
-                    if (!loaded) {
-                        loaded = await loadFrontendExtensionModule(entry);
-                    }
-                    if (!loaded) {
-                        continue;
-                    }
-                    const localModule = loaded.module;
-                    const contribution = {
-                        blockDefinitions: localModule.blocks ?? {},
-                        toolboxCategories: localModule.toolbox ? [localModule.toolbox] : [],
-                        generatorHandlers: { arduino: localModule.generator ?? {} }
-                    };
-                    FrontendExtensionRuntime.getInstance().registerExtension({ manifest: entry.manifest, contribution });
-                    // Store reference for later unloading
-                    this.instance!.extensionModules.set(entry.manifest.id, loaded);
-                }
-            }
+            await this.instance.activateBuiltinExtensions();
         } catch (e) {
             console.warn('Failed to load extensions from backend:', e);
         }

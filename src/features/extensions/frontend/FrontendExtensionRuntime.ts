@@ -1,4 +1,5 @@
-import type * as Blockly from 'blockly/core';
+import 'blockly/blocks';
+import * as Blockly from 'blockly/core';
 import type { BlockDefinition, FrontendExtension } from './types';
 import type { ExtensionManifest } from '@/features/extensions/manifest';
 import type { BlockGeneratorHandler } from '@/features/generators';
@@ -29,7 +30,12 @@ export class FrontendExtensionRuntime {
             if (!this.supportsLanguage(extension, language)) {
                 continue;
             }
-            Object.assign(aggregate, extension.contribution.blockDefinitions ?? {});
+            for (const [blockType, blockDefinition] of Object.entries(extension.contribution.blockDefinitions ?? {})) {
+                if (Blockly.Blocks[blockType]) {
+                    continue;
+                }
+                aggregate[blockType] = blockDefinition;
+            }
         }
         return aggregate;
     }
