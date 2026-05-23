@@ -11,6 +11,13 @@ class IpcTransport implements Transport {
         }
         this.ipc = window.electron.ipcRenderer;
     }
+
+    handleEmits(type: string, onData: (data: string) => void): void {
+        this.ipc.on(type, (_event, data: string) => {
+            onData(data);
+        });
+    }
+
     async request<API extends ApiMap, RouteKey extends keyof ApiMap['routes']>(req: {
         prefix: API['prefix'];
         route: RouteKey;

@@ -9,7 +9,7 @@ export class ClientFactory {
         return {
             device: new DeviceClient(transport),
             extension: new ExtensionClient(transport),
-            arduino: new ArduinoClient(transport)
+            arduino: new ArduinoClient(transport, { runtime: 'web' })
         }
     }
 
@@ -19,7 +19,7 @@ export class ClientFactory {
         return {
             device: new DeviceClient(transport),
             extension: new ExtensionClient(transport),
-            arduino: new ArduinoClient(transport)
+            arduino: new ArduinoClient(transport, { runtime: 'electron' })
         }
     }
 }

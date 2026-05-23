@@ -1,5 +1,4 @@
 import path from 'path';
-import CopyWebpackPlugin from 'copy-webpack-plugin';
 import tsconfig from '../tsconfig.json' with { type: 'json' };
 import webpack from 'webpack';
 
@@ -52,12 +51,5 @@ export default {
     },
     plugins: [
         new webpack.IgnorePlugin({ resourceRegExp: /tests\// }),
-        new CopyWebpackPlugin({
-            patterns: [
-                { from: path.resolve(rootDir, 'src', 'features', 'arduino-cli', 'backend', 'proto'), to: 'proto' },
-                { from: path.resolve(rootDir, 'src', 'features', 'arduino-cli', 'backend', 'bin'), to: 'bin' },
-                { from: path.resolve(rootDir, 'src', 'devices'), to: 'devices', globOptions: {ignore: [path.resolve('**', 'schema.json')]} }
-            ],
-        }),
     ],
 };

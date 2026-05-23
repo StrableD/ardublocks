@@ -9,7 +9,7 @@ function normalizePin(pin: string | null | undefined) {
 const digitalRead = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
     const pin = normalizePin(block.getFieldValue('PIN'));
     if (!pin) {
-        return ['0', GeneratorOrder.Arduino.UNARY_POSTFIX];
+        return ['', GeneratorOrder.Arduino.UNARY_POSTFIX];
     }
     const code = `digitalRead(${pin})`;
     return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
@@ -18,6 +18,9 @@ const digitalRead = function (block: Blockly.Block, _generator: Blockly.CodeGene
 const digitalWrite = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
     const pin = normalizePin(block.getFieldValue('PIN'));
     const value = block.getFieldValue('VALUE');
+    if (!pin) {
+        return '';
+    }
 
     const code = `digitalWrite(${pin}, ${value});\n`;
     return code;
@@ -26,6 +29,10 @@ const digitalWrite = function (block: Blockly.Block, _generator: Blockly.CodeGen
 const pinMode = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
     const pin = normalizePin(block.getFieldValue('PIN'));
     const mode = block.getFieldValue('MODE');
+    if (!pin) {
+        return '';
+    }
+
     const code = `pinMode(${pin}, ${mode});\n`;
     return code;
 };
@@ -39,6 +46,9 @@ const analogRead = function (block: Blockly.Block, _generator: Blockly.CodeGener
 const analogWrite = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
     const pin = normalizePin(block.getFieldValue('PIN'));
     const value = block.getFieldValue('VALUE');
+    if (!pin) {
+        return '';
+    }
 
     const code = `analogWrite(${pin}, ${value});\n`;
     return code;

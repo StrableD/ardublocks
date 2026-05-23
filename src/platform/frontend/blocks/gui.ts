@@ -77,19 +77,13 @@ export class BlockGui {
         device?: DeviceClient;
     };
 
-    private constructor(workspace: Blockly.WorkspaceSvg, codeElement: HTMLElement, language?: string, clients?: { extension?: ExtensionClient; arduino?: ArduinoClient; device?: DeviceClient; }, preloadedExtensions: PreloadedExtension[] = []) {
+    private constructor(workspace: Blockly.WorkspaceSvg, codeElement: HTMLElement, language?: string, clients?: { extension?: ExtensionClient; arduino?: ArduinoClient; device?: DeviceClient; }) {
         this.workspace = workspace;
         this.codeElement = codeElement;
         this.activeLanguage = language && codeGenerators[language] ? language : 'arduino';
         this.codeGenerator = codeGenerators[this.activeLanguage];
         this.clients = clients;
         ExtensionFrontendState.getInstance().setActiveLanguage(this.activeLanguage);
-
-        this.registerPreloadedExtensions(preloadedExtensions);
-        defineBlocks(this.activeLanguage);
-
-        load(this.workspace);
-        this.updateCode();
 
         this.workspace.addChangeListener((e: Blockly.Events.Abstract) => {
             if (e.isUiEvent) return;
@@ -100,6 +94,12 @@ export class BlockGui {
             if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING || this.workspace.isDragging()) return;
             this.updateCode();
         });
+    }
+
+    /** Restores saved workspace state after extensions have been registered and activated. */
+    public initializeWorkspace() {
+        load(this.workspace);
+        this.updateCode();
     }
 
     /** List available extensions from backend. */
@@ -150,6 +150,13 @@ export class BlockGui {
     }
 
     private async loadExtensionFromCatalogEntry(entry: ExtensionCatalogEntry, options?: { activate?: boolean }) {
+        if (this.extensionModules.has(entry.manifest.id)) {
+            if (options?.activate !== false) {
+                await this.activateExtension(entry.manifest.id);
+            }
+            return this.extensionModules.get(entry.manifest.id) ?? null;
+        }
+
         let loaded = null as LoadedExtensionModule | null;
         if (this.clients?.extension && typeof this.clients.extension.bundle === 'function') {
             try {
@@ -329,7 +336,6 @@ export class BlockGui {
         }
 
         const clients = options?.clients || await createClients();
-        const preloadedExtensions = await preloadBuiltinAndFirstPartyExtensions(clients.extension);
 
         const workspace = Blockly.inject(workspaceElement, {
             toolbox: toolbox,
@@ -339,14 +345,17 @@ export class BlockGui {
             sounds: true,
             ...options
         });
-        this.instance = new BlockGui(workspace, codeElement, options?.language, clients, preloadedExtensions);
+        this.instance = new BlockGui(workspace, codeElement, options?.language, clients);
 
         // Query backend for available extensions and register matching local modules.
         // Do this after instance creation so we can store module references
         try {
+            await this.instance.loadAvailableExtensions();
             await this.instance.activateBuiltinExtensions();
         } catch (e) {
             console.warn('Failed to load extensions from backend:', e);
+        } finally {
+            this.instance.initializeWorkspace();
         }
 
         return this.instance;

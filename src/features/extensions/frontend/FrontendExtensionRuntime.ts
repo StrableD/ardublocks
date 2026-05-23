@@ -1,4 +1,4 @@
-import 'blockly/blocks';
+import 'blockly';
 import * as Blockly from 'blockly/core';
 import type { BlockDefinition, FrontendExtension } from './types';
 import type { ExtensionManifest } from '@/features/extensions/manifest';
@@ -69,6 +69,10 @@ export class FrontendExtensionRuntime {
     }
 
     registerExtension(extension: FrontendExtension): void {
+        if (this.extensions.some(existing => existing.manifest.id === extension.manifest.id)) {
+            return;
+        }
+
         this.extensions.push(extension);
     }
 

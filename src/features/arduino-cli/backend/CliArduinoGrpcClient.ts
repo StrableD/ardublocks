@@ -92,9 +92,6 @@ class CliArduinoGrpcClient extends ArduinoService {
     async init(options?: SerialOptions & CliOptions): Promise<void> {
         if (options?.serialPort) this.options.serialPort = options.serialPort;
         if (options?.baudRate) this.options.baudRate = options.baudRate;
-        if (this.options.serialPort) {
-            this.address = 'localhost:' + this.options.serialPort;
-        }
 
         // Start the Arduino CLI daemon if not already running
         if (!this.daemonManager.isRunning()) {

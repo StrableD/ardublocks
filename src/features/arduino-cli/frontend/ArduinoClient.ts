@@ -5,9 +5,18 @@ import { SerialOptions } from '@/contracts/types/ArduinoService';
 import { Transport } from '@/features/link/frontend/transport';
 import { Board, Port } from '../types';
 
+export type ArduinoClientRuntime = 'web' | 'electron';
+
+export interface ArduinoClientOptions {
+    runtime?: ArduinoClientRuntime;
+}
+
 export class ArduinoClient extends Client<typeof ArduinoApi> {
-    constructor(transport: Transport) {
+    private readonly runtime: ArduinoClientRuntime;
+
+    constructor(transport: Transport, options?: ArduinoClientOptions) {
         super(ArduinoApi, transport);
+        this.runtime = options?.runtime ?? 'web';
     }
     protected readonly routes = {
         init: { method: Method.POST },
@@ -26,10 +35,14 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     } as const;
 
     init(options?: SerialOptions) {
-        return this.call('init', {
-            baudRate: options?.baudRate,
-            serialPort: options?.serialPort
-        });
+        const serialOptions =
+            this.runtime === 'electron'
+                ? {
+                      baudRate: options?.baudRate,
+                      serialPort: options?.serialPort
+                  }
+                : undefined;
+        return this.call('init', serialOptions);
     }
 
     isReady() {

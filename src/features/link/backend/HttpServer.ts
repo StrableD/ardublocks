@@ -42,10 +42,19 @@ class HttpHandler implements Handler {
             case 'GET':
                 this.app.get(`${this.routeBase}/${req.prefix}/${req.route}`, async (req: Request, res: Response) => {
                     try {
-                        const result = await handler(req.body);
+                        const params = req.query
+                        const result = await handler(params);
+                        if (result === undefined) {
+                            res.status(204).end();
+                            return;
+                        }
+
                         res.json(result);
                     } catch (error) {
-                        logger.error('Error handling GET request', { error });
+                        logger.error('Error handling GET request', {
+                            message: error instanceof Error ? error.message : String(error),
+                            stack: error instanceof Error ? error.stack : undefined
+                        });
                         res.status(500).json(error instanceof Error ? error.message : 'Unknown error');
                     }
                 });
@@ -54,9 +63,17 @@ class HttpHandler implements Handler {
                 this.app.post(`${this.routeBase}/${req.prefix}/${req.route}`, async (req: Request, res: Response) => {
                     try {
                         const result = await handler(req.body);
+                        if (result === undefined) {
+                            res.status(204).end();
+                            return;
+                        }
+
                         res.json(result);
                     } catch (error) {
-                        logger.error('Error handling POST request', { error });
+                        logger.error('Error handling POST request', {
+                            message: error instanceof Error ? error.message : String(error),
+                            stack: error instanceof Error ? error.stack : undefined
+                        });
                         res.status(500).json(error instanceof Error ? error.message : 'Unknown error');
                     }
                 });
@@ -73,7 +90,7 @@ class HttpHandler implements Handler {
         }
 
         this.server = this.app.listen(this.port);
-        this.wsServer = new WebSocketServer({ server: this.server });
+        this.wsServer = new WebSocketServer({ server: this.server, path: `${this.routeBase}/ws` });
         this.wsServer.on('connection', (ws) => {
             this.wsClients.add(ws);
             ws.on('close', () => {
@@ -86,7 +103,7 @@ class HttpHandler implements Handler {
     async emit(type: string, data: string): Promise<void> {
         for (const client of this.wsClients) {
             if (client.readyState === WebSocket.OPEN) {
-                client.send(JSON.stringify({ type, data }));
+                client.emit(type, data);
             }
         }
     }

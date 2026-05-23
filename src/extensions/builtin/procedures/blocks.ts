@@ -2,86 +2,12 @@ import * as Blockly from 'blockly/core';
 import { blocks, ObservableProcedureModel, unregisterProcedureBlocks, ObservableParameterModel, ProcedureCreate } from '@blockly/block-shareable-procedures';
 import { ProcedureNames, VariablesNames } from './names';
 
-const procedureBlocksAlreadyRegistered = Boolean(
-    Blockly.Blocks[ProcedureNames.PROCEDURE_DEFINITION] || Blockly.Blocks[ProcedureNames.PROCEDURE_CALL]
-);
+const procedureBlocksAlreadyRegistered = Boolean(Blockly.Blocks[ProcedureNames.PROCEDURE_DEFINITION] || Blockly.Blocks[ProcedureNames.PROCEDURE_CALL]);
 
 if (!procedureBlocksAlreadyRegistered) {
     unregisterProcedureBlocks();
     Blockly.common.defineBlocks(blocks);
 }
-
-export const procedures = Blockly.common.createBlockDefinitionsFromJsonArray([
-    {
-        type: ProcedureNames.PROCEDURE_DEFINITION,
-        message0: 'define %1 %2 %3',
-        message1: 'do %1',
-        message2: 'returns %1',
-        args0: [
-            {
-                type: 'field_input',
-                name: 'NAME',
-                text: '',
-                spellcheck: false
-            },
-            {
-                type: 'field_label',
-                name: 'PARAMS',
-                text: ''
-            },
-            {
-                type: 'input_dummy',
-                name: 'TOP'
-            }
-        ],
-        args1: [
-            {
-                type: 'input_statement',
-                name: 'STACK'
-            }
-        ],
-        args2: [
-            {
-                type: 'input_value',
-                align: 'right',
-                name: 'RETURN'
-            }
-        ],
-        style: 'procedure_blocks',
-        tooltip: 'Defines a procedure with the given name and parameters.',
-        helpUrl: '',
-        extensions: [
-            'procedureDef_get_def_mixin',
-            'procedureDef_var_mixin',
-            'procedureDef_update_shape_mixin',
-            'procedureDef_context_menu_mixin',
-            'procedureDef_onchange_mixin',
-            'procedureDef_validator_helper',
-            'procedureDef_set_comment_helper'
-        ],
-        mutator: 'procedureDef_mutator'
-    },
-    {
-        type: ProcedureNames.PROCEDURE_CALL,
-        message0: '%1 %2',
-        args0: [
-            { type: 'field_label', name: 'NAME', text: '' },
-            { type: 'input_dummy', name: 'TOPROW' }
-        ],
-        output: null,
-        style: 'procedure_blocks',
-        tooltip: 'Calls a procedure with the given name and parameters.',
-        helpUrl: '',
-        extensions: [
-            'procedureCaller_get_def_mixin',
-            'procedureCaller_var_mixin',
-            'procedureCaller_update_shape_mixin',
-            'procedureCaller_context_menu_mixin',
-            'procedureCaller_onchange_mixin'
-        ],
-        mutator: 'procedureCaller_mutator'
-    }
-]);
 
 const PROCEDURE_MODEL_DISABLED_REASON = 'PROCEDURE_MODEL_DISABLED';
 
@@ -144,51 +70,51 @@ const procedureDefGetDefMixin = function (this: Blockly.Block) {
     this.mixin(mixin, true);
 };
 
-    if (!Blockly.Extensions.isRegistered('procedureDef_get_def_mixin')) {
-        Blockly.Extensions.register('procedureDef_get_def_mixin', procedureDefGetDefMixin);
-    }
+if (!Blockly.Extensions.isRegistered('procedureDef_get_def_mixin')) {
+    Blockly.Extensions.register('procedureDef_get_def_mixin', procedureDefGetDefMixin);
+}
 
-    interface ProcedureDef {
-        renameVarById: (oldId: string, newId: string) => void;
-        updateVarName: (variable: Blockly.VariableModel) => void;
-    }
+interface ProcedureDef {
+    renameVarById: (oldId: string, newId: string) => void;
+    updateVarName: (variable: Blockly.VariableModel) => void;
+}
 
-    const procedureDefVarMixin = function (this: Blockly.Block) {
-        const mixin = {
-            renameVarById: function (this: ProcedureDef, oldId: string, newId: string) {
-                const oldVar = this.workspace.getVariableMap().getVariableById(oldId);
-                const model = this.getProcedureModel();
-                const index = model.getParameters().findIndex(param => (param as ObservableParameterModel).getVariableModel() === oldVar);
-                if (index === -1) return;
-                const newVar = this.workspace.getVariableMap().getVariableById(newId)!;
-                const oldParam = model.getParameter(index);
-                oldParam.setName(newVar?.getName());
-            },
+const procedureDefVarMixin = function (this: Blockly.Block) {
+    const mixin = {
+        renameVarById: function (this: ProcedureDef, oldId: string, newId: string) {
+            const oldVar = this.workspace.getVariableMap().getVariableById(oldId);
+            const model = this.getProcedureModel();
+            const index = model.getParameters().findIndex(param => (param as ObservableParameterModel).getVariableModel() === oldVar);
+            if (index === -1) return;
+            const newVar = this.workspace.getVariableMap().getVariableById(newId)!;
+            const oldParam = model.getParameter(index);
+            oldParam.setName(newVar?.getName());
+        },
 
-            updateVarName: function (this: ProcedureDef, variable: Blockly.VariableModel) {
-                const containsVar = this.getProcedureModel()
-                    .getParameters()
-                    .some(param => (param as ObservableParameterModel).getVariableModel() === variable);
-                if (containsVar) {
-                    this.doProcedureUpdate();
-                }
+        updateVarName: function (this: ProcedureDef, variable: Blockly.VariableModel) {
+            const containsVar = this.getProcedureModel()
+                .getParameters()
+                .some(param => (param as ObservableParameterModel).getVariableModel() === variable);
+            if (containsVar) {
+                this.doProcedureUpdate();
             }
-        };
-
-        this.mixin(mixin, true);
+        }
     };
 
-    if (!Blockly.Extensions.isRegistered('procedureDef_var_mixin')) {
-        Blockly.Extensions.register('procedureDef_var_mixin', procedureDefVarMixin);
-    }
+    this.mixin(mixin, true);
+};
 
-    interface ProcedureDef {
-        mutator: Blockly.icons.MutatorIcon;
-        _statementConnection: Blockly.Connection | null;
-        _updateParameters: () => void;
-        _updateMutator: () => void;
-        _setStatements: (hasStatements: boolean) => void;
-    }
+if (!Blockly.Extensions.isRegistered('procedureDef_var_mixin')) {
+    Blockly.Extensions.register('procedureDef_var_mixin', procedureDefVarMixin);
+}
+
+interface ProcedureDef {
+    mutator: Blockly.icons.MutatorIcon;
+    _statementConnection: Blockly.Connection | null;
+    _updateParameters: () => void;
+    _updateMutator: () => void;
+    _setStatements: (hasStatements: boolean) => void;
+}
 
 const procedureDefUpdateShapeMixin = {
     doProcedureUpdate: function (this: ProcedureDef) {
@@ -856,11 +782,7 @@ const procedureCallerOnChangeMixin = {
     },
 
     _defMatches: function (this: ProcedureCall, def: Blockly.Block | null) {
-        return (
-            def &&
-            def.type === ProcedureNames.PROCEDURE_DEFINITION &&
-            JSON.stringify(def.getVars()) === JSON.stringify(this._paramsFromSerializedState)
-        )
+        return def && def.type === ProcedureNames.PROCEDURE_DEFINITION && JSON.stringify(def.getVars()) === JSON.stringify(this._paramsFromSerializedState);
     },
 
     _createDef: function (this: ProcedureCall, name: string, params: string[] = []) {
@@ -875,7 +797,7 @@ const procedureCallerOnChangeMixin = {
             extraState: {
                 params: params.map(param => ({ name: param }))
             },
-            fields: {NAME: newName}
+            fields: { NAME: newName }
         };
         const block = Blockly.serialization.blocks.append(blockDef, this._getTargetWorkspace(), { recordUndo: true });
         return (block as any).getProcedureModel() as ObservableProcedureModel;
@@ -899,16 +821,88 @@ const procedureCallerContextMenuMixin = {
             const def = Blockly.Procedures.getDefinition(name, workspace);
             if (def && def instanceof Blockly.BlockSvg) {
                 workspace.centerOnBlock(def.id);
-                (def as Blockly.BlockSvg).select()
+                (def as Blockly.BlockSvg).select();
             }
         };
         options.push({
             enabled: true,
             text: Blockly.Msg['PROCEDURES_HIGHLIGHT_DEF'],
-            callback: callback,
+            callback: callback
         });
     }
 };
 if (!Blockly.Extensions.isRegistered('procedureCaller_context_menu_mixin')) {
     Blockly.Extensions.registerMixin('procedureCaller_context_menu_mixin', procedureCallerContextMenuMixin);
 }
+
+export const procedures = Blockly.common.createBlockDefinitionsFromJsonArray([
+    {
+        type: ProcedureNames.PROCEDURE_DEFINITION,
+        message0: 'define %1 %2 %3',
+        message1: 'do %1',
+        message2: 'returns %1',
+        args0: [
+            {
+                type: 'field_input',
+                name: 'NAME',
+                text: '',
+                spellcheck: false
+            },
+            {
+                type: 'field_label',
+                name: 'PARAMS',
+                text: ''
+            },
+            {
+                type: 'input_dummy',
+                name: 'TOP'
+            }
+        ],
+        args1: [
+            {
+                type: 'input_statement',
+                name: 'STACK'
+            }
+        ],
+        args2: [
+            {
+                type: 'input_value',
+                align: 'right',
+                name: 'RETURN'
+            }
+        ],
+        style: 'procedure_blocks',
+        tooltip: 'Defines a procedure with the given name and parameters.',
+        helpUrl: '',
+        extensions: [
+            'procedureDef_get_def_mixin',
+            'procedureDef_var_mixin',
+            'procedureDef_update_shape_mixin',
+            'procedureDef_context_menu_mixin',
+            'procedureDef_onchange_mixin',
+            'procedureDef_validator_helper',
+            'procedureDef_set_comment_helper'
+        ],
+        mutator: 'procedureDef_mutator'
+    },
+    {
+        type: ProcedureNames.PROCEDURE_CALL,
+        message0: '%1 %2',
+        args0: [
+            { type: 'field_label', name: 'NAME', text: '' },
+            { type: 'input_dummy', name: 'TOPROW' }
+        ],
+        output: null,
+        style: 'procedure_blocks',
+        tooltip: 'Calls a procedure with the given name and parameters.',
+        helpUrl: '',
+        extensions: [
+            'procedureCaller_get_def_mixin',
+            'procedureCaller_var_mixin',
+            'procedureCaller_update_shape_mixin',
+            'procedureCaller_context_menu_mixin',
+            'procedureCaller_onchange_mixin'
+        ],
+        mutator: 'procedureCaller_mutator'
+    }
+]);

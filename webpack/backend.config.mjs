@@ -52,8 +52,7 @@ export default {
         new CopyWebpackPlugin({
             patterns: [
                 { from: path.resolve(rootDir, 'src', 'features', 'arduino-cli', 'backend', 'proto'), to: 'proto' },
-                { from: path.resolve(rootDir, 'src', 'features', 'arduino-cli', 'backend', 'bin'), to: 'bin' },
-                { from: path.resolve(rootDir, 'src', 'devices'), to: 'devices', globOptions: { ignore: [path.resolve('**', 'schema.json')] } }
+                { from: path.resolve(rootDir, 'src', 'features', 'arduino-cli', 'backend', 'bin'), to: 'bin' }
             ],
         }),
     ],

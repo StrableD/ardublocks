@@ -6,6 +6,8 @@ import { Handler } from '@/features/link/backend/handler';
 import { readFile } from 'fs/promises';
 import { resolve } from 'path';
 
+const SHARED_BLOCKLY_SHIM = resolve(process.cwd(), 'src', 'platform', 'frontend', 'blocks', 'blocklyRuntime.js');
+
 export class ExtensionServer extends Server<typeof ExtensionApi> {
     private extensionCatalog = FileSystemExtensionCatalog.getInstance();
 
@@ -62,7 +64,7 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
 
             for (const candidate of candidates) {
                 try {
-                    const src = await readFile(candidate, 'utf-8');
+                    await readFile(candidate, 'utf-8');
                     // Use esbuild programmatic API to bundle the extension for browser consumption
                     try {
                         const esbuild = await import(/* webpackIgnore: true */ 'esbuild');
@@ -73,7 +75,18 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
                             format: 'esm',
                             write: false,
                             sourcemap: false,
-                            loader: { '.ts': 'ts', '.js': 'js' }
+                            loader: { '.ts': 'ts', '.js': 'js' },
+                            plugins: [
+                                {
+                                    name: 'shared-blockly-runtime',
+                                    setup(build) {
+                                        // DISCUSSION: this option keeps Blockly on a single browser-loaded global.
+                                        // If we switch to the other option later, this can become a host-provided API injection
+                                        // instead of a direct runtime shim.
+                                        build.onResolve({ filter: /^blockly(?:\/.*)?$/ }, () => ({ path: SHARED_BLOCKLY_SHIM }));
+                                    }
+                                }
+                            ]
                         });
 
                         if (buildResult && buildResult.outputFiles && buildResult.outputFiles.length > 0) {

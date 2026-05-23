@@ -7,4 +7,6 @@ export interface Transport {
         method: API['routes'][RouteKey]['method'];
         body?: API['routes'][RouteKey]['req'];
     }): Promise<API['routes'][RouteKey]['res'] extends ApiRoute<any, infer Res> ? Res : never>;
+
+    handleEmits(type: string, onData: (data: string) => void): void;
 }

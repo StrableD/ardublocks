@@ -1,5 +1,4 @@
 import * as path from 'path';
-import { createRequire } from 'module';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
@@ -8,6 +7,7 @@ import tsconfig from '../tsconfig.json' with {type: 'json'};
 
 const rootDir = global.rootDir;
 const MONACO_DIR = path.resolve(rootDir, 'node_modules', 'monaco-editor');
+const blocklyRuntimeShim = path.resolve(rootDir, 'src', 'platform', 'frontend', 'blocks', 'blocklyRuntime.js');
 
 export default {
     entry: path.resolve(rootDir, 'src', 'platform', 'frontend', 'gui', 'index.tsx'),
@@ -24,8 +24,6 @@ export default {
         static: [
             './dist',
             { directory: path.resolve(rootDir, 'public') },
-            { directory: path.resolve(rootDir, tsconfig.compilerOptions.outDir, 'devices'), publicPath: '/devices' },
-            { directory: path.resolve(rootDir, tsconfig.compilerOptions.outDir, 'extensions'), publicPath: '/extensions' },
         ],
         hot: false,
         liveReload: false,
@@ -85,16 +83,19 @@ export default {
     },
     resolve: {
         extensions: ['.tsx', '.ts', '.js', '.jsx'],
-        alias: Object.fromEntries(Object.entries(tsconfig.compilerOptions.paths).map(
-            ([aliasKey, aliasPaths]) => {
-                if (!Array.isArray(aliasPaths) || typeof aliasPaths[0] !== "string") {
-                    throw new Error(`Invalid tsconfig path mapping in renderer for ${aliasKey}: ${JSON.stringify(aliasPaths)}`);
+        alias: {
+            ...Object.fromEntries(Object.entries(tsconfig.compilerOptions.paths).map(
+                ([aliasKey, aliasPaths]) => {
+                    if (!Array.isArray(aliasPaths) || typeof aliasPaths[0] !== 'string') {
+                        throw new Error(`Invalid tsconfig path mapping in renderer for ${aliasKey}: ${JSON.stringify(aliasPaths)}`);
+                    }
+                    const key = aliasKey.replace('/*', '');
+                    const value = path.resolve(rootDir, aliasPaths[0].replace(/\/?\*/, ''));
+                    return [key, value];
                 }
-                const key = aliasKey.replace('/*', '');
-                const value = path.resolve(rootDir, aliasPaths[0].replace(/\/?\*/, ''));
-                return [key, value];
-            }
-        )),
+            )),
+            'blockly/*$': blocklyRuntimeShim
+        },
         fallback: {
             fs: false,
             path: false,
@@ -112,7 +113,7 @@ export default {
             patterns: [
                 { from: path.resolve(rootDir, 'src', 'media'), to: 'media' },
                 { from: path.resolve(rootDir, 'node_modules', 'blockly', 'media'), to: 'media' },
-                { from: path.resolve(rootDir, 'src', 'devices'), to: 'devices', globOptions: {ignore: [path.resolve('**', 'schema.json')]} }
+                { from: path.resolve(rootDir, 'node_modules', 'blockly', 'blockly_compressed.js'), to: 'vendor/blockly/blockly_compressed.js' }
             ]
         }),
         new MonacoWebpackPlugin({

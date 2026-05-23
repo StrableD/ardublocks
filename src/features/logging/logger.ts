@@ -1,4 +1,5 @@
 import winston from 'winston';
+import { existsSync, mkdirSync } from 'fs';
 
 /**
  * Structured logger instance for the backend.
@@ -34,6 +35,22 @@ export const logger = winston.createLogger({
                   })
               ]
 });
+
+// Ensure logs directory exists when running in production so file transports can write
+if (process.env.NODE_ENV === 'production') {
+    const logsDir = 'logs';
+    try {
+        if (!existsSync(logsDir)) {
+            mkdirSync(logsDir, { recursive: true });
+        }
+    } catch (err) {
+        // If creation fails, fallback to console-only logging by adding a console transport
+        logger.add(new winston.transports.Console({ format: winston.format.simple() }));
+        logger.warn('Failed to create logs directory, falling back to console logging', {
+            error: err instanceof Error ? err.message : String(err)
+        });
+    }
+}
 
 /**
  * Log levels used throughout the application:
