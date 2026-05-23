@@ -1,0 +1,124 @@
+.app-header {
+    min-height: var(--header-height);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--brand);
+    white-space: nowrap;
+    margin-right: 4px;
+    flex: 1 0 auto;
+}
+
+.project {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1 1 240px;
+    min-width: 240px;
+}
+
+.project-title {
+    height: 32px;
+    min-width: 140px;
+    width: 100%;
+    max-width: 360px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+}
+
+.project-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: nowrap;
+}
+
+.app-header .btn.small,
+.app-header select {
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+}
+
+.app-header .btn.small {
+    padding: 0 10px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.app-header select {
+    min-width: 150px;
+    padding: 0 10px;
+}
+
+.language-select,
+.board-select,
+.port-select {
+    flex: 0 1 150px;
+}
+
+.refresh-button {
+    flex: 0 0 auto;
+}
+
+.app-header select:disabled,
+.app-header .btn.small:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 1024px) {
+    .project {
+        flex: 1 1 100%;
+    }
+
+    .language-select,
+    .board-select,
+    .port-select {
+        flex: 1 1 210px;
+    }
+}
+
+@media (max-width: 760px) {
+    .app-header {
+        align-items: stretch;
+    }
+
+    .project {
+        flex-wrap: wrap;
+        min-width: 0;
+    }
+
+    .project-title {
+        max-width: none;
+    }
+
+    .project-actions {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .language-select,
+    .board-select,
+    .port-select,
+    .refresh-button {
+        flex: 1 1 100%;
+    }
+
+    .refresh-button {
+        width: 100%;
+    }
+}

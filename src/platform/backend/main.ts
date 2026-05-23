@@ -62,8 +62,14 @@ async function createWindow() {
     // Initialize backend IPC server
     servers = await ServerFactory.createIpcServer(mainWindow);
 
-    // Load the app from the bundled renderer output
-    mainWindow.loadFile(path.join(__dirname, 'renderer/index.html'));
+    // In development, allow loading a renderer dev server URL.
+    const rendererUrl = process.env.ELECTRON_RENDERER_URL;
+    if (rendererUrl) {
+        mainWindow.loadURL(rendererUrl);
+    } else {
+        // Load the app from the bundled renderer output.
+        mainWindow.loadFile(path.join(__dirname, 'renderer/index.html'));
+    }
 
     if (process.env.NODE_ENV === 'development') {
         mainWindow.webContents.openDevTools({ mode: 'detach' });
