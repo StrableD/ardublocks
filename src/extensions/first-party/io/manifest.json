@@ -1,0 +1,17 @@
+{
+    "manifestVersion": 1,
+    "name": "IO",
+    "id": "io",
+    "version": "1.0.0",
+    "description": "First-party IO blocks (digital/analog pin operations).",
+    "authors": [ { "name": "David Raichle", "url": "https://github.com/StrableD" } ],
+    "license": "MIT",
+    "blocks": [
+        { "type": "io_digital_read", "supportedLanguages": ["arduino"] },
+        { "type": "io_digital_write", "supportedLanguages": ["arduino"] },
+        { "type": "io_pin_mode", "supportedLanguages": ["arduino"] },
+        { "type": "io_analog_read", "supportedLanguages": ["arduino"] },
+        { "type": "io_analog_write", "supportedLanguages": ["arduino"] }
+    ],
+    "programmingLanguages": [ { "name": "arduino", "codeGenerator": "arduino" } ]
+}

@@ -1,0 +1,14 @@
+{
+    "manifestVersion": 1,
+    "name": "Procedures",
+    "id": "procedures",
+    "version": "1.0.0",
+    "description": "An extension that provides procedure/function definition and call blocks.",
+    "authors": [ { "name": "David Raichle", "url": "https://github.com/StrableD" } ],
+    "license": "MIT",
+    "blocks": [
+        { "type": "procedures_custom_def", "supportedLanguages": ["arduino"] },
+        { "type": "procedures_custom_call", "supportedLanguages": ["arduino"] }
+    ],
+    "programmingLanguages": [ { "name": "arduino", "codeGenerator": "arduino" } ]
+}
