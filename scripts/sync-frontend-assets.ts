@@ -2,9 +2,8 @@ import { cpSync, mkdirSync, readdirSync, rmSync, statSync } from 'fs';
 import { join, relative } from 'path';
 
 const repoRoot = process.cwd();
-const guiStaticDir = join(repoRoot, 'src', 'frontend', 'gui', 'static');
+const guiStaticDir = join(repoRoot, 'src', 'platform', 'frontend', 'gui', 'static');
 const mediaTargetDir = join(guiStaticDir, 'media');
-const devicesTargetDir = join(guiStaticDir, 'devices');
 
 function ensureCleanDir(dir: string) {
     rmSync(dir, { recursive: true, force: true });
@@ -45,10 +44,8 @@ function copyDeviceDefinitions(sourceDir: string, targetDir: string) {
 }
 
 ensureCleanDir(mediaTargetDir);
-ensureCleanDir(devicesTargetDir);
 
 copyDirIfExists(join(repoRoot, 'src', 'media'), mediaTargetDir);
 copyDirIfExists(join(repoRoot, 'node_modules', 'blockly', 'media'), mediaTargetDir);
-copyDeviceDefinitions(join(repoRoot, 'src', 'backend', 'devices'), devicesTargetDir);
 
 console.log('Synced frontend assets to src/frontend/gui/static');

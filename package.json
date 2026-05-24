@@ -5,7 +5,7 @@
     "main": "dist/main.js",
     "private": true,
     "workspaces": [
-        "src/frontend/gui"
+        "src/platform/frontend/gui"
     ],
     "scripts": {
         "postinstall": "tsx setup.ts",

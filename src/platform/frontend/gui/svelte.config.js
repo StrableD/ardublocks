@@ -8,13 +8,13 @@ const config = {
 	},
 	kit: {
 		adapter: adapter({
-			pages: '../../../dist/renderer',
-			assets: '../../../dist/renderer',
+			pages: '../../../../dist/renderer',
+			assets: '../../../../dist/renderer',
 			fallback: 'index.html',
 			strict: false
 		}),
 		alias: {
-			'@': '../../../src'
+			'@': '../../../../src'
 		},
 		paths: {
 			relative: true

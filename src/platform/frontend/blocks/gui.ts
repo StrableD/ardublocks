@@ -18,31 +18,6 @@ type PreloadedExtension = {
     loaded: LoadedExtensionModule;
 };
 
-async function preloadBuiltinAndFirstPartyExtensions(extensionClient?: ExtensionClient): Promise<PreloadedExtension[]> {
-    if (!extensionClient) return [];
-
-    const catalog = await extensionClient.list();
-    const preloadedExtensions: PreloadedExtension[] = [];
-
-    for (const entry of catalog) {
-        if (entry.origin === 'third-party') {
-            continue;
-        }
-
-        try {
-            const bundleCode = await extensionClient.bundle(entry.manifest.id);
-            const loaded = await loadFrontendExtensionModuleFromCode(bundleCode);
-            if (loaded) {
-                preloadedExtensions.push({ entry, loaded });
-            }
-        } catch (error) {
-            console.warn('Failed to preload extension bundle', entry.manifest.id, error);
-        }
-    }
-
-    return preloadedExtensions;
-}
-
 type Callbacks = {
     promptCallback: (message: string, defaultValue: string, callback: (result: string | null) => void) => void;
 };
@@ -65,7 +40,7 @@ const codeGenerators: { [language: string]: GuiCodeGenerator } = {
 export class BlockGui {
     private static instance: BlockGui | null = null;
     private workspace: Blockly.WorkspaceSvg;
-    private codeElement: HTMLElement;
+    private onCode: (code: string) => void;
     private codeGenerator: GuiCodeGenerator;
     private activeLanguage: string;
     private extensionModules = new Map<string, LoadedExtensionModule>();
@@ -77,9 +52,9 @@ export class BlockGui {
         device?: DeviceClient;
     };
 
-    private constructor(workspace: Blockly.WorkspaceSvg, codeElement: HTMLElement, language?: string, clients?: { extension?: ExtensionClient; arduino?: ArduinoClient; device?: DeviceClient; }) {
+    private constructor(workspace: Blockly.WorkspaceSvg, onCode: (code: string) => void, language?: string, clients?: { extension?: ExtensionClient; arduino?: ArduinoClient; device?: DeviceClient; }) {
         this.workspace = workspace;
-        this.codeElement = codeElement;
+        this.onCode = onCode;
         this.activeLanguage = language && codeGenerators[language] ? language : 'arduino';
         this.codeGenerator = codeGenerators[this.activeLanguage];
         this.clients = clients;
@@ -188,11 +163,6 @@ export class BlockGui {
         this.extensionOrigins.set(entry.manifest.id, entry.origin);
     }
 
-    private registerPreloadedExtensions(preloadedExtensions: PreloadedExtension[]): void {
-        for (const { entry, loaded } of preloadedExtensions) {
-            this.registerLoadedExtension(entry, loaded);
-        }
-    }
 
     public async activateExtension(id: string) {
         if (this.activatedExtensions.has(id)) {
@@ -309,25 +279,22 @@ export class BlockGui {
 
     private updateCode() {
         const code = this.codeGenerator.workspaceToCode(this.workspace); //TODO: Implement some way to get the blocks to warn the user about (for Arduino mostly those not attached to a loop, setup or function block)
-        this.codeElement.textContent = code;
-        // if (warnings) {
-        //     console.warn('Code generation warnings:', warnings);
-        // }
+        this.onCode(code);
     }
 
     public changeLanguage(language: string) {
         this.activeLanguage = codeGenerators[language] ? language : 'arduino';
-        ExtensionFrontendState.getInstance().setActiveLanguage(this.activeLanguage);
-        defineBlocks(this.activeLanguage);
-        registerToolbox(this.workspace, this.activeLanguage);
         if (!codeGenerators[this.activeLanguage]) {
             throw new Error(`No code generator found for language: ${language}`);
         }
+        ExtensionFrontendState.getInstance().setActiveLanguage(this.activeLanguage);
+        defineBlocks(this.activeLanguage);
+        registerToolbox(this.workspace, this.activeLanguage);
         this.codeGenerator = codeGenerators[this.activeLanguage];
         this.updateCode();
     }
 
-    public static async init(workspaceElement: HTMLElement, codeElement: HTMLElement, options?: BlockGuiOptions): Promise<BlockGui> {
+    public static async init(workspaceElement: HTMLElement, onCode: (code: string) => void, options?: BlockGuiOptions): Promise<BlockGui> {
         if (this.instance) {
             return this.instance;
         }
@@ -345,7 +312,7 @@ export class BlockGui {
             sounds: true,
             ...options
         });
-        this.instance = new BlockGui(workspace, codeElement, options?.language, clients);
+        this.instance = new BlockGui(workspace, onCode, options?.language, clients);
 
         // Query backend for available extensions and register matching local modules.
         // Do this after instance creation so we can store module references
