@@ -1,22 +1,4 @@
-/**
- * Manifest contracts for Ardublocks block extensions.
- */
-export interface ExtensionBlockDescriptor {
-    /** Unique Blockly block type. */
-    type: string;
-    /** Programming languages this block can generate. */
-    supportedLanguages: string[];
-}
-
-/**
- * Declares a language runtime binding used by an extension.
- */
-export interface ExtensionLanguageDescriptor {
-    /** Language key, for example "arduino". */
-    name: string;
-    /** Generator key used for diagnostics and capability checks. */
-    codeGenerator: string;
-}
+export type CodingLanguage = 'arduino';
 
 /**
  * Author metadata shown in extension listings.
@@ -26,6 +8,14 @@ export interface ExtensionAuthor {
     email?: string;
     url?: string;
 }
+
+export interface ExtensionContribution {
+    blocks: boolean;
+    toolbox: boolean;
+    generators: CodingLanguage[]
+}
+
+type ExtensionEntryPoint = string;
 
 /**
  * Manifest v1 for extensions.
@@ -39,8 +29,8 @@ export interface ExtensionManifestV1 {
     description?: string;
     authors?: ExtensionAuthor[];
     repository?: string;
-    blocks: ExtensionBlockDescriptor[];
-    programmingLanguages: ExtensionLanguageDescriptor[];
+    entry: ExtensionEntryPoint;
+    contributions: ExtensionContribution
 }
 
 /**
@@ -59,7 +49,7 @@ export type ExtensionOrigin = 'builtin' | 'first-party' | 'third-party';
 export interface CatalogExtension {
     origin: ExtensionOrigin;
     rootPath: string;
-    manifestPath?: string;
+    manifestPath: string;
     manifest: ExtensionManifest;
 }
 

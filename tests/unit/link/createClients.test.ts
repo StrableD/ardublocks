@@ -5,7 +5,7 @@ jest.mock('@/features/link/frontend/ClientFactory', () => ({
     }
 }));
 
-import { ClientFactory } from '@/features/link/frontend/ClientFactory';
+import { RuntimeFactory } from '@/features/link/frontend/RuntimeFactory';
 import { createClients } from '@/features/link/frontend';
 
 describe('createClients', () => {
@@ -21,21 +21,21 @@ describe('createClients', () => {
     });
 
     it('uses HTTP clients in a browser environment', async () => {
-        (ClientFactory.createHttpClients as jest.Mock).mockResolvedValue({ transport: 'http' });
+        (RuntimeFactory.createHttpRuntimes as jest.Mock).mockResolvedValue({ transport: 'http' });
 
         await expect(createClients()).resolves.toEqual({ transport: 'http' });
-        expect(ClientFactory.createHttpClients).toHaveBeenCalledTimes(1);
-        expect(ClientFactory.createIpcClients).not.toHaveBeenCalled();
+        expect(RuntimeFactory.createHttpRuntimes).toHaveBeenCalledTimes(1);
+        expect(RuntimeFactory.createIpcRuntimes).not.toHaveBeenCalled();
     });
 
     it('uses IPC clients when Electron bridge exists', async () => {
         (globalThis as any).window.electron = {
             ipcRenderer: {}
         };
-        (ClientFactory.createIpcClients as jest.Mock).mockResolvedValue({ transport: 'ipc' });
+        (RuntimeFactory.createIpcRuntimes as jest.Mock).mockResolvedValue({ transport: 'ipc' });
 
         await expect(createClients()).resolves.toEqual({ transport: 'ipc' });
-        expect(ClientFactory.createIpcClients).toHaveBeenCalledTimes(1);
-        expect(ClientFactory.createHttpClients).not.toHaveBeenCalled();
+        expect(RuntimeFactory.createIpcRuntimes).toHaveBeenCalledTimes(1);
+        expect(RuntimeFactory.createHttpRuntimes).not.toHaveBeenCalled();
     });
 });

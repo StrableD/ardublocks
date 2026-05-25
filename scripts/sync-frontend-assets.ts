@@ -1,5 +1,5 @@
-import { cpSync, mkdirSync, readdirSync, rmSync, statSync } from 'fs';
-import { join, relative } from 'path';
+import { cpSync, mkdirSync, rmSync, statSync } from 'fs';
+import { join } from 'path';
 
 const repoRoot = process.cwd();
 const guiStaticDir = join(repoRoot, 'src', 'platform', 'frontend', 'gui', 'static');
@@ -21,26 +21,6 @@ function copyDirIfExists(sourceDir: string, targetDir: string) {
     }
 
     cpSync(sourceDir, targetDir, { recursive: true });
-}
-
-function copyDeviceDefinitions(sourceDir: string, targetDir: string) {
-    const entries = readdirSync(sourceDir, { withFileTypes: true });
-
-    for (const entry of entries) {
-        const sourcePath = join(sourceDir, entry.name);
-        const relativePath = relative(sourceDir, sourcePath);
-        const targetPath = join(targetDir, relativePath);
-
-        if (entry.isDirectory()) {
-            mkdirSync(targetPath, { recursive: true });
-            copyDeviceDefinitions(sourcePath, targetPath);
-            continue;
-        }
-
-        if (entry.isFile() && entry.name !== 'schema.json') {
-            cpSync(sourcePath, targetPath);
-        }
-    }
 }
 
 ensureCleanDir(mediaTargetDir);

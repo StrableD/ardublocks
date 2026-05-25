@@ -1,5 +1,5 @@
 export * from './extensions';
-export * from './generators';
+export * from './extensions/generators';
 export * from './link';
 export * from './logging';
 export * from './arduino-cli';

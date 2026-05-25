@@ -11,7 +11,7 @@ jest.mock('@/platform/frontend/blocks/toolbox', () => ({
 import { defineBlocks } from '@/platform/frontend/blocks/blocks';
 import { registerToolbox } from '@/platform/frontend/blocks/toolbox';
 import { ExtensionFrontendState } from '@/features/extensions/frontend/state';
-import { attachDefineBlocksToActivate, resolveFrontendExtensionModule } from '@/features/extensions/frontend/builtinBootstrap';
+import { attachToActivate, resolveFrontendExtensionModule } from '@/features/extensions/frontend/builtinBootstrap';
 
 const mockedDefineBlocks = defineBlocks as jest.MockedFunction<typeof defineBlocks>;
 const mockedRegisterToolbox = registerToolbox as jest.MockedFunction<typeof registerToolbox>;
@@ -53,7 +53,7 @@ describe('attachDefineBlocksToActivate', () => {
     it('runs the original activate hook before defineBlocks', async () => {
         const events: string[] = [];
         const workspace = { id: 'workspace' } as any;
-        const module = attachDefineBlocksToActivate({
+        const module = attachToActivate({
             activate: async receivedWorkspace => {
                 expect(receivedWorkspace).toBe(workspace);
                 events.push('original');
@@ -69,7 +69,7 @@ describe('attachDefineBlocksToActivate', () => {
 
     it('creates a default activate hook when none is provided', async () => {
         const workspace = { id: 'workspace' } as any;
-        const module = attachDefineBlocksToActivate({});
+        const module = attachToActivate({});
 
         await module.activate?.call(module, workspace);
 

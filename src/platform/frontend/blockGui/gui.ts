@@ -1,64 +1,22 @@
 import * as Blockly from 'blockly/core';
-import { registerToolbox, toolbox } from './toolbox';
 import { theme } from './theme';
 import { load, save } from './serialization';
-import { GuiCodeGenerator, Generators } from './generators';
-import { defineBlocks } from './blocks';
-import { createClients } from '@/features/link/frontend';
-import { loadFrontendExtensionModuleFromCode, unloadFrontendExtensionModule, type LoadedExtensionModule } from '@/features/extensions/frontend/builtinBootstrap';
-import { FrontendExtensionRuntime } from '@/features/extensions/frontend/FrontendExtensionRuntime';
-import { ExtensionFrontendState } from '@/features/extensions/frontend/state';
-import { ExtensionClient } from '@/features/extensions/frontend';
 import type { ExtensionCatalogEntry, ExtensionOrigin } from '@/features/extensions/manifest';
-import { ArduinoClient } from '@/features/arduino-cli/frontend';
-import { DeviceClient } from '@/features/devices/frontend';
-
-type PreloadedExtension = {
-    entry: ExtensionCatalogEntry;
-    loaded: LoadedExtensionModule;
-};
-
-type Callbacks = {
-    promptCallback: (message: string, defaultValue: string, callback: (result: string | null) => void) => void;
-};
-
-type BlockGuiOptions = Blockly.BlocklyOptions &
-    Partial<Callbacks> & {
-        language?: string;
-        clients?: {
-            extension?: ExtensionClient;
-            arduino?: ArduinoClient;
-            device?: DeviceClient;
-        };
-    };
-
-const codeGenerators: { [language: string]: GuiCodeGenerator } = {
-    arduino: Generators.Arduino
-    // Add more languages and their corresponding code generators here
-};
+import { GuiCodeGenerator } from './types';
+import { Runtimes } from '@/features/link/frontend/';
 
 export class BlockGui {
     private static instance: BlockGui | null = null;
     private workspace: Blockly.WorkspaceSvg;
     private onCode: (code: string) => void;
-    private codeGenerator: GuiCodeGenerator;
-    private activeLanguage: string;
-    private extensionModules = new Map<string, LoadedExtensionModule>();
-    private extensionOrigins = new Map<string, ExtensionOrigin>();
-    private activatedExtensions = new Set<string>();
-    private clients?: {
-        extension?: ExtensionClient;
-        arduino?: ArduinoClient;
-        device?: DeviceClient;
-    };
+    private runtimes: Runtimes;
 
-    private constructor(workspace: Blockly.WorkspaceSvg, onCode: (code: string) => void, language?: string, clients?: { extension?: ExtensionClient; arduino?: ArduinoClient; device?: DeviceClient; }) {
+    private constructor(workspace: Blockly.WorkspaceSvg, onCode: (code: string) => void, runtimes: Runtimes, language?: string) {
         this.workspace = workspace;
         this.onCode = onCode;
-        this.activeLanguage = language && codeGenerators[language] ? language : 'arduino';
-        this.codeGenerator = codeGenerators[this.activeLanguage];
-        this.clients = clients;
-        ExtensionFrontendState.getInstance().setActiveLanguage(this.activeLanguage);
+        this.runtimes = runtimes;
+
+        if (language !== undefined) this.runtimes.extension.updateLanguage(language);
 
         this.workspace.addChangeListener((e: Blockly.Events.Abstract) => {
             if (e.isUiEvent) return;
@@ -79,13 +37,11 @@ export class BlockGui {
 
     /** List available extensions from backend. */
     public async listAvailableExtensions() {
-        if (!this.clients?.extension) return [];
-        return await this.clients.extension.list();
+        return await this.runtimes.extension; // TODO: implement getter of loaded extension metadata
     }
 
     /** Loads builtin and first-party extensions from the backend catalog. */
     public async loadAvailableExtensions() {
-        if (!this.clients?.extension) return;
         const catalog = await this.listAvailableExtensions();
         for (const entry of catalog) {
             if (entry.origin === 'third-party') {
@@ -162,7 +118,6 @@ export class BlockGui {
         this.extensionModules.set(entry.manifest.id, loaded);
         this.extensionOrigins.set(entry.manifest.id, entry.origin);
     }
-
 
     public async activateExtension(id: string) {
         if (this.activatedExtensions.has(id)) {
@@ -302,7 +257,7 @@ export class BlockGui {
             Blockly.dialog.setPrompt(options.promptCallback);
         }
 
-        const clients = options?.clients || await createClients();
+        const clients = options?.clients || (await createClients());
 
         const workspace = Blockly.inject(workspaceElement, {
             toolbox: toolbox,

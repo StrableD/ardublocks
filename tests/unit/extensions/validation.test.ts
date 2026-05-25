@@ -1,5 +1,5 @@
 import { ExtensionErrorCode } from '@/features/extensions/errors';
-import { validateExtensionManifest, validateGeneratorKey } from '@/features/extensions/validation';
+import { validateExtensionManifest, validateGeneratorKey } from '@/features/extensions/backend/validation';
 
 function expectExtensionError(fn: () => void, code: ExtensionErrorCode) {
     try {

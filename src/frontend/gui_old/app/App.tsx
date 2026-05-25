@@ -5,7 +5,7 @@ import Workspace from './components/Workspace';
 import RightPanel from './components/RightPanel';
 import { BoardInfo } from '@/contracts/types/ArduinoService';
 import DeviceRegistry from '@/features/devices/frontend/DeviceRegistry';
-import { BlockGui } from '@/platform/frontend/blocks';
+import { BlockGui } from '@/platform/frontend/blockGui';
 import Prompt from './components/Prompt';
 import { Board } from '@/features';
 import { createClients } from '@/features/link/frontend';

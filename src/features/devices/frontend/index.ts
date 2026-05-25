@@ -1,1 +1,1 @@
-export { DeviceClient } from './DeviceClient';
+export { DeviceRuntime } from './DeviceRuntime';

@@ -1,5 +1,5 @@
 import * as Blockly from 'blockly/core';
-import type { BlockGeneratorHandler } from '@/features/generators';
+import { BlockGeneratorHandler, CodeGenerator } from '../types';
 
 const RESERVED_WORDS =
     // https://en.cppreference.com/w/cpp/keyword
@@ -62,7 +62,7 @@ export enum Order {
     NONE = 99 // (...)
 }
 
-class ArduinoGenerator extends Blockly.CodeGenerator {
+class ArduinoGenerator extends CodeGenerator {
     _includes: { [name: string]: string } = Object.create(null);
     _definitions: { [name: string]: string } = Object.create(null);
     _customFunctions: { [name: string]: string } = Object.create(null);
@@ -75,6 +75,16 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
     }
 
     forBlock: Record<string, BlockGeneratorHandler> = Object.create(null);
+
+    clearBlockHandlers(): void {
+        this.forBlock = Object.create(null);
+    }
+
+    registerBlockHandlers(handlers: Record<string, BlockGeneratorHandler>): void {
+        Object.entries(handlers).forEach(([key, handler]) => {
+            this.forBlock[key] = handler;
+        });
+    }
 
     /**
      * Registers block code handlers into the language forBlock map.
@@ -137,7 +147,7 @@ class ArduinoGenerator extends Blockly.CodeGenerator {
         }
 
         if (!this._customFunctions['setup']) {
-            this._customFunctions['setup'] = 'void setup() {\n'+this.prefixLines('//automatically generated empty setup because its needed\n', this.INDENT)+'}\n';
+            this._customFunctions['setup'] = 'void setup() {\n' + this.prefixLines('//automatically generated empty setup because its needed\n', this.INDENT) + '}\n';
         }
 
         if (!this._customFunctions['loop']) {

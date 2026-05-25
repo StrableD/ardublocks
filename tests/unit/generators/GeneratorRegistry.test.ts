@@ -1,4 +1,4 @@
-import { GeneratorRegistry } from '@/features/generators/GeneratorRegistry';
+import { GeneratorRegistry } from '@/features/extensions/generators/GeneratorRegistry';
 
 describe('GeneratorRegistry', () => {
     let registry: GeneratorRegistry;
