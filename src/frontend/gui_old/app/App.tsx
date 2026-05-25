@@ -8,8 +8,8 @@ import DeviceRegistry from '@/features/devices/frontend/DeviceRegistry';
 import { BlockGui } from '@/platform/frontend/blockGui';
 import Prompt from './components/Prompt';
 import { Board } from '@/features';
-import { createClients } from '@/features/link/frontend';
-import { ArduinoClient } from '@/features/arduino-cli/frontend';
+import { createRuntimes } from '@/features/link/frontend';
+import { ArduinoRuntime } from '@/features/arduino-cli/frontend';
 
 const savedInfoKey = 'ardublocksSavedInfo';
 const backendProbeAttempts = 30;

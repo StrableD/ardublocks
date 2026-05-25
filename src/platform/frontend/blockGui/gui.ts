@@ -1,9 +1,13 @@
 import * as Blockly from 'blockly/core';
 import { theme } from './theme';
 import { load, save } from './serialization';
-import type { ExtensionCatalogEntry, ExtensionOrigin } from '@/features/extensions/manifest';
-import { GuiCodeGenerator } from './types';
-import { Runtimes } from '@/features/link/frontend/';
+import { BlockGuiOptions } from './types';
+import { createRuntimes, Runtimes } from '@/features/link/frontend/';
+import { Board, CodeGenerator, CodingLanguage, Port } from '@/features';
+import { SerialOptions } from '@/contracts/types/ArduinoService';
+import { ArduinoService } from '@/features/arduino-cli/frontend';
+import { DeviceService } from '@/features/devices/frontend';
+import { arduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
 
 export class BlockGui {
     private static instance: BlockGui | null = null;
@@ -11,7 +15,7 @@ export class BlockGui {
     private onCode: (code: string) => void;
     private runtimes: Runtimes;
 
-    private constructor(workspace: Blockly.WorkspaceSvg, onCode: (code: string) => void, runtimes: Runtimes, language?: string) {
+    private constructor(workspace: Blockly.WorkspaceSvg, onCode: (code: string) => void, runtimes: Runtimes, language?: CodingLanguage) {
         this.workspace = workspace;
         this.onCode = onCode;
         this.runtimes = runtimes;
@@ -30,14 +34,14 @@ export class BlockGui {
     }
 
     /** Restores saved workspace state after extensions have been registered and activated. */
-    public initializeWorkspace() {
+    private initializeWorkspace() {
         load(this.workspace);
         this.updateCode();
     }
 
     /** List available extensions from backend. */
     public async listAvailableExtensions() {
-        return await this.runtimes.extension; // TODO: implement getter of loaded extension metadata
+        return await this.runtimes.extension.listExtensionMetadata();
     }
 
     /** Loads builtin and first-party extensions from the backend catalog. */
@@ -47,13 +51,12 @@ export class BlockGui {
             if (entry.origin === 'third-party') {
                 continue;
             }
-            await this.loadExtensionFromCatalogEntry(entry, { activate: false });
+            await this.loadExtension(entry.manifest.id, { activate: false });
         }
     }
 
     /** Activates all builtin extensions that were already loaded. */
-    public async activateBuiltinExtensions() {
-        if (!this.clients?.extension) return;
+    private async activateBuiltinExtensions() {
         const catalog = await this.listAvailableExtensions();
         for (const entry of catalog) {
             if (entry.origin !== 'builtin') {
@@ -65,187 +68,73 @@ export class BlockGui {
 
     /** Load and register a frontend extension module by id (from backend catalog). */
     public async loadExtension(id: string, options?: { activate?: boolean }) {
-        if (!this.clients?.extension) return false;
-        if (this.extensionModules.has(id)) {
-            if (options?.activate !== false) {
-                await this.activateExtension(id);
-            }
-            return true;
+        await this.runtimes.extension.loadExtension(id);
+        if (options?.activate) {
+            await this.activateExtension(id);
         }
-        const catalog = await this.clients.extension.list();
-        const entry = catalog.find((c: ExtensionCatalogEntry) => c.manifest.id === id);
-        if (!entry) return false;
-
-        const loaded = await this.loadExtensionFromCatalogEntry(entry, { activate: options?.activate !== false });
-        return loaded !== null;
-    }
-
-    private async loadExtensionFromCatalogEntry(entry: ExtensionCatalogEntry, options?: { activate?: boolean }) {
-        if (this.extensionModules.has(entry.manifest.id)) {
-            if (options?.activate !== false) {
-                await this.activateExtension(entry.manifest.id);
-            }
-            return this.extensionModules.get(entry.manifest.id) ?? null;
-        }
-
-        let loaded = null as LoadedExtensionModule | null;
-        if (this.clients?.extension && typeof this.clients.extension.bundle === 'function') {
-            try {
-                const bundleCode = await this.clients.extension.bundle(entry.manifest.id);
-                loaded = await loadFrontendExtensionModuleFromCode(bundleCode);
-            } catch (e) {
-                console.warn('Failed to fetch extension bundle via client, falling back to HTTP fetch', entry.manifest.id, e);
-            }
-        }
-
-        if (!loaded) return null;
-
-        this.registerLoadedExtension(entry, loaded);
-        if (options?.activate !== false) {
-            await this.activateExtension(entry.manifest.id);
-        }
-        return loaded;
-    }
-
-    private registerLoadedExtension(entry: ExtensionCatalogEntry, loaded: LoadedExtensionModule): void {
-        const mod = loaded.module;
-        const contribution = {
-            blockDefinitions: mod.blocks ?? {},
-            toolboxCategories: mod.toolbox ? [mod.toolbox] : [],
-            generatorHandlers: { arduino: mod.generator ?? {} }
-        };
-        FrontendExtensionRuntime.getInstance().registerExtension({ manifest: entry.manifest, contribution });
-        this.extensionModules.set(entry.manifest.id, loaded);
-        this.extensionOrigins.set(entry.manifest.id, entry.origin);
     }
 
     public async activateExtension(id: string) {
-        if (this.activatedExtensions.has(id)) {
-            return true;
-        }
-        const loaded = this.extensionModules.get(id);
-        if (!loaded) {
-            return false;
-        }
-        const mod = loaded.module;
-        if (typeof mod.activate === 'function') {
-            try {
-                await mod.activate(this.workspace);
-            } catch (e) {
-                console.warn('Extension activate failed', id, e);
-                return false;
-            }
-        }
-        this.activatedExtensions.add(id);
-        return true;
+        await this.runtimes.extension.activateExtension(id);
     }
 
     /** Deactivate and unregister an extension by id. */
     public async unloadExtension(id: string) {
-        const runtime = FrontendExtensionRuntime.getInstance();
-        const registered = runtime.listRegisteredExtensions().find(m => m.id === id);
-        if (!registered) return false;
-        const loaded = this.extensionModules.get(id);
-        if (loaded) {
-            const mod = loaded.module;
-            if (mod && typeof mod.deactivate === 'function') {
-                try {
-                    await mod.deactivate();
-                } catch (e) {
-                    console.warn('Extension deactivate failed', id, e);
-                }
-            }
-            // Clean up the blob URL
-            unloadFrontendExtensionModule(loaded);
-        }
-        runtime.unregisterExtensionById(id);
-        this.extensionModules.delete(id);
-        this.extensionOrigins.delete(id);
-        this.activatedExtensions.delete(id);
-        return true;
+        await this.deactivateExtension(id);
+        await this.runtimes.extension.unloadExtension(id);
     }
 
-    /** List registered extensions in the runtime. */
-    public listRegisteredExtensions() {
-        return FrontendExtensionRuntime.getInstance().listRegisteredExtensions();
-    }
-
-    /** Device/client wrappers */
-    public async listDevices() {
-        if (!this.clients?.device) return [];
-        return await this.clients.device.list();
+    public async deactivateExtension(id: string) {
+        await this.runtimes.extension.deactivateExtension(id);
     }
 
     public async getDeviceByFqbn(fqbn: string) {
-        if (!this.clients?.device) return null;
-        return await this.clients.device.getByFqbn(fqbn);
-    }
-
-    /** Arduino wrappers */
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    public async arduinoInit(options?: any) {
-        if (!this.clients?.arduino) return;
-        return await this.clients.arduino.init(options);
+        return await this.runtimes.device.getDeviceByFqbn(fqbn);
     }
 
     public async arduinoIsReady() {
-        if (!this.clients?.arduino) return false;
-        return await this.clients.arduino.isReady();
+        return await this.runtimes.arduino.isReady();
     }
 
     public async arduinoListBoards() {
-        if (!this.clients?.arduino) return [];
-        return await this.clients.arduino.listBoards();
+        return await this.runtimes.arduino.listBoards();
     }
 
-    public async arduinoListInstalledDevices() {
-        if (!this.clients?.arduino) return [];
-        return await this.clients.arduino.listInstalledDevices();
+    public async listAvailableDevices() {
+        const loadedDevices = await this.runtimes.device.listDevices();
+        const installedDevices = await this.runtimes.arduino.listInstalledDevices();
+        const availableDevices = installedDevices.map(board => loadedDevices.find(device => device.getFQBN() === board.fqbn)).filter(value => value !== undefined);
+
+        return availableDevices;
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    public async arduinoCompile(code: string, board: any) {
-        if (!this.clients?.arduino) return null;
-        return await this.clients.arduino.compileCode(code, board);
+    public async arduinoCompile(code: string, board: Board) {
+        return await this.runtimes.arduino.compileCode(code, board);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    public async arduinoUpload(buildPath: string, board: any) {
-        if (!this.clients?.arduino) return null;
-        return await this.clients.arduino.uploadCode(buildPath, board);
+    public async arduinoUpload(buildPath: string, board: Board & Port) {
+        return await this.runtimes.arduino.uploadCode(buildPath, board);
     }
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    public async arduinoOpenSerial(onData: (data: string) => void, options?: any) {
-        if (!this.clients?.arduino) return null;
-        // note: remote client may not support callback wiring; this is best-effort
-        return await this.clients.arduino.openSerial(onData, options);
+    public async arduinoOpenSerial(onData: (data: string) => void, options?: SerialOptions) {
+        return await this.runtimes.arduino.openSerial(onData, options);
     }
 
     public async arduinoCloseSerial() {
-        if (!this.clients?.arduino) return null;
-        return await this.clients.arduino.closeSerial();
+        return await this.runtimes.arduino.closeSerial();
     }
 
     public async arduinoSendSerial(data: string) {
-        if (!this.clients?.arduino) return null;
-        return await this.clients.arduino.sendSerial(data);
+        return await this.runtimes.arduino.sendSerial(data);
     }
 
     private updateCode() {
-        const code = this.codeGenerator.workspaceToCode(this.workspace); //TODO: Implement some way to get the blocks to warn the user about (for Arduino mostly those not attached to a loop, setup or function block)
+        const code = this.runtimes.extension.generateCode(this.workspace); //TODO: Implement some way to get the blocks to warn the user about (for Arduino mostly those not attached to a loop, setup or function block)
         this.onCode(code);
     }
 
-    public changeLanguage(language: string) {
-        this.activeLanguage = codeGenerators[language] ? language : 'arduino';
-        if (!codeGenerators[this.activeLanguage]) {
-            throw new Error(`No code generator found for language: ${language}`);
-        }
-        ExtensionFrontendState.getInstance().setActiveLanguage(this.activeLanguage);
-        defineBlocks(this.activeLanguage);
-        registerToolbox(this.workspace, this.activeLanguage);
-        this.codeGenerator = codeGenerators[this.activeLanguage];
+    public changeLanguage(language: CodingLanguage) {
+        this.runtimes.extension.updateLanguage(language);
         this.updateCode();
     }
 
@@ -257,20 +146,39 @@ export class BlockGui {
             Blockly.dialog.setPrompt(options.promptCallback);
         }
 
-        const clients = options?.clients || (await createClients());
+        const runtimes = await createRuntimes();
 
         const workspace = Blockly.inject(workspaceElement, {
-            toolbox: toolbox,
             renderer: 'zelos',
             theme: theme,
             media: 'media/',
             sounds: true,
             ...options
         });
-        this.instance = new BlockGui(workspace, onCode, options?.language, clients);
+        this.instance = new BlockGui(workspace, onCode, runtimes, options?.language);
+        runtimes.arduino.init({});
+        runtimes.device.init({});
+        const arduinoService: ArduinoService = {
+            getVersion: runtimes.arduino.getVersion,
+            isSerialOpen: runtimes.arduino.isSerialOpen,
+            listBoards: runtimes.arduino.listBoards,
+            listInstalledDevices: runtimes.arduino.listInstalledDevices
+        };
+        const deviceService: DeviceService = {
+            getDeviceByFQBN: runtimes.device.getDeviceByFqbn,
+            listDevices: runtimes.device.listDevices
+        };
+        runtimes.extension.init({
+            workspace: workspace,
+            services: {
+                arduino: arduinoService,
+                device: deviceService
+            },
+            generators: {
+                arduino: arduinoGenerator
+            }
+        });
 
-        // Query backend for available extensions and register matching local modules.
-        // Do this after instance creation so we can store module references
         try {
             await this.instance.loadAvailableExtensions();
             await this.instance.activateBuiltinExtensions();

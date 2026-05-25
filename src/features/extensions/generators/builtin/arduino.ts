@@ -74,7 +74,7 @@ class ArduinoGenerator extends CodeGenerator {
         this.addReservedWords(RESERVED_WORDS);
     }
 
-    forBlock: Record<string, BlockGeneratorHandler> = Object.create(null);
+    forBlock = Object.create(null);
 
     clearBlockHandlers(): void {
         this.forBlock = Object.create(null);

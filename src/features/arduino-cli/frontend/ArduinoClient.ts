@@ -18,21 +18,6 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
         super(ArduinoApi, transport);
         this.runtime = options?.runtime ?? 'web';
     }
-    protected readonly routes = {
-        init: { method: Method.POST },
-        isReady: { method: Method.GET },
-        getVersion: { method: Method.GET },
-        listBoards: { method: Method.GET },
-        installPlatform: { method: Method.POST },
-        listInstalledDevices: { method: Method.GET },
-        compileCode: { method: Method.POST },
-        uploadCode: { method: Method.POST },
-        openSerial: { method: Method.POST },
-        closeSerial: { method: Method.POST },
-        sendSerial: { method: Method.POST },
-        serialStatus: { method: Method.GET },
-        updateBaudRate: { method: Method.POST }
-    } as const;
 
     init(options?: SerialOptions) {
         const serialOptions =

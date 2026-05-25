@@ -5,6 +5,9 @@ import { ExtensionClient } from './ExtensionClient';
 import { ExtensionRegister } from './register';
 import { Extension } from '../sdk';
 import { CodeGenerator } from '../generators';
+import { ArduinoService } from '@/features/arduino-cli/frontend';
+import { DeviceService } from '@/features/devices/frontend';
+import { CodingLanguage } from '../manifest';
 
 export class ExtensionRuntime extends Runtime {
     protected client: ExtensionClient;
@@ -45,6 +48,24 @@ export class ExtensionRuntime extends Runtime {
         });
     }
 
+    async unloadExtension(id: string) {
+        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+
+        this.register.unregisterExtension(id);
+    }
+
+    async listExtensionMetadata() {
+        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+
+        return this.register.listExtensionMetadata();
+    }
+
+    async getExtensionMetadata(id: string) {
+        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+
+        return this.register.getExtensionMetadata(id);
+    }
+
     async activateExtension(id: string) {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
@@ -52,7 +73,7 @@ export class ExtensionRuntime extends Runtime {
             this.register.activateExtension(id, {
                 workspace: this.options.workspace,
                 Blockly: Blockly,
-                runtime: this
+                services: this.options.services
             });
             this.register.updateLanguage(this.activeLanguage);
         } catch (error) {
@@ -67,7 +88,7 @@ export class ExtensionRuntime extends Runtime {
             this.register.deactivateExtension(id, {
                 workspace: this.options.workspace,
                 Blockly: Blockly,
-                runtime: this
+                services: this.options.services
             });
             this.register.updateLanguage(this.activeLanguage);
         } catch (error) {
@@ -75,7 +96,7 @@ export class ExtensionRuntime extends Runtime {
         }
     }
 
-    async updateLanguage(language: string) {
+    async updateLanguage(language: CodingLanguage) {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         if (this.options.generators[language] === undefined) throw new Error('Unsupported coding language');
@@ -87,9 +108,18 @@ export class ExtensionRuntime extends Runtime {
             throw Error("Language couldn't be updated", { cause: error });
         }
     }
+
+    generateCode(workspace: Blockly.WorkspaceSvg) {
+        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+        return this.register.generateCode(this.activeLanguage, workspace);
+    }
 }
 
 export interface ExtensionRuntimeOptions extends RuntimeOptions {
     workspace: Blockly.WorkspaceSvg;
-    generators: Record<string, CodeGenerator>;
+    generators: Record<CodingLanguage, CodeGenerator>;
+    services: {
+        arduino: ArduinoService;
+        device: DeviceService;
+    };
 }

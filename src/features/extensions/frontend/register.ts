@@ -81,6 +81,10 @@ export class ExtensionRegister {
         } as FrontendExtension;
     }
 
+    listExtensionMetadata() {
+        return Array.from(this.extensionMetadata.values());
+    }
+
     activateExtension(id: string, ctx: ExtensionContext) {
         const extension = this.getExtension(id);
         if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
@@ -120,6 +124,11 @@ export class ExtensionRegister {
             throw new ExtensionError(ExtensionErrorCode.EXT_DUPLICATE_GENERATOR_KEY, 'There are some keys defined more than once to handle a block type');
 
         generator.registerBlockHandlers(handlers.reduce((prevGen, currGen) => Object.assign(prevGen, currGen)));
+    }
+
+    generateCode(language: string, workspace: Blockly.WorkspaceSvg) {
+        if (this.generators[language] === undefined) throw new Error(`No generator found for language ${language}`);
+        return this.generators[language].workspaceToCode(workspace);
     }
 
     /**

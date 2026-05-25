@@ -9,22 +9,8 @@ import { Device, type DeviceData, VendorInfo } from '@/contracts/types/Devices';
  * The registry is designed to be simple and efficient, using a Map for quick lookups by FQBN.
  */
 export class DeviceRegistry {
-    private static instance: DeviceRegistry;
     private devices: Map<string, Device> = new Map();
-    private currentDevice: Device | null = null;
-
-    private constructor() {}
-
-    /**
-     * Gets the singleton instance of the DeviceRegistry. If the instance does not exist, it creates a new one.
-     * @returns The singleton instance of the DeviceRegistry
-     */
-    static getInstance(): DeviceRegistry {
-        if (!DeviceRegistry.instance) {
-            DeviceRegistry.instance = new DeviceRegistry();
-        }
-        return DeviceRegistry.instance;
-    }
+    private currentDevice?: Device = undefined;
 
     /**
      * Loads an array of devices into the registry.
@@ -46,11 +32,10 @@ export class DeviceRegistry {
      * @param fqbn - The FQBN to get the {@link Device} for
      * @returns The {@link Device} corresponding to the given FQBN, or null if not found
      */
-    getDevice(fqbn: string): Device | null {
+    getDevice(fqbn: string) {
         const device = this.devices.get(fqbn);
-        if (!device) {
+        if (device === undefined) {
             console.warn(`Device with FQBN ${fqbn} not found in registry`);
-            return null;
         }
         return device;
     }
@@ -60,7 +45,7 @@ export class DeviceRegistry {
      * @param fqbn - The FQBN to check for existence in the registry
      * @returns A boolean indicating whether the device exists in the registry
      */
-    hasDevice(fqbn: string): boolean {
+    hasDevice(fqbn: string) {
         return this.devices.has(fqbn);
     }
 
@@ -80,10 +65,9 @@ export class DeviceRegistry {
      * Gets the currently selected device.
      * @returns The currently selected {@link Device}, or undefined if no device is currently selected
      */
-    getCurrentDevice(): Device | undefined {
-        if (!this.currentDevice) {
+    getCurrentDevice() {
+        if (this.currentDevice === undefined) {
             console.warn('No current device set');
-            return undefined;
         }
         return this.currentDevice;
     }
@@ -92,7 +76,7 @@ export class DeviceRegistry {
      * Gets the currently selected device without logging when nothing is selected.
      * This is useful for UI code that polls for pin options during workspace gestures.
      */
-    peekCurrentDevice(): Device | undefined {
+    peekCurrentDevice() {
         return this.currentDevice || undefined;
     }
 
@@ -101,17 +85,17 @@ export class DeviceRegistry {
      * @param vendorInfo - The {@link VendorInfo} containing the vendorId and productId to search for in the registry
      * @returns The FQBN of the matching device, or null if no matching device is found in the registry
      */
-    getFQBNForDevice(vendorInfo: VendorInfo): string | null {
+    getFQBNForDevice(vendorInfo: VendorInfo) {
         for (const device of this.devices.values()) {
             if (device.getVendors().some(vendor => vendor.vendorId === vendorInfo.vendorId && vendor.productId === vendorInfo.productId)) {
                 return device.getFQBN();
             }
         }
         console.warn(`No matching device found for vendorId ${vendorInfo.vendorId} and productId ${vendorInfo.productId}`);
-        return null;
+        return undefined;
     }
 
-    getLoadedDevices(): Device[] {
+    getLoadedDevices() {
         return Array.from(this.devices.values());
     }
 }

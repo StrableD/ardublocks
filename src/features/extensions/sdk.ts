@@ -1,11 +1,15 @@
 import type {default as Blockly} from 'blockly'
 import { BlockGeneratorHandler } from '@/features/extensions/generators'
-import { ExtensionRuntime } from './frontend'
+import { DeviceService } from '@/features/devices/frontend/'
+import {ArduinoService} from '@/features/arduino-cli/frontend'
 
 export interface ExtensionContext {
     Blockly: typeof Blockly
     workspace: Blockly.WorkspaceSvg
-    runtime: ExtensionRuntime
+    services: {
+        arduino: ArduinoService,
+        device: DeviceService,
+    }
 }
 
 export interface Extension {
