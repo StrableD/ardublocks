@@ -1,9 +1,10 @@
-import * as Blockly from 'blockly/core';
-import { Generators, GeneratorOrder } from '@/platform/frontend/blocks';
+import type {Block} from 'blockly'
+import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
+import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { ProcedureNames } from './names';
 import { guessTypeFromValue } from '../variables/generator'; //TODO: Is this the best way or should the extension be completly self contained?
 
-function prepareProcedureBlock(block: Blockly.Block, generator: typeof Generators.Arduino) {
+function prepareProcedureBlock(block: Block, generator: ArduinoGenerator) {
     const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
     let statement_fix = '';
     if (generator.STATEMENT_PREFIX) {
@@ -30,7 +31,7 @@ function prepareProcedureBlock(block: Blockly.Block, generator: typeof Generator
     let returnType = 'void';
     if (block.getInput('RETURN')) {
         const returnBlock = block.getInput('RETURN')?.connection?.targetBlock();
-        returnValue = generator.valueToCode(block, 'RETURN', GeneratorOrder.Arduino.NONE);
+        returnValue = generator.valueToCode(block, 'RETURN', Order.NONE);
         if (returnBlock?.getVarModels().length) {
             const variable = returnBlock?.getVarModels().find(v => v.getName() === returnValue);
             if (variable && variable.getType()) returnType = variable.getType();
@@ -65,7 +66,7 @@ function prepareProcedureBlock(block: Blockly.Block, generator: typeof Generator
     };
 }
 
-const proceduresDef = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const proceduresDef = function (block: Block, generator: ArduinoGenerator) {
     const { funcName, statement_fix, loopTrap, branch, returnValue, returnType, xfix, args } = prepareProcedureBlock(block, generator);
 
     let code = returnType + ' ' + funcName + '(' + args.join(', ') + ') {\n' + statement_fix + loopTrap + branch + xfix + returnValue + '}\n';
@@ -75,15 +76,15 @@ const proceduresDef = function (block: Blockly.Block, generator: typeof Generato
     return null;
 };
 
-const proceduresCall = function (block: Blockly.Block, generator: typeof Generators.Arduino): [string, GeneratorOrder<'Arduino'>] {
+const proceduresCall = function (block: Block, generator: ArduinoGenerator): [string, Order] {
     const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
     const args = [];
     const variables = block.getVars();
     for (let i = 0; i < variables.length; i++) {
-        args[i] = generator.valueToCode(block, 'ARG' + i, GeneratorOrder.Arduino.NONE);
+        args[i] = generator.valueToCode(block, 'ARG' + i, Order.NONE);
     }
     const code = funcName + '(' + args.join(', ') + ')';
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
 export const procedures = {

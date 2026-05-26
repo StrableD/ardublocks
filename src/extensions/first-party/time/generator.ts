@@ -1,27 +1,28 @@
-import * as Blockly from 'blockly/core';
-import { GeneratorOrder } from '@/platform/frontend/blocks';
+import type {Block} from 'blockly';
+import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { TimeNames } from './names';
+import { CodeGenerator } from '@/features';
 
-const delay = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
-    const duration = generator.valueToCode(block, 'DURATION', GeneratorOrder.Arduino.UNARY_POSTFIX);
+const delay = function (block: Block, generator: CodeGenerator) {
+    const duration = generator.valueToCode(block, 'DURATION', Order.UNARY_POSTFIX);
     const code = `delay(${duration});\n`;
     return code;
 };
 
-const delayMicroseconds = function (block: Blockly.Block, generator: Blockly.CodeGenerator) {
-    const duration = generator.valueToCode(block, 'DURATION', GeneratorOrder.Arduino.UNARY_POSTFIX);
+const delayMicroseconds = function (block: Block, generator: CodeGenerator) {
+    const duration = generator.valueToCode(block, 'DURATION', Order.UNARY_POSTFIX);
     const code = `delayMicroseconds(${duration});\n`;
     return code;
 };
 
-const millis = function (_block: Blockly.Block, _generator: Blockly.CodeGenerator) {
+const millis = function (_block: Block, _generator: CodeGenerator) {
     const code = `millis()`;
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
-const micros = function (_block: Blockly.Block, _generator: Blockly.CodeGenerator) {
+const micros = function (_block: Block, _generator: CodeGenerator) {
     const code = `micros()`;
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
 export const time = {

@@ -1,5 +1,5 @@
-import * as Blockly from 'blockly/core';
-import { EventNames } from './names'
+import { defineBlocks } from '@/features/extensions/sdk';
+import { EventNames } from './names';
 
 const doSetup = {
     type: EventNames.SETUP,
@@ -43,4 +43,4 @@ const startLoop = {
     helpUrl: ''
 };
 
-export const events = Blockly.common.createBlockDefinitionsFromJsonArray([doSetup, startLoop]);
+export const events = defineBlocks([doSetup, startLoop] );

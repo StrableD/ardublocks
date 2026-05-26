@@ -1,3 +1,14 @@
-export { io as generator } from './generator';
-export { io as blocks } from './blocks';
-export { ioToolbox as toolbox } from './toolbox';
+import { defineExtension } from '@/features/extensions/sdk';
+import { io as generator } from './generator';
+import { io as blocks } from './blocks';
+import { ioToolbox as toolbox } from './toolbox';
+
+export default defineExtension({
+	contributes: {
+		blocks,
+		toolbox,
+		generator: {
+			arduino: generator
+		}
+	}
+});

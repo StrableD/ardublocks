@@ -1,10 +1,10 @@
-import * as Blockly from 'blockly/core';
 import { DeviceRegistry } from '@/features/devices/frontend/DeviceRegistry';
 import { DevicePin, PinType } from '@/contracts/types/Devices';
-import { Blocks } from 'blockly/core';
+import type { Blocks } from 'blockly';
+import { defineBlocks } from '@/features/extensions/sdk';
 import { IONames } from './names';
 
-export const io: typeof Blocks = {};
+export const io = defineBlocks({} as Blocks);
 
 function getPinOptions(type?: PinType): [string, string][] {
     let pins: DevicePin[] = DeviceRegistry.getInstance().peekCurrentDevice()?.getPins() || [];

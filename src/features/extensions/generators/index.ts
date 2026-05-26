@@ -1,1 +1,1 @@
-export type { BlockGeneratorHandler, LanguageGeneratorAdapter, CodeGenerator } from './types';
+export type * from './types';

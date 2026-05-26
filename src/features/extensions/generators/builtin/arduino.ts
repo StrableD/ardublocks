@@ -1,5 +1,5 @@
 import * as Blockly from 'blockly/core';
-import { BlockGeneratorHandler, CodeGenerator } from '../types';
+import { CodeGenerator, ForBlock } from '../types';
 
 const RESERVED_WORDS =
     // https://en.cppreference.com/w/cpp/keyword
@@ -74,30 +74,20 @@ class ArduinoGenerator extends CodeGenerator {
         this.addReservedWords(RESERVED_WORDS);
     }
 
-    forBlock = Object.create(null);
-
-    clearBlockHandlers(): void {
-        this.forBlock = Object.create(null);
-    }
-
-    registerBlockHandlers(handlers: Record<string, BlockGeneratorHandler>): void {
-        Object.entries(handlers).forEach(([key, handler]) => {
-            this.forBlock[key] = handler;
-        });
-    }
+    forBlock: ForBlock = Object.create(null);
 
     /**
      * Registers block code handlers into the language forBlock map.
      * Extensions call this during activation.
      */
-    registerForBlockHandlers(handlers: Record<string, BlockGeneratorHandler>): void {
+    registerBlockHandlers(handlers: ForBlock): void {
         Object.assign(this.forBlock, handlers);
     }
 
     /**
      * Clears all registered extension block handlers.
      */
-    clearForBlockHandlers(): void {
+    clearBlockHandlers(): void {
         this.forBlock = Object.create(null);
     }
 

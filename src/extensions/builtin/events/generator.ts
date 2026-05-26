@@ -1,22 +1,22 @@
-import { Generators } from '@/platform/frontend/blocks';
-import * as Blockly from 'blockly/core';
+import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
 import { EventNames } from './names';
+import type { Block } from 'blockly';
 
-const doSetup = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+function doSetup(block: Block, generator: ArduinoGenerator) {
     const statements = generator.statementToCode(block, 'DO_SETUP');
     const code = `void setup() {\n${generator.prefixLines(statements, generator.INDENT)}}\n`;
     generator._customFunctions['setup'] = code;
     return null;
-};
+}
 
-const startLoop = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+function startLoop(block: Block, generator: ArduinoGenerator) {
     const statements = generator.statementToCode(block, 'LOOP_BODY');
     const code = `void loop() {\n${generator.prefixLines(statements, generator.INDENT)}}\n`;
     generator._customFunctions['loop'] = code;
     return null;
-};
+}
 
 export const events = {
-    [EventNames.SETUP]: doSetup,
-    [EventNames.LOOP]: startLoop
+    [EventNames.SETUP.toString()]: doSetup,
+    [EventNames.LOOP.toString()]: startLoop
 };

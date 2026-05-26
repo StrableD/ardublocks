@@ -2,6 +2,20 @@ import { ExtensionError, ExtensionErrorCode } from '../errors';
 import type { ExtensionManifest, CodingLanguage } from '../manifest';
 import { Extension } from '../sdk';
 
+function unwrapExtensionModule(module: unknown): Record<string, unknown> {
+    if (!module || typeof module !== 'object') {
+        throw new ExtensionError(ExtensionErrorCode.EXT_INVALID, 'Extension must be an object');
+    }
+
+    const candidate = module as Record<string, unknown>;
+    const defaultExport = candidate.default;
+    if (defaultExport && typeof defaultExport === 'object') {
+        return defaultExport as Record<string, unknown>;
+    }
+
+    return candidate;
+}
+
 function assertRequiredString(value: unknown, key: string): asserts value is string {
     if (typeof value !== 'string' || value.trim().length === 0) {
         throw new ExtensionError(ExtensionErrorCode.EXT_MANIFEST_MISSING_PROPERTY, `Missing required string property: ${key}`);
@@ -50,7 +64,7 @@ export function validateExtensionManifest(manifest: unknown): asserts manifest i
         )
     }
 
-    if (contribute.generators.some(p => p satisfies CodingLanguage)) {
+    if (contribute.generators.some(p => typeof p !== 'string')) {
         throw new ExtensionError(
             ExtensionErrorCode.EXT_INVALID_GENERATOR_LANGUAGE,
             'The provided generator language is currently not supported'
@@ -59,14 +73,7 @@ export function validateExtensionManifest(manifest: unknown): asserts manifest i
 }
 
 export function validateExtensionModule(module: any, manifest: ExtensionManifest): asserts module is Extension {
-    if (!module && typeof module !== 'object') {
-        throw new ExtensionError(
-            ExtensionErrorCode.EXT_INVALID,
-            'Extension must be an object'
-        )
-    }
-
-    const candidate = module as Record<string, unknown>;
+    const candidate = unwrapExtensionModule(module);
 
     if (!candidate.contributes || typeof candidate.contributes !== 'object') {
         throw new ExtensionError(

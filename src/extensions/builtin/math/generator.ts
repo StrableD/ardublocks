@@ -1,42 +1,44 @@
-import * as Blockly from 'blockly/core';
-import { GeneratorOrder, Generators } from '@/platform/frontend/blocks';
+import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
+import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { MathNames } from './names';
+import { BlockWithReturn, ForBlock } from '@/features';
+import type { Block } from 'blockly';
 
-const mathNumber = function (block: Blockly.Block, _generator: typeof Generators.Arduino) {
+const mathNumber = function (block: Block, _generator: ArduinoGenerator): BlockWithReturn {
     const code = Number(block.getFieldValue('NUM')).toString();
-    return [code, GeneratorOrder.Arduino.ATOMIC];
+    return [code, Order.ATOMIC];
 };
 
-const mathArithmetic = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const OPERATORS: { [key: string]: [string, GeneratorOrder<'Arduino'>] } = {
-        ADD: [' + ', GeneratorOrder.Arduino.ADDITIVE],
-        MINUS: [' - ', GeneratorOrder.Arduino.ADDITIVE],
-        MULTIPLY: [' * ', GeneratorOrder.Arduino.MULTIPLICATIVE],
-        DIVIDE: [' / ', GeneratorOrder.Arduino.MULTIPLICATIVE]
+const mathArithmetic = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const OPERATORS: { [key: string]: [string, Order] } = {
+        ADD: [' + ', Order.ADDITIVE],
+        MINUS: [' - ', Order.ADDITIVE],
+        MULTIPLY: [' * ', Order.MULTIPLICATIVE],
+        DIVIDE: [' / ', Order.MULTIPLICATIVE]
     };
-    const argument0 = generator.valueToCode(block, 'A', GeneratorOrder.Arduino.NONE);
-    const argument1 = generator.valueToCode(block, 'B', GeneratorOrder.Arduino.NONE);
+    const argument0 = generator.valueToCode(block, 'A', Order.NONE);
+    const argument1 = generator.valueToCode(block, 'B', Order.NONE);
     const operator = block.getFieldValue('OP');
     if (operator == 'POWER') {
         const code = `pow(${argument0}, ${argument1})`;
-        return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+        return [code, Order.UNARY_POSTFIX];
     }
     const [operatorSymbol, order] = OPERATORS[operator];
     const code = `${argument0} ${operatorSymbol} ${argument1}`;
     return [code, order];
 };
 
-const mathSingle = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const OPERATORS: { [key: string]: [string, GeneratorOrder<'Arduino'>] } = {
-        ROOT: ['sqrt($0)', GeneratorOrder.Arduino.UNARY_POSTFIX],
-        ABS: ['abs($0)', GeneratorOrder.Arduino.UNARY_POSTFIX],
-        NEG: ['-$0', GeneratorOrder.Arduino.UNARY_PREFIX],
-        LN: ['log($0)', GeneratorOrder.Arduino.UNARY_POSTFIX],
-        LOG10: ['log10($0)', GeneratorOrder.Arduino.UNARY_POSTFIX],
-        EXP: ['exp($0)', GeneratorOrder.Arduino.UNARY_POSTFIX],
-        POW10: ['pow(10, $0)', GeneratorOrder.Arduino.UNARY_POSTFIX]
+const mathSingle = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const OPERATORS: { [key: string]: [string, Order] } = {
+        ROOT: ['sqrt($0)', Order.UNARY_POSTFIX],
+        ABS: ['abs($0)', Order.UNARY_POSTFIX],
+        NEG: ['-$0', Order.UNARY_PREFIX],
+        LN: ['log($0)', Order.UNARY_POSTFIX],
+        LOG10: ['log10($0)', Order.UNARY_POSTFIX],
+        EXP: ['exp($0)', Order.UNARY_POSTFIX],
+        POW10: ['pow(10, $0)', Order.UNARY_POSTFIX]
     };
-    const argument = generator.valueToCode(block, 'NUM', GeneratorOrder.Arduino.NONE);
+    const argument = generator.valueToCode(block, 'NUM', Order.NONE);
     const operator = block.getFieldValue('OP');
     const [template, order] = OPERATORS[operator];
     const code = template.replace('$0', argument);
@@ -46,16 +48,16 @@ const mathSingle = function (block: Blockly.Block, generator: typeof Generators.
     return [code, order];
 };
 
-const mathTrig = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const OPERATORS: { [key: string]: [string, GeneratorOrder<'Arduino'>] } = {
-        SIN: ['sin', GeneratorOrder.Arduino.UNARY_POSTFIX],
-        COS: ['cos', GeneratorOrder.Arduino.UNARY_POSTFIX],
-        TAN: ['tan', GeneratorOrder.Arduino.UNARY_POSTFIX],
-        ASIN: ['asin', GeneratorOrder.Arduino.UNARY_POSTFIX],
-        ACOS: ['acos', GeneratorOrder.Arduino.UNARY_POSTFIX],
-        ATAN: ['atan', GeneratorOrder.Arduino.UNARY_POSTFIX]
+const mathTrig = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const OPERATORS: { [key: string]: [string, Order] } = {
+        SIN: ['sin', Order.UNARY_POSTFIX],
+        COS: ['cos', Order.UNARY_POSTFIX],
+        TAN: ['tan', Order.UNARY_POSTFIX],
+        ASIN: ['asin', Order.UNARY_POSTFIX],
+        ACOS: ['acos', Order.UNARY_POSTFIX],
+        ATAN: ['atan', Order.UNARY_POSTFIX]
     };
-    const argument = generator.valueToCode(block, 'NUM', GeneratorOrder.Arduino.NONE);
+    const argument = generator.valueToCode(block, 'NUM', Order.NONE);
     const operator = block.getFieldValue('OP');
     const [funcName, order] = OPERATORS[operator];
     const code = `${funcName}(${argument})`;
@@ -65,7 +67,7 @@ const mathTrig = function (block: Blockly.Block, generator: typeof Generators.Ar
     return [code, order];
 };
 
-const mathConstant = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const mathConstant = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const CONSTANTS: { [key: string]: string } = {
         PI: 'PI',
         E: 'EULER',
@@ -79,25 +81,25 @@ const mathConstant = function (block: Blockly.Block, generator: typeof Generator
         throw new Error(`Unknown math constant: ${constant}`);
     }
     const code = CONSTANTS[constant];
-    if (['PI','E'].includes(constant)) {
+    if (['PI', 'E'].includes(constant)) {
         generator._includes['math.h'] = '#include <math.h>';
     }
-    return [code, GeneratorOrder.Arduino.ATOMIC];
+    return [code, Order.ATOMIC];
 };
 
-const mathNumberProperty = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const PROPERTY: { [key: string]: [string | null, GeneratorOrder<'Arduino'>, GeneratorOrder<'Arduino'>] } = {
-        EVEN: [' & 1 ? false : true', GeneratorOrder.Arduino.BITWISE_AND, GeneratorOrder.Arduino.CONDITIONAL],
-        ODD: [' & 1 ? true : false', GeneratorOrder.Arduino.BITWISE_AND, GeneratorOrder.Arduino.CONDITIONAL],
-        PRIME: [null, GeneratorOrder.Arduino.NONE, GeneratorOrder.Arduino.UNARY_POSTFIX],
-        WHOLE: [' % 1 == 0', GeneratorOrder.Arduino.MULTIPLICATIVE, GeneratorOrder.Arduino.EQUALITY],
-        POSITIVE: [' > 0', GeneratorOrder.Arduino.RELATIONAL, GeneratorOrder.Arduino.RELATIONAL],
-        NEGATIVE: [' < 0', GeneratorOrder.Arduino.RELATIONAL, GeneratorOrder.Arduino.RELATIONAL],
-        DIVISIBLE_BY: [' % $1 == 0', GeneratorOrder.Arduino.MULTIPLICATIVE, GeneratorOrder.Arduino.EQUALITY]
+const mathNumberProperty = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const PROPERTY: { [key: string]: [string | null, Order, Order] } = {
+        EVEN: [' & 1 ? false : true', Order.BITWISE_AND, Order.CONDITIONAL],
+        ODD: [' & 1 ? true : false', Order.BITWISE_AND, Order.CONDITIONAL],
+        PRIME: [null, Order.NONE, Order.UNARY_POSTFIX],
+        WHOLE: [' % 1 == 0', Order.MULTIPLICATIVE, Order.EQUALITY],
+        POSITIVE: [' > 0', Order.RELATIONAL, Order.RELATIONAL],
+        NEGATIVE: [' < 0', Order.RELATIONAL, Order.RELATIONAL],
+        DIVISIBLE_BY: [' % $1 == 0', Order.MULTIPLICATIVE, Order.EQUALITY]
     };
     const property = block.getFieldValue('PROPERTY');
     const [suffix, inputOrder, outputOrder] = PROPERTY[property];
-    const numberToCheck = generator.valueToCode(block, 'NUMBER_TO_CHECK', GeneratorOrder.Arduino.NONE);
+    const numberToCheck = generator.valueToCode(block, 'NUMBER_TO_CHECK', Order.NONE);
     let code;
     if (property === 'PRIME') {
         const functionName = generator.provideFunction_(
@@ -124,28 +126,28 @@ const mathNumberProperty = function (block: Blockly.Block, generator: typeof Gen
     return [code, outputOrder];
 };
 
-const mathChange = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const argument = generator.valueToCode(block, 'DELTA', GeneratorOrder.Arduino.NONE);
+const mathChange = function (block: Block, generator: ArduinoGenerator) {
+    const argument = generator.valueToCode(block, 'DELTA', Order.NONE);
     const varName = generator.getVariableName(block.getFieldValue('VAR'));
     return `${varName} += ${argument};\n`;
 };
 
-const mathRound = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const mathRound = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const OPERATORS: { [key: string]: string } = {
         ROUND: 'round($0)',
         ROUNDUP: 'int($0 + 0.5)',
         ROUNDDOWN: 'int($0)'
     };
-    const argument = generator.valueToCode(block, 'NUM', GeneratorOrder.Arduino.NONE);
+    const argument = generator.valueToCode(block, 'NUM', Order.NONE);
     const operator = block.getFieldValue('OP');
     const template = OPERATORS[operator];
     const code = template.replace('$0', argument);
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
-const mathOnList = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const mathOnList = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const func = block.getFieldValue('OP');
-    const list = generator.valueToCode(block, 'LIST', GeneratorOrder.Arduino.NONE);
+    const list = generator.valueToCode(block, 'LIST', Order.NONE);
     generator._includes['simpleList'] = '#include <SimpleList.h>'; // FIXME: this should be including the right header when we have a list library!
     let code = '';
     switch (func) {
@@ -170,42 +172,42 @@ const mathOnList = function (block: Blockly.Block, generator: typeof Generators.
         default:
             code = '0';
     }
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
-const mathModulo = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const argument0 = generator.valueToCode(block, 'DIVIDEND', GeneratorOrder.Arduino.NONE);
-    const argument1 = generator.valueToCode(block, 'DIVISOR', GeneratorOrder.Arduino.NONE);
+const mathModulo = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const argument0 = generator.valueToCode(block, 'DIVIDEND', Order.NONE);
+    const argument1 = generator.valueToCode(block, 'DIVISOR', Order.NONE);
     const code = `${argument0} % ${argument1}`;
-    return [code, GeneratorOrder.Arduino.MULTIPLICATIVE];
+    return [code, Order.MULTIPLICATIVE];
 };
 
-const mathConstrain = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const argument = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
-    const low = generator.valueToCode(block, 'LOW', GeneratorOrder.Arduino.NONE);
-    const high = generator.valueToCode(block, 'HIGH', GeneratorOrder.Arduino.NONE);
+const mathConstrain = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const argument = generator.valueToCode(block, 'VALUE', Order.NONE);
+    const low = generator.valueToCode(block, 'LOW', Order.NONE);
+    const high = generator.valueToCode(block, 'HIGH', Order.NONE);
     const code = `constrain(${argument}, ${low}, ${high})`;
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
-const mathRandomInt = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const from = generator.valueToCode(block, 'FROM', GeneratorOrder.Arduino.NONE);
-    const to = generator.valueToCode(block, 'TO', GeneratorOrder.Arduino.NONE);
+const mathRandomInt = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const from = generator.valueToCode(block, 'FROM', Order.NONE);
+    const to = generator.valueToCode(block, 'TO', Order.NONE);
     const code = `random(${from}, ${to} + 1)`;
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
-const mathRandomFloat = function (_block: Blockly.Block, _generator: typeof Generators.Arduino) {
+const mathRandomFloat = function (_block: Block, _generator: ArduinoGenerator): BlockWithReturn {
     const code = 'random(2^32 - 1) / float(2^32 - 1)';
-    return [code, GeneratorOrder.Arduino.MULTIPLICATIVE];
+    return [code, Order.MULTIPLICATIVE];
 };
 
-const mathAtan2 = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const argument0 = generator.valueToCode(block, 'Y', GeneratorOrder.Arduino.NONE);
-    const argument1 = generator.valueToCode(block, 'X', GeneratorOrder.Arduino.NONE);
+const mathAtan2 = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const argument0 = generator.valueToCode(block, 'Y', Order.NONE);
+    const argument1 = generator.valueToCode(block, 'X', Order.NONE);
     const code = `atan2(${argument0}, ${argument1})`;
     generator._includes['math.h'] = '#include <math.h>';
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
 export const math = {
@@ -223,4 +225,4 @@ export const math = {
     [MathNames.RANDOM_INT]: mathRandomInt,
     [MathNames.RANDOM_FLOAT]: mathRandomFloat,
     [MathNames.ATAN2]: mathAtan2
-};
+} satisfies ForBlock;

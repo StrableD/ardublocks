@@ -1,31 +1,33 @@
-import * as Blockly from 'blockly/core';
-import { GeneratorOrder, Generators } from '@/platform/frontend/blocks';
+import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
+import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { ListsNames } from './names';
+import type { Block } from 'blockly';
+import { BlockWithReturn } from '@/features';
 
-type ListsBlock = Blockly.Block & {
+type ListsBlock = Block & {
     itemCount_: number;
 };
 
-const listsCreateWith = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const listsCreateWith = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const listsBlock = block as ListsBlock;
     const elements = new Array(listsBlock.itemCount_);
     for (let i = 0; i < listsBlock.itemCount_; i++) {
-        elements[i] = generator.valueToCode(block, 'ADD' + i, GeneratorOrder.Arduino.NONE) || '';
+        elements[i] = generator.valueToCode(block, 'ADD' + i, Order.NONE) || '';
     }
     const code = `{${elements.join(', ')}}`;
-    return [code, GeneratorOrder.Arduino.ATOMIC];
+    return [code, Order.ATOMIC];
 };
 
-const listsRepeat = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const element = generator.valueToCode(block, 'ITEM', GeneratorOrder.Arduino.NONE);
-    const repeatCount = generator.valueToCode(block, 'NUM', GeneratorOrder.Arduino.NONE);
+const listsRepeat = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const element = generator.valueToCode(block, 'ITEM', Order.NONE);
+    const repeatCount = generator.valueToCode(block, 'NUM', Order.NONE);
 
     const code = `{${element + ', '.repeat(parseInt(repeatCount) - 1) + element}}`;
-    return [code, GeneratorOrder.Arduino.ATOMIC];
+    return [code, Order.ATOMIC];
 };
 
-const listsReverse = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const list = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
+const listsReverse = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const list = generator.valueToCode(block, 'VALUE', Order.NONE);
     generator._customFunctions['reverseList'] = `template <typename T, size_t N>
 reverseArray(T (&arr)[N]) {
     for (int i = 0; i < N / 2; i++) {
@@ -35,29 +37,29 @@ reverseArray(T (&arr)[N]) {
     }
 }`;
     const code = `reverseArray(${list})`;
-    return [code, GeneratorOrder.Arduino.NONE];
+    return [code, Order.NONE];
 };
 
-const listsIsEmpty = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const list = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
+const listsIsEmpty = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const list = generator.valueToCode(block, 'VALUE', Order.NONE);
     generator._customFunctions['isArrayEmpty'] = `template <typename T, size_t N>
 bool isArrayEmpty(T (&arr)[N]) {
     return N == 0;
 }`;
     const code = `isArrayEmpty(${list})`;
-    return [code, GeneratorOrder.Arduino.NONE];
+    return [code, Order.NONE];
 };
 
-const listsLength = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const list = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
+const listsLength = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const list = generator.valueToCode(block, 'VALUE', Order.NONE);
     const code = `sizeof(${list}) / sizeof(${list}[0])`;
-    return [code, GeneratorOrder.Arduino.MULTIPLICATIVE];
+    return [code, Order.MULTIPLICATIVE];
 };
 
-const listsIndexOf = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const listsIndexOf = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const operator = block.getFieldValue('END') === 'FIRST' ? 'findFirstIndex' : 'findLastIndex';
-    const item = generator.valueToCode(block, 'FIND', GeneratorOrder.Arduino.NONE);
-    const list = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
+    const item = generator.valueToCode(block, 'FIND', Order.NONE);
+    const list = generator.valueToCode(block, 'VALUE', Order.NONE);
     if (operator === 'findFirstIndex') {
         generator._customFunctions['findFirstIndex'] = `template <typename T, size_t N>
 int findFirstIndex(T (&arr)[N], T value) {
@@ -80,19 +82,19 @@ int findLastIndex(T (&arr)[N], T value) {
 }`;
     }
     const code = `${operator}(${list}, ${item})`;
-    return [code, GeneratorOrder.Arduino.NONE];
+    return [code, Order.NONE];
 };
 
-const listsGetIndex = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const listsGetIndex = function (block: Block, generator: ArduinoGenerator): string | BlockWithReturn {
     const mode = block.getFieldValue('MODE');
     const where = block.getFieldValue('WHERE');
-    const list = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
+    const list = generator.valueToCode(block, 'VALUE', Order.NONE);
 
     switch (where) {
         case 'FIRST':
             if (mode === 'GET') {
                 const code = `${list}[0]`;
-                return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+                return [code, Order.UNARY_POSTFIX];
             } else if (mode === 'GET_REMOVE') {
                 generator._customFunctions['popFirst'] = `template <typename T, size_t N>
 T popFirst(T (&arr)[N]) {
@@ -106,7 +108,7 @@ T popFirst(T (&arr)[N]) {
     return first;
 }`;
                 const code = `popFirst(${list})`;
-                return [code, GeneratorOrder.Arduino.NONE];
+                return [code, Order.NONE];
             } else if (mode === 'REMOVE') {
                 generator._customFunctions['removeFirst'] = `template <typename T, size_t N>
 void removeFirst(T (&arr)[N]) {
@@ -123,7 +125,7 @@ void removeFirst(T (&arr)[N]) {
         case 'LAST':
             if (mode === 'GET') {
                 const code = `${list}[sizeof(${list}) / sizeof(${list}[0]) - 1]`;
-                return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+                return [code, Order.UNARY_POSTFIX];
             } else if (mode === 'GET_REMOVE') {
                 generator._customFunctions['popLast'] = `template <typename T, size_t N>
 T popLast(T (&arr)[N]) {
@@ -134,7 +136,7 @@ T popLast(T (&arr)[N]) {
     return last;
 }`;
                 const code = `popLast(${list})`;
-                return [code, GeneratorOrder.Arduino.NONE];
+                return [code, Order.NONE];
             } else if (mode === 'REMOVE') {
                 generator._customFunctions['removeLast'] = `template <typename T, size_t N>
 void removeLast(T (&arr)[N]) {
@@ -146,10 +148,10 @@ void removeLast(T (&arr)[N]) {
             }
             break;
         case 'FROM_START': {
-            const index = generator.valueToCode(block, 'AT', GeneratorOrder.Arduino.NONE);
+            const index = generator.valueToCode(block, 'AT', Order.NONE);
             if (mode === 'GET') {
                 const code = `${list}[${index}]`;
-                return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+                return [code, Order.UNARY_POSTFIX];
             } else if (mode === 'GET_REMOVE') {
                 generator._customFunctions['popAt'] = `template <typename T, size_t N>
 T popAt(T (&arr)[N], int index) {
@@ -163,7 +165,7 @@ T popAt(T (&arr)[N], int index) {
     return item;
 }`;
                 const code = `popAt(${list}, ${index})`;
-                return [code, GeneratorOrder.Arduino.NONE];
+                return [code, Order.NONE];
             } else if (mode === 'REMOVE') {
                 generator._customFunctions['removeAt'] = `template <typename T, size_t N>
 void removeAt(T (&arr)[N], int index) {
@@ -179,10 +181,10 @@ void removeAt(T (&arr)[N], int index) {
             break;
         }
         case 'FROM_END': {
-            const reverseIndex = generator.valueToCode(block, 'AT', GeneratorOrder.Arduino.NONE);
+            const reverseIndex = generator.valueToCode(block, 'AT', Order.NONE);
             if (mode === 'GET') {
                 const code = `${list}[sizeof(${list}) / sizeof(${list}[0]) - 1 - ${reverseIndex}]`;
-                return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+                return [code, Order.UNARY_POSTFIX];
             } else if (mode === 'GET_REMOVE') {
                 generator._customFunctions['popFromEnd'] = `template <typename T, size_t N>
 T popFromEnd(T (&arr)[N], int reverseIndex) {
@@ -197,7 +199,7 @@ T popFromEnd(T (&arr)[N], int reverseIndex) {
     return item;
 }`;
                 const code = `popFromEnd(${list}, ${reverseIndex})`;
-                return [code, GeneratorOrder.Arduino.NONE];
+                return [code, Order.NONE];
             } else if (mode === 'REMOVE') {
                 generator._customFunctions['removeFromEnd'] = `template <typename T, size_t N>
 void removeFromEnd(T (&arr)[N], int reverseIndex) {
@@ -229,27 +231,27 @@ T getRandomItem(T (&arr)[N], bool remove) {
 }`;
             const code = `${list}[getRandomItem(${list}, ${mode !== 'GET' ? 'true' : 'false'})]`;
             if (mode === 'GET' || mode === 'GET_REMOVE') {
-                return [code, GeneratorOrder.Arduino.NONE];
+                return [code, Order.NONE];
             } else if (mode === 'REMOVE') {
-                return code + ";\n";
-            }   
+                return code + ';\n';
+            }
             break;
         }
     }
     throw new Error('Unhandled combination of mode and where in lists_getIndex generator');
 };
 
-const listsSetIndex = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const list = generator.valueToCode(block, 'LIST', GeneratorOrder.Arduino.NONE);
+const listsSetIndex = function (block: Block, generator: ArduinoGenerator) {
+    const list = generator.valueToCode(block, 'LIST', Order.NONE);
     const mode = block.getFieldValue('MODE');
     const where = block.getFieldValue('WHERE');
-    const value = generator.valueToCode(block, 'TO', GeneratorOrder.Arduino.NONE);
+    const value = generator.valueToCode(block, 'TO', Order.NONE);
 
     switch (where) {
         case 'FIRST':
             if (mode === 'SET') {
                 const code = `${list}[0] = ${value}`;
-                return code + ";\n";
+                return code + ';\n';
             } else if (mode === 'INSERT') {
                 generator._customFunctions['insertAtBeginning'] = `template <typename T, size_t N>
 void insertAtBeginning(T (&arr)[N], T value) {
@@ -264,7 +266,7 @@ void insertAtBeginning(T (&arr)[N], T value) {
         case 'LAST':
             if (mode === 'SET') {
                 const code = `${list}[sizeof(${list}) / sizeof(${list}[0]) - 1] = ${value}`;
-                return code + ";\n";
+                return code + ';\n';
             } else if (mode === 'INSERT') {
                 generator._customFunctions['insertAtEnd'] = `template <typename T, size_t N>
 void insertAtEnd(T (&arr)[N], T value) {
@@ -273,23 +275,24 @@ void insertAtEnd(T (&arr)[N], T value) {
                 return `insertAtEnd(${list}, ${value});\n`;
             }
             break;
-        }
+    }
+    throw new Error('Unhandled combination of mode and where in lists_setIndex generator');
 };
 
 // DISCUSSION: Are these blocks/functions useful enough to be included? (see comment in lists toolbox)
-// const listsSplit = function (block: Blockly.Block, generator: typeof Generators.Arduino) {};
+// const listsSplit = function (block: Blockly.Block, generator: ArduinoGenerator) {};
 
-// const listsSort = function (block: Blockly.Block, generator: typeof Generators.Arduino) {};
+// const listsSort = function (block: Blockly.Block, generator: ArduinoGenerator) {};
 
 export const lists = {
-    [ListsNames.CREATE_WITH]: listsCreateWith,
-    [ListsNames.REPEAT]: listsRepeat,
-    [ListsNames.REVERSE]: listsReverse,
-    [ListsNames.IS_EMPTY]: listsIsEmpty,
-    [ListsNames.LENGTH]: listsLength,
-    [ListsNames.INDEX_OF]: listsIndexOf,
-    [ListsNames.GET_INDEX]: listsGetIndex,
-    [ListsNames.SET_INDEX]: listsSetIndex,
+    [ListsNames.CREATE_WITH.toString()]: listsCreateWith,
+    [ListsNames.REPEAT.toString()]: listsRepeat,
+    [ListsNames.REVERSE.toString()]: listsReverse,
+    [ListsNames.IS_EMPTY.toString()]: listsIsEmpty,
+    [ListsNames.LENGTH.toString()]: listsLength,
+    [ListsNames.INDEX_OF.toString()]: listsIndexOf,
+    [ListsNames.GET_INDEX.toString()]: listsGetIndex,
+    [ListsNames.SET_INDEX.toString()]: listsSetIndex
     // [ListsNames.SPLIT]: listsSplit,
     // [ListsNames.SORT]: listsSort
 };

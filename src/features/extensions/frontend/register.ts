@@ -1,6 +1,6 @@
 import * as Blockly from 'blockly/core';
-import type { BlockDefinition, FrontendExtension, FrontendExtensionMetadata } from './types';
-import { Extension, ExtensionContext } from '../sdk';
+import type { FrontendExtension, FrontendExtensionMetadata } from './types';
+import { BlockContribution, BlockDefinition, Extension, ExtensionContext } from '../sdk';
 import { CodeGenerator } from '../generators/';
 import { ExtensionError, ExtensionErrorCode } from '../errors';
 
@@ -36,7 +36,7 @@ export class ExtensionRegister {
                     await originalActivate.call(extension, ctx);
                 }
 
-                this.registerBlocks(extension.contributes.blocks);
+                this.registerBlocks(extension.contributes.blocks, ctx);
                 this.toolboxContent.push(extension.contributes.toolbox);
                 this.updateToolbox();
             };
@@ -85,12 +85,12 @@ export class ExtensionRegister {
         return Array.from(this.extensionMetadata.values());
     }
 
-    activateExtension(id: string, ctx: ExtensionContext) {
+    async activateExtension(id: string, ctx: ExtensionContext) {
         const extension = this.getExtension(id);
         if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
         if (this.activeExtensions.includes(id)) return true;
         try {
-            extension.activate(ctx);
+            await extension.activate?.(ctx);
             this.activeExtensions.push(id);
             return true;
         } catch (error) {
@@ -98,12 +98,12 @@ export class ExtensionRegister {
         }
     }
 
-    deactivateExtension(id: string, ctx: ExtensionContext) {
+    async deactivateExtension(id: string, ctx: ExtensionContext) {
         const extension = this.getExtension(id);
         if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
         if (!this.activeExtensions.includes(id)) return true;
         try {
-            extension.deactivate(ctx);
+            await extension.deactivate?.(ctx);
             this.activeExtensions = this.activeExtensions.filter(entry => entry !== id);
             return true;
         } catch (error) {
@@ -119,11 +119,13 @@ export class ExtensionRegister {
             .map(id => this.getExtension(id))
             .filter(ext => ext !== undefined)
             .map(ext => ext.contributes.generator[language])
-            .filter(gen => gen !== undefined);
-        if (!handlers.flatMap(gen => Object.keys(gen)).every((element, index, array) => !array.splice(index, 1).includes(element)))
+            .filter((gen): gen is NonNullable<typeof gen> => gen !== undefined);
+        const handlerKeys = handlers.flatMap(gen => Object.keys(gen));
+        if (new Set(handlerKeys).size !== handlerKeys.length) {
             throw new ExtensionError(ExtensionErrorCode.EXT_DUPLICATE_GENERATOR_KEY, 'There are some keys defined more than once to handle a block type');
+        }
 
-        generator.registerBlockHandlers(handlers.reduce((prevGen, currGen) => Object.assign(prevGen, currGen)));
+        generator.registerBlockHandlers(handlers.reduce((prevGen, currGen) => Object.assign(prevGen, currGen), {}));
     }
 
     generateCode(language: string, workspace: Blockly.WorkspaceSvg) {
@@ -137,8 +139,16 @@ export class ExtensionRegister {
     /**
      * Registers block definitions into Blockly.
      */
-    private registerBlocks(blocks: Record<string, BlockDefinition>): void {
-        Blockly.common.defineBlocks(blocks);
+    private registerBlocks(blocks: BlockContribution, ctx: ExtensionContext): void {
+        const resolvedBlocks = typeof blocks === 'function' ? blocks(ctx) : blocks;
+        const blockMap = Array.isArray(resolvedBlocks)
+            ? resolvedBlocks.reduce<Record<string, BlockDefinition>>((accumulator, block) => {
+                  accumulator[block.type] = block;
+                  return accumulator;
+              }, {})
+            : resolvedBlocks;
+
+        Blockly.common.defineBlocks(blockMap);
     }
 
     /**

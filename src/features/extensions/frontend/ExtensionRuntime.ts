@@ -29,9 +29,10 @@ export class ExtensionRuntime extends Runtime {
 
     private async loadExtensionMetadata() {
         if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
+        const register = this.register;
 
         const extensions = await this.client.list();
-        extensions.forEach(extension => this.register!.registerExtensionMetadata(extension));
+        extensions.forEach(extension => register.registerExtensionMetadata(extension));
     }
 
     async loadExtension(id: string) {
@@ -70,7 +71,7 @@ export class ExtensionRuntime extends Runtime {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         try {
-            this.register.activateExtension(id, {
+            await this.register.activateExtension(id, {
                 workspace: this.options.workspace,
                 Blockly: Blockly,
                 services: this.options.services
@@ -85,7 +86,7 @@ export class ExtensionRuntime extends Runtime {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         try {
-            this.register.deactivateExtension(id, {
+            await this.register.deactivateExtension(id, {
                 workspace: this.options.workspace,
                 Blockly: Blockly,
                 services: this.options.services

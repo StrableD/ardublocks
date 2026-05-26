@@ -1,4 +1,4 @@
-import * as Blockly from 'blockly/core';
+import { ExtensionContext } from "@/features/extensions/sdk";
 
 export const variablesToolbox = {
             kind: 'category',
@@ -7,10 +7,10 @@ export const variablesToolbox = {
             custom: 'VARIABLE'
         };
 
-export const registerVariablesToolbox = function (workspace: Blockly.WorkspaceSvg) {
-    workspace.registerToolboxCategoryCallback(Blockly.Variables.CATEGORY_NAME, Blockly.Variables.internalFlyoutCategory);
+const registerVariablesToolbox = function (ctx: ExtensionContext) {
+    ctx.workspace.registerToolboxCategoryCallback(ctx.Blockly.Variables.CATEGORY_NAME, ctx.Blockly.Variables.internalFlyoutCategory);
 };
 
-export const activate = function (workspace: Blockly.WorkspaceSvg) {
-    registerVariablesToolbox(workspace);
+export const activate = function (ctx: ExtensionContext) {
+    registerVariablesToolbox(ctx);
 };

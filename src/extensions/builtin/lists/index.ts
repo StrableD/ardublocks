@@ -1,3 +1,15 @@
-export { listsToolbox as toolbox } from './toolbox';
-export { lists as generator } from './generator';
-export const blocks = {};
+import { defineBlocks, defineExtension } from '@/features/extensions/sdk';
+import { listsToolbox as toolbox } from './toolbox';
+import { lists as arduinoGenerator } from './generator';
+
+const blocks = defineBlocks([]);
+
+export default defineExtension({
+    contributes: {
+        blocks,
+        toolbox,
+        generator: {
+            arduino: arduinoGenerator
+        }
+    }
+});

@@ -1,46 +1,47 @@
-import * as Blockly from 'blockly/core';
-import { Generators, GeneratorOrder } from '@/platform/frontend/blocks';
+import type { Block } from 'blockly';
+import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
+import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { TextNames } from './names';
 
-const textText = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const textText = function (block: Block, generator: ArduinoGenerator) {
     const code = generator.quote(block.getFieldValue('TEXT'));
-    return [code, GeneratorOrder.Arduino.ATOMIC];
+    return [code, Order.ATOMIC];
 };
 
-const textJoin = function (_block: Blockly.Block, _generator: typeof Generators.Arduino) {
+const textJoin = function (_block: Block, _generator: ArduinoGenerator) {
     // TODO: Implement text join for Arduino
 };
 
-const textAppend = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const textAppend = function (block: Block, generator: ArduinoGenerator) {
     const varName = generator.getVariableName(block.getFieldValue('VAR'));
-    const value = generator.valueToCode(block, 'TEXT', GeneratorOrder.Arduino.NONE);
+    const value = generator.valueToCode(block, 'TEXT', Order.NONE);
     const code = `${varName} += ${value};\n`;
     return code;
 };
 
-const textLength = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
+const textLength = function (block: Block, generator: ArduinoGenerator) {
+    const value = generator.valueToCode(block, 'VALUE', Order.NONE);
     const code = `${value}.length()`;
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
-const textIsEmpty = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
+const textIsEmpty = function (block: Block, generator: ArduinoGenerator) {
+    const value = generator.valueToCode(block, 'VALUE', Order.NONE);
     const code = `(${value}.length() == 0)`;
-    return [code, GeneratorOrder.Arduino.EQUALITY];
+    return [code, Order.EQUALITY];
 };
 
-const textIndexOf = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
-    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
-    const substring = generator.valueToCode(block, 'FIND', GeneratorOrder.Arduino.NONE);
+const textIndexOf = function (block: Block, generator: ArduinoGenerator) {
+    const value = generator.valueToCode(block, 'VALUE', Order.NONE);
+    const substring = generator.valueToCode(block, 'FIND', Order.NONE);
     const mode = block.getFieldValue('END') === 'FIRST' ? 'indexOf' : 'lastIndexOf';
     const code = `${value}.${mode}(${substring})`;
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
-const textCharAt = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const textCharAt = function (block: Block, generator: ArduinoGenerator) {
     const where = block.getFieldValue('WHERE') || 'FROM_START';
-    const textOrder = where === 'RANDOM' ? GeneratorOrder.Arduino.NONE : GeneratorOrder.Arduino.UNARY_POSTFIX;
+    const textOrder = where === 'RANDOM' ? Order.NONE : Order.UNARY_POSTFIX;
     const text = generator.valueToCode(block, 'VALUE', textOrder);
     let code;
     switch (where) {
@@ -51,12 +52,12 @@ const textCharAt = function (block: Blockly.Block, generator: typeof Generators.
             code = `${text}.charAt(${text}.length() - 1)`;
             break;
         case 'FROM_START': {
-            const index = generator.valueToCode(block, 'AT', GeneratorOrder.Arduino.NONE);
+            const index = generator.valueToCode(block, 'AT', Order.NONE);
             code = `${text}.charAt(${index} - 1)`;
             break;
         }
         case 'FROM_END': {
-            const index = generator.valueToCode(block, 'AT', GeneratorOrder.Arduino.NONE);
+            const index = generator.valueToCode(block, 'AT', Order.NONE);
             code = `${text}.charAt(${text}.length() - ${index})`;
             break;
         }
@@ -66,7 +67,7 @@ const textCharAt = function (block: Blockly.Block, generator: typeof Generators.
         default:
             throw Error('Unhandled option (text_charAt).');
     }
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
 export const text = {

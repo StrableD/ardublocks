@@ -1,16 +1,17 @@
-import * as Blockly from 'blockly/core';
-import { Generators, GeneratorOrder } from '@/platform/frontend/blocks';
+import type {Block} from 'blockly';
+import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
+import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { VariablesNames } from './names';
 
 /**
  * Generates code for getting the value of a variable.
- * @param block - The {@link Blockly.Block} to generate code for
+ * @param block - The {@link Block} to generate code for
  * @param generator - The {@link Generators.Arduino} instance to use for code generation
  * @returns An array containing the variable name and the order of operations for the generated code
  */
-const variablesGet = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const variablesGet = function (block: Block, generator: ArduinoGenerator) {
     const variable = generator.getVariableName(block.getFieldValue('VAR'));
-    return [variable, GeneratorOrder.Arduino.ATOMIC];
+    return [variable, Order.ATOMIC];
 };
 
 /**
@@ -36,14 +37,14 @@ export function guessTypeFromValue(valueCode: string): string {
 /**
  * Generates code for setting the value of a variable.
  * It also attempts to infer the type of the variable from the assigned value and updates the variable model accordingly.
- * @param block - The {@link Blockly.Block} to generate code for
+ * @param block - The {@link Block} to generate code for
  * @param generator - The {@link Generators.Arduino} instance to use for code generation
  * @returns A string of code that assigns the value to the variable
  */
-const variablesSet = function (block: Blockly.Block, generator: typeof Generators.Arduino) {
+const variablesSet = function (block: Block, generator: ArduinoGenerator) {
     const variableId = block.getFieldValue('VAR');
     const variable = generator.getVariableName(variableId);
-    const value = generator.valueToCode(block, 'VALUE', GeneratorOrder.Arduino.NONE);
+    const value = generator.valueToCode(block, 'VALUE', Order.NONE);
     const type = guessTypeFromValue(value);
     const variableModel = block.getVarModels().find(v => v.getId() === variableId);
     if (variableModel && !variableModel.getType() && value !== '') {

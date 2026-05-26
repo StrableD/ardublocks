@@ -12,8 +12,8 @@ export async function loadExtension(registry: ExtensionRegistry, extension: Cata
     const entryPoint = extension.manifest.entry;
     try {
         const module = await import(entryPoint);
-        validateExtensionModule(module, extension.manifest);
-        const extensionModule = module as Extension;
+        const extensionModule = (module as Extension & { default?: Extension }).default ?? (module as Extension);
+        validateExtensionModule(extensionModule, extension.manifest);
         const registeredExtension = {
             ...extension,
             activate: extensionModule.activate,

@@ -1,9 +1,10 @@
-import type * as Blockly from 'blockly/core';
-import type { ExtensionCatalogEntry, ExtensionContribution } from '../manifest';
-import { Extension } from '../sdk';
+import type { ExtensionCatalogEntry } from '../manifest';
+import { BlockDefinitionsInput, Extension } from '../sdk';
 
 /** The type for a Blockly block definition. */
-export type BlockDefinition = typeof Blockly.Blocks;
+export type BlockCollection = BlockDefinitionsInput;
+
+export type BlockDefinition = BlockCollection;
 
 export type FrontendExtensionMetadata = ExtensionCatalogEntry;
 

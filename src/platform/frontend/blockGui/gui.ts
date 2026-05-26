@@ -3,7 +3,7 @@ import { theme } from './theme';
 import { load, save } from './serialization';
 import { BlockGuiOptions } from './types';
 import { createRuntimes, Runtimes } from '@/features/link/frontend/';
-import { Board, CodeGenerator, CodingLanguage, Port } from '@/features';
+import { Board, CodingLanguage, Port } from '@/features';
 import { SerialOptions } from '@/contracts/types/ArduinoService';
 import { ArduinoService } from '@/features/arduino-cli/frontend';
 import { DeviceService } from '@/features/devices/frontend';
@@ -155,9 +155,8 @@ export class BlockGui {
             sounds: true,
             ...options
         });
-        this.instance = new BlockGui(workspace, onCode, runtimes, options?.language);
-        runtimes.arduino.init({});
-        runtimes.device.init({});
+        await runtimes.arduino.init({});
+        await runtimes.device.init({});
         const arduinoService: ArduinoService = {
             getVersion: runtimes.arduino.getVersion,
             isSerialOpen: runtimes.arduino.isSerialOpen,
@@ -168,7 +167,7 @@ export class BlockGui {
             getDeviceByFQBN: runtimes.device.getDeviceByFqbn,
             listDevices: runtimes.device.listDevices
         };
-        runtimes.extension.init({
+        await runtimes.extension.init({
             workspace: workspace,
             services: {
                 arduino: arduinoService,
@@ -178,6 +177,7 @@ export class BlockGui {
                 arduino: arduinoGenerator
             }
         });
+        this.instance = new BlockGui(workspace, onCode, runtimes, options?.language);
 
         try {
             await this.instance.loadAvailableExtensions();

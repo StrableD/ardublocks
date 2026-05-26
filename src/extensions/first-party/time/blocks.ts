@@ -1,4 +1,4 @@
-import * as Blockly from 'blockly/core';
+import { defineBlocks } from '@/features/extensions/sdk';
 import { TimeNames } from './names';
 
 const delay = {
@@ -53,4 +53,4 @@ const micros = {
     helpUrl: ''
 };
 
-export const time = Blockly.common.createBlockDefinitionsFromJsonArray([delay, delay_microseconds, millis, micros]);
+export const time = defineBlocks([delay, delay_microseconds, millis, micros]);

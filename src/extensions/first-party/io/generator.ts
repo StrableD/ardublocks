@@ -1,21 +1,22 @@
-import * as Blockly from 'blockly/core';
-import { GeneratorOrder } from '@/platform/frontend/blocks';
+import type { Block } from 'blockly';
+import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { IONames } from './names';
+import { CodeGenerator } from '@/features';
 
 function normalizePin(pin: string | null | undefined) {
     return pin && pin !== '__no_device__' ? pin : '';
 }
 
-const digitalRead = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
+const digitalRead = function (block: Block, _generator: CodeGenerator) {
     const pin = normalizePin(block.getFieldValue('PIN'));
     if (!pin) {
-        return ['', GeneratorOrder.Arduino.UNARY_POSTFIX];
+        return ['', Order.UNARY_POSTFIX];
     }
     const code = `digitalRead(${pin})`;
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
-const digitalWrite = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
+const digitalWrite = function (block: Block, _generator: CodeGenerator) {
     const pin = normalizePin(block.getFieldValue('PIN'));
     const value = block.getFieldValue('VALUE');
     if (!pin) {
@@ -26,7 +27,7 @@ const digitalWrite = function (block: Blockly.Block, _generator: Blockly.CodeGen
     return code;
 };
 
-const pinMode = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
+const pinMode = function (block: Block, _generator: CodeGenerator) {
     const pin = normalizePin(block.getFieldValue('PIN'));
     const mode = block.getFieldValue('MODE');
     if (!pin) {
@@ -37,13 +38,13 @@ const pinMode = function (block: Blockly.Block, _generator: Blockly.CodeGenerato
     return code;
 };
 
-const analogRead = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
+const analogRead = function (block: Block, _generator: CodeGenerator) {
     const pin = normalizePin(block.getFieldValue('PIN'));
     const code = `analogRead(${pin})`;
-    return [code, GeneratorOrder.Arduino.UNARY_POSTFIX];
+    return [code, Order.UNARY_POSTFIX];
 };
 
-const analogWrite = function (block: Blockly.Block, _generator: Blockly.CodeGenerator) {
+const analogWrite = function (block: Block, _generator: CodeGenerator) {
     const pin = normalizePin(block.getFieldValue('PIN'));
     const value = block.getFieldValue('VALUE');
     if (!pin) {
