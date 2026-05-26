@@ -1,6 +1,6 @@
 import path from 'path';
 import tsconfig from '../tsconfig.json' with {type: 'json'};
-import webpack from 'webpack';
+
 
 const rootDir = global.rootDir;
 

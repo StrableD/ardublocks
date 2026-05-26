@@ -9,12 +9,12 @@ export default {
     entry: path.resolve(rootDir, 'src', 'platform', 'backend', 'server-standalone.ts'),
     target: 'node',
     node: {
-        __dirname: false,
+        __dirname: false
     },
     output: {
         filename: 'backend-server.js',
         path: path.resolve(rootDir, tsconfig.compilerOptions.outDir),
-        clean: false,
+        clean: false
     },
     module: {
         rules: [
@@ -26,13 +26,13 @@ export default {
                         transpileOnly: true,
                         onlyCompileBundledFiles: true,
                         compilerOptions: {
-                            rootDir: path.resolve(rootDir, 'src'),
-                        },
-                    },
+                            rootDir: path.resolve(rootDir, 'src')
+                        }
+                    }
                 },
-                exclude: [/node_modules/, /tests/],
-            },
-        ],
+                exclude: [/node_modules/, /tests/]
+            }
+        ]
     },
     resolve: {
         extensions: ['.ts', '.js'],
@@ -44,23 +44,23 @@ export default {
                 const key = aliasKey.replace('/*', '');
                 const value = path.resolve(rootDir, aliasPaths[0].replace(/\/?\*/, ''));
                 return [key, value];
-            }
-        )),
+            })
+        )
     },
     plugins: [
         new webpack.IgnorePlugin({ resourceRegExp: /tests\// }),
         new CopyWebpackPlugin({
             patterns: [
-                { from: path.resolve(rootDir, 'src', 'features', 'arduino-cli', 'backend', 'proto'), to: 'proto' },
-                { from: path.resolve(rootDir, 'src', 'features', 'arduino-cli', 'backend', 'bin'), to: 'bin' }
-            ],
-        }),
+                { from: path.resolve(rootDir, 'src', 'proto'), to: 'proto' },
+                { from: path.resolve(rootDir, 'src', 'bin'), to: 'bin' }
+            ]
+        })
     ],
     externals: {
         express: 'commonjs express',
         cors: 'commonjs cors',
         ws: 'commonjs ws',
         '@grpc/grpc-js': 'commonjs @grpc/grpc-js',
-        '@grpc/proto-loader': 'commonjs @grpc/proto-loader',
-    },
+        '@grpc/proto-loader': 'commonjs @grpc/proto-loader'
+    }
 };

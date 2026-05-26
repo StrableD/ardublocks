@@ -2,12 +2,14 @@
 import { existsSync } from 'fs';
 import { globSync } from 'fast-glob';
 import { execSync } from 'child_process';
-import { join } from 'path';
+import { join, resolve } from 'path';
 import { chdir } from 'process';
 
 const link_path = join(__dirname, 'src', 'features', 'arduino-cli', 'backend');
-const script_path = join(link_path, 'scripts');
-const proto_gen_path = join(link_path, 'proto_gen');
+const script_path = join(__dirname, 'scripts');
+const bin_path = join(__dirname, 'bin')
+const proto_path = join(__dirname, 'proto');
+const proto_gen_path = resolve(link_path, 'proto_gen');
 
 if (!existsSync(script_path)) {
     console.error('Error: scripts directory not found. Please run this script from the project root.');
@@ -15,7 +17,7 @@ if (!existsSync(script_path)) {
 }
 
 try {
-    if (existsSync(join(link_path, 'bin')) && globSync(join(link_path, 'bin', 'arduino-cli*')).length > 0) {
+    if (existsSync(bin_path) && globSync(join(bin_path, 'arduino-cli*')).length > 0) {
         console.log('arduino-cli already exists. Skipping fetch.');
     } else {
         console.log('Fetching latest arduino-cli ...');
@@ -28,7 +30,7 @@ try {
 }
 
 try {
-    if (existsSync(join(link_path, 'proto'))) {
+    if (existsSync(proto_path)) {
         console.log('Protobuf files already exist. Skipping fetch.');
     } else {
         console.log('Fetching protobuf files ...');
@@ -45,7 +47,7 @@ try {
         console.log('Generated TypeScript code from protobuf files already exists. Skipping generation.');
     } else {
         console.log('Generating TypeScript code from protobuf files ...');
-        chdir(join(link_path, 'proto'));
+        chdir(proto_path);
         for (const proto_file of globSync('**/*.proto')) {
             execSync(`npx proto-loader-gen-types \
             --grpcLib=@grpc/grpc-js \
