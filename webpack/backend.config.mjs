@@ -1,7 +1,8 @@
 import path from 'path';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
 import webpack from 'webpack';
-import tsconfig from '../tsconfig.json' with {type: 'json'};
+import tsconfig from '../tsconfig.json' with { type: 'json' };
+import tsconfigBase from '../tsconfig.base.json' with { type: 'json' };
 
 const rootDir = global.rootDir;
 
@@ -36,9 +37,9 @@ export default {
     },
     resolve: {
         extensions: ['.ts', '.js'],
-        alias: Object.fromEntries(Object.entries(tsconfig.compilerOptions.paths).map(
-            ([aliasKey, aliasPaths]) => {
-                if (!Array.isArray(aliasPaths) || typeof aliasPaths[0] !== "string") {
+        alias: Object.fromEntries(
+            Object.entries(tsconfig.compilerOptions.paths || tsconfigBase.compilerOptions.paths || {}).map(([aliasKey, aliasPaths]) => {
+                if (!Array.isArray(aliasPaths) || typeof aliasPaths[0] !== 'string') {
                     throw new Error(`Invalid tsconfig path mapping in backend for ${aliasKey}: ${JSON.stringify(aliasPaths)}`);
                 }
                 const key = aliasKey.replace('/*', '');

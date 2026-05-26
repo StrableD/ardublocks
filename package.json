@@ -11,6 +11,7 @@
         "postinstall": "tsx setup.ts",
         "build": "npm run build:web && npm run build:electron",
         "start": "echo \"Specify a target to start: npm run start:web or npm run start:electron\" && exit 1",
+        "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
         "build:web": "npm run build:web:frontend && npm run build:web:backend",
         "start:web": "concurrently \"npm run start:web:frontend\" \"npm run start:web:backend\"",
         "sync:frontend:assets": "tsx scripts/sync-frontend-assets.ts",
@@ -29,7 +30,8 @@
         "test:integration": "jest tests/integration --runInBand --passWithNoTests",
         "test:ci": "npm run test:unit && npm run test:integration",
         "lint": "eslint src/",
-        "lint:fix": "eslint src/ --fix"
+        "lint:fix": "eslint src/ --fix",
+        "typecheck:tests": "tsc -p tsconfig.tests.json --noEmit"
     },
     "keywords": [
         "arduino",
