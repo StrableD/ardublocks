@@ -187,7 +187,8 @@ export class BlockGui {
             await this.instance.loadAvailableExtensions();
             await this.instance.activateBuiltinExtensions();
         } catch (e) {
-            console.warn('Failed to load extensions from backend:', e);
+            // eslint-disable-next-line no-console
+            console.warn('Failed to load extensions from backend:', e); //TODO: Replace with frontend logger and then remove eslint disable comment
         } finally {
             this.instance.initializeWorkspace();
         }

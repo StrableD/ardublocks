@@ -5,7 +5,7 @@ import { Transport } from './transport';
 class IpcTransport implements Transport {
     private ipc: ElectronAPI['ipcRenderer'];
 
-    protected constructor() {
+    constructor() {
         if (!window.electron?.ipcRenderer) {
             throw new Error('Electron IPC is not available. Are you running in Electron?');
         }
@@ -23,7 +23,7 @@ class IpcTransport implements Transport {
         route: RouteKey;
         method: API['routes'][RouteKey]['method'];
         body?: API['routes'][RouteKey]['req'];
-    }): Promise<API['routes'][RouteKey]['res'] extends ApiRoute<any, infer Res> ? Res : never> {
+    }): Promise<API['routes'][RouteKey]['res'] extends ApiRoute<unknown, infer Res> ? Res : never> {
         if (!this.ipc) {
             throw new Error('IPC transport is not available');
         }
@@ -31,8 +31,4 @@ class IpcTransport implements Transport {
     }
 }
 
-export class IpcClient extends IpcTransport implements Transport {
-    constructor() {
-        super();
-    }
-}
+export class IpcClient extends IpcTransport implements Transport {}

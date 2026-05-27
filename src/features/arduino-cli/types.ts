@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-invalid-void-type */
 /**
  * API Request/Response types for Arduino Service
  */

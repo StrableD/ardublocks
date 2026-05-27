@@ -9,12 +9,12 @@ export default {
     entry: path.resolve(rootDir, 'src', 'platform', 'backend', 'main.ts'),
     target: 'electron-main',
     node: {
-        __dirname: false,
+        __dirname: false
     },
     output: {
         filename: 'main.js',
-        path: path.resolve(rootDir, tsconfig.compilerOptions.outDir),
-        clean: false,
+        path: path.resolve(rootDir, tsconfig.compilerOptions.outDir || tsconfigBase.compilerOptions.outDir),
+        clean: false
     },
     module: {
         rules: [
@@ -26,13 +26,13 @@ export default {
                         transpileOnly: true,
                         onlyCompileBundledFiles: true,
                         compilerOptions: {
-                            rootDir: path.resolve(rootDir, 'src'),
-                        },
-                    },
+                            rootDir: path.resolve(rootDir, 'src')
+                        }
+                    }
                 },
-                exclude: [/node_modules/, /tests/],
-            },
-        ],
+                exclude: [/node_modules/, /tests/]
+            }
+        ]
     },
     resolve: {
         extensions: ['.ts', '.js'],
@@ -44,13 +44,11 @@ export default {
                 const key = aliasKey.replace('/*', '');
                 const value = path.resolve(rootDir, aliasPaths[0].replace(/\/?\*/, ''));
                 return [key, value];
-            }
-        )),
+            })
+        )
     },
     externals: {
-        electron: 'commonjs electron',
+        electron: 'commonjs electron'
     },
-    plugins: [
-        new webpack.IgnorePlugin({ resourceRegExp: /tests\// }),
-    ],
+    plugins: [new webpack.IgnorePlugin({ resourceRegExp: /tests\// })]
 };

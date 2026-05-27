@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import path from 'path';
 import { fileURLToPath } from 'url';
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
@@ -7,7 +8,7 @@ global.rootDir = rootDir;
 export default async (env, argv) => {
     const target = env?.target || process.env.TARGET || 'web';
 
-    if (target === 'electron') {
+    if (target === 'electron-shell') {
         console.log('Building for Electron...');
         return await import('./webpack/electron.config.mjs').then(module => module.default);
     }

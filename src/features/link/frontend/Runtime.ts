@@ -7,4 +7,5 @@ export abstract class Runtime{
     abstract init(options: RuntimeOptions): Promise<void>;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface RuntimeOptions {} 

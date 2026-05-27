@@ -3,7 +3,7 @@ import { Transport } from '@/features/link/frontend';
 import { DeviceClient } from './DeviceClient';
 import DeviceRegistry from './DeviceRegistry';
 
-export interface DeviceRuntimeOptions extends RuntimeOptions {}
+export type DeviceRuntimeOptions = RuntimeOptions
 
 export class DeviceRuntime extends Runtime {
     protected client: DeviceClient;

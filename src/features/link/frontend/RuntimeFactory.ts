@@ -17,33 +17,31 @@ function getDefaultBackendApiUrl() {
     return 'http://localhost:3001/api';
 }
 
+async function createHttpRuntimes(baseUrl?: string): Promise<Runtimes> {
+    const transport = new HttpClient(baseUrl);
+    return {
+        device: new DeviceRuntime(transport),
+        extension: new ExtensionRuntime(transport),
+        arduino: new ArduinoRuntime(transport, { runtime: 'web' })
+    };
+}
+
+async function createIpcRuntimes(): Promise<Runtimes> {
+    const { IpcClient } = await import('./IpcClient');
+    const transport = new IpcClient();
+    return {
+        device: new DeviceRuntime(transport),
+        extension: new ExtensionRuntime(transport),
+        arduino: new ArduinoRuntime(transport, { runtime: 'electron' })
+    };
+}
+
 export async function createRuntimes() {
     const isElectron = Boolean(typeof window !== 'undefined' && window.electron);
 
     if (isElectron) {
-        return await RuntimeFactory.createIpcRuntimes();
+        return await createIpcRuntimes();
     } else {
-        return await RuntimeFactory.createHttpRuntimes(getDefaultBackendApiUrl());
-    }
-}
-
-export class RuntimeFactory {
-    static async createHttpRuntimes(baseUrl?: string): Promise<Runtimes> {
-        const transport = new HttpClient(baseUrl);
-        return {
-            device: new DeviceRuntime(transport),
-            extension: new ExtensionRuntime(transport),
-            arduino: new ArduinoRuntime(transport, { runtime: 'web' })
-        };
-    }
-
-    static async createIpcRuntimes(): Promise<Runtimes> {
-        const { IpcClient } = await import('./IpcClient');
-        const transport = new IpcClient();
-        return {
-            device: new DeviceRuntime(transport),
-            extension: new ExtensionRuntime(transport),
-            arduino: new ArduinoRuntime(transport, { runtime: 'electron' })
-        };
+        return await createHttpRuntimes(getDefaultBackendApiUrl());
     }
 }

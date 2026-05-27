@@ -35,15 +35,19 @@ class HttpTransport implements Transport {
         route: RouteKey;
         method: API['routes'][RouteKey]['method'];
         body?: API['routes'][RouteKey]['req'];
-    }): Promise<API['routes'][RouteKey]['res'] extends ApiRoute<any, infer Res> ? Res : never> {
+    }): Promise<API['routes'][RouteKey]['res'] extends ApiRoute<unknown, infer Res> ? Res : never> {
         let response;
         if (req.method === Method.GET) {
-            const params = req.body ? '?' + Object.entries(req.body).map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`).join('&') : '';
+            const params = req.body
+                ? '?' +
+                  Object.entries(req.body)
+                      .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
+                      .join('&')
+                : '';
             response = await fetch(`${this.baseUrl}/${req.prefix}/${req.route}${params}`, {
-                method: req.method,
-            })
-        }
-        else {
+                method: req.method
+            });
+        } else {
             response = await fetch(`${this.baseUrl}/${req.prefix}/${req.route}`, {
                 method: req.method,
                 headers: {
@@ -57,18 +61,14 @@ class HttpTransport implements Transport {
         }
 
         if (response.status === 204 || response.status === 205) {
-            return undefined as API['routes'][RouteKey]['res'] extends ApiRoute<any, infer Res> ? Res : never;
+            return undefined as API['routes'][RouteKey]['res'] extends ApiRoute<unknown, infer Res> ? Res : never;
         }
 
-        try{
+        try {
             return response.json();
-        } catch(_e) {
-            return undefined as API['routes'][RouteKey]['res'] extends ApiRoute<any, infer Res> ? Res : never;
+        } catch {
+            return undefined as API['routes'][RouteKey]['res'] extends ApiRoute<unknown, infer Res> ? Res : never;
         }
     }
 }
-export class HttpClient extends HttpTransport implements Transport {
-    constructor(baseUrl?: string) {
-        super(baseUrl);
-    }
-}
+export class HttpClient extends HttpTransport implements Transport {}

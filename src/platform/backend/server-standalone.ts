@@ -1,10 +1,10 @@
-import { ServerFactory } from '@/features/link/backend';
+import { createHttpServer } from '@/features/link/backend';
 import { logger } from '@/features/logging/logger';
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3001;
 
 void (async () => {
-    const servers = await ServerFactory.createHttpServer(`http://localhost:${PORT}/api`);
+    const servers = await createHttpServer(`http://localhost:${PORT}/api`);
 
     /**
      * Handle graceful shutdown

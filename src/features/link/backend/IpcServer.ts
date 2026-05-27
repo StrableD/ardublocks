@@ -49,8 +49,4 @@ class IpcHandler implements Handler {
     }
 }
 
-export class IpcServer extends IpcHandler implements Handler {
-    constructor(mainWindow?: Electron.BrowserWindow) {
-        super(mainWindow);
-    }
-}
+export class IpcServer extends IpcHandler implements Handler {}

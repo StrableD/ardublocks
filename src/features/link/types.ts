@@ -19,7 +19,7 @@ export enum Method {
 
 export type ErrorInfo = {
     message: string;
-    stack: any;
+    stack: unknown;
     correlationId: string;
     relatedRequestId: string;
     timestamp: string;

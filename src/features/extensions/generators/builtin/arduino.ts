@@ -124,7 +124,8 @@ class ArduinoGenerator extends CodeGenerator {
 
     finish(code: string) {
         if (code) {
-            console.warn('Code generation had code outside of a function!', code);
+            // eslint-disable-next-line no-console
+            console.warn('Code generation had code outside of a function!', code); //TODO: Replace with some way to communicate warnings to the user in the frontend (see @BlockGui#updateCode) and then remove eslint disable comment
         }
         const including = [];
         for (const name in this._includes) {

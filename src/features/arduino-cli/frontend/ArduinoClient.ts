@@ -1,6 +1,5 @@
 import { Client } from '@/features/link/frontend/Client';
 import { ArduinoApi } from '../api';
-import { Method } from '@/features/link/types';
 import { SerialOptions } from '@/contracts/types/ArduinoService';
 import { Transport } from '@/features/link/frontend/transport';
 import { Board, Port } from '../types';

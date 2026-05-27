@@ -42,7 +42,7 @@ class HttpHandler implements Handler {
             case 'GET':
                 this.app.get(`${this.routeBase}/${req.prefix}/${req.route}`, async (req: Request, res: Response) => {
                     try {
-                        const params = req.query
+                        const params = req.query;
                         const result = await handler(params);
                         if (result === undefined) {
                             res.status(204).end();
@@ -91,7 +91,7 @@ class HttpHandler implements Handler {
 
         this.server = this.app.listen(this.port);
         this.wsServer = new WebSocketServer({ server: this.server, path: `${this.routeBase}/ws` });
-        this.wsServer.on('connection', (ws) => {
+        this.wsServer.on('connection', ws => {
             this.wsClients.add(ws);
             ws.on('close', () => {
                 this.wsClients.delete(ws);
@@ -133,8 +133,4 @@ class HttpHandler implements Handler {
     }
 }
 
-export class HttpServer extends HttpHandler implements Handler {
-    constructor(baseUrl?: string) {
-        super(baseUrl);
-    }
-}
+export class HttpServer extends HttpHandler implements Handler {}

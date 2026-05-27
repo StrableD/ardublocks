@@ -18,7 +18,8 @@ export class DeviceRegistry {
      */
     loadDevices(devices: Array<Device | DeviceData>) {
         if (devices.length === 0) {
-            console.warn('No devices found in registry');
+            // eslint-disable-next-line no-console
+            console.warn('No devices found in registry'); //TODO: Replace with frontend logger and then remove eslint disable comment
             return;
         }
         devices.forEach(device => {
@@ -35,7 +36,8 @@ export class DeviceRegistry {
     getDevice(fqbn: string) {
         const device = this.devices.get(fqbn);
         if (device === undefined) {
-            console.warn(`Device with FQBN ${fqbn} not found in registry`);
+            // eslint-disable-next-line no-console
+            console.warn(`Device with FQBN ${fqbn} not found in registry`); //TODO: Replace with frontend logger and then remove eslint disable comment
         }
         return device;
     }
@@ -67,7 +69,8 @@ export class DeviceRegistry {
      */
     getCurrentDevice() {
         if (this.currentDevice === undefined) {
-            console.warn('No current device set');
+            // eslint-disable-next-line no-console
+            console.warn('No current device set');//TODO: Replace with frontend logger and then remove eslint disable comment
         }
         return this.currentDevice;
     }
@@ -91,7 +94,8 @@ export class DeviceRegistry {
                 return device.getFQBN();
             }
         }
-        console.warn(`No matching device found for vendorId ${vendorInfo.vendorId} and productId ${vendorInfo.productId}`);
+        // eslint-disable-next-line no-console
+        console.warn(`No matching device found for vendorId ${vendorInfo.vendorId} and productId ${vendorInfo.productId}`);//TODO: Replace with frontend logger and then remove eslint disable comment
         return undefined;
     }
 

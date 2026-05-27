@@ -8,8 +8,8 @@ export abstract class Client<API extends ApiMap> {
 
     protected call<RouteKey extends keyof ApiMap['routes'], Route extends API['routes'][RouteKey]>(
         route: RouteKey,
-        req?: Route extends ApiRoute<infer Req, any> ? Req : never
-    ): Promise<Route extends ApiRoute<any, infer Res> ? Res : never> {
+        req?: Route extends ApiRoute<infer Req, unknown> ? Req : never
+    ): Promise<Route extends ApiRoute<unknown, infer Res> ? Res : never> {
         return this.transport.request({
             prefix: this.api.prefix,
             route,

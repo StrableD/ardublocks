@@ -1,10 +1,10 @@
 import { app, BrowserWindow } from 'electron';
 import * as path from 'path';
 import { logger } from '@/features/logging/logger';
-import { ServerFactory } from '@/features/link/backend';
+import { createIpcServer } from '@/features/link/backend';
 
 let mainWindow: BrowserWindow | null = null;
-let servers: Awaited<ReturnType<typeof ServerFactory.createIpcServer>> | null = null;
+let servers: Awaited<ReturnType<typeof createIpcServer>> | null = null;
 
 /**
  * Global error handlers to catch uncaught exceptions and unhandled promise rejections.
@@ -60,7 +60,7 @@ async function createWindow() {
     });
 
     // Initialize backend IPC server
-    servers = await ServerFactory.createIpcServer(mainWindow);
+    servers = await createIpcServer(mainWindow);
 
     // In development, allow loading a renderer dev server URL.
     const rendererUrl = process.env.ELECTRON_RENDERER_URL;

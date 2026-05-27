@@ -13,7 +13,7 @@ export default {
     entry: path.resolve(rootDir, 'src', 'platform', 'frontend', 'gui', 'index.tsx'),
     target: 'web',
     node: {
-        __dirname: false,
+        __dirname: false
     },
     output: {
         filename: 'renderer.js',
@@ -21,10 +21,7 @@ export default {
         clean: false
     },
     devServer: {
-        static: [
-            './dist',
-            { directory: path.resolve(rootDir, 'public') },
-        ],
+        static: ['./dist', { directory: path.resolve(rootDir, 'public') }],
         hot: false,
         liveReload: false,
         historyApiFallback: true,
@@ -40,22 +37,22 @@ export default {
                         transpileOnly: true,
                         onlyCompileBundledFiles: true,
                         compilerOptions: {
-                            rootDir: path.resolve(rootDir, 'src'),
-                        },
-                    },
+                            rootDir: path.resolve(rootDir, 'src')
+                        }
+                    }
                 },
                 exclude: [/node_modules/, /tests/],
-                include: path.resolve(rootDir, 'src' ),
+                include: path.resolve(rootDir, 'src')
             },
             {
                 test: /\.css$/i,
                 use: ['style-loader', 'css-loader'],
-                exclude: MONACO_DIR,
+                exclude: MONACO_DIR
             },
             {
                 test: /\.css$/i,
                 include: MONACO_DIR,
-                use: ['style-loader', 'css-loader'],
+                use: ['style-loader', 'css-loader']
             },
             {
                 test: /\.[jt]sx$/,
@@ -64,33 +61,29 @@ export default {
                 use: {
                     loader: 'babel-loader',
                     options: {
-                        presets: [
-                            ['@babel/preset-env', { targets: 'defaults' }],
-                            ['@babel/preset-react', { runtime: 'automatic' }],
-                            '@babel/preset-typescript',
-                        ],
-                    },
-                },
+                        presets: [['@babel/preset-env', { targets: 'defaults' }], ['@babel/preset-react', { runtime: 'automatic' }], '@babel/preset-typescript']
+                    }
+                }
             },
             {
                 test: /\.(png|svg|jpg|jpeg|gif)$/i,
                 type: 'asset/resource',
                 generator: {
-                    filename: path.resolve('media', '[name][ext]'),
-                },
+                    filename: path.resolve('media', '[name][ext]')
+                }
             }
-        ],
+        ]
     },
     resolve: {
         extensions: ['.tsx', '.ts', '.js', '.jsx'],
         alias: Object.fromEntries(
             Object.entries(tsconfig.compilerOptions.paths || tsconfigBase.compilerOptions.paths || {}).map(([aliasKey, aliasPaths]) => {
-                    if (!Array.isArray(aliasPaths) || typeof aliasPaths[0] !== 'string') {
+                if (!Array.isArray(aliasPaths) || typeof aliasPaths[0] !== 'string') {
                         throw new Error(`Invalid tsconfig path mapping in renderer for ${aliasKey}: ${JSON.stringify(aliasPaths)}`);
-                    }
-                    const key = aliasKey.replace('/*', '');
-                    const value = path.resolve(rootDir, aliasPaths[0].replace(/\/?\*/, ''));
-                    return [key, value];
+                }
+                const key = aliasKey.replace('/*', '');
+                const value = path.resolve(rootDir, aliasPaths[0].replace(/\/?\*/, ''));
+                return [key, value];
             })
         ),
         fallback: {
@@ -98,13 +91,13 @@ export default {
             path: false,
             os: false,
             stream: false,
-            crypto: false,
-        },
+            crypto: false
+        }
     },
     plugins: [
         new webpack.IgnorePlugin({ resourceRegExp: /tests\// }),
         new HtmlWebpackPlugin({
-            template: path.resolve('src', 'platform', 'frontend', 'gui', 'index.html'),
+            template: path.resolve('src', 'platform', 'frontend', 'gui', 'index.html')
         }),
         new CopyWebpackPlugin({
             patterns: [
@@ -115,7 +108,7 @@ export default {
         }),
         new MonacoWebpackPlugin({
             languages: ['cpp'],
-            features: [],
-        }),
-    ],
+            features: []
+        })
+    ]
 };
