@@ -149,6 +149,10 @@ export class BlockGui {
         const runtimes = await createRuntimes();
 
         const workspace = Blockly.inject(workspaceElement, {
+            toolbox: {
+                kind: 'categoryToolbox',
+                contents: []
+            },
             renderer: 'zelos',
             theme: theme,
             media: 'media/',

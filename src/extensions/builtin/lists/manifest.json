@@ -11,44 +11,10 @@
         }
     ],
     "license": "MIT",
-    "blocks": [
-        {
-            "type": "lists_create_with",
-            "supportedLanguages": ["arduino"]
-        },
-        {
-            "type": "lists_repeat",
-            "supportedLanguages": ["arduino"]
-        },
-        {
-            "type": "lists_reverse",
-            "supportedLanguages": ["arduino"]
-        },
-        {
-            "type": "lists_isEmpty",
-            "supportedLanguages": ["arduino"]
-        },
-        {
-            "type": "lists_length",
-            "supportedLanguages": ["arduino"]
-        },
-        {
-            "type": "lists_indexOf",
-            "supportedLanguages": ["arduino"]
-        },
-        {
-            "type": "lists_getIndex",
-            "supportedLanguages": ["arduino"]
-        },
-        {
-            "type": "lists_setIndex",
-            "supportedLanguages": ["arduino"]
-        }
-    ],
-    "programmingLanguages": [
-        {
-            "name": "arduino",
-            "codeGenerator": "arduino"
-        }
-    ]
+    "entry": "./index.ts",
+    "contributions": {
+        "blocks": false,
+        "toolbox": true,
+        "generators": ["arduino"]
+    }
 }

@@ -1,7 +1,9 @@
-import type {Block} from 'blockly';
+import type { Block } from 'blockly';
 import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
 import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { VariablesNames } from './names';
+import { BlockWithReturn } from '@/features';
+import { defineBlocks } from '@/features/extensions/sdk';
 
 /**
  * Generates code for getting the value of a variable.
@@ -9,7 +11,7 @@ import { VariablesNames } from './names';
  * @param generator - The {@link Generators.Arduino} instance to use for code generation
  * @returns An array containing the variable name and the order of operations for the generated code
  */
-const variablesGet = function (block: Block, generator: ArduinoGenerator) {
+const variablesGet = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const variable = generator.getVariableName(block.getFieldValue('VAR'));
     return [variable, Order.ATOMIC];
 };
@@ -27,7 +29,7 @@ export function guessTypeFromValue(valueCode: string): string {
     } else if (/^\d+\.\d+$/.test(valueCode)) {
         return 'float'; // DISCUSSION: Should this be double?
     } else if (/^'.*'$/.test(valueCode) || /^".*"$/.test(valueCode)) {
-        return 'String'; 
+        return 'String';
     } else if (valueCode === 'true' || valueCode === 'false') {
         return 'bool';
     }
@@ -63,7 +65,7 @@ const variablesSet = function (block: Block, generator: ArduinoGenerator) {
  * This is used by the {@link Generators.Arduino} instance to generate code for variable blocks.
  * The keys are the block names defined in {@link Names.Common.Variables}, and the values are the code generation functions defined above.
  */
-export const variables = {
+export const variables = defineBlocks({
     [VariablesNames.GET]: variablesGet,
     [VariablesNames.SET]: variablesSet
-};
+});

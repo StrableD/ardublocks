@@ -1,6 +1,5 @@
 import type { CatalogExtension } from '../manifest';
-import { validateExtensionManifest, validateExtensionModule } from './validation';
-import { Extension } from '../sdk';
+import { validateExtensionManifest } from './validation';
 
 /**
  * Screens extensions before they are registered into runtime catalogs.

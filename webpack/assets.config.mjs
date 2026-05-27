@@ -21,7 +21,9 @@ export default {
                     from: path.resolve(rootDir, 'src', 'devices'),
                     to: 'devices',
                     globOptions: { ignore: [path.resolve('**', 'schema.json')] }
-                }
+                },
+                { from: path.resolve(rootDir, 'proto'), to: 'proto' },
+                { from: path.resolve(rootDir, 'bin'), to: 'bin' }
             ]
         })
     ]

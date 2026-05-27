@@ -1,5 +1,5 @@
 import { ExtensionError, ExtensionErrorCode } from '../errors';
-import type { ExtensionManifest, CodingLanguage } from '../manifest';
+import type { ExtensionManifest } from '../manifest';
 import { Extension } from '../sdk';
 
 function unwrapExtensionModule(module: unknown): Record<string, unknown> {
@@ -49,83 +49,65 @@ export function validateExtensionManifest(manifest: unknown): asserts manifest i
 
     const contribute = candidate.contributions as Record<string, unknown>;
 
-    if (!contribute.blocks || typeof contribute.blocks !== 'boolean') {
-        throw new ExtensionError(ExtensionErrorCode.EXT_MANIFEST_MISSING_PROPERTY, 'Contributes must have a boolean blocks property')
+    if (contribute.blocks === null || contribute.blocks === undefined || typeof contribute.blocks !== 'boolean') {
+        throw new ExtensionError(
+            ExtensionErrorCode.EXT_MANIFEST_MISSING_PROPERTY,
+            `Contributes must have a boolean blocks property${contribute.blocks ? ` not ${contribute.blocks}` : ''}`
+        );
     }
 
-    if (!contribute.toolbox || typeof contribute.toolbox !== 'boolean') {
-        throw new ExtensionError(ExtensionErrorCode.EXT_MANIFEST_MISSING_PROPERTY, 'Contributes must have a boolean toolbox property')
+    if (contribute.toolbox === null || contribute.toolbox === undefined || typeof contribute.toolbox !== 'boolean') {
+        throw new ExtensionError(
+            ExtensionErrorCode.EXT_MANIFEST_MISSING_PROPERTY,
+            `Contributes must have a boolean toolbox property${contribute.toolbox ? ` not ${contribute.toolbox}` : ''}`
+        );
     }
 
     if (!contribute.generators || !Array.isArray(contribute.generators)) {
         throw new ExtensionError(
             ExtensionErrorCode.EXT_MANIFEST_MISSING_PROPERTY,
-            'Contributes must have an array generators property'
-        )
+            `Contributes must have an array generators property${contribute.generators ? ` not ${contribute.generators}` : ''}`
+        );
     }
 
     if (contribute.generators.some(p => typeof p !== 'string')) {
-        throw new ExtensionError(
-            ExtensionErrorCode.EXT_INVALID_GENERATOR_LANGUAGE,
-            'The provided generator language is currently not supported'
-        )
+        throw new ExtensionError(ExtensionErrorCode.EXT_INVALID_GENERATOR_LANGUAGE, 'The provided generator language is currently not supported');
     }
 }
 
-export function validateExtensionModule(module: any, manifest: ExtensionManifest): asserts module is Extension {
+export function validateExtensionModule(module: unknown, manifest: ExtensionManifest): asserts module is Extension {
     const candidate = unwrapExtensionModule(module);
 
     if (!candidate.contributes || typeof candidate.contributes !== 'object') {
-        throw new ExtensionError(
-            ExtensionErrorCode.EXT_MISSING_PROPERTY,
-            'Extension needs to have contributes property'
-        )
+        throw new ExtensionError(ExtensionErrorCode.EXT_MISSING_PROPERTY, 'Extension needs to have contributes property');
     }
 
     const contributes = candidate.contributes as Record<string, unknown>;
 
     if (manifest.contributions.blocks && (!contributes.blocks || typeof contributes.blocks !== 'object')) {
-        throw new ExtensionError(
-            ExtensionErrorCode.EXT_MISSING_PROPERTY,
-            'The extension needs to contribute a blocks object'
-        )
+        throw new ExtensionError(ExtensionErrorCode.EXT_MISSING_PROPERTY, 'The extension needs to contribute a blocks object');
     }
 
     if (manifest.contributions.toolbox && (!contributes.toolbox || typeof contributes.toolbox !== 'object')) {
-        throw new ExtensionError(
-            ExtensionErrorCode.EXT_MISSING_PROPERTY,
-            'The extension needs to contribute a toolbox property'
-        )
+        throw new ExtensionError(ExtensionErrorCode.EXT_MISSING_PROPERTY, 'The extension needs to contribute a toolbox property');
     }
 
     if (manifest.contributions.generators && manifest.contributions.generators.length > 0 && (!contributes.generator || typeof contributes.generator !== 'object')) {
-        throw new ExtensionError(
-            ExtensionErrorCode.EXT_MISSING_PROPERTY,
-            'The extension needs to contribute a generator property'
-        )
+        throw new ExtensionError(ExtensionErrorCode.EXT_MISSING_PROPERTY, 'The extension needs to contribute a generator property');
     }
 
     const generator = contributes.generator as Record<string, unknown>;
     for (const language of manifest.contributions.generators) {
         if (!generator[language] || typeof generator[language] !== 'object') {
-            throw new ExtensionError(
-                ExtensionErrorCode.EXT_MISSING_GENERATOR_KEY,
-                `The generator is missing the defined language '${language}'`
-            )
+            throw new ExtensionError(ExtensionErrorCode.EXT_MISSING_GENERATOR_KEY, `The generator is missing the defined language '${language}'`);
         }
     }
 
     if (candidate.activate && typeof candidate.activate !== 'function') {
-        throw new ExtensionError(
-            ExtensionErrorCode.EXT_INVALID_PROPERTY,
-            'The activate property has to be a function'
-        )
+        throw new ExtensionError(ExtensionErrorCode.EXT_INVALID_PROPERTY, 'The activate property has to be a function');
     }
 
     if (candidate.deactivate && typeof candidate.deactivate !== 'function') {
-        throw new ExtensionError(
-            ExtensionErrorCode.EXT_INVALID_PROPERTY,
-            'The deactivate property has to be a function'
-        )
+        throw new ExtensionError(ExtensionErrorCode.EXT_INVALID_PROPERTY, 'The deactivate property has to be a function');
     }
 }

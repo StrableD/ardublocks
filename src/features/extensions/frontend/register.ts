@@ -1,6 +1,6 @@
 import * as Blockly from 'blockly/core';
 import type { FrontendExtension, FrontendExtensionMetadata } from './types';
-import { BlockContribution, BlockDefinition, Extension, ExtensionContext } from '../sdk';
+import { BlockContribution, Extension, ExtensionContext } from '../sdk';
 import { CodeGenerator } from '../generators/';
 import { ExtensionError, ExtensionErrorCode } from '../errors';
 
@@ -136,17 +136,9 @@ export class ExtensionRegister {
     /**
      * Applies frontend extension contributions to Blockly.
      */
-    /**
-     * Registers block definitions into Blockly.
-     */
     private registerBlocks(blocks: BlockContribution, ctx: ExtensionContext): void {
         const resolvedBlocks = typeof blocks === 'function' ? blocks(ctx) : blocks;
-        const blockMap = Array.isArray(resolvedBlocks)
-            ? resolvedBlocks.reduce<Record<string, BlockDefinition>>((accumulator, block) => {
-                  accumulator[block.type] = block;
-                  return accumulator;
-              }, {})
-            : resolvedBlocks;
+        const blockMap = Array.isArray(resolvedBlocks) ? Blockly.common.createBlockDefinitionsFromJsonArray(resolvedBlocks) : resolvedBlocks;
 
         Blockly.common.defineBlocks(blockMap);
     }

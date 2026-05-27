@@ -3,11 +3,11 @@ import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MonacoWebpackPlugin from 'monaco-editor-webpack-plugin';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
 import webpack from 'webpack';
-import tsconfig from '../tsconfig.json' with {type: 'json'};
+import tsconfig from '../tsconfig.json' with { type: 'json' };
+import tsconfigBase from '../tsconfig.base.json' with { type: 'json' };
 
 const rootDir = global.rootDir;
 const MONACO_DIR = path.resolve(rootDir, 'node_modules', 'monaco-editor');
-const blocklyRuntimeShim = path.resolve(rootDir, 'src', 'platform', 'frontend', 'blocks', 'blocklyRuntime.js');
 
 export default {
     entry: path.resolve(rootDir, 'src', 'platform', 'frontend', 'gui', 'index.tsx'),
@@ -83,19 +83,16 @@ export default {
     },
     resolve: {
         extensions: ['.tsx', '.ts', '.js', '.jsx'],
-        alias: {
-            ...Object.fromEntries(Object.entries(tsconfig.compilerOptions.paths).map(
-                ([aliasKey, aliasPaths]) => {
+        alias: Object.fromEntries(
+            Object.entries(tsconfig.compilerOptions.paths || tsconfigBase.compilerOptions.paths || {}).map(([aliasKey, aliasPaths]) => {
                     if (!Array.isArray(aliasPaths) || typeof aliasPaths[0] !== 'string') {
                         throw new Error(`Invalid tsconfig path mapping in renderer for ${aliasKey}: ${JSON.stringify(aliasPaths)}`);
                     }
                     const key = aliasKey.replace('/*', '');
                     const value = path.resolve(rootDir, aliasPaths[0].replace(/\/?\*/, ''));
                     return [key, value];
-                }
-            )),
-            'blockly/*$': blocklyRuntimeShim
-        },
+            })
+        ),
         fallback: {
             fs: false,
             path: false,

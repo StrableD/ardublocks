@@ -4,13 +4,12 @@
     "id": "time",
     "version": "1.0.0",
     "description": "First-party time utility blocks (delay, millis, micros).",
-    "authors": [ { "name": "David Raichle", "url": "https://github.com/StrableD" } ],
+    "authors": [{ "name": "David Raichle", "url": "https://github.com/StrableD" }],
     "license": "MIT",
-    "blocks": [
-        { "type": "time_delay", "supportedLanguages": ["arduino"] },
-        { "type": "time_delay_microseconds", "supportedLanguages": ["arduino"] },
-        { "type": "time_millis", "supportedLanguages": ["arduino"] },
-        { "type": "time_micros", "supportedLanguages": ["arduino"] }
-    ],
-    "programmingLanguages": [ { "name": "arduino", "codeGenerator": "arduino" } ]
+    "entry": "./",
+    "contributions": {
+        "blocks": true,
+        "toolbox": true,
+        "generators": ["arduino"]
+    }
 }

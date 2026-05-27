@@ -9,6 +9,16 @@ import { ArduinoService } from '@/features/arduino-cli/frontend';
 import { DeviceService } from '@/features/devices/frontend';
 import { CodingLanguage } from '../manifest';
 
+function unwrapExtensionModule(module: unknown): Extension {
+    let candidate = module as Record<string, unknown> | undefined;
+
+    while (candidate && typeof candidate === 'object' && candidate.default && typeof candidate.default === 'object') {
+        candidate = candidate.default as Record<string, unknown>;
+    }
+
+    return candidate as unknown as Extension;
+}
+
 export class ExtensionRuntime extends Runtime {
     protected client: ExtensionClient;
     private register?: ExtensionRegister;
@@ -42,11 +52,17 @@ export class ExtensionRuntime extends Runtime {
         if (metadata === undefined) throw Error(`Extension with id '${id}' not found.`);
 
         const extensionRaw = await this.client.bundle(id);
-        const extension = JSON.parse(extensionRaw) as Extension;
-        this.register.registerExtension({
-            ...extension,
-            ...metadata
-        });
+        const extensionUrl = URL.createObjectURL(new Blob([extensionRaw], { type: 'text/javascript' }));
+        try {
+            const extensionModule = await import(/* webpackIgnore: true */ extensionUrl);
+            const extension = unwrapExtensionModule(extensionModule);
+            this.register.registerExtension({
+                ...extension,
+                ...metadata
+            });
+        } finally {
+            URL.revokeObjectURL(extensionUrl);
+        }
     }
 
     async unloadExtension(id: string) {

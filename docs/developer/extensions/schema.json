@@ -185,7 +185,7 @@
                                 "RPL-1.1",
                                 "RPL-1.5",
                                 "RPSL-1.0",
-                                "RSCPL", 
+                                "RSCPL",
                                 "Ruby",
                                 "SGI-B-2.0",
                                 "SimPL-2.0",
@@ -238,22 +238,18 @@
                 "repository": {
                     "type": "string",
                     "description": "The repository of the extension. This is used to display the repository in the UI and to determine where to check for updates.",
-                    "format": "uri"                    
+                    "format": "uri"
                 },
-                "blocks": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/BlockDefinition"
-                    }
+                "entry": {
+                    "type": "string",
+                    "description": "The entry point of the extension. This is used to determine which file to load when loading the extension."
                 },
-                "programmingLanguages": {
-                    "type": "array",
-                    "items": {
-                        "$ref": "#/$defs/ProgrammingLanguage"
-                    }
+                "contributions": {
+                    "type": "object",
+                    "$ref": "#/$defs/Contributions"
                 }
             },
-            "required": ["manifestVersion", "id", "name", "version", "license", "blocks", "programmingLanguages"],
+            "required": ["manifestVersion", "id", "name", "version", "license", "entry", "contributions"],
             "type": "object",
             "description": "The manifest of the extension. This is used to define the properties of the extension, such as its name, version, licence and the blocks it provides."
         },
@@ -279,47 +275,28 @@
             "type": "object",
             "description": "The information about an author. This is used to display the author in the UI. The properties of the author can be defined by the extension developer, but must be unique for each author."
         },
-        "BlockDefinition": {
+        "Contributions": {
             "additionalProperties": false,
             "properties": {
-                "type": {
-                    "type": "string",
-                    "description": "The type of the block. This is used to identify the block and to determine which block to use when generating the code."
+                "blocks": {
+                    "type": "boolean",
+                    "description": "Whether the extension contributes blocks. This is used to determine if the extension should be loaded as a block extension."
                 },
-                "supportedLanguages": {
+                "toolbox": {
+                    "type": "boolean",
+                    "description": "Whether the extension contributes to the toolbox. This is used to determine if the extension should be loaded as a block extension and if it should be added to the toolbox."
+                },
+                "generators": {
                     "type": "array",
-                    "description": "The programming languages supported by the block. This is used to determine which blocks to show in the UI for each programming language.",
                     "items": {
                         "type": "string"
                     },
-                    "allOf": [
-                        {
-                            "contain": "#/$defs/ProgrammingLanguage/name"
-                        }
-                    ],
-                    "minItems": 1,
-                    "uniqueItems": true
+                    "description": "The programming languages for which the extension provides code generators. This is used to determine which code generators to load for the extension."
                 }
             },
-            "required": ["type"],
+            "required": ["blocks", "toolbox", "generators"],
             "type": "object",
-            "description": "The definition of a block. This is used to define the properties of a block, such as its name, category and the programming languages it supports."
-        },
-        "ProgrammingLanguage": {
-            "additionalProperties": false,
-            "properties": {
-                "name": {
-                    "type": "string",
-                    "description": "The name of the programming language. This should match the name of the programming language defined in the manifest."
-                },
-                "codeGenerator": {
-                    "type": "string",
-                    "description": "The code generator to use for this programming language. This is used to determine which code generator to use when generating the code for this programming language."
-                }
-            },
-            "required": ["name"],
-            "type": "object",
-            "description": "The definition of a programming language. This is used to define the properties of a programming language, such as its name."
+            "description": "The contributions of the extension. This is used to define what the extension contributes, such as blocks, toolbox categories and code generators."
         }
     }
 }

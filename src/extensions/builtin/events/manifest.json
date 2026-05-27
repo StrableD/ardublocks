@@ -11,24 +11,10 @@
         }
     ],
     "license": "MIT",
-    "blocks": [
-        {
-            "type": "event_do_setup",
-            "supportedLanguages": [
-                "arduino"
-            ]
-        },
-        {
-            "type": "event_start_loop",
-            "supportedLanguages": [
-                "arduino"
-            ]
-        }
-    ],
-    "programmingLanguages": [
-        {
-            "name": "arduino",
-            "codeGenerator": "arduino"
-        }
-    ]
+    "entry": "./index.ts",
+    "contributions": {
+        "blocks": true,
+        "toolbox": true,
+        "generators": ["arduino"]
+    }
 }

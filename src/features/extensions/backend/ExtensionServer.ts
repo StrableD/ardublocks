@@ -2,6 +2,7 @@ import { Server } from '@/features/link/backend/Server';
 import { ExtensionApi } from '../api';
 import { Handler } from '@/features/link/backend/handler';
 import { ExtensionBackendOrchestrator } from './orchestrator';
+import logger from '@/features/logging';
 
 export class ExtensionServer extends Server<typeof ExtensionApi> {
     private orchestrator: ExtensionBackendOrchestrator;
@@ -21,7 +22,9 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
      * @returns A {@link Promise} that resolves to an array of extension metadata for all loaded extensions.
      */
     private async getLoadedExtensions() {
+        await this.orchestrator.init();
         const extensions = this.orchestrator.listRegisteredCatalogExtensions();
+        logger.info(`Found ${extensions.length} registered catalog extensions`);
         return extensions.map(ext => {
             const entry = {
                 manifest: ext.manifest,
@@ -37,22 +40,23 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
      * @returns A {@link Promise} that resolves when the reload process is complete.
      */
     private async reloadExtensions(): Promise<void> {
+        await this.orchestrator.init();
         await this.orchestrator.processExtensions();
     }
 
     /**
      * Gets the bundled extension module code for a specific extension ID.
-     * The bundle should be pre-built by webpack and located at dist/backend/extensions/<origin>/<id>/index.js
-     * @param id The extension ID to load
-     * @returns The bundled extension module code as a string
+     * The bundle is the already processed extension module code that can be imported by the browser.
+     * @param id - The extension ID to load
+     * @returns The bundled extension module source as a string
      * @throws An error if the extension is not found or the bundle file does not exist
      */
     private async getExtensionBundle(id: string) {
-        const extension = await this.orchestrator.getLoadedExtensionById(id);
-        if (!extension) {
+        await this.orchestrator.init();
+        const extensionBundle = await this.orchestrator.getLoadedExtensionBundleById(id);
+        if (!extensionBundle) {
             throw new Error(`Extension not found: ${id}`);
         }
-
-        return JSON.stringify(extension);
+        return extensionBundle
     }
 }

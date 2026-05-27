@@ -2,6 +2,7 @@ import { join, resolve } from 'path';
 import type { CatalogExtension, ExtensionOrigin } from '@/features/extensions/manifest';
 import { homedir } from 'os';
 import { access, constants, opendir } from 'fs/promises';
+import logger from '@/features/logging';
 
 type DiscoveredCatalogExtension = Omit<CatalogExtension, 'manifest'>;
 
@@ -38,11 +39,11 @@ export class ExtensionDiscoveryService {
     }
 
     private getBuiltinRoots(): string[] {
-        return [resolve(process.cwd(), 'extensions', 'builtin')];
+        return [resolve(process.cwd(), 'dist', 'extensions', 'builtin')];
     }
 
     private getFirstPartyRoots(): string[] {
-        return [resolve(process.cwd(), 'extensions', 'first-party')];
+        return [resolve(process.cwd(), 'dist', 'extensions', 'first-party')];
     }
 
     private getThirdPartyRoots(): string[] {
@@ -60,6 +61,7 @@ export class ExtensionDiscoveryService {
     }
 
     private async readManifestDirectories(roots: string[], origin: ExtensionOrigin) {
+        logger.debug(`Reading extension manifest directories for origin "${origin}"`, { roots });
         const result = [];
 
         for (const root of roots) {
@@ -78,6 +80,7 @@ export class ExtensionDiscoveryService {
                 } as DiscoveredCatalogExtension)
             }
         }
+        logger.debug(`Discovered ${result.length} extensions for origin "${origin}"`, { origin });
         return result
     }
 

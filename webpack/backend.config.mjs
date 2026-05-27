@@ -1,5 +1,4 @@
 import path from 'path';
-import CopyWebpackPlugin from 'copy-webpack-plugin';
 import webpack from 'webpack';
 import tsconfig from '../tsconfig.json' with { type: 'json' };
 import tsconfigBase from '../tsconfig.base.json' with { type: 'json' };
@@ -48,15 +47,7 @@ export default {
             })
         )
     },
-    plugins: [
-        new webpack.IgnorePlugin({ resourceRegExp: /tests\// }),
-        new CopyWebpackPlugin({
-            patterns: [
-                { from: path.resolve(rootDir, 'src', 'proto'), to: 'proto' },
-                { from: path.resolve(rootDir, 'src', 'bin'), to: 'bin' }
-            ]
-        })
-    ],
+    plugins: [new webpack.IgnorePlugin({ resourceRegExp: /tests\// })],
     externals: {
         express: 'commonjs express',
         cors: 'commonjs cors',

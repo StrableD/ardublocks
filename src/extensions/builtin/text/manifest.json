@@ -4,22 +4,12 @@
     "id": "text",
     "version": "1.0.0",
     "description": "An extension that provides text/string manipulation blocks.",
-    "authors": [ { "name": "David Raichle", "url": "https://github.com/StrableD" } ],
+    "authors": [{ "name": "David Raichle", "url": "https://github.com/StrableD" }],
     "license": "MIT",
-    "blocks": [
-        { "type": "text", "supportedLanguages": ["arduino"] },
-        { "type": "text_join", "supportedLanguages": ["arduino"] },
-        { "type": "text_append", "supportedLanguages": ["arduino"] },
-        { "type": "text_length", "supportedLanguages": ["arduino"] },
-        { "type": "text_isEmpty", "supportedLanguages": ["arduino"] },
-        { "type": "text_indexOf", "supportedLanguages": ["arduino"] },
-        { "type": "text_charAt", "supportedLanguages": ["arduino"] },
-        { "type": "text_getSubstring", "supportedLanguages": ["arduino"] },
-        { "type": "text_changeCase", "supportedLanguages": ["arduino"] },
-        { "type": "text_trim", "supportedLanguages": ["arduino"] },
-        { "type": "text_count", "supportedLanguages": ["arduino"] },
-        { "type": "text_replace", "supportedLanguages": ["arduino"] },
-        { "type": "text_reverse", "supportedLanguages": ["arduino"] }
-    ],
-    "programmingLanguages": [ { "name": "arduino", "codeGenerator": "arduino" } ]
+    "entry": "./index.ts",
+    "contributions": {
+        "blocks": false,
+        "toolbox": true,
+        "generators": ["arduino"]
+    }
 }

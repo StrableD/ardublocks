@@ -11,15 +11,12 @@
         }
     ],
     "license": "MIT",
-    "blocks": [
-        { "type": "controls_repeat_ext", "supportedLanguages": ["arduino"] },
-        { "type": "controls_repeat", "supportedLanguages": ["arduino"] },
-        { "type": "controls_whileUntil", "supportedLanguages": ["arduino"] },
-        { "type": "controls_for", "supportedLanguages": ["arduino"] },
-        { "type": "controls_forEach", "supportedLanguages": ["arduino"] },
-        { "type": "controls_flow_statements", "supportedLanguages": ["arduino"] }
-    ],
-    "programmingLanguages": [
-        { "name": "arduino", "codeGenerator": "arduino" }
-    ]
+    "entry": "./index.ts",
+    "contributions": {
+        "blocks": false,
+        "toolbox": true,
+        "generators": [
+            "arduino"
+        ]
+    }
 }

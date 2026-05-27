@@ -44,7 +44,7 @@
         mounted = true;
 
         const initializeBlockly = async () => {
-            const { BlockGui } = await import('@/platform/frontend/blocks');
+            const { BlockGui } = await import('@/platform/frontend/blockGui');
             if (!mounted || !workspaceHost) {
                 return;
             }

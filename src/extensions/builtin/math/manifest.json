@@ -4,25 +4,12 @@
     "id": "math",
     "version": "1.0.0",
     "description": "An extension that provides math-related blocks and helpers.",
-    "authors": [
-        { "name": "David Raichle", "url": "https://github.com/StrableD" }
-    ],
+    "authors": [{ "name": "David Raichle", "url": "https://github.com/StrableD" }],
     "license": "MIT",
-    "blocks": [
-        { "type": "math_number", "supportedLanguages": ["arduino"] },
-        { "type": "math_arithmetic", "supportedLanguages": ["arduino"] },
-        { "type": "math_single", "supportedLanguages": ["arduino"] },
-        { "type": "math_trig", "supportedLanguages": ["arduino"] },
-        { "type": "math_constant", "supportedLanguages": ["arduino"] },
-        { "type": "math_number_property", "supportedLanguages": ["arduino"] },
-        { "type": "math_change", "supportedLanguages": ["arduino"] },
-        { "type": "math_round", "supportedLanguages": ["arduino"] },
-        { "type": "math_on_list", "supportedLanguages": ["arduino"] },
-        { "type": "math_modulo", "supportedLanguages": ["arduino"] },
-        { "type": "math_constrain", "supportedLanguages": ["arduino"] },
-        { "type": "math_random_int", "supportedLanguages": ["arduino"] },
-        { "type": "math_random_float", "supportedLanguages": ["arduino"] },
-        { "type": "math_atan2", "supportedLanguages": ["arduino"] }
-    ],
-    "programmingLanguages": [ { "name": "arduino", "codeGenerator": "arduino" } ]
+    "entry": "./index.ts",
+    "contributions": {
+        "blocks": false,
+        "generators": ["arduino"],
+        "toolbox": true
+    }
 }
