@@ -25,7 +25,7 @@ abstract class ArduinoService extends EventEmitter {
             message,
             stack,
             requestId,
-            timestamp: Date.now(),
+            timestamp: Date.now()
         });
     }
 
@@ -148,8 +148,14 @@ abstract class ArduinoService extends EventEmitter {
      * @virtual
      */
     abstract updateBaudRate(baudRate: number): Promise<void>;
+
+    /**
+     * Performs any necessary cleanup when the service is stopped.
+     * This method should release any resources, close any open connections, and perform any other necessary cleanup tasks to ensure that the service can be safely stopped without leaving any resources hanging.
+     * @returns A {@link Promise} that resolves when the cleanup is complete.
+     * @virtual
+     */
+    abstract cleanup(): Promise<void>;
 }
-
-
 
 export default ArduinoService;

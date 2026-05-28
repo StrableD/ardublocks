@@ -2,13 +2,16 @@ import { Device } from '@/contracts/types/Devices';
 import { DeviceCatalogService } from './DeviceCatalogService';
 import { DeviceApi } from '../api';
 import { Server } from '@/features/link/backend/Server';
-import { Handler } from '@/features/link/backend/handler';
+import { Handler } from '@/features/link/backend/Handler';
 import { logger } from '@/features/logging/logger';
 
 /**
- * The DeviceServer class is responsible for managing device definitions on the backend.
- * It loads device definitions from specified directories, caches them, and provides methods to retrieve devices.
- * Device definitions are expected to be in JSON format ([see schema](src/devices/schema.json)) and located in a directory structure that reflects their FQBN (Fully Qualified Board Name).
+ * The `DeviceServer` class is responsible for managing device definitions on the backend and providing them to the frontend.
+ * It uses the `DeviceCatalogService` to load device definitions from various sources (e.g. built-in, user-provided) and caches them for efficient retrieval.
+ * The `DeviceServer` exposes API routes defined in `DeviceApi`.
+ * Device definitions are expected to be in JSON format and follow a specific directory structure based on their FQBN.
+ * @see {@link DeviceCatalogService} for details on how device definitions are loaded and managed
+ * @see {@link DeviceApi} for the API routes exposed by the DeviceServer
  */
 export class DeviceServer extends Server<typeof DeviceApi> {
     private catalog = new DeviceCatalogService();

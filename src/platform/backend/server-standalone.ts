@@ -1,10 +1,8 @@
 import { createHttpServer } from '@/features/link/backend';
 import { logger } from '@/features/logging/logger';
 
-const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3001;
-
 void (async () => {
-    const servers = await createHttpServer(`http://localhost:${PORT}/api`);
+    const servers = await createHttpServer();
 
     /**
      * Handle graceful shutdown

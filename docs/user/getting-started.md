@@ -22,3 +22,4 @@ Advanced users can add custom content through filesystem folders:
 - Devices: `~/.ardublocks/devices`
 
 Invalid packages are skipped and logged.
+Those third-party packages are used on your own risk, so be sure to review their content before using them.

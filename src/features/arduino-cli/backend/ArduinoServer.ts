@@ -2,10 +2,16 @@ import CliArduinoGrpcClient from './CliArduinoGrpcClient';
 import { Board, Port } from '../types';
 import { Server } from '@/features/link/backend/Server';
 import { ArduinoApi } from '../api';
-import { Handler } from '@/features/link/backend/handler';
+import { Handler } from '@/features/link/backend/Handler';
+import ArduinoService from './ArduinoService';
 
+/**
+ * ArduinoServer is responsible for handling API requests related to the Arduino CLI backend.
+ * It extends the generic {@link Server} class to implement the specific API endpoints defined in {@link ArduinoApi} and delegates the actual work to the {@link CliArduinoGrpcClient} which communicates with the Arduino CLI daemon.
+ */
 export class ArduinoServer extends Server<typeof ArduinoApi> {
-    private arduinoService: CliArduinoGrpcClient = new CliArduinoGrpcClient();
+    /** The service for communication with the arduino cli */
+    private arduinoService: ArduinoService = new CliArduinoGrpcClient();
 
     constructor(handler: Handler) {
         super(ArduinoApi, handler);

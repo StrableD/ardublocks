@@ -9,6 +9,10 @@ import tsconfigBase from '../tsconfig.base.json' with { type: 'json' };
 const rootDir = global.rootDir;
 const MONACO_DIR = path.resolve(rootDir, 'node_modules', 'monaco-editor');
 
+// DISCUSSION: Is this webpack configuration even necessary anymore? The current (new) frontend/gui setup uses svelte and vite, so can we remove this? Same for the gui_old folder
+/**
+ * Webpack configuration for the Electron renderer process. It defines the entry point for the renderer, sets the target to 'web', and configures how TypeScript, CSS, and image files are handled. The output is set to generate a "renderer.js" file in a "renderer" subdirectory of the output directory specified in tsconfig.json. It also sets up module resolution based on the paths defined in tsconfig and marks certain Node.js modules as false to prevent bundling them. The configuration includes plugins for ignoring test files, generating an HTML file, copying static assets, and integrating the Monaco editor. This setup ensures that the renderer process is properly bundled and can utilize React, TypeScript, and other assets effectively.
+ */
 export default {
     entry: path.resolve(rootDir, 'src', 'platform', 'frontend', 'gui', 'index.tsx'),
     target: 'web',

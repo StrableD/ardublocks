@@ -45,7 +45,7 @@ Furthermore, any runtime exception thrown during the execution of activate, deac
 
 ## Recovery Strategy
 
-When a transition to the `ERROR` state occurs, the extension could either not be loaded properly or could have encountered an error during activation or deactivation. In either case, the extension will be marked as `ERROR` and will not be able to load or activate during the same session. 
+When a transition to the `ERROR` state occurs, the extension could either not be loaded properly or could have encountered an error during activation or deactivation. In either case, the extension will be marked as `ERROR` and will not be able to load or activate during the same session.
 To recover from the `ERROR` state, the error must be resolved (e.g., by fixing the underlying issue in the extension code). Once the issue is resolved, the extension can be loaded in the next session, which will transition it back to `NOT_LOADED` and allow the normal activation lifecycle to proceed.
 
 That is the current plan for recovery, but it may be updated in the future to allow for more dynamic recovery without requiring a full reload of the extension.

@@ -5,6 +5,9 @@ import tsconfigBase from '../tsconfig.base.json' with { type: 'json' };
 
 const rootDir = global.rootDir;
 
+/**
+ * Webpack configuration for bundling the backend server code. It specifies the entry point, output configuration, module rules for TypeScript files, and external dependencies that should not be bundled (like express, cors, ws, and gRPC libraries). The output file is named "backend-server.js" and is placed in the directory specified by "outDir" in tsconfig.json.
+ */
 export default {
     entry: path.resolve(rootDir, 'src', 'platform', 'backend', 'server-standalone.ts'),
     target: 'node',

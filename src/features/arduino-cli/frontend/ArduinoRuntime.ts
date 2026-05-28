@@ -4,10 +4,15 @@ import { ArduinoClient, ArduinoClientOptions } from './ArduinoClient';
 import { Board, Port } from '../types';
 import { SerialOptions } from '../backend/types';
 
-export interface ArduinoRuntimeOptions extends RuntimeOptions {
+/** The options for the {@link ArduinoRuntime} constructor.*/
+export interface ArduinoRuntimeOptions extends RuntimeOptions, ArduinoClientOptions {
     serialOptions?: SerialOptions;
 }
 
+/**
+ * The `ArduinoRuntime` class serves as the main interface for the frontend to interact with the Arduino CLI functionalities.
+ * It encapsulates the {@link  ArduinoClient} and provides methods to initialize the runtime, manage serial communication, compile and upload code, and interact with connected devices.
+ */
 export class ArduinoRuntime extends Runtime {
     protected client: ArduinoClient;
     private options?: ArduinoRuntimeOptions;
@@ -17,9 +22,10 @@ export class ArduinoRuntime extends Runtime {
         this.client = new ArduinoClient(transport, options);
     }
 
-    async init(options: ArduinoRuntimeOptions): Promise<void> {
-        this.options = options;
-        return await this.client.init(options.serialOptions);
+    async init(options: SerialOptions): Promise<void> {
+        if (this.options !== undefined) this.options.serialOptions = options;
+        else this.options = { serialOptions: options };
+        return await this.client.init(options);
     }
 
     async isReady() {

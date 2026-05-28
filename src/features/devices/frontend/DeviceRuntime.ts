@@ -3,8 +3,13 @@ import { Transport } from '@/features/link/frontend';
 import { DeviceClient } from './DeviceClient';
 import DeviceRegistry from './DeviceRegistry';
 
+/** The options for the {@link DeviceRuntime} constructor */
 export type DeviceRuntimeOptions = RuntimeOptions
 
+/**
+ * The `DeviceRuntime` class serves as the main interface for the frontend to interact with the device management functionalities.
+ * It encapsulates the {@link DeviceClient} and provides methods to initialize the runtime, manage connected devices, and interact with the device registry.
+ */
 export class DeviceRuntime extends Runtime {
     protected client: DeviceClient;
     private registry: DeviceRegistry;

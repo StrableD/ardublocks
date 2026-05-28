@@ -1,7 +1,5 @@
-import { CodeGenerator, CodingLanguage } from '@/features';
+import { CodingLanguage } from '@/features';
 import * as Blockly from 'blockly';
-
-export type GuiCodeGenerator = Pick<CodeGenerator, 'workspaceToCode'>;
 
 export type Callbacks = {
     promptCallback: (message: string, defaultValue: string, callback: (result: string | null) => void) => void;

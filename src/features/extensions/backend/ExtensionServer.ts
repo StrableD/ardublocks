@@ -1,6 +1,6 @@
 import { Server } from '@/features/link/backend/Server';
 import { ExtensionApi } from '../api';
-import { Handler } from '@/features/link/backend/handler';
+import { Handler } from '@/features/link/backend/Handler';
 import { ExtensionBackendOrchestrator } from './orchestrator';
 import logger from '@/features/logging';
 
@@ -57,6 +57,6 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
         if (!extensionBundle) {
             throw new Error(`Extension not found: ${id}`);
         }
-        return extensionBundle
+        return extensionBundle;
     }
 }

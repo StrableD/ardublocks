@@ -41,7 +41,16 @@
         "electronics",
         "education"
     ],
-    "author": "StrableD",
+    "contributors": [
+        {
+            "name": "StrableD",
+            "url": "https://github.com/StrableD"
+        },
+        {
+            "name": "Ronjar",
+            "url": "https://github.com/Ronjar"
+        }
+    ],
     "license": "MIT",
     "dependencies": {
         "@grpc/grpc-js": "^1.14.3",

@@ -3,9 +3,15 @@ import cors from 'cors';
 import { Server as HTTPServer } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
 import { logger } from '@/features/logging/logger';
-import { Handler } from './handler';
+import { Handler } from './Handler';
 import { ApiMap } from '../types';
 
+/**
+ * Implements the {@link Handler} interface using an HTTP server with WebSocket support for event emission.
+ * The `HttpHandler` class uses {@link Express} to handle HTTP requests for API routes defined in the {@link ApiMap}, and a {@link WebSocketServer|WebSocket server} to emit events back to connected clients.
+ * It manages the lifecycle of the server, allowing it to be started and stopped as needed.
+ * The {@link HttpServer} class extends `HttpHandler` and can be used directly as a server implementation for handling API requests and emitting events.
+ */
 class HttpHandler implements Handler {
     private baseUrl: string;
     private routeBase: string;
@@ -16,6 +22,12 @@ class HttpHandler implements Handler {
     private readonly port: number;
     private started = false;
 
+    /**
+     * Creates an instance of `HttpHandler` with the specified base URL for the API.
+     * The base URL is used to determine the API route prefixes and the port on which the server will listen.
+     * If no base URL is provided, it defaults to `http://localhost:3001/api`.
+     * @param baseUrl - The base URL for the API, which determines the route prefixes and server port. Defaults to `http://localhost:3001/api`.
+     */
     constructor(baseUrl: string = 'http://localhost:3001/api') {
         this.baseUrl = baseUrl;
         this.routeBase = new URL(baseUrl).pathname.replace(/\/$/, '');
@@ -133,4 +145,9 @@ class HttpHandler implements Handler {
     }
 }
 
+/**
+ * The `HttpServer` class extends the {@link HttpHandler} class and implements the {@link Handler} interface, providing a concrete implementation for handling API requests and emitting events using an HTTP server with WebSocket support.
+ * It can be used directly as a server implementation to manage API routes and events in applications that require HTTP communication.
+ * @see {@link HttpHandler} for the underlying implementation of the HTTP handling logic.
+ */
 export class HttpServer extends HttpHandler implements Handler {}

@@ -18,12 +18,12 @@ Example:
 
 ## Definition Rules
 
-1. `definition.json` must deserialize to `DeviceData` from `src/contracts/types/Devices.ts`.
+1. `definition.json` must deserialize to `DeviceData` from `src/contracts/types/Devices.ts` (see [Device definition schema](devices/schema.json)).
 2. `fqbn` in file content must match the derived path FQBN.
 3. Invalid definitions are skipped and logged.
 
 ## Roots
 
-- Built-in: `src/features/devices/builtin`
-- First-party: `src/features/devices/first-party`
+- Built-in: `src/devices/builtin`
+- First-party: `src/devices/first-party`
 - Third-party: `~/.ardublocks/devices`

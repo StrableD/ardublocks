@@ -1,6 +1,7 @@
 import winston from 'winston';
 import { existsSync, mkdirSync } from 'fs';
 
+// DISCUSSION: Can we use another logger for the frontend? Is winston a good choice for the frontend as well (maybe with HTTP transport to send the logs to the backend)? Or should we use an entirely different logging library for the frontend that is more lightweight and browser-friendly?
 /**
  * Structured logger instance for the backend.
  * Uses Winston for JSON-formatted logs with environment-aware levels.
@@ -16,7 +17,7 @@ export const logger = winston.createLogger({
         process.env.NODE_ENV !== 'production'
             ? new winston.transports.Console({
                   format: winston.format.combine(
-                      winston.format.colorize(),
+                      winston.format.cli(),
                       winston.format.printf(({ level, message, timestamp, ...meta }) => {
                           const metaStr = Object.keys(meta).length ? JSON.stringify(meta) : '';
                           return `${timestamp} [${level}] ${message} ${metaStr}`.trim();
@@ -25,12 +26,16 @@ export const logger = winston.createLogger({
               })
             : [
                   new winston.transports.File({
-                      filename: 'logs/error.log',
+                      filename: 'error.log',
+                      dirname: 'logs',
                       level: 'error',
-                      format: winston.format.json()
+                      format: winston.format.json(),
+                      handleExceptions: true,
+                      handleRejections: true
                   }),
                   new winston.transports.File({
-                      filename: 'logs/combined.log',
+                      filename: 'combined.log',
+                      dirname: 'logs',
                       format: winston.format.json()
                   })
               ]

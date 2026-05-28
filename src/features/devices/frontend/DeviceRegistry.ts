@@ -99,6 +99,11 @@ export class DeviceRegistry {
         return undefined;
     }
 
+    /**
+     * Gets an array of all loaded devices in the registry.
+     * 
+     * @returns An {@link Array} of all loaded {@link Device|Devices} in the registry
+     */
     getLoadedDevices() {
         return Array.from(this.devices.values());
     }

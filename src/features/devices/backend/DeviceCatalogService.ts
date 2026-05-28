@@ -48,13 +48,19 @@ export class DeviceCatalogService {
     }
 
     private getDefaultRoots(): string[] {
-        const roots = [resolve(process.cwd(), 'src/devices/builtin')]; //TODO: Check if the path are correct
-        roots.push(resolve(process.cwd(), 'src/devices/first-party'));
-        roots.push(resolve(homedir(), '.ardublocks/devices'));
+        //DISCUSSION: Should we extract the path into a utility function?
+        const roots = [resolve(process.cwd(), 'dist', 'devices', 'builtin')]; //TODO: Check if the path are correct
+        roots.push(resolve(process.cwd(), 'dist', 'devices', 'first-party'));
+        roots.push(resolve(homedir(), '.ardublocks/devices')); //DISCUSSION: Should the paths for the user be configurable? If so, should we also support multiple paths (e.g. via env variable or a configuration file)?
 
         const fromEnv = process.env.ARDUBLOCKS_THIRD_PARTY_DEVICES_DIR;
         if (typeof fromEnv === 'string' && fromEnv.trim().length > 0) {
-            roots.push(...fromEnv.split(':').map(entry => resolve(entry.trim())).filter(Boolean));
+            roots.push(
+                ...fromEnv
+                    .split(':')
+                    .map(entry => resolve(entry.trim()))
+                    .filter(Boolean)
+            );
         }
 
         return roots;
@@ -93,6 +99,7 @@ export class DeviceCatalogService {
         }
     }
 
+    //DISCUSSION: Is this extractable into a utility function (similar to the one in the extension discovery)?
     private async *walkDefinitionFolders(root: string): AsyncGenerator<string> {
         const resolvedRoot = resolve(root);
         const dir = await opendir(resolvedRoot);
@@ -110,6 +117,7 @@ export class DeviceCatalogService {
         }
     }
 
+    //DISCUSSION: Is this defined twice (extensions) and therefore extractable into a utility function?
     private async exists(path: string): Promise<boolean> {
         try {
             await access(path, constants.F_OK);

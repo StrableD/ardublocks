@@ -11,11 +11,13 @@ const bin_path = join(__dirname, 'bin')
 const proto_path = join(__dirname, 'proto');
 const proto_gen_path = resolve(link_path, 'proto_gen');
 
+// Ensure we're running from the project root where the expected directories exist
 if (!existsSync(script_path)) {
     console.error('Error: scripts directory not found. Please run this script from the project root.');
     process.exit(1);
 }
 
+// Download the latest arduino-cli binary if it doesn't already exist in the bin directory
 try {
     if (existsSync(bin_path) && globSync(join(bin_path, 'arduino-cli*')).length > 0) {
         console.log('arduino-cli already exists. Skipping fetch.');
@@ -29,6 +31,7 @@ try {
     process.exit(1);
 }
 
+// Fetch the protobuf files if they don't already exist
 try {
     if (existsSync(proto_path)) {
         console.log('Protobuf files already exist. Skipping fetch.');
@@ -42,6 +45,7 @@ try {
     process.exit(1);
 }
 
+// Generate TypeScript code from protobuf files if it doesn't already exist
 try {
     if (existsSync(proto_gen_path) && globSync(join(proto_gen_path, '**', '*.ts')).length > 0) {
         console.log('Generated TypeScript code from protobuf files already exists. Skipping generation.');

@@ -1,6 +1,11 @@
 import { Device } from '@/contracts/types/Devices';
 import { ApiMap, ApiRoute, Method } from '../link/types';
 
+/**  
+ * Defines the API routes for interacting with the device management backend.
+ * @see ApiMap
+ * @see ApiRoute
+*/
 export const DeviceApi = {
     prefix: 'device',
     routes: {

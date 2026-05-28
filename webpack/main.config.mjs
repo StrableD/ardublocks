@@ -5,6 +5,9 @@ import webpack from 'webpack';
 
 const rootDir = global.rootDir;
 
+/**
+ * Webpack configuration for the Electron application. It defines the entry point for the main process, sets the target to 'electron-main', and configures how TypeScript files are handled. The output is set to generate a "main.js" file in the directory specified by "outDir" in tsconfig.json. It also sets up module resolution based on the paths defined in tsconfig and marks 'electron' as an external dependency to avoid bundling it. Additionally, it ignores any modules in the "tests" directory during bundling.
+ */
 export default {
     entry: path.resolve(rootDir, 'src', 'platform', 'backend', 'main.ts'),
     target: 'electron-main',

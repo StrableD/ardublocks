@@ -1,15 +1,25 @@
 import { Client } from '@/features/link/frontend/Client';
 import { ArduinoApi } from '../api';
 import { SerialOptions } from '@/contracts/types/ArduinoService';
-import { Transport } from '@/features/link/frontend/transport';
+import { Transport } from '@/features/link/frontend/Transport';
 import { Board, Port } from '../types';
 
+/** Represents the runtime environment for the Arduino client. */
 export type ArduinoClientRuntime = 'web' | 'electron';
 
+/**
+ * The options for the {@link ArduinoClient} constructor, allowing configuration of the runtime environment.
+ */
 export interface ArduinoClientOptions {
+    /** The runtime the client should use. */
     runtime?: ArduinoClientRuntime;
 }
 
+/**
+ * The `ArduinoClient` class provides methods to interact with the Arduino CLI via the {@link ArduinoServer}.
+ * It extends the generic {@link Client|`Client`} class, utilizing the defined {@link ArduinoApi} routes for communication with the backend service.
+ * The behaviour might differ based on the runtime environment (web or electron), especially for serial communication, device detection and code upload.
+ */
 export class ArduinoClient extends Client<typeof ArduinoApi> {
     private readonly runtime: ArduinoClientRuntime;
 
@@ -57,7 +67,8 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
         return this.call('uploadCode', { buildPath: sketchPath, board });
     }
 
-    openSerial(_onData: (data: string) => void, options?: SerialOptions) { //TODO: handle onData callback
+    openSerial(_onData: (data: string) => void, options?: SerialOptions) {
+        //TODO: handle onData callback
         return this.call('openSerial', { baudRate: options?.baudRate, serialPort: options?.serialPort });
     }
 

@@ -1,10 +1,20 @@
 import { ApiMap, ApiRoute, Method } from '../types';
-import { Transport } from './transport';
+import { Transport } from './Transport';
+import { WebSocket, MessageEvent } from 'ws';
 
+/**
+ * Implements the `HttpTransport` class that provides a transport mechanism for making HTTP requests to a backend API and handling WebSocket events.
+ * The `HttpTransport` class implements the {@link Transport} interface and provides methods for making API requests using the Fetch API and handling real-time events through {@link WebSocket|WebSockets}.
+ * The {@link HttpClient} class extends the `HttpTransport` class and serves as a concrete implementation of the transport mechanism for frontend applications.
+ */
 class HttpTransport implements Transport {
     private baseUrl: string;
     private wsClient: WebSocket | null = null;
 
+    /**
+     * Creates an instance of `HttpTransport` with the specified base URL for the backend API.
+     * @param baseUrl - The base URL of the backend API (default: 'http://localhost:3001/api').
+     */
     constructor(baseUrl: string = 'http://localhost:3001/api') {
         this.baseUrl = baseUrl;
     }
@@ -18,9 +28,9 @@ class HttpTransport implements Transport {
             this.wsClient = new WebSocket(this.baseUrl.replace(/^http/, 'ws') + '/ws');
         }
 
-        this.wsClient.addEventListener('message', (event: MessageEvent<string>) => {
+        this.wsClient.addEventListener('message', (event: MessageEvent) => {
             try {
-                const payload = JSON.parse(event.data) as { type?: string; data?: unknown };
+                const payload = JSON.parse(event.data.toString()) as { type?: string; data?: unknown };
                 if (payload.type === type && typeof payload.data === 'string') {
                     onData(payload.data);
                 }
@@ -71,4 +81,10 @@ class HttpTransport implements Transport {
         }
     }
 }
+
+/**
+ * The `HttpClient` class extends the {@link HttpTransport} class and serves as a concrete implementation of the transport mechanism for frontend applications.
+ * It can be used directly in frontend code to make API requests to the backend and handle real-time events through {@link WebSocket|WebSockets}
+ * @see {@link HttpTransport} for the underlying implementation of the HTTP request and {@link WebSocket} handling logic.
+ */
 export class HttpClient extends HttpTransport implements Transport {}

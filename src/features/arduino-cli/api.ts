@@ -20,6 +20,11 @@ import {
     VersionResponse
 } from './types';
 
+/**
+ * Defines the API routes for interacting with the Arduino CLI backend. 
+ * @see ApiMap
+ * @see ApiRoute
+ */
 export const ArduinoApi = {
     prefix: 'arduino',
     routes: {
