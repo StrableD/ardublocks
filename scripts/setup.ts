@@ -5,10 +5,11 @@ import { execSync } from 'child_process';
 import { join, resolve } from 'path';
 import { chdir } from 'process';
 
-const link_path = join(__dirname, 'src', 'features', 'arduino-cli', 'backend');
-const script_path = join(__dirname, 'scripts');
-const bin_path = join(__dirname, 'bin')
-const proto_path = join(__dirname, 'proto');
+const root_path = resolve(__dirname, '..');
+const link_path = join(root_path, 'src', 'features', 'arduino-cli', 'backend');
+const script_path = join(root_path, 'scripts');
+const bin_path = join(root_path, 'bin');
+const proto_path = join(root_path, 'proto');
 const proto_gen_path = resolve(link_path, 'proto_gen');
 
 // Ensure we're running from the project root where the expected directories exist

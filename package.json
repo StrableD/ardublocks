@@ -8,7 +8,7 @@
         "src/platform/frontend/gui"
     ],
     "scripts": {
-        "postinstall": "tsx setup.ts",
+        "postinstall": "tsx scripts/setup.ts",
         "build": "npm run build:web && npm run build:electron",
         "start": "echo \"Specify a target to start: npm run start:web or npm run start:electron\" && exit 1",
         "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",
