@@ -4,6 +4,8 @@ import { textToolbox as toolbox } from './toolbox';
 
 const blocks = defineBlocks({});
 
+// DISCUSSION: Should we add character operations?
+
 export default defineExtension({
 	contributes: {
 		blocks,

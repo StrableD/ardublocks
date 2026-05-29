@@ -27,3 +27,5 @@ export const loadFromLocalStorage = function (workspace: Blockly.Workspace) {
         Blockly.Events.enable();
     }
 };
+
+//TODO: add methods to save and load to/from files, web, ... (some form of string or byte-stream input?)

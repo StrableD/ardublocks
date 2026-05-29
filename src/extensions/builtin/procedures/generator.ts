@@ -2,7 +2,7 @@ import type {Block} from 'blockly'
 import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
 import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { ProcedureNames } from './names';
-import { guessTypeFromValue } from '../variables/generator'; //TODO: Is this the best way or should the extension be completly self contained?
+import { guessTypeFromValue } from '../variables/generator'; //TODO: Is this the best way or should the extension be completly self contained? I.e. better type system
 
 function prepareProcedureBlock(block: Block, generator: ArduinoGenerator) {
     const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
@@ -49,7 +49,7 @@ function prepareProcedureBlock(block: Block, generator: ArduinoGenerator) {
     }
 
     const args = [];
-    const variables = block.getVars();
+    const variables = block.getVars(); //DISCUSSION: Should we try to implement local/dev variables for the function?
     for (let i = 0; i < variables.length; i++) {
         args[i] = generator.getVariableName(variables[i]);
     }

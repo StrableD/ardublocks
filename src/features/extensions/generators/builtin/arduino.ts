@@ -67,7 +67,7 @@ class ArduinoGenerator extends CodeGenerator {
     _definitions: { [name: string]: string } = Object.create(null);
     _customFunctions: { [name: string]: string } = Object.create(null);
 
-    // TODO??: implement a ORDER_OVERRIDES list to minimize the clutter of parentheses in generated code. What Orders could be overridden without changing the meaning of the code? Does the Order enum need a rework?
+    // DISCUSSION: implement a ORDER_OVERRIDES list to minimize the clutter of parentheses in generated code. What Orders could be overridden without changing the meaning of the code? Does the Order enum need a rework?
 
     constructor() {
         super('Arduino');

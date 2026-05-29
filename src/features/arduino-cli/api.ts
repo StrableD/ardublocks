@@ -67,5 +67,8 @@ export const ArduinoApi = {
         updateBaudRate: {
             method: Method.POST
         } as ApiRoute<UpdateBaudRateRequest, UpdateBaudRateResponse>
+        //TODO: Route for getting installed core
+        //TODO: Route for getting installed libraries
+        //TODO: Route for installing needed libraries
     }
 } satisfies ApiMap;

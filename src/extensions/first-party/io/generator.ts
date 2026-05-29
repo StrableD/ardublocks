@@ -1,13 +1,13 @@
 import type { Block } from 'blockly';
 import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { IONames } from './names';
-import { CodeGenerator } from '@/features';
+import { BlockWithReturn, CodeGenerator } from '@/features';
 
 function normalizePin(pin: string | null | undefined) {
     return pin && pin !== '__no_device__' ? pin : '';
 }
 
-const digitalRead = function (block: Block, _generator: CodeGenerator) {
+const digitalRead = function (block: Block, _generator: CodeGenerator): BlockWithReturn {
     const pin = normalizePin(block.getFieldValue('PIN'));
     if (!pin) {
         return ['', Order.UNARY_POSTFIX];
@@ -38,7 +38,7 @@ const pinMode = function (block: Block, _generator: CodeGenerator) {
     return code;
 };
 
-const analogRead = function (block: Block, _generator: CodeGenerator) {
+const analogRead = function (block: Block, _generator: CodeGenerator): BlockWithReturn {
     const pin = normalizePin(block.getFieldValue('PIN'));
     const code = `analogRead(${pin})`;
     return [code, Order.UNARY_POSTFIX];

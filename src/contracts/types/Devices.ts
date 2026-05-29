@@ -60,6 +60,7 @@ export class Device {
     protected pins: DevicePin[];
     protected capabilities: string[];
     protected vendors: VendorInfo[];
+    // FUTURE: device svg (either string or svg type) for pin usage
 
     /**
      * Creates a new instance of the {@link Device} class with the specified properties.

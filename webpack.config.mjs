@@ -4,7 +4,8 @@ import { fileURLToPath } from 'url';
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 console.log('Setting global.rootDir to:', rootDir);
 global.rootDir = rootDir;
-
+//TODO: For building: Some way to generate installers for Linux (deb, rpm, appimage?, flatpak?, snap?), MacOS (dmg, pkg) and Windows (ino?, msi, exe) Desktop (IMPORTANT: Unix user has to be in the dialout group for serial! and upload?)
+//TODO: For building: Some way to generate installers for Server (including webserver?) for linux (windows?, macOS?), maybe just docker image?
 export default async (env, argv) => {
     const target = env?.target || process.env.TARGET || 'web';
 

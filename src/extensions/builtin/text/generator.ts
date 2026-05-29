@@ -1,15 +1,17 @@
 import type { Block } from 'blockly';
 import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
 import { Order } from '@/features/extensions/generators/builtin/arduino';
+import { BlockWithReturn } from '@/features'
 import { TextNames } from './names';
 
-const textText = function (block: Block, generator: ArduinoGenerator) {
+const textText = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const code = generator.quote(block.getFieldValue('TEXT'));
     return [code, Order.ATOMIC];
 };
 
 const textJoin = function (_block: Block, _generator: ArduinoGenerator) {
     // TODO: Implement text join for Arduino
+    return null;
 };
 
 const textAppend = function (block: Block, generator: ArduinoGenerator) {
@@ -19,19 +21,19 @@ const textAppend = function (block: Block, generator: ArduinoGenerator) {
     return code;
 };
 
-const textLength = function (block: Block, generator: ArduinoGenerator) {
+const textLength = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const value = generator.valueToCode(block, 'VALUE', Order.NONE);
     const code = `${value}.length()`;
     return [code, Order.UNARY_POSTFIX];
 };
 
-const textIsEmpty = function (block: Block, generator: ArduinoGenerator) {
+const textIsEmpty = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const value = generator.valueToCode(block, 'VALUE', Order.NONE);
     const code = `(${value}.length() == 0)`;
     return [code, Order.EQUALITY];
 };
 
-const textIndexOf = function (block: Block, generator: ArduinoGenerator) {
+const textIndexOf = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const value = generator.valueToCode(block, 'VALUE', Order.NONE);
     const substring = generator.valueToCode(block, 'FIND', Order.NONE);
     const mode = block.getFieldValue('END') === 'FIRST' ? 'indexOf' : 'lastIndexOf';
@@ -39,7 +41,7 @@ const textIndexOf = function (block: Block, generator: ArduinoGenerator) {
     return [code, Order.UNARY_POSTFIX];
 };
 
-const textCharAt = function (block: Block, generator: ArduinoGenerator) {
+const textCharAt = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
     const where = block.getFieldValue('WHERE') || 'FROM_START';
     const textOrder = where === 'RANDOM' ? Order.NONE : Order.UNARY_POSTFIX;
     const text = generator.valueToCode(block, 'VALUE', textOrder);

@@ -22,7 +22,7 @@ const variablesGet = function (block: Block, generator: ArduinoGenerator): Block
  * @param valueCode - The code representing the value assigned to the variable
  * @returns The guessed type as a string
  * @internal
- */
+ *///TODO: Add good type system 
 export function guessTypeFromValue(valueCode: string): string {
     if (/^\d+$/.test(valueCode)) {
         return 'int';
@@ -47,7 +47,7 @@ const variablesSet = function (block: Block, generator: ArduinoGenerator) {
     const variableId = block.getFieldValue('VAR');
     const variable = generator.getVariableName(variableId);
     const value = generator.valueToCode(block, 'VALUE', Order.NONE);
-    const type = guessTypeFromValue(value);
+    const type = guessTypeFromValue(value); //FIXME: Better type system
     const variableModel = block.getVarModels().find(v => v.getId() === variableId);
     if (variableModel && !variableModel.getType() && value !== '') {
         variableModel.setType(type);

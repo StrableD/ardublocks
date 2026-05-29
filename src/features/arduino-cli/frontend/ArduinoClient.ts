@@ -64,27 +64,33 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     }
 
     uploadCode(sketchPath: string, board: Board & Port) {
+        //TODO: Use the WebSerial and WebUSB for web part (get the appropriate file/code and use a customized upload method)
         return this.call('uploadCode', { buildPath: sketchPath, board });
     }
 
     openSerial(_onData: (data: string) => void, options?: SerialOptions) {
         //TODO: handle onData callback
+        //TODO: Use WebSerial for communication on web
         return this.call('openSerial', { baudRate: options?.baudRate, serialPort: options?.serialPort });
     }
 
     closeSerial() {
+        //TODO: Use WebSerial for communication on web
         return this.call('closeSerial');
     }
 
     sendSerial(data: string) {
+        //TODO: Use WebSerial for communication on web
         return this.call('sendSerial', { data });
     }
 
     isSerialOpen() {
+        //TODO: Use WebSerial for communication on web
         return this.call('serialStatus');
     }
 
     updateBaudRate(baudRate: number) {
+        //TODO: Use WebSerial for communication on web
         return this.call('updateBaudRate', { baudRate });
     }
 }

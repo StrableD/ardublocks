@@ -7,6 +7,8 @@ const generator = {
     arduino: arduinoGenerator
 }
 
+// DISCUSSION: Should we add Bit and Byte operations?
+
 export default defineExtension({
     contributes: {
         blocks,
