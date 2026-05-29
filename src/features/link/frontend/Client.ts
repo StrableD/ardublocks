@@ -30,4 +30,15 @@ export abstract class Client<API extends ApiMap> {
             body: req
         });
     }
+
+    /**
+     * Registers a handler for incoming events of a specific type from the backend.
+     * @param type - The type of the event to handle.
+     * @param onData - The function to call when an event of the specified type is received. The function will be passed the event data as a string.
+     */
+    protected handleEmits(type: string, onData: (data: string) => void) {
+        this.transport.handleEmits(type, data => {
+            onData(data);
+        });
+    }
 }
