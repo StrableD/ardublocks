@@ -196,6 +196,7 @@ class ArduinoGenerator extends CodeGenerator {
         return singleQuote + string + singleQuote;
     }
 
+    // Needs to be called for all top-level blocks to handle comments. Calls itself recursively to handle comments on nested blocks.
     scrub_(block: Blockly.Block, code: string, thisOnly?: boolean) {
         if (code === null) {
             return '';
