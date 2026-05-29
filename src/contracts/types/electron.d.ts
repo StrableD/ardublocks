@@ -5,11 +5,18 @@
  * The `removeAllListeners` method allows for cleaning up event listeners when they are no longer needed.
  */
 interface ElectronAPI {
+    env: RuntimeEnvironment;
     ipcRenderer: {
         invoke: <A, T>(channel: string, ...args: A[]) => Promise<T>;
         on: <A>(channel: string, callback: (...args: A[]) => void) => void;
         removeAllListeners: (channel: string) => void;
     };
+}
+
+interface RuntimeEnvironment {
+    BACKEND_API_URL?: string;
+    NODE_ENV?: string;
+    PORT?: string;
 }
 
 /**
@@ -20,7 +27,9 @@ declare global {
     interface Window {
         /** The Electron API exposed to the renderer process in the electron environment */
         electron: ElectronAPI;
+        /** Runtime environment values exposed by the frontend host. */
+        __ARDUBLOCKS_ENV__?: RuntimeEnvironment;
     }
 }
 
-export type { ElectronAPI };
+export type { ElectronAPI, RuntimeEnvironment };

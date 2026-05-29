@@ -49,6 +49,7 @@
                 return;
             }
 
+            try {
             BlockGui.init(
                 workspaceHost,
                 code => {
@@ -63,6 +64,9 @@
                     }
                 }
             );
+            } catch {
+                BlockGui.init();
+            }
 
             resizeWorkspace();
         };
