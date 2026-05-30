@@ -80,7 +80,7 @@ export class DeviceRegistry {
      * This is useful for UI code that polls for pin options during workspace gestures.
      */
     peekCurrentDevice() {
-        return this.currentDevice || undefined;
+        return this.currentDevice;
     }
 
     /**

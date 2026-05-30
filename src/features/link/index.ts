@@ -35,7 +35,13 @@ export function getDefaultBackendApiUrl() { //DISCUSSION: Is this the right plac
             url.port = env.PORT;
             return `${url.toString().replace(/\/$/, '')}/api`;
         }
-        return `${env.BACKEND_API_URL.replace(/\/$/, '')}/api`;
+        try {
+            const url = new URL(env.BACKEND_API_URL);
+            return `${url.toString().replace(/\/$/, '')}/api`;
+        } catch {
+            const normalized = env.BACKEND_API_URL.replace(/\/$/, '');
+            return `http://localhost:${normalized}/api`;
+        }
     }
     if (env.NODE_ENV === 'development' && env.PORT) {
         return `http://localhost:${env.PORT}/api`;

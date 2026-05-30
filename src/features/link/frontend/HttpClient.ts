@@ -75,7 +75,7 @@ class HttpTransport implements Transport {
         }
 
         try {
-            return response.json();
+            return await response.json();
         } catch {
             return undefined as API['routes'][RouteKey]['res'] extends ApiRoute<unknown, infer Res> ? Res : never;
         }

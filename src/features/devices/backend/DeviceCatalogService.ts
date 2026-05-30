@@ -1,9 +1,8 @@
-import { constants } from 'fs';
-import { access, open, opendir } from 'fs/promises';
+import { open } from 'fs/promises';
 import { join, resolve, sep } from 'path';
-import { homedir } from 'os';
 import { Device } from '@/contracts/types/Devices';
 import { logger } from '@/features/logging/logger';
+import { exists, getBuiltinRoots, getFirstPartyRoots, getThirdPartyRoots, walkFolder } from '@/features/backendUtils';
 
 /**
  * Device catalog that loads built-in and filesystem-provided device definitions.
@@ -27,7 +26,11 @@ export class DeviceCatalogService {
 
     /** Adds another root directory and reloads the cache. */
     async addRoot(path: string): Promise<void> {
-        this.loadedRoots.add(resolve(path));
+        const resolvedPath = resolve(path);
+        if (this.loadedRoots.has(resolvedPath)) {
+            return;
+        }
+        this.loadedRoots.add(resolvedPath);
         await this.loadAll();
     }
 
@@ -48,32 +51,18 @@ export class DeviceCatalogService {
     }
 
     private getDefaultRoots(): string[] {
-        //DISCUSSION: Should we extract the path into a utility function?
-        const roots = [resolve(process.cwd(), 'dist', 'devices', 'builtin')]; //TODO: Check if the path are correct
-        roots.push(resolve(process.cwd(), 'dist', 'devices', 'first-party'));
-        roots.push(resolve(homedir(), '.ardublocks/devices')); //DISCUSSION: Should the paths for the user be configurable? If so, should we also support multiple paths (e.g. via env variable or a configuration file)?
-
-        const fromEnv = process.env.ARDUBLOCKS_THIRD_PARTY_DEVICES_DIR;
-        if (typeof fromEnv === 'string' && fromEnv.trim().length > 0) {
-            roots.push(
-                ...fromEnv
-                    .split(':')
-                    .map(entry => resolve(entry.trim()))
-                    .filter(Boolean)
-            );
-        }
-
-        return roots;
+        const featureName = 'devices';
+        return getBuiltinRoots(featureName).concat(getFirstPartyRoots(featureName)).concat(getThirdPartyRoots(featureName));
     }
 
     private async loadInternal(): Promise<void> {
         this.deviceCache.clear();
 
         for (const root of this.loadedRoots) {
-            if (!(await this.exists(root))) {
+            if (!(await exists(root))) {
                 continue;
             }
-            for await (const definitionFolder of this.walkDefinitionFolders(root)) {
+            for await (const definitionFolder of walkFolder(root, 'definition.json')) {
                 try {
                     const fqbn = definitionFolder
                         .replace(RegExp('^' + resolve(root) + '/?'), '')
@@ -96,34 +85,6 @@ export class DeviceCatalogService {
                     });
                 }
             }
-        }
-    }
-
-    //DISCUSSION: Is this extractable into a utility function (similar to the one in the extension discovery)?
-    private async *walkDefinitionFolders(root: string): AsyncGenerator<string> {
-        const resolvedRoot = resolve(root);
-        const dir = await opendir(resolvedRoot);
-
-        for await (const entry of dir) {
-            const fullPath = join(resolvedRoot, entry.name);
-            if (entry.isDirectory()) {
-                const definitionPath = join(fullPath, 'definition.json');
-                if (await this.exists(definitionPath)) {
-                    yield fullPath;
-                    continue;
-                }
-                yield* this.walkDefinitionFolders(fullPath);
-            }
-        }
-    }
-
-    //DISCUSSION: Is this defined twice (extensions) and therefore extractable into a utility function?
-    private async exists(path: string): Promise<boolean> {
-        try {
-            await access(path, constants.F_OK);
-            return true;
-        } catch {
-            return false;
         }
     }
 }
