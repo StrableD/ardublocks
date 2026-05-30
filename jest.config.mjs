@@ -1,8 +1,8 @@
 import { pathsToModuleNameMapper } from 'ts-jest';
-import { compilerOptions } from './tsconfig.base.json';
-import type { Config } from 'jest';
+import tsconfig from './tsconfig.tests.json' with { type: 'json' };
+const { compilerOptions } = tsconfig;
 
-const config: Config = {
+const config = {
     testEnvironment: 'node',
     roots: ['<rootDir>/src', '<rootDir>/tests'],
     moduleNameMapper: {
@@ -17,7 +17,7 @@ const config: Config = {
             'ts-jest',
             {
                 useESM: true,
-                tsconfig: '<rootDir>/tsconfig.tests.json'
+                tsconfig: '<rootDir>/tests/tsconfig.json'
             }
         ]
     }

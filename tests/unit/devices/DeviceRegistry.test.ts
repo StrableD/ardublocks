@@ -1,5 +1,5 @@
-import { Device, PinType } from '@/contracts/types/Devices';
-import DeviceRegistry from '@/features/devices/frontend/DeviceRegistry';
+import { Device, PinType } from '@src/contracts/types/Devices';
+import DeviceRegistry from '@src/features/devices/frontend/DeviceRegistry';
 
 function createDevice(fqbn: string, vendorId = '9025', productId = '1a86') {
     return Device.fromJson({
@@ -14,11 +14,11 @@ function createDevice(fqbn: string, vendorId = '9025', productId = '1a86') {
 }
 
 describe('DeviceRegistry', () => {
-    const registry = DeviceRegistry.getInstance();
+    const registry = new DeviceRegistry();
 
     beforeEach(() => {
-        (registry as unknown as { devices: Map<string, Device>; currentDevice: Device | null }).devices.clear();
-        (registry as unknown as { devices: Map<string, Device>; currentDevice: Device | null }).currentDevice = null;
+        (registry as unknown as { devices: Map<string, Device>; currentDevice: Device | undefined }).devices.clear();
+        (registry as unknown as { devices: Map<string, Device>; currentDevice: Device | undefined }).currentDevice = undefined;
     });
 
     it('loads and resolves devices by FQBN', () => {
@@ -51,10 +51,10 @@ describe('DeviceRegistry', () => {
     it('returns null and warns for missing devices', () => {
         const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
 
-        expect(registry.getDevice('missing:fqbn')).toBeNull();
+        expect(registry.getDevice('missing:fqbn')).toBeUndefined();
         expect(() => registry.setCurrentDevice('missing:fqbn')).toThrow('Cannot set current device');
         expect(registry.getCurrentDevice()).toBeUndefined();
-        expect(registry.getFQBNForDevice({ vendorId: '1111', productId: '2222' })).toBeNull();
+        expect(registry.getFQBNForDevice({ vendorId: '1111', productId: '2222' })).toBeUndefined();
         expect(warnSpy).toHaveBeenCalled();
     });
 

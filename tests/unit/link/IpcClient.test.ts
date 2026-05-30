@@ -1,16 +1,16 @@
-import { Method } from '../../../src/features/link/types';
-import { IpcClient } from '../../../src/features/link/frontend/IpcClient';
+import { Method } from '@src/features/link/types';
+import { IpcClient } from '@src/features/link/frontend/IpcClient';
 
 describe('IpcClient', () => {
-    const originalWindow = (globalThis as typeof globalThis & { window?: unknown }).window;
+    const originalWindow = globalThis.window;
 
     beforeEach(() => {
-        (globalThis as any).window = {};
+        globalThis.window = {} as typeof originalWindow;
         jest.clearAllMocks();
     });
 
     afterEach(() => {
-        (globalThis as any).window = originalWindow;
+        globalThis.window = originalWindow;
     });
 
     test('throws when electron IPC bridge is unavailable', () => {
@@ -19,13 +19,13 @@ describe('IpcClient', () => {
 
     test('invokes api-prefixed channel with payload', async () => {
         const invoke = jest.fn().mockResolvedValue({ ok: true });
-        (globalThis as any).window = {
+        globalThis.window = {
             electron: {
                 ipcRenderer: {
                     invoke
                 }
             }
-        };
+        } as unknown as typeof originalWindow;
 
         const client = new IpcClient();
         const result = await client.request({
@@ -33,7 +33,7 @@ describe('IpcClient', () => {
             route: 'by-fqbn',
             method: Method.GET,
             body: { fqbn: 'arduino:avr:uno' }
-        } as any);
+        });
 
         expect(invoke).toHaveBeenCalledWith('api:device:by-fqbn', { fqbn: 'arduino:avr:uno' });
         expect(result).toEqual({ ok: true });

@@ -1,5 +1,5 @@
-import { Method } from '../../../src/features/link/types';
-import { HttpClient } from '../../../src/features/link/frontend/HttpClient';
+import { Method } from '@src/features/link/types';
+import { HttpClient } from '@src/features/link/frontend/HttpClient';
 
 describe('HttpClient', () => {
     const originalFetch = globalThis.fetch;
@@ -16,7 +16,7 @@ describe('HttpClient', () => {
         const fetchMock = jest.fn().mockResolvedValue({
             ok: true,
             status: 204,
-            text: jest.fn().mockResolvedValue('')
+            json: jest.fn().mockResolvedValue({}),
         });
 
         globalThis.fetch = fetchMock as typeof fetch;
@@ -29,7 +29,7 @@ describe('HttpClient', () => {
                 route: 'init',
                 method: Method.POST,
                 body: { serialPort: '/dev/ttyUSB0', baudRate: 115200 }
-            } as any)
+            })
         ).resolves.toBeUndefined();
     });
 
@@ -37,7 +37,7 @@ describe('HttpClient', () => {
         const fetchMock = jest.fn().mockResolvedValue({
             ok: true,
             status: 200,
-            text: jest.fn().mockResolvedValue('["arduino:avr:uno"]')
+            json: jest.fn().mockResolvedValue(['arduino:avr:uno']),
         });
 
         globalThis.fetch = fetchMock as typeof fetch;
@@ -49,7 +49,7 @@ describe('HttpClient', () => {
                 prefix: 'device',
                 route: 'list',
                 method: Method.GET
-            } as any)
+            })
         ).resolves.toEqual(['arduino:avr:uno']);
     });
 });

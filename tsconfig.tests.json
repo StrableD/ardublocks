@@ -1,11 +1,16 @@
 {
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "./",
-    "isolatedModules": true,
-    "noEmit": true,
-    "types": ["jest", "node"]
-  },
-  "include": ["tests/**/*.ts", "tests/**/*.tsx", "src/**/*.ts", "src/**/*.tsx"],
-  "exclude": ["node_modules", "dist"]
+    "extends": "./tsconfig.base.json",
+    "compilerOptions": {
+        "rootDir": "./",
+        "paths": {
+            "@/*": ["./src/*"],
+            "@src/*": ["./src/*"],
+            "@tests/*": ["./tests/*"]
+        },
+        "isolatedModules": true,
+        "noEmit": true,
+        "types": ["jest", "node"]
+    },
+    "include": ["tests/**/*.ts", "tests/**/*.tsx", "src/**/*.ts", "src/**/*.tsx"],
+    "exclude": ["node_modules", "dist"]
 }

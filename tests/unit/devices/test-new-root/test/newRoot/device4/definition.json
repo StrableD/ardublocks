@@ -1,0 +1,20 @@
+{
+  "fqbn": "test:newRoot:device4",
+  "name": "Added Root Test Device 4",
+  "description": "Device fixture added through addRoot test",
+  "pins": [
+    {
+      "pinId": 4,
+      "type": ["digital"],
+      "label": "D4"
+    }
+  ],
+  "capabilities": ["gpio"],
+  "manufacturer": "Test Labs",
+  "vendors": [
+    {
+      "vendorId": "1000",
+      "productId": "0004"
+    }
+  ]
+}

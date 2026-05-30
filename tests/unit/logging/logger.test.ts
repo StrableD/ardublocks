@@ -6,6 +6,7 @@ const mockTimestamp = jest.fn();
 const mockErrors = jest.fn();
 const mockJson = jest.fn();
 const mockColorize = jest.fn();
+const mockCli = jest.fn();
 const mockPrintf = jest.fn();
 
 jest.mock('winston', () => {
@@ -17,6 +18,7 @@ jest.mock('winston', () => {
             errors: mockErrors,
             json: mockJson,
             colorize: mockColorize,
+            cli: mockCli,
             printf: mockPrintf
         },
         transports: {
@@ -43,6 +45,7 @@ describe('logger configuration', () => {
         mockErrors.mockImplementation((opts: unknown) => opts);
         mockJson.mockImplementation(() => 'json-format');
         mockColorize.mockImplementation(() => 'colorized');
+        mockCli.mockImplementation(() => 'cli-format');
         mockPrintf.mockImplementation((formatter: unknown) => formatter);
         mockConsoleTransport.mockImplementation((opts: unknown) => ({ type: 'console', opts }));
         mockFileTransport.mockImplementation((opts: unknown) => ({ type: 'file', opts }));
@@ -56,7 +59,7 @@ describe('logger configuration', () => {
     test('uses debug level and Console transport outside production', async () => {
         process.env.NODE_ENV = 'development';
 
-        await import('../../../src/features/logging/logger');
+        await import('@src/features/logging/logger');
 
         const loggerConfig = mockCreateLogger.mock.calls[0][0];
         expect(loggerConfig.level).toBe('debug');
@@ -67,17 +70,13 @@ describe('logger configuration', () => {
     test('uses info level and File transports in production', async () => {
         process.env.NODE_ENV = 'production';
 
-        await import('../../../src/features/logging/logger');
+        await import('@src/features/logging/logger');
 
         const loggerConfig = mockCreateLogger.mock.calls[0][0];
         expect(loggerConfig.level).toBe('info');
         expect(mockConsoleTransport).not.toHaveBeenCalled();
         expect(mockFileTransport).toHaveBeenCalledTimes(2);
-        expect(mockFileTransport).toHaveBeenCalledWith(
-            expect.objectContaining({ filename: 'logs/error.log', level: 'error' })
-        );
-        expect(mockFileTransport).toHaveBeenCalledWith(
-            expect.objectContaining({ filename: 'logs/combined.log' })
-        );
+        expect(mockFileTransport).toHaveBeenCalledWith(expect.objectContaining({ filename: 'error.log', dirname: 'logs', level: 'error' }));
+        expect(mockFileTransport).toHaveBeenCalledWith(expect.objectContaining({ filename: 'combined.log', dirname: 'logs' }));
     });
 });

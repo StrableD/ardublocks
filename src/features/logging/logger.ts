@@ -1,6 +1,9 @@
 import winston from 'winston';
 import { existsSync, mkdirSync } from 'fs';
 
+const isProduction = process.env.NODE_ENV === 'production';
+const isTest = process.env.NODE_ENV === 'test';
+
 // DISCUSSION: Can we use another logger for the frontend? Is winston a good choice for the frontend as well (maybe with HTTP transport to send the logs to the backend)? Or should we use an entirely different logging library for the frontend that is more lightweight and browser-friendly?
 /**
  * Structured logger instance for the backend.
@@ -9,13 +12,14 @@ import { existsSync, mkdirSync } from 'fs';
  * In production: info level (only important events) in JSON format to files
  */
 export const logger = winston.createLogger({
-    level: process.env.NODE_ENV === 'production' ? 'info' : 'debug',
+    level: isProduction ? 'info' : 'debug',
     format: winston.format.combine(winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss.SSS' }), winston.format.errors({ stack: true }), winston.format.json()),
     defaultMeta: { service: 'ardublocks-backend' },
     transports:
         // Console transport for immediate visibility
-        process.env.NODE_ENV !== 'production'
+        !isProduction
             ? new winston.transports.Console({
+                  silent: isTest,
                   format: winston.format.combine(
                       winston.format.cli(),
                       winston.format.printf(({ level, message, timestamp, ...meta }) => {
@@ -42,7 +46,7 @@ export const logger = winston.createLogger({
 });
 
 // Ensure logs directory exists when running in production so file transports can write
-if (process.env.NODE_ENV === 'production') {
+if (isProduction) {
     const logsDir = 'logs';
     try {
         if (!existsSync(logsDir)) {
@@ -50,7 +54,7 @@ if (process.env.NODE_ENV === 'production') {
         }
     } catch (err) {
         // If creation fails, fallback to console-only logging by adding a console transport
-        logger.add(new winston.transports.Console({ format: winston.format.simple() }));
+        logger.add(new winston.transports.Console({ silent: isTest, format: winston.format.simple() }));
         logger.warn('Failed to create logs directory, falling back to console logging', {
             error: err instanceof Error ? err.message : String(err)
         });

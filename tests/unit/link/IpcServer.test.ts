@@ -1,4 +1,4 @@
-import { Method } from '../../../src/features/link/types';
+import { Method } from '@src/features/link/types';
 
 const mockHandle = jest.fn();
 const mockRemoveHandler = jest.fn();
@@ -25,7 +25,7 @@ jest.mock('electron', () => {
     };
 });
 
-import { IpcServer } from '../../../src/features/link/backend/IpcServer';
+import { IpcServer } from '@src/features/link/backend/IpcServer';
 
 describe('IpcServer', () => {
     beforeEach(() => {
@@ -43,8 +43,8 @@ describe('IpcServer', () => {
                 prefix: 'device',
                 route: 'list',
                 method: Method.GET
-            } as any,
-            async () => ['arduino:avr:uno'] as any
+            },
+            async () => ['arduino:avr:uno']
         );
 
         expect(mockHandle).toHaveBeenCalledWith('api:device:list', expect.any(Function));
@@ -64,7 +64,7 @@ describe('IpcServer', () => {
                 prefix: 'arduino',
                 route: 'compileCode',
                 method: Method.POST
-            } as any,
+            },
             async () => {
                 throw new Error('compile failed');
             }
@@ -91,8 +91,8 @@ describe('IpcServer', () => {
             webContents: { send: mockSend }
         } as unknown as Electron.BrowserWindow);
 
-        server.handle({ prefix: 'device', route: 'list', method: Method.GET } as any, async () => [] as any);
-        server.handle({ prefix: 'extension', route: 'list', method: Method.GET } as any, async () => [] as any);
+        server.handle({ prefix: 'device', route: 'list', method: Method.GET }, async () => []);
+        server.handle({ prefix: 'extension', route: 'list', method: Method.GET }, async () => []);
 
         await server.stop();
 

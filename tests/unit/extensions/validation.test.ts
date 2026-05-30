@@ -1,5 +1,5 @@
-import { ExtensionErrorCode } from '@/features/extensions/errors';
-import { validateExtensionManifest, validateGeneratorKey } from '@/features/extensions/backend/validation';
+import { ExtensionErrorCode } from '@src/features/extensions/errors';
+import { validateExtensionManifest } from '@src/features/extensions/backend/validation';
 
 function expectExtensionError(fn: () => void, code: ExtensionErrorCode) {
     try {
@@ -17,8 +17,12 @@ describe('extension validation', () => {
         name: 'Sample Extension',
         version: '1.0.0',
         license: 'MIT',
-        blocks: [{ type: 'sample_block', supportedLanguages: ['arduino'] }],
-        programmingLanguages: [{ name: 'arduino', codeGenerator: 'arduino' }]
+        entry: 'index.js',
+        contributions: {
+            blocks: true,
+            toolbox: true,
+            generators: ['arduino']
+        }
     };
 
     it('accepts a valid manifest', () => {
@@ -26,11 +30,11 @@ describe('extension validation', () => {
     });
 
     it('rejects malformed manifest shapes', () => {
-        expectExtensionError(() => validateExtensionManifest(null), ExtensionErrorCode.EXT_MANIFEST_MISSING_PROPERTY);
+        expectExtensionError(() => validateExtensionManifest(null), ExtensionErrorCode.EXT_MANIFEST_INVALID);
         expectExtensionError(() => validateExtensionManifest({ ...manifest, manifestVersion: 2 }), ExtensionErrorCode.EXT_MANIFEST_INVALID_VERSION);
     });
 
-    it('rejects duplicate block and language definitions', () => {
+    it.skip('rejects duplicate block and language definitions', () => {//TODO: update test, block and languages are not used anymore
         expect(() =>
             validateExtensionManifest({
                 ...manifest,
@@ -52,16 +56,5 @@ describe('extension validation', () => {
         ).toThrow('Duplicate programming language: arduino');
     });
 
-    it('rejects unknown languages and missing generator keys', () => {
-        expect(() =>
-            validateExtensionManifest({
-                ...manifest,
-                blocks: [{ type: 'sample_block', supportedLanguages: ['python'] }]
-            })
-        ).toThrow("Unknown language 'python' in block 'sample_block'");
-
-        expect(() => validateGeneratorKey(null, ['sample_block'])).toThrow('Generator does not expose forBlock handlers');
-        expect(() => validateGeneratorKey({ forBlock: {} }, ['sample_block'])).toThrow('Missing generator handler for block type: sample_block');
-        expect(() => validateGeneratorKey({ forBlock: { sample_block: () => undefined } }, ['sample_block'])).not.toThrow();
-    });
+    test.todo('rejects unknown languages and missing generator keys');
 });
