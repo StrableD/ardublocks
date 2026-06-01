@@ -205,14 +205,15 @@ export class BlockGui {
             await runtimes.arduino.init({});
             await runtimes.device.init({});
             const arduinoService: ArduinoService = {
-                getVersion: runtimes.arduino.getVersion,
-                isSerialOpen: runtimes.arduino.isSerialOpen,
-                listBoards: runtimes.arduino.listBoards,
-                listInstalledDevices: runtimes.arduino.listInstalledDevices
+                getVersion: runtimes.arduino.getVersion.bind(runtimes.arduino),
+                isSerialOpen: runtimes.arduino.isSerialOpen.bind(runtimes.arduino),
+                listBoards: runtimes.arduino.listBoards.bind(runtimes.arduino),
+                listInstalledDevices: runtimes.arduino.listInstalledDevices.bind(runtimes.arduino)
             };
             const deviceService: DeviceService = {
-                getDeviceByFQBN: runtimes.device.getDeviceByFqbn,
-                listDevices: runtimes.device.listDevices
+                getDeviceByFQBN: runtimes.device.getDeviceByFqbn.bind(runtimes.device),
+                listDevices: runtimes.device.listDevices.bind(runtimes.device),
+                getCurrentDevice: runtimes.device.getCurrentDevice.bind(runtimes.device)
             };
             await runtimes.extension.init({
                 workspace: workspace,

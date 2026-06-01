@@ -38,4 +38,8 @@ export class DeviceRuntime extends Runtime {
     async getDeviceByFqbn(fqbn: string) {
         return this.registry.getDevice(fqbn);
     }
+
+    getCurrentDevice() {
+        return this.registry.peekCurrentDevice();
+    }
 }

@@ -9,4 +9,5 @@ import { Service } from '@/features/link/frontend/Service';
 export interface DeviceService extends Service {
     listDevices(): Promise<Device[]>;
     getDeviceByFQBN(fqbn: string): Promise<Device | undefined>;
+    getCurrentDevice(): Device | undefined;
 }
