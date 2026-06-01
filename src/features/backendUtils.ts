@@ -40,7 +40,7 @@ export function getFirstPartyRoots(feature: string) {
 
 export function getThirdPartyRoots(feature: string) {
     const roots = [resolve(homedir(), '.ardublocks', feature)];
-    const fromEnv = process.env[`ARDUBLOCKS_THIRD_PARTY_${feature.toUpperCase}_DIR`];
+    const fromEnv = process.env[`ARDUBLOCKS_THIRD_PARTY_${feature.toUpperCase()}_DIR`];
     if (typeof fromEnv === 'string' && fromEnv.trim().length > 0) {
         roots.push(
             ...fromEnv

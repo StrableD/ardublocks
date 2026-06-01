@@ -1,4 +1,4 @@
-import '@tests/mocks/features/backendUtils';
+import '@tests/mocks/features/backendUtilsRoots';
 import { DeviceCatalogService } from '@src/features/devices/backend/DeviceCatalogService';
 import { resolve } from 'path';
 import { logger } from '@src/features';
