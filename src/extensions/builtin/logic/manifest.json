@@ -1,0 +1,20 @@
+{
+    "manifestVersion": 1,
+    "id": "logic",
+    "name": "Logic",
+    "description": "Blocks for logic operations, comparisons, and boolean values.",
+    "version": "1.0.0",
+    "authors": [
+        {
+            "name": "David Raichle",
+            "url": "https://github.com/StrableD"
+        }
+    ],
+    "license": "MIT",
+    "entry": "./index.ts",
+    "contributions": {
+        "blocks": false,
+        "toolbox": true,
+        "generators": ["arduino"]
+    }
+}

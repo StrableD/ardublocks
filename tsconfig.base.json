@@ -1,0 +1,19 @@
+{
+    "compilerOptions": {
+        "paths": { "@/*": ["./src/*"] },
+        "types": ["node", "jest", "w3c-web-serial", "w3c-web-usb", "react", "react-dom"],
+        "lib": ["es2022", "dom"],
+        "target": "es2015",
+        "useDefineForClassFields": true,
+        "module": "esnext",
+        "moduleResolution": "bundler",
+        "esModuleInterop": true,
+        "resolveJsonModule": true,
+        "jsx": "react-jsx",
+        "allowJs": false,
+        "strict": true,
+        "noUnusedLocals": false,
+        "noUnusedParameters": true,
+        "noFallthroughCasesInSwitch": true
+    }
+}

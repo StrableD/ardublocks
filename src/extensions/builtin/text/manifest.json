@@ -1,0 +1,15 @@
+{
+    "manifestVersion": 1,
+    "name": "Text",
+    "id": "text",
+    "version": "1.0.0",
+    "description": "An extension that provides text/string manipulation blocks.",
+    "authors": [{ "name": "David Raichle", "url": "https://github.com/StrableD" }],
+    "license": "MIT",
+    "entry": "./index.ts",
+    "contributions": {
+        "blocks": false,
+        "toolbox": true,
+        "generators": ["arduino"]
+    }
+}
