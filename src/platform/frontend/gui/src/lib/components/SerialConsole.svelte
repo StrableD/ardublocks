@@ -3,16 +3,18 @@
     import { cn } from '$lib/utils.js';
     import { Button } from '$lib/components/ui/button/index.js';
     import * as Card from '$lib/components/ui/card/index.js';
+    import * as Select from '$lib/components/ui/select/index.js';
     import * as InputGroup from '$lib/components/ui/input-group/index.js';
 
     interface SerialConsoleProps {
         isSerialAvailable?: boolean;
         sendSerialData: (data: string) => void;
+        onUpdateBaudRate: (baudRate: number) => void;
         log?: string[];
         class?: string;
     }
 
-    let { isSerialAvailable = false, sendSerialData, log = $bindable<string[]>([]), class: className }: SerialConsoleProps = $props();
+    let { isSerialAvailable = false, sendSerialData, onUpdateBaudRate, log = $bindable<string[]>([]), class: className }: SerialConsoleProps = $props();
 
     let inputValue = $state('');
     let logScrollContainer: HTMLDivElement | null = null;
@@ -70,11 +72,31 @@
         stickToBottom = shouldAutoScroll;
         await maybeScrollToBottom(shouldAutoScroll);
     }
+
+    const baudRates = [9600, 19200, 38400, 57600, 115200];
+    let baudRate = $state('115200');
 </script>
 
 <Card.Root class={cn('flex h-full min-h-0 w-full flex-col', className)} size="sm" aria-label="Serial Monitor">
     <Card.Header class="border-b">
         <Card.Title>Serial Monitor</Card.Title>
+        <Card.Action>
+            <Select.Root type="single" name="baudRate" bind:value={baudRate} onValueChange={(value) => onUpdateBaudRate(parseInt(value))}>
+                <Select.Trigger class="w-[180px]">
+                    {baudRate}
+                </Select.Trigger>
+                <Select.Content>
+                    <Select.Group>
+                        <Select.Label>Baud Rate</Select.Label>
+                        {#each baudRates as rate}
+                            <Select.Item value={rate.toString()} label={rate.toString()} >
+                                {rate}
+                            </Select.Item>
+                        {/each}
+                    </Select.Group>
+                </Select.Content>
+            </Select.Root>
+        </Card.Action>
     </Card.Header>
     <Card.Content class="flex min-h-0 flex-1 flex-col gap-2">
         {#if !isSerialAvailable}

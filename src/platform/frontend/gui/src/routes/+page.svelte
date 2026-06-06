@@ -5,7 +5,9 @@
     import { Button } from '$lib/components/ui/button/index.js';
 
     import BlocklyWorkspace from '$lib/components/BlocklyWorkspace.svelte';
-	import CodeEditor from '$lib/components/CodeEditor.svelte';
+    import CompileRunButtons from '$lib/components/code/CompileRunButtons.svelte';
+    import CodeEditor from '$lib/components/code/CodeEditor.svelte';
+    import FileDropdown from '$lib/components/file/FileDropdown.svelte';
     import SerialConsole from '$lib/components/SerialConsole.svelte';
     import SettingsSheet from '$lib/components/settings/SettingsSheet.svelte';
     import { onMount } from 'svelte';
@@ -41,14 +43,29 @@
     }
 
     function sendSerialData(data: string) {
-        console.log('Serial send:', data);
+        gui?.arduinoSendSerial(data);
+    }
+    function updateBaudRate(baudRate: number) {
+        console.log('Update baud rate:', baudRate);
+    }
+    function handleCompile() {
+        console.log('Compile clicked');
+    }
+    function handleRun() {
+        console.log('Run clicked');
     }
 </script>
 
-<main class="mx-auto flex min-h-[100dvh] w-full  flex-col gap-4 p-4">
+<main class="mx-auto flex min-h-[100dvh] w-full flex-col gap-4 p-4">
     <header class="flex items-center justify-between gap-3">
-        <div>
+        <div class="flex items-center gap-3">
             <h1 class="text-xl font-semibold">ArduBlocks</h1>
+            <FileDropdown
+                unsavedChanges={true}
+                onNewProject={() => console.log('New Project')}
+                onSaveProject={() => console.log('Save Project')}
+                onLoadProject={() => console.log('Load Project')}
+            />
         </div>
         <Button variant="outline" size="icon-lg" onclick={() => (settingsOpen = true)}>
             <Settings />
@@ -67,7 +84,8 @@
         <Resizable.Pane defaultSize={25}>
             <Resizable.PaneGroup direction="vertical">
                 <Resizable.Pane defaultSize={60}>
-                    <div class="flex h-full min-h-0 w-full items-center justify-center p-2">
+                    <div class="flex flex-col min-h-0 w-full gap-4 justify-center p-2">
+                        <CompileRunButtons onCompile={handleCompile} onRun={handleRun} />
                         <CodeEditor language="cpp" theme="dark" code={codeString} />
                     </div>
                 </Resizable.Pane>
@@ -78,7 +96,8 @@
                             class="h-full min-h-0 w-full"
                             bind:log={serialLog}
                             isSerialAvailable={false}
-                            sendSerialData={sendSerialData}
+                            {sendSerialData}
+                            onUpdateBaudRate={updateBaudRate}
                         />
                     </div>
                 </Resizable.Pane>
