@@ -1,0 +1,20 @@
+{
+  "fqbn": "test:firstParty:device2",
+  "name": "First-party Test Device 2",
+  "description": "First-party device fixture for catalog tests",
+  "pins": [
+    {
+      "pinId": 2,
+      "type": ["digital"],
+      "label": "D2"
+    }
+  ],
+  "capabilities": ["gpio"],
+  "manufacturer": "Test Labs",
+  "vendors": [
+    {
+      "vendorId": "1000",
+      "productId": "0002"
+    }
+  ]
+}

@@ -62,6 +62,9 @@ temp/
 # Optional eslint cache
 .eslintcache
 
+# tsconfig build info
+.tsbuildinfo
+
 # Parcel cache
 .cache
 .parcel-cache
@@ -85,5 +88,5 @@ mobile/dist/
 src/web/dist/
 
 # Proto files and binaries
-**/backend/**/bin/
+bin/
 proto*/

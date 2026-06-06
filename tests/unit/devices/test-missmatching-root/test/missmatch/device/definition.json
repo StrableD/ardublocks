@@ -1,0 +1,16 @@
+{
+    "fqbn": "test:device:missmatch",
+    "manufacturer": "Test manufature",
+    "name": "Missmatching FQBN Test Device",
+    "vendors": [{
+        "productId": 9909,
+        "vendorId": 1001
+    }],
+    "description": "Device fixture with missmatching FQBN for testing error handling in device loading",
+    "pins": [{
+        "pinId": 99,
+        "type": ["digital"],
+        "label": "D99"
+    }],
+    "capabilities": ["gpio"]
+}

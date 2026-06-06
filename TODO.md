@@ -10,7 +10,7 @@
   - Add TSDoc comments to all frontend code (typescript/react)
     - [x] Add TSDoc comments to link module (typescript)
     - [x] Add TSDoc comments to devices module (typescript)
-    - [ ] Add TSDoc comments to blocks module (typescript)
+    - [x] Add TSDoc comments to blocks module (typescript)
     - [ ] Add TSDoc comments to UI components (typescript/react)
   - [x] Add TSDoc comments to all shared code (typescript)
   - [ ] Add Doxygen comments to all c code provided additionally to the arduino-cli (e.g. list library files, ...)
@@ -18,7 +18,7 @@
 - [ ] Fix all existing linting errors, especially the no-non-null-assertion rule
 - [ ] Add logging to all functions in the backend to remove console logs/debugging statements. In the frontend, either add error handling/show error messages in the UI or add logging to catch errors and remove console error/warns/logs/debugging statements.
 - [ ] Add a favicon and logo for the app (for desktop and web)
-- [ ] Add proto gen to the proto download script or an extra script. Also add a setup script (npm install, fetch cli, fetch protos, generate protos, ...).
+- [x] Add proto gen to the proto download script or an extra script. Also add a setup script (npm install, fetch cli, fetch protos, generate protos, ...).
 
 - *UI*
   - [x] Fix Compile and Upload buttons when board and port are selected
@@ -50,7 +50,7 @@
     - [ ] Print? ()
     - [ ] Stream? ()
     - [ ] Wire? ()
-    - [ ] Keyboard? 
+    - [ ] Keyboard?
     - [ ] Mouse?
     - [ ] WiFi?
   - Add blocks for common libraries

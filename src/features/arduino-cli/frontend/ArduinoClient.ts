@@ -1,0 +1,129 @@
+import { Client } from '@/features/link/frontend/Client';
+import { ArduinoApi } from '../api';
+import { SerialOptions } from '@/contracts/types/ArduinoService';
+import { Transport } from '@/features/link/frontend/Transport';
+import { Board, Port } from '../types';
+import type { WebClient } from './WebClient';
+
+/** Represents the runtime environment for the Arduino client. */
+export type ArduinoClientRuntime = 'web' | 'electron';
+
+/**
+ * The options for the {@link ArduinoClient} constructor, allowing configuration of the runtime environment.
+ */
+export interface ArduinoClientOptions {
+    /** The runtime the client should use. */
+    runtime?: ArduinoClientRuntime;
+}
+
+/**
+ * The `ArduinoClient` class provides methods to interact with the Arduino CLI via the {@link ArduinoServer}.
+ * It extends the generic {@link Client|`Client`} class, utilizing the defined {@link ArduinoApi} routes for communication with the backend service.
+ * The behaviour might differ based on the runtime environment (web or electron), especially for serial communication, device detection and code upload.
+ */
+export class ArduinoClient extends Client<typeof ArduinoApi> {
+    private readonly runtime: ArduinoClientRuntime;
+    private webClient: WebClient | undefined;
+
+    constructor(transport: Transport, options?: ArduinoClientOptions) {
+        super(ArduinoApi, transport);
+        this.runtime = options?.runtime ?? 'web';
+    }
+
+    async init(options?: SerialOptions) {
+        const serialOptions =
+            this.runtime === 'electron'
+                ? {
+                      baudRate: options?.baudRate,
+                      serialPort: options?.serialPort
+                  }
+                : undefined;
+        if (this.runtime === 'web') {
+            const { WebClient } = await import('./WebClient');
+            this.webClient = new WebClient(options?.baudRate ? { baudRate: options.baudRate } : undefined);
+        }
+        return this.call('init', serialOptions);
+    }
+
+    async isReady() {
+        return await this.call('isReady');
+    }
+
+    async getVersion() {
+        return await this.call('getVersion');
+    }
+
+    async listBoards() {
+        return await this.call('listBoards');
+    }
+
+    async installPlatform(platform: string) {
+        return await this.call('installPlatform', { platform });
+    }
+
+    async listInstalledDevices() {
+        return await this.call('listInstalledDevices');
+    }
+
+    async compileCode(code: string, board: Board) {
+        return await this.call('compileCode', { code, board });
+    }
+
+    async uploadCode(sketchPath: string, board: Board & Port) {
+        if (this.runtime === 'web' && this.webClient !== undefined) {
+            return await this.webClient.uploadCode(sketchPath, board);
+        } else if (this.runtime === 'web') {
+            throw new Error('WebClient is not initialized. Please call init() before uploading code.');
+        } else {
+            return await this.call('uploadCode', { buildPath: sketchPath, board });
+        }
+    }
+
+    async openSerial(onData: (data: string) => void, options?: SerialOptions) {
+        if (this.runtime === 'web' && this.webClient !== undefined) {
+            const serialPort = await this.webClient.listSerialPorts().then(ports => ports.find(port => port.getInfo().usbVendorId === options?.serialPort));
+            if (serialPort === undefined) throw new Error('Serial port not found. Please make sure the device is connected and the correct serial port is specified.');
+            return this.webClient.openSerialPort(serialPort, { baudRate: options?.baudRate ?? 9600 }, onData);
+        } else if (this.runtime === 'web') {
+            throw new Error('WebClient is not initialized. Please call init() before opening serial port.');
+        }
+        this.handleEmits('serialData', onData);
+        return this.call('openSerial', { baudRate: options?.baudRate, serialPort: options?.serialPort });
+    }
+
+    async closeSerial() {
+        if (this.runtime === 'web' && this.webClient !== undefined) {
+            await this.webClient.closeSerialPort();
+        } else if (this.runtime === 'web') {
+            throw new Error('WebClient is not initialized. Please call init() before closing serial port.');
+        }
+        return await this.call('closeSerial');
+    }
+
+    async sendSerial(data: string) {
+        if (this.runtime === 'web' && this.webClient !== undefined) {
+            return await this.webClient.sendSerialPortData(data);
+        } else if (this.runtime === 'web') {
+            throw new Error('WebClient is not initialized. Please call init() before sending serial data.');
+        }
+        return await this.call('sendSerial', { data });
+    }
+
+    async isSerialOpen() {
+        if (this.runtime === 'web' && this.webClient !== undefined) {
+            return await this.webClient.isSerialPortOpen();
+        } else if (this.runtime === 'web') {
+            throw new Error('WebClient is not initialized. Please call init() before checking serial port status.');
+        }
+        return await this.call('serialStatus');
+    }
+
+    async updateBaudRate(baudRate: number) {
+        if (this.runtime === 'web' && this.webClient !== undefined) {
+            return await this.webClient.updateBaudRate(baudRate);
+        } else if (this.runtime === 'web') {
+            throw new Error('WebClient is not initialized. Please call init() before updating baud rate.');
+        }
+        return await this.call('updateBaudRate', { baudRate });
+    }
+}

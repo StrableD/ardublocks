@@ -1,0 +1,15 @@
+{
+    "manifestVersion": 1,
+    "name": "Math",
+    "id": "math",
+    "version": "1.0.0",
+    "description": "An extension that provides math-related blocks and helpers.",
+    "authors": [{ "name": "David Raichle", "url": "https://github.com/StrableD" }],
+    "license": "MIT",
+    "entry": "./index.ts",
+    "contributions": {
+        "blocks": false,
+        "generators": ["arduino"],
+        "toolbox": true
+    }
+}

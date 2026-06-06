@@ -3,14 +3,68 @@ import './app.css';
 import Header from './components/Header';
 import Workspace from './components/Workspace';
 import RightPanel from './components/RightPanel';
-import { Board, createArduinoServiceClient } from '@/frontend/link';
-import type { ArduinoServiceClient } from '@/frontend/link/ArduinoServiceClient';
-import { BoardInfo } from '@/shared/types/ArduinoService';
-import DeviceRegistry from '@/frontend/devices/common/DeviceRegistry';
-import { BlockGui } from '@/frontend/blocks';
+import { BoardInfo } from '@/contracts/types/ArduinoService';
+import DeviceRegistry from '@/features/devices/frontend/DeviceRegistry';
+import { BlockGui } from '@/platform/frontend/blockGui';
 import Prompt from './components/Prompt';
+import { Board } from '@/features';
+import { createRuntimes } from '@/features/link/frontend';
+import { ArduinoRuntime } from '@/features/arduino-cli/frontend';
 
 const savedInfoKey = 'ardublocksSavedInfo';
+const backendProbeAttempts = 30;
+const backendProbeDelayMs = 500;
+
+function readSavedInfo(): { fqbn?: string; port?: string; language?: string } {
+    const raw = window.localStorage.getItem(savedInfoKey);
+    if (!raw || raw.trim().length === 0) {
+        return {};
+    }
+
+    try {
+        return JSON.parse(raw) as { fqbn?: string; port?: string; language?: string };
+    } catch (error) {
+        console.warn('Ignoring invalid saved info in localStorage:', error);
+        window.localStorage.removeItem(savedInfoKey);
+        return {};
+    }
+}
+
+async function sleep(milliseconds: number) {
+    return await new Promise<void>(resolve => setTimeout(resolve, milliseconds));
+}
+
+async function waitForBackend(clients: { device: { list: () => Promise<unknown[]> }; extension: { list: () => Promise<unknown[]> } }) {
+    let lastError: unknown;
+
+    for (let attempt = 0; attempt < backendProbeAttempts; attempt++) {
+        try {
+            await Promise.all([clients.device.list(), clients.extension.list()]);
+            return;
+        } catch (error) {
+            lastError = error;
+            await sleep(backendProbeDelayMs);
+        }
+    }
+
+    throw lastError instanceof Error ? lastError : new Error('Backend did not become ready in time');
+}
+
+async function waitForArduinoReady(checkReady: () => Promise<boolean>) {
+    for (let attempt = 0; attempt < backendProbeAttempts; attempt++) {
+        try {
+            if (await checkReady()) {
+                return;
+            }
+        } catch {
+            // Keep retrying until the backend is ready.
+        }
+
+        await sleep(backendProbeDelayMs);
+    }
+
+    throw new Error('Arduino backend did not become ready in time');
+}
 
 /**
  * Report an error to the backend for logging and analysis.
@@ -18,7 +72,8 @@ const savedInfoKey = 'ardublocksSavedInfo';
  */
 async function reportErrorToBackend(message: string, stack?: string, correlationId?: string) {
     try {
-        const response = await fetch(`${window.__BACKEND_URL__}/api/errors`, {
+        const backendUrl = window.__BACKEND_URL__ || 'http://localhost:3001';
+        const response = await fetch(`${backendUrl}/api/errors`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -51,7 +106,7 @@ export default function App() {
     const codeRef = useRef<HTMLPreElement>(null);
     const guiInstance = useRef<BlockGui | null>(null);
     const serialConsoleRef = useRef<HTMLDivElement>(null);
-    const [link, setLink] = useState<ArduinoServiceClient | null>(null);
+    const [link, setLink] = useState<ArduinoClient | null>(null);
     const [linkReady, setLinkReady] = useState(false);
     const [boards, setBoards] = useState<Array<BoardInfo>>([]);
     const [devices, setDevices] = useState<Array<Board>>([]);
@@ -93,7 +148,7 @@ export default function App() {
             } catch (error) {
                 console.warn(`Failed to load device for ${fqbn}:`, error);
             }
-            console.log('loaded device' + deviceRegistry.getCurrentDevice());
+            console.log('loaded device' + deviceRegistry.peekCurrentDevice());
         }
     };
 
@@ -124,31 +179,81 @@ export default function App() {
     };
 
     useEffect(() => {
-        const loadData = async () => {
-            const savedInfo = window.localStorage.getItem(savedInfoKey);
-            if (savedInfo) {
+        let cancelled = false;
+
+        const initialize = async () => {
+            if (blocklyRef.current && codeRef.current) {
+                const clients = await createClients();
+                await waitForBackend(clients);
+
+                const svc = clients.arduino;
+                await svc.init();
+                if (!cancelled) {
+                    setLink(svc);
+                    setLinkReady(true);
+                }
+
+                const deviceDefinitions = await clients.device.list();
+                DeviceRegistry.getInstance().loadDevices(deviceDefinitions);
+
+                const { fqbn, port, language } = readSavedInfo();
+                if (fqbn) {
+                    try {
+                        DeviceRegistry.getInstance().setCurrentDevice(fqbn);
+                        setSelectedFqbn(fqbn);
+                    } catch (error) {
+                        console.warn(`Failed to restore saved device ${fqbn}:`, error);
+                    }
+                }
+
+                if (port) {
+                    try {
+                        if (await svc.isSerialOpen()) {
+                            await svc.closeSerial();
+                        }
+                        await svc.openSerial(() => undefined, { serialPort: port });
+                        setSelectedPort(port);
+                        setSerialOpen((await svc.isSerialOpen()) || false);
+                    } catch (error) {
+                        console.warn(`Failed to restore saved serial port ${port}:`, error);
+                    }
+                }
+
+                setSelectedLanguage(language);
+
+                guiInstance.current = await BlockGui.init(blocklyRef.current, codeRef.current, {
+                    promptCallback: Prompt,
+                    language,
+                    clients
+                });
+                console.log('initialized GUI');
+
+                void waitForArduinoReady(() => svc.isReady()).catch(error => {
+                    console.warn('Arduino backend did not become ready in time, continuing without blocking GUI:', error);
+                });
+
                 try {
-                    const { fqbn, port, language } = JSON.parse(savedInfo);
-                    await selectFqbn(fqbn);
-                    await selectPort(port);
-                    selectLanguage(language);
+                    const list = await svc.listBoards();
+                    if (!cancelled) setBoards(list);
                 } catch (e) {
-                    console.warn('Failed to parse saved info:', e);
+                    console.warn('Failed to list boards:', e);
+                }
+                try {
+                    const list = await svc.listInstalledDevices();
+                    if (!cancelled) setDevices(list);
+                } catch (e) {
+                    console.warn('Failed to list devices:', e);
                 }
             }
-            console.log('reinstated saved info');
         };
-        const initialize = () => {
-            if (blocklyRef.current && codeRef.current) {
-                guiInstance.current = BlockGui.init(blocklyRef.current, codeRef.current, { promptCallback: Prompt, language: selectedLanguage });
-                console.log('initialized GUI');
-            }
+
+        initialize().catch(e => {
+            console.warn('Failed to load data or initialize GUI:', e);
+        });
+
+        return () => {
+            cancelled = true;
         };
-        loadData()
-            .then(initialize)
-            .catch(e => {
-                console.warn('Failed to load data or initialize GUI:', e);
-            });
     }, []);
 
     useEffect(() => {
@@ -167,39 +272,6 @@ export default function App() {
         };
     }, [link, linkReady]);
 
-    useEffect(() => {
-        let cancelled = false;
-        (async () => {
-            try {
-                const svc = await createArduinoServiceClient();
-                await svc.init();
-                if (cancelled) return;
-                setLink(svc);
-                const ready = await svc.isReady();
-                setLinkReady(ready);
-                if (ready) {
-                    try {
-                        const list = await svc.listBoards();
-                        if (!cancelled) setBoards(list);
-                    } catch (e) {
-                        console.warn('Failed to list boards:', e);
-                    }
-                    try {
-                        const list = await svc.listInstalledDevices();
-                        if (!cancelled) setDevices(list);
-                    } catch (e) {
-                        console.warn('Failed to list devices:', e);
-                    }
-                }
-            } catch (e) {
-                console.warn('Failed to initialize Arduino service:', e);
-            }
-        })();
-        return () => {
-            cancelled = true;
-        };
-    }, []);
-
     const refreshBoards = async () => {
         if (!link || !linkReady) return;
         const list = await link.listBoards();
@@ -214,7 +286,7 @@ export default function App() {
             setLastBuildPath(buildPath);
         } catch (e) {
             const errorMessage = e instanceof Error ? e.message : String(e);
-            const requestId = extractRequestId(e) || link.getLastRequestId();
+            const requestId = extractRequestId(e);
             console.error('Compile failed:', errorMessage);
             // Report error to backend for debugging
             await reportErrorToBackend(
@@ -232,7 +304,7 @@ export default function App() {
             await link.uploadCode(lastBuildPath, { fqbn: selectedFqbn, address: selectedPort });
         } catch (e) {
             const errorMessage = e instanceof Error ? e.message : String(e);
-            const requestId = extractRequestId(e) || link.getLastRequestId();
+            const requestId = extractRequestId(e);
             console.error('Upload failed:', errorMessage);
             // Report error to backend for debugging
             await reportErrorToBackend(
@@ -247,8 +319,7 @@ export default function App() {
     useEffect(() => {
         const handleStorageChange = (event: Event) => {
             if (event.target instanceof HTMLSelectElement) {
-                const savedInfo = window.localStorage.getItem(savedInfoKey) || '{}';
-                const info = JSON.parse(savedInfo);
+                const info = readSavedInfo();
                 switch (event.target.dataset.name) {
                     case 'fqbn':
                         info.fqbn = event.target.value || undefined;

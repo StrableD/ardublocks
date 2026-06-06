@@ -1,29 +1,16 @@
 {
-    "compilerOptions": {
-        "baseUrl": "./",
-        "paths": {
-            "@/*": ["src/*"]
-        },
-        "outDir": "dist",
-        "declaration": true,
-        "declarationMap": true,
-        "target": "es2015",
-        "useDefineForClassFields": true,
-        "module": "esnext",
-        "moduleResolution": "bundler",
-        "esModuleInterop": true,
-
-        /* Bundler mode */
-        "resolveJsonModule": true,
-        "isolatedModules": true,
-        "jsx": "react-jsx",
-        "allowJs": false,
-        "noEmit": false,
-
-        /* Linting */
-        "strict": true,
-        "noUnusedLocals": false,
-        "noUnusedParameters": true,
-        "noFallthroughCasesInSwitch": true
-    }
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "dist",
+    "declaration": false,
+    "declarationMap": false,
+    "isolatedModules": true,
+    "noEmit": false,
+    "skipLibCheck": true,
+    "incremental": true,
+    "tsBuildInfoFile": ".tsbuildinfo"
+  },
+  "include": ["src/**/*.ts", "src/**/*.tsx"],
+  "exclude": ["node_modules", "dist", "tests", "src/platform/frontend/gui", ".svelte-kit"]
 }
