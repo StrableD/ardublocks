@@ -4,8 +4,11 @@
 	import Prompt from '$lib/components/Prompt.svelte';
     import UnsupportedBrowserWarning from '$lib/components/UnsupportedBrowserWarning.svelte';
     import { settings } from '$lib/settings.svelte';
+    import { workspaceNode } from '$lib/stores/workspaceStore';
+    import { get } from 'svelte/store';
 
     interface WorkspaceProps {
+
         language: string;
         theme: string;
         onUpdatedCode: (codeString: string) => void;
@@ -28,6 +31,13 @@
         usbSupported = 'usb' in navigator;
         console.log('USB Supported:', usbSupported);
 
+        const blocklyDiv = get(workspaceNode);
+
+        if (blocklyDiv) {
+            workspaceHost.appendChild(blocklyDiv);
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 0); 
+        }
+
         const resizeWorkspace = () => {
             const mainWorkspace = Blockly.getMainWorkspace();
             if (mainWorkspace instanceof Blockly.WorkspaceSvg) {
@@ -48,26 +58,7 @@
             if (!mounted || !workspaceHost) {
                 return;
             }
-
-            try {
-            BlockGui.init(
-                workspaceHost,
-                code => {
-                    data.onUpdatedCode(code);
-                },
-                {
-                    language: data.language,
-                    promptCallback: (message, defaultValue, callback) => {
-                        prompt?.showPrompt(message, defaultValue, result => {
-                            callback(result);
-                        });
-                    }
-                }
-            );
-            } catch {
-                BlockGui.init();
-            }
-
+            await BlockGui.init();
             resizeWorkspace();
         };
 
@@ -76,6 +67,10 @@
         return () => {
             mounted = false;
             resizeObserver?.disconnect();
+
+            if (blocklyDiv && workspaceHost?.contains(blocklyDiv)) {
+                workspaceHost.removeChild(blocklyDiv);
+            }
         };
     });
 </script>
@@ -109,5 +104,9 @@
     :global(.workspace-host svg[display="none"]),
     :global(.workspace-host svg[display="none"]) {
         display: none !important;
+    }
+
+    :global(.blocklyToolbox) {
+        z-index: 20 !important;
     }
 </style>

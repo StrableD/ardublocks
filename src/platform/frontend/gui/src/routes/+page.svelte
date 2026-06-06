@@ -8,11 +8,32 @@
 	import CodeEditor from '$lib/components/CodeEditor.svelte';
     import SerialConsole from '$lib/components/SerialConsole.svelte';
     import SettingsSheet from '$lib/components/settings/SettingsSheet.svelte';
+    import { onMount } from 'svelte';
+    import type { BlockGui } from '@/platform/frontend/blockGui';
 
+    let gui = $state<BlockGui | undefined>(undefined);
     let codeString = $state('');
     let serialLog = $state<string[]>([]);
-    let settingsOpen = $state(false)
+    let settingsOpen = $state(false);
 
+    onMount(() => {
+        var unsubscribe: () => void;
+
+        async function initializeBlockGui() {
+            const { BlockGui } = await import('@/platform/frontend/blockGui');
+            const gui = await BlockGui.init();
+
+            unsubscribe = gui.onCodeChanged(newCode => {
+                codeString = newCode;
+            });
+        }
+
+        initializeBlockGui();
+
+        return () => {
+            unsubscribe();
+        };
+    });
 
     function handleUpdatedCode(updatedCodeString: string) {
         console.log('Updated code string:', updatedCodeString);

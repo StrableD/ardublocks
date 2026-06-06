@@ -151,10 +151,24 @@ export class BlockGui {
         return await this.runtimes.arduino.sendSerial(data);
     }
 
-    /** Updates the generated code based on the current workspace state. */
+    /** List of registered code listeners */
+    private codeListeners: ((code: string) => void)[] = [];
+
+    /** Registers a code listener that is called whenever the generated code is updated. Returns an unsubscribe function*/
+    public onCodeChanged(listener: (code: string) => void) {
+        this.codeListeners.push(listener);
+        listener(this.runtimes.extension.generateCode(this.workspace));
+
+        return () => {
+            this.codeListeners = this.codeListeners.filter(l => l !== listener);
+        };
+    }
+
+    /** Updates the generated code based on the current workspace state and sends update to all registered listeners */
     private updateCode() {
         const code = this.runtimes.extension.generateCode(this.workspace); //TODO: Implement some way to get the blocks to warn the user about (for Arduino mostly those not attached to a loop, setup or function block)
         this.onCode(code);
+        this.codeListeners.forEach(listener => listener(code));
     }
 
     /** Changes the coding language and updates the generated code. */
