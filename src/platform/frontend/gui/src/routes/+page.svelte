@@ -18,7 +18,7 @@
 
         async function initializeBlockGui() {
             const { BlockGui } = await import('@/platform/frontend/blockGui');
-            const gui = await BlockGui.init();
+            gui = await BlockGui.init();
 
             unsubscribe = gui.onCodeChanged(newCode => {
                 codeString = newCode;

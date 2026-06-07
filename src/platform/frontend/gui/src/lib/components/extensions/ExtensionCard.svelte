@@ -19,7 +19,7 @@
     }
 </script>
 
-<Card.Root class="-my-4 w-full max-w-sm">
+<Card.Root class="w-full">
     <Card.Header>
         <Card.Title>{data.extension.name}</Card.Title>
         {#if data.extension.repository}
@@ -28,14 +28,14 @@
         </Card.Action>
         {/if}
     </Card.Header>
-    <Card.Content>
+    <Card.Content class="h-full">
     {data.extension.description}
     </Card.Content>
     <Card.Footer>
         {#if data.isInstalled}
-            <Button variant="destructive" class="w-full" onclick={handleUninstall}>Uninstall</Button>
+            <Button variant="destructive" class="w-full cursor-pointer" onclick={handleUninstall}>Uninstall</Button>
         {:else}
-            <Button class="w-full" onclick={handleInstall}>Install</Button>
+            <Button class="w-full cursor-pointer" onclick={handleInstall}>Install</Button>
         {/if}
     </Card.Footer>
 </Card.Root>
