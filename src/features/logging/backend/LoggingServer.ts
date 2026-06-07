@@ -1,0 +1,27 @@
+import { Server } from '@/features/link/backend/Server';
+import { Handler } from '@/features/link/backend/Handler';
+import { LoggingApi } from '../api';
+import { logger } from './logger';
+
+/**
+ * Server-side implementation to receive logs from the frontend.
+ * Relays frontend logs to the centralized Winston logger.
+ */
+export class LoggingServer extends Server<LoggingApi> {
+    constructor(handler: Handler) {
+        super(LoggingApi, handler);
+
+        this.setupHandlers({
+            log: async (entry) => {
+                try {
+                    const { level, message, meta } = entry;
+                    logger.log(level, message, { ...meta, origin: 'frontend' });
+                } catch (err) {
+                    // Fallback to console if the main logger fails
+                    // eslint-disable-next-line no-console
+                    console.error('LoggingServer failed to relay log to Winston:', err);
+                }
+            }
+        });
+    }
+}

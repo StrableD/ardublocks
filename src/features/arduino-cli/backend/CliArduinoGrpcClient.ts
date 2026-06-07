@@ -3,7 +3,7 @@ import path from 'path';
 import { tmpdir } from 'os';
 import ArduinoService from './ArduinoService';
 import { ArduinoDaemonManager } from './ArduinoDaemonManager';
-import { logger } from '@/features/logging/logger';
+import { logger } from '@/backend/features/logging/logger';
 import * as protoLoader from '@grpc/proto-loader';
 import * as grpc from '@grpc/grpc-js';
 import { ProtoGrpcType, ArduinoCoreServiceClient, BoardInfo, SerialOptions, Instance, BuilderResult__Output, MonitorRequest, MonitorResponse__Output, Board, Port, MonitorResponse } from './types';
