@@ -1,6 +1,6 @@
 import { join } from 'path';
 import type { CatalogExtension, ExtensionOrigin } from '@/features/extensions/manifest';
-import logger from '@/features/logging';
+import { logger } from '@/features/logging/backend';
 import { exists, getBuiltinRoots, getFirstPartyRoots, getThirdPartyRoots, walkFolder } from '@/features/backendUtils';
 
 type DiscoveredCatalogExtension = Omit<CatalogExtension, 'manifest'>;

@@ -1,5 +1,5 @@
 import { Device, type DeviceData, VendorInfo } from '@/contracts/types/Devices';
-import { LoggingClient } from '@/features/logging/frontend/LoggingClient';
+import { logger } from '@/features/logging/frontend/';
 
 /**
  * Registry for managing available devices and the currently selected device.
@@ -12,11 +12,6 @@ import { LoggingClient } from '@/features/logging/frontend/LoggingClient';
 export class DeviceRegistry {
     private devices: Map<string, Device> = new Map();
     private currentDevice?: Device = undefined;
-    private logger?: LoggingClient;
-
-    constructor(logger?: LoggingClient) {
-        this.logger = logger;
-    }
 
     /**
      * Loads an array of devices into the registry.
@@ -24,7 +19,7 @@ export class DeviceRegistry {
      */
     loadDevices(devices: Array<Device | DeviceData>) {
         if (devices.length === 0) {
-            this.logger?.warn('No devices found in registry');
+            logger.warn('No devices found in registry');
             return;
         }
         devices.forEach(device => {
@@ -32,7 +27,7 @@ export class DeviceRegistry {
                 const normalized = device instanceof Device ? device : Device.fromJson(device);
                 this.devices.set(normalized.getFQBN(), normalized);
             } catch (error) {
-                this.logger?.error('Failed to normalize device data during load', { error, device });
+                logger.error('Failed to normalize device data during load', { error, device });
             }
         });
     }
@@ -45,7 +40,7 @@ export class DeviceRegistry {
     getDevice(fqbn: string) {
         const device = this.devices.get(fqbn);
         if (device === undefined) {
-            this.logger?.warn(`Device with FQBN ${fqbn} not found in registry`, { fqbn });
+            logger.warn(`Device with FQBN ${fqbn} not found in registry`, { fqbn });
         }
         return device;
     }
@@ -67,7 +62,7 @@ export class DeviceRegistry {
         const device = this.getDevice(fqbn);
         if (!device) {
             const message = `Cannot set current device. Device with FQBN ${fqbn} not found.`;
-            this.logger?.error(message, { fqbn });
+            logger.error(message, { fqbn });
             throw new Error(message);
         }
         this.currentDevice = device;
@@ -79,7 +74,7 @@ export class DeviceRegistry {
      */
     getCurrentDevice() {
         if (this.currentDevice === undefined) {
-            this.logger?.warn('No current device set');
+            logger.warn('No current device set');
         }
         return this.currentDevice;
     }
@@ -103,7 +98,7 @@ export class DeviceRegistry {
                 return device.getFQBN();
             }
         }
-        this.logger?.warn('No matching device found for vendor info', { vendorId: vendorInfo.vendorId, productId: vendorInfo.productId });
+        logger.warn('No matching device found for vendor info', { vendorId: vendorInfo.vendorId, productId: vendorInfo.productId });
         return undefined;
     }
 

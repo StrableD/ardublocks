@@ -1,7 +1,7 @@
 import { Server } from '@/features/link/backend/Server';
 import { Handler } from '@/features/link/backend/Handler';
 import { LoggingApi } from '../api';
-import { logger } from './logger';
+import { frontendLogger } from './logger';
 
 /**
  * Server-side implementation to receive logs from the frontend.
@@ -15,7 +15,7 @@ export class LoggingServer extends Server<LoggingApi> {
             log: async (entry) => {
                 try {
                     const { level, message, meta } = entry;
-                    logger.log(level, message, { ...meta, origin: 'frontend' });
+                    frontendLogger.log(level, message, { ...meta, origin: 'frontend' });
                 } catch (err) {
                     // Fallback to console if the main logger fails
                     // eslint-disable-next-line no-console

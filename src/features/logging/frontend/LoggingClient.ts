@@ -53,6 +53,3 @@ export class LoggingClient extends Client<LoggingApi> {
     info(message: string, meta?: Record<string, unknown>) { return this.remoteLog(LogLevel.INFO, message, meta); }
     debug(message: string, meta?: Record<string, unknown>) { return this.remoteLog(LogLevel.DEBUG, message, meta); }
 }
-
-// You would typically export a singleton instance initialized with your transport
-// export const frontendLogger = new LoggingClient(yourTransportInstance);
