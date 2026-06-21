@@ -6,6 +6,7 @@
     import { settings } from '$lib/settings.svelte';
     import { onMount } from 'svelte';
     import { workspaceNode } from '$lib/stores/workspaceStore.js';
+    import { selectedDevice, selectedLanguage } from '$lib/stores/projectStore.js';
     import FileDropdown from '$lib/components/project/FileDropdown.svelte';
     import { Settings } from '@lucide/svelte';
     import { Button } from '$lib/components/ui/button';
@@ -50,6 +51,59 @@
     settings.initSync();
 
     let { children } = $props();
+
+    async function saveProject() {
+        const { BlockGui } = await import('@/platform/frontend/blockGui');
+        const gui = await BlockGui.init();
+        const workspaceState = gui.getWorkspaceState();
+        const projectData = {
+            workspace: workspaceState,
+            fqbn: $selectedDevice ? $selectedDevice.getFQBN() : null,
+            language: $selectedLanguage || 'arduino'
+        };
+        const blob = new Blob([JSON.stringify(projectData, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'project.ab';
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    async function loadProject() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.ab,.json';
+        input.onchange = async (e) => {
+            const file = (e.target as HTMLInputElement).files?.[0];
+            if (!file) return;
+            const text = await file.text();
+            try {
+                const projectData = JSON.parse(text);
+                const { BlockGui } = await import('@/platform/frontend/blockGui');
+                const gui = await BlockGui.init();
+                if (projectData.workspace) {
+                    gui.loadWorkspaceState(projectData.workspace);
+                }
+                
+                if (projectData.fqbn) {
+                    const device = await gui.getDeviceByFqbn(projectData.fqbn);
+                    if (device) {
+                        $selectedDevice = device;
+                    }
+                }
+                
+                if (projectData.language) {
+                    $selectedLanguage = projectData.language;
+                    gui.changeLanguage(projectData.language as any);
+                }
+            } catch (err) {
+                console.error("Failed to load project", err);
+                alert("Failed to load project");
+            }
+        };
+        input.click();
+    }
 </script>
 
 <ModeWatcher />
@@ -61,9 +115,18 @@
             <h1 class="text-xl font-semibold">ArduBlocks</h1>
             <FileDropdown
                 unsavedChanges={true}
-                onNewProject={() => console.log('New Project')}
-                onSaveProject={() => console.log('Save Project')}
-                onLoadProject={() => console.log('Load Project')}
+                onNewProject={() => {
+                    import('@/platform/frontend/blockGui').then(({ BlockGui }) => {
+                        BlockGui.init().then(gui => {
+                            gui.loadWorkspaceState({});
+                                $selectedDevice = undefined;
+                                $selectedLanguage = undefined;
+                            }
+                        );
+                    }); 
+                }}
+                onSaveProject={saveProject}
+                onLoadProject={loadProject}
             />
         </div>
 

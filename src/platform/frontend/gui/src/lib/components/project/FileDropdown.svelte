@@ -32,7 +32,7 @@
         <DropdownMenu.Group>
             <DropdownMenu.Label>Project</DropdownMenu.Label>
             <DropdownMenu.Separator />
-            <DropdownMenu.Item onSelect={handleNewProject}>Create New Project</DropdownMenu.Item>
+            <!-- <DropdownMenu.Item onSelect={handleNewProject}>Create New Project</DropdownMenu.Item> -->
             <DropdownMenu.Item onSelect={data.onSaveProject}>Save Project to computer</DropdownMenu.Item>
             <DropdownMenu.Item onSelect={data.onLoadProject}>Load project from computer</DropdownMenu.Item>
         </DropdownMenu.Group>
