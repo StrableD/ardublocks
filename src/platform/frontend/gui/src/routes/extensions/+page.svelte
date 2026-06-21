@@ -1,9 +1,6 @@
 <script lang="ts">
-    import * as Resizable from '$lib/components/ui/resizable/index.js';
-
     import { onMount } from 'svelte';
     import type { BlockGui } from '@/platform/frontend/blockGui';
-    import * as Card from '$lib/components/ui/card/index.js';
     import type { Extension } from '$lib/components/extensions/extension';
     import ExtensionCard from '$lib/components/extensions/ExtensionCard.svelte';
 

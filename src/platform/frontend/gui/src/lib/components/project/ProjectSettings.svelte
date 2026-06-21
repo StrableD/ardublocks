@@ -1,0 +1,114 @@
+<script lang="ts">
+    import * as InputGroup from '$lib/components/ui/input-group/index.js';
+    import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
+    import * as Dialog from '$lib/components/ui/dialog/index.js';
+    import * as Field from '$lib/components/ui/field/index.js';
+    import { Input } from '$lib/components/ui/input/index.js';
+    import { Settings } from '@lucide/svelte';
+    import { onMount } from 'svelte';
+    import type { BlockGui } from '@/platform/frontend/blockGui';
+    import { projectTitle, selectedLanguage, selectedDevice, selectedPort } from '$lib/stores/projectStore';
+    import { get } from 'svelte/store';
+    import type { Device } from '@/contracts/types/Devices';
+    import PortSelect from '../hardware/PortSelect.svelte';
+
+    let projectName = $state('');
+    let language = $state('');
+    let device = $state<Device | undefined>();
+    let port = $state<string | undefined>();
+
+    let gui = $state<BlockGui | undefined>(undefined);
+
+    let openProjectSettings = $state(false);
+
+    let ports = $state<Map<string, Device | undefined>>(new Map());
+
+    onMount(() => {
+        projectName = get(projectTitle);
+        language = get(selectedLanguage) ?? '';
+        device = get(selectedDevice);
+        port = get(selectedPort);
+
+        async function initializeBlockGui() {
+            const { BlockGui } = await import('@/platform/frontend/blockGui');
+            gui = await BlockGui.init();
+        }
+
+        initializeBlockGui();
+    });
+
+    function handleSave() {
+        projectTitle.set(projectName);
+        selectedLanguage.set('arduino'); // For now, only Arduino is supported
+        selectedDevice.set(device);
+        selectedPort.set(port);
+        openProjectSettings = false;
+    }
+
+    /** Returns a list of available serial ports
+     * In Web, serial devices dialog is opened
+     * In Electron, list is returned directly
+     */
+    async function getPorts(): Promise<Map<string, string | undefined>> {
+        const availablePorts = (await gui?.arduinoListBoards()) || [];
+        const portList = availablePorts.filter(port => port.board.port !== undefined).map((port): [string, Device | undefined] => [port.board.port!, port.device]);
+        ports = new Map<string, Device | undefined>(portList);
+
+        return new Map(portList.map(port => [port[0], port[1]?.getName()]));
+    }
+
+    function handlePortChange(newPort: string) {
+        port = newPort;
+        device = ports.get(newPort);
+    }
+
+    function openSettings() {
+        openProjectSettings = true;
+    }
+</script>
+
+<div class="flex flex-row w-90 h-9">
+    <Input class="h-full" bind:value={projectName} name="serialInput" placeholder="Project name" disabled />
+    <Button size="icon-lg" onclick={openSettings}><Settings /></Button>
+</div>
+
+<InputGroup.Root class="w-90">
+    <InputGroup.Input bind:value={projectName} name="serialInput" placeholder="Project name" disabled />
+    <InputGroup.Addon align="inline-end">
+        <Button size="sm" onclick={openSettings} disabled={false}><Settings /></Button>
+    </InputGroup.Addon>
+</InputGroup.Root>
+
+<Dialog.Root bind:open={openProjectSettings}>
+    <Dialog.Content class="sm:max-w-[425px]">
+        <Dialog.Header>
+            <Dialog.Title>Project Settings</Dialog.Title>
+        </Dialog.Header>
+
+        <Field.Set>
+            <Field.Group>
+                <Field.Field>
+                    <Field.Label>Project Name</Field.Label>
+                    <Input id="filename" name="filename" placeholder="Project Name" bind:value={projectName} />
+                </Field.Field>
+                <Field.Field>
+                    <Field.Label>Board</Field.Label>
+                    {#await getPorts()}
+                        <p>Loading Ports</p>
+                    {:then ports}
+                        <PortSelect {ports} initialPort={port} onPortChange={handlePortChange} />
+                    {/await}
+                </Field.Field>
+                <Field.Field>
+                    <Field.Label>Language</Field.Label>
+                    <Input id="language" name="language" placeholder="Language" />
+                </Field.Field>
+            </Field.Group>
+        </Field.Set>
+
+        <Dialog.Footer>
+            <Dialog.Close class={buttonVariants({ variant: 'destructive' })}>Cancel</Dialog.Close>
+            <Button onclick={handleSave} type="submit">Save</Button>
+        </Dialog.Footer>
+    </Dialog.Content>
+</Dialog.Root>

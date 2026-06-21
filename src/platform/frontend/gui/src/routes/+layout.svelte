@@ -6,10 +6,11 @@
     import { settings } from '$lib/settings.svelte';
     import { onMount } from 'svelte';
     import { workspaceNode } from '$lib/stores/workspaceStore.js';
-    import FileDropdown from '$lib/components/file/FileDropdown.svelte';
+    import FileDropdown from '$lib/components/project/FileDropdown.svelte';
     import { Settings } from '@lucide/svelte';
     import { Button } from '$lib/components/ui/button';
     import SettingsSheet from '$lib/components/settings/SettingsSheet.svelte';
+    import ProjectSettings from '$lib/components/project/ProjectSettings.svelte';
 
     if (browser) {
         (
@@ -65,6 +66,9 @@
                 onLoadProject={() => console.log('Load Project')}
             />
         </div>
+
+        <ProjectSettings />
+    
         <Button variant="outline" size="icon-lg" onclick={() => (settingsOpen = true)}>
             <Settings />
         </Button>

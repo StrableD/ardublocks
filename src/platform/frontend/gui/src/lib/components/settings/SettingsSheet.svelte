@@ -1,13 +1,12 @@
 <script lang="ts">
     import * as Sheet from '$lib/components/ui/sheet/index.js';
-    import { buttonVariants } from '$lib/components/ui/button/index.js';
     import { Label } from '$lib/components/ui/label/index.js';
 
     import LanguageSelect from './LanguageSelect.svelte';
     import ThemeToggle from './ThemeToggle.svelte';
 
 
-    let { open = $bindable<Boolean>() } = $props();
+    let { open = $bindable<boolean>() } = $props();
 </script>
 
 <Sheet.Root bind:open={open}>

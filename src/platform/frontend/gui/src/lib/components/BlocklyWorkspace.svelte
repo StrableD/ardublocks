@@ -6,7 +6,6 @@
     import { settings } from '$lib/settings.svelte';
     import { workspaceNode } from '$lib/stores/workspaceStore';
     import { get } from 'svelte/store';
-    import * as Card from '$lib/components/ui/card/index.js';
 
     interface WorkspaceProps {
 

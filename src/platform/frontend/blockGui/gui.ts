@@ -51,6 +51,23 @@ export class BlockGui {
         this.updateCode();
     }
 
+    /** Gets the workspace as a serialized JSON object. */
+    public getWorkspaceState(): Record<string, any> {
+        return Blockly.serialization.workspaces.save(this.workspace);
+    }
+
+    /** Loads the workspace from a serialized JSON object. */
+    public loadWorkspaceState(state: Record<string, any>) {
+        Blockly.Events.disable();
+        try {
+            this.workspace.clear();
+            Blockly.serialization.workspaces.load(state, this.workspace, undefined);
+        } finally {
+            Blockly.Events.enable();
+        }
+        this.updateCode();
+    }
+
     /** List available extensions from backend. */
     public async listAvailableExtensions() {
         return await this.runtimes.extension.listExtensionMetadata();
@@ -114,7 +131,15 @@ export class BlockGui {
 
     /** Lists all connected Arduino boards. */
     public async arduinoListBoards() {
-        return await this.runtimes.arduino.listBoards();
+        const connectedBoards =  await this.runtimes.arduino.listBoards();
+        const loadedDevices = await this.runtimes.device.listDevices();
+        return connectedBoards.map(board => {
+            const device = loadedDevices.find(device => device.getFQBN() === board.matching.find(m => m.fqbn === device?.getFQBN())?.fqbn);
+            return {
+                board: board,
+                device: device
+            };
+        });
     }
 
     /** Lists all available devices. */
