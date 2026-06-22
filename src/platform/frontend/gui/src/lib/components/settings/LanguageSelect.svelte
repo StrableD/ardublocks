@@ -14,7 +14,7 @@
 
     function setLanguage(newLanguage: string) {
         settings.value.language = newLanguage;
-        setLocale(newLanguage);
+        setLocale(newLanguage as any);
     }
 
     const triggerContent = $derived(languages.find(f => f.value === value)?.label ?? 'Select language');

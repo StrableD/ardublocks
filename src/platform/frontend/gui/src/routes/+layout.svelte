@@ -49,7 +49,7 @@
 	settings.initSync();
 
 	if (browser) {
-		setLocale(settings.value.language, { reload: false });
+		setLocale(settings.value.language as any, { reload: false });
 	}
 
 	$effect(() => {
