@@ -73,6 +73,18 @@
             }
         };
     });
+
+    $effect(() => {
+        const activeTheme = data.theme;
+        if (mounted) {
+            import('@/platform/frontend/blockGui/theme').then(({ lightTheme, darkTheme }) => {
+                const mainWorkspace = Blockly.getMainWorkspace();
+                if (mainWorkspace instanceof Blockly.WorkspaceSvg) {
+                    mainWorkspace.setTheme(activeTheme === 'dark' ? darkTheme : lightTheme);
+                }
+            });
+        }
+    });
 </script>
 
 <Prompt bind:this={prompt} />

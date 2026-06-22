@@ -72,18 +72,45 @@ const componentStyles: Theme.ComponentStyle = {
     replacementGlowColour: '#fff200'
 };
 
+const darkComponentStyles: Theme.ComponentStyle = {
+    workspaceBackgroundColour: '#1e1e24',
+    toolboxBackgroundColour: '#111115',
+    toolboxForegroundColour: '#e4e4e7',
+    flyoutBackgroundColour: '#111115',
+    flyoutForegroundColour: '#e4e4e7',
+    flyoutOpacity: 0.8,
+    scrollbarColour: '#52525b',
+    scrollbarOpacity: 0.4,
+    insertionMarkerColour: '#ffffff',
+    insertionMarkerOpacity: 0.3,
+    selectedGlowColour: '#fff200',
+    replacementGlowColour: '#fff200'
+};
+
 const fontStyle: Theme.FontStyle = {
     family: 'Georgia, serif',
     weight: 'bold',
     size: 12
 };
 
-export const theme = Theme.defineTheme('ardublocks', {
+export const lightTheme = Theme.defineTheme('ardublocks-light', {
     base: Themes.Zelos,
     blockStyles: blockStyles,
     categoryStyles: categoryStyles,
     componentStyles: componentStyles,
     fontStyle: fontStyle,
     startHats: true,
-    name: 'ardublocks'
+    name: 'ardublocks-light'
 });
+
+export const darkTheme = Theme.defineTheme('ardublocks-dark', {
+    base: Themes.Zelos,
+    blockStyles: blockStyles,
+    categoryStyles: categoryStyles,
+    componentStyles: darkComponentStyles,
+    fontStyle: fontStyle,
+    startHats: true,
+    name: 'ardublocks-dark'
+});
+
+export const theme = lightTheme;

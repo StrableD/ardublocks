@@ -13,11 +13,19 @@ export default defineConfig({
             strategy: ["localStorage", "cookie", "baseLocale"]
         })
     ],
+    resolve: {
+        dedupe: [
+            "@codemirror/state",
+            "@codemirror/view",
+            "@codemirror/language"
+        ]
+    },
     optimizeDeps: {
         exclude: [
             "svelte-codemirror-editor",
             "codemirror",
-            "@codemirror/lang-cpp"
+            "@codemirror/lang-cpp",
+            "@codemirror/theme-one-dark"
         ]
     }
 });

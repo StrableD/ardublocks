@@ -11,6 +11,7 @@
     import * as Card from '$lib/components/ui/card/index.js';
     import type { Board, Port } from '@/features/arduino-cli/types';
     import * as m from '$lib/paraglide/messages.js';
+    import { mode } from 'mode-watcher';
 
     let gui = $state<BlockGui | undefined>(undefined);
     let codeString = $state('');
@@ -116,7 +117,7 @@
     <Resizable.PaneGroup direction="horizontal" class="flex-1 min-h-0 border">
         <Resizable.Pane defaultSize={75} class="min-h-0">
             <div class="flex h-full min-h-0 w-full items-center justify-center">
-                <BlocklyWorkspace language="arduino" theme="dark" onUpdatedCode={handleUpdatedCode} />
+                <BlocklyWorkspace language="arduino" theme={mode.current ?? 'dark'} onUpdatedCode={handleUpdatedCode} />
             </div>
         </Resizable.Pane>
         <Resizable.Handle />
@@ -129,7 +130,7 @@
                                 <CompileRunButtons onCompile={handleCompile} onRun={handleRun} />
                             </Card.Header>
                             <Card.Content class="flex min-h-0 w-full">
-                                <CodeEditor language="cpp" theme="dark" code={codeString} />
+                                <CodeEditor language="cpp" theme={mode.current ?? 'dark'} code={codeString} />
                             </Card.Content>
                         </Card.Root>
                     </div>
