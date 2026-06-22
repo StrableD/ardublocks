@@ -7,14 +7,19 @@
     import SerialConsole from '$lib/components/SerialConsole.svelte';
     import { onMount } from 'svelte';
     import type { BlockGui } from '@/platform/frontend/blockGui';
+    import { selectedDevice, selectedPort } from '$lib/stores/projectStore.js';
     import * as Card from '$lib/components/ui/card/index.js';
+    import type { Board, Port } from '@/features/arduino-cli/types';
 
     let gui = $state<BlockGui | undefined>(undefined);
     let codeString = $state('');
     let serialLog = $state<string[]>([]);
+    let lastBuildPath = $state<string | undefined>(undefined);
+    let isCompiling = $state(false);
+    let isRunning = $state(false);
 
     onMount(() => {
-        var unsubscribe: () => void;
+        let unsubscribe: (() => void) | undefined;
 
         async function initializeBlockGui() {
             const { BlockGui } = await import('@/platform/frontend/blockGui');
@@ -25,16 +30,17 @@
             });
         }
 
-        initializeBlockGui();
+        void initializeBlockGui();
 
         return () => {
-            unsubscribe();
+            unsubscribe?.();
         };
     });
 
     function handleUpdatedCode(updatedCodeString: string) {
         console.log('Updated code string:', updatedCodeString);
         codeString = updatedCodeString;
+        lastBuildPath = undefined;
     }
 
     function sendSerialData(data: string) {
@@ -43,11 +49,65 @@
     function updateBaudRate(baudRate: number) {
         console.log('Update baud rate:', baudRate);
     }
-    function handleCompile() {
-        console.log('Compile clicked');
+
+    async function handleCompile() {
+        if (!gui) return;
+        if (!$selectedDevice) {
+            alert('Select a Device first.');
+            return;
+        }
+
+        isCompiling = true;
+        try {
+            const board: Board = { fqbn: $selectedDevice.getFQBN() } as Board;
+            lastBuildPath = await gui.arduinoCompile(codeString, board);
+        } catch (error) {
+            console.error('Compile failed:', error);
+            alert('Compile failed: ' + String(error));
+        } finally {
+            isCompiling = false;
+        }
     }
-    function handleRun() {
-        console.log('Run clicked');
+
+    async function handleRun() {
+        if (!gui) return;
+        if (!$selectedDevice) {
+            alert('Please select a device first.');
+            return;
+        }
+        if (!$selectedPort) {
+            alert('Please select a port first.');
+            return;
+        }
+
+        isRunning = true;
+        try {
+            if (!lastBuildPath) {
+                isCompiling = true;
+                try {
+                    const board: Board = { fqbn: $selectedDevice.getFQBN() } as Board;
+                    lastBuildPath = await gui.arduinoCompile(codeString, board);
+                } finally {
+                    isCompiling = false;
+                }
+            }
+
+            if (!lastBuildPath) {
+                throw new Error('No build yet');
+            }
+
+            const boardWithPort: Board & Port = {
+                fqbn: $selectedDevice.getFQBN(),
+                port: $selectedPort
+            } as Board & Port;
+
+            await gui.arduinoUpload(lastBuildPath, boardWithPort);
+        } catch (error) {
+            console.error('Run failed:', error);
+            alert('Run failed: ' + String(error));
+        } finally {
+            isRunning = false;
+        }
     }
 </script>
 

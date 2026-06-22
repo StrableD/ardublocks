@@ -1,0 +1,12 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"hello_world": "Hello, {name} from en!",
+	"file_menu_trigger": "File",
+	"file_menu_project_label": "Project",
+	"file_menu_save": "Save Project to computer",
+	"file_menu_load": "Load project from computer",
+	"file_menu_warning_title": "Warning",
+	"file_menu_warning_description": "You already have a project open. Creating a new one will overwrite all unsaved changes",
+	"file_menu_cancel": "Cancel",
+	"file_menu_create": "Create"
+}
