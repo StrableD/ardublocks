@@ -2,6 +2,7 @@
     import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
     import * as Dialog from '$lib/components/ui/dialog/index.js';
     import { Input } from '$lib/components/ui/input/index.js';
+    import * as m from '$lib/paraglide/messages.js';
 
 
 	let open = $state(false);
@@ -44,8 +45,8 @@
                 </div>
             </div>
             <Dialog.Footer>
-                <Dialog.Close type="button" class={buttonVariants({ variant: 'outline' })}>Cancel</Dialog.Close>
-                <Button type="submit" onclick={handleSubmit} >OK</Button>
+                <Dialog.Close type="button" class={buttonVariants({ variant: 'outline' })}>{m['prompt.cancel']()}</Dialog.Close>
+                <Button type="submit" onclick={handleSubmit} >{m['prompt.ok']()}</Button>
             </Dialog.Footer>
         </Dialog.Content>
     </form>

@@ -1,5 +1,6 @@
 <script lang="ts">
     import * as Select from '$lib/components/ui/select/index.js';
+    import * as m from '$lib/paraglide/messages.js';
     import { Device } from '@/contracts/types/Devices';
 
     interface DeviceSelectProps {
@@ -27,7 +28,7 @@
         selectedDevice = devices.findIndex(device => device.getFQBN() === newDevice);
     }
 
-    const triggerContent = $derived(availableDevices.find(device => device.fqbn === value)?.getName() ?? 'Select device');
+    const triggerContent = $derived(availableDevices.find(device => device.fqbn === value)?.getName() ?? m['hardware.select_device']());
 </script>
 
 <Select.Root type="single" name="device" bind:value onValueChange={setDevice}>
@@ -36,7 +37,7 @@
     </Select.Trigger>
     <Select.Content>
         <Select.Group>
-            <Select.Label>Devices</Select.Label>
+            <Select.Label>{m['hardware.devices_label']()}</Select.Label>
             {#each availableDevices as device (device.fqbn)}
                 <Select.Item value={device.fqbn} label={device.getName()}>
                     {device.getName()}

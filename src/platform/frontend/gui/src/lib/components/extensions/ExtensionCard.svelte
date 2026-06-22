@@ -1,6 +1,7 @@
 <script lang="ts">
     import { Button } from '$lib/components/ui/button/index.js';
     import * as Card from '$lib/components/ui/card/index.js';
+    import * as m from '$lib/paraglide/messages.js';
     import type { Extension } from './extension.ts';
 
     interface ExtensionProps {
@@ -24,7 +25,7 @@
         <Card.Title>{data.extension.name}</Card.Title>
         {#if data.extension.repository}
         <Card.Action>
-            <a href={data.extension.repository} target="_blank">Repository</a>
+            <a href={data.extension.repository} target="_blank">{m['extension.repository']()}</a>
         </Card.Action>
         {/if}
     </Card.Header>
@@ -33,9 +34,9 @@
     </Card.Content>
     <Card.Footer>
         {#if data.isInstalled}
-            <Button variant="destructive" class="w-full cursor-pointer" onclick={handleUninstall}>Uninstall</Button>
+            <Button variant="destructive" class="w-full cursor-pointer" onclick={handleUninstall}>{m['extension.uninstall']()}</Button>
         {:else}
-            <Button class="w-full cursor-pointer" onclick={handleInstall}>Install</Button>
+            <Button class="w-full cursor-pointer" onclick={handleInstall}>{m['extension.install']()}</Button>
         {/if}
     </Card.Footer>
 </Card.Root>

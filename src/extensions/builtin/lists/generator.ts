@@ -27,7 +27,7 @@ const listsRepeat = function (block: Block, generator: ArduinoGenerator): BlockW
 };
 
 const listsReverse = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
-    const list = generator.valueToCode(block, 'VALUE', Order.NONE);
+    const list = generator.valueToCode(block, 'LIST', Order.NONE);
     generator._customFunctions['reverseList'] = `template <typename T, size_t N>
 reverseArray(T (&arr)[N]) {
     for (int i = 0; i < N / 2; i++) {

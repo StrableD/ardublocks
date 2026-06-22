@@ -1,12 +1,79 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"hello_world": "Hello, {name} from en!",
-	"file_menu_trigger": "File",
-	"file_menu_project_label": "Project",
-	"file_menu_save": "Save Project to computer",
-	"file_menu_load": "Load project from computer",
-	"file_menu_warning_title": "Warning",
-	"file_menu_warning_description": "You already have a project open. Creating a new one will overwrite all unsaved changes",
-	"file_menu_cancel": "Cancel",
-	"file_menu_create": "Create"
+	"app": {
+		"loading": "Loading...",
+		"failed_to_load_project": "Failed to load project"
+	},
+	"file_menu": {
+		"trigger": "File",
+		"project_label": "Project",
+		"save": "Save Project to computer",
+		"load": "Load project from computer",
+		"warning_title": "Warning",
+		"warning_description": "You already have a project open. Creating a new one will overwrite all unsaved changes",
+		"cancel": "Cancel",
+		"create": "Create"
+	},
+	"create_new_project": {
+		"title": "Create New Project",
+		"desc": "What should your new project be called?",
+		"name_label": "Project Name",
+		"name_placeholder": "Project name",
+		"create_button": "Create"
+	},
+	"project_settings": {
+		"title": "Project Settings",
+		"name_label": "Project Name",
+		"name_placeholder": "Project name",
+		"board_label": "Board",
+		"loading_ports": "Loading Ports",
+		"save_button": "Save"
+	},
+	"settings": {
+		"title": "Settings",
+		"language": "Language",
+		"dark_theme": "Dark Theme"
+	},
+	"serial": {
+		"monitor_title": "Serial Monitor",
+		"baud_rate": "Baud Rate",
+		"not_available": "Serial not available",
+		"log": "Serial log",
+		"placeholder": "Type a command",
+		"send": "Send"
+	},
+	"unsupported_browser": {
+		"title": "Warning: Unsupported Browser Detected",
+		"desc": "This browser is not supported. Please switch to a Chromium-based browser like Chrome, Edge, or Brave.",
+		"remind": "Remind me next time",
+		"understood": "Understood"
+	},
+	"code": {
+		"compile": "Compile",
+		"run": "Run",
+		"select_device_first": "Select a Device first.",
+		"please_select_device": "Please select a device first.",
+		"please_select_port": "Please select a port first.",
+		"compile_failed": "Compile failed: {error}",
+		"run_failed": "Run failed: {error}"
+	},
+	"extension": {
+		"repository": "Repository",
+		"uninstall": "Uninstall",
+		"install": "Install",
+		"loading": "Loading extensions..."
+	},
+	"hardware": {
+		"select_device": "Select device",
+		"devices_label": "Devices",
+		"select_port": "Select port",
+		"ports_label": "Ports",
+		"unknown_device": "Unknown Device",
+		"port_name": "Port {port}"
+	},
+	"prompt": {
+		"cancel": "Cancel",
+		"ok": "OK"
+	}
 }

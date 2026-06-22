@@ -5,6 +5,7 @@
     import * as Card from '$lib/components/ui/card/index.js';
     import * as Select from '$lib/components/ui/select/index.js';
     import * as InputGroup from '$lib/components/ui/input-group/index.js';
+    import * as m from '$lib/paraglide/messages.js';
 
     interface SerialConsoleProps {
         isSerialAvailable?: boolean;
@@ -77,9 +78,9 @@
     let baudRate = $state('115200');
 </script>
 
-<Card.Root class={cn('flex h-full min-h-0 w-full flex-col', className)} size="sm" aria-label="Serial Monitor">
+<Card.Root class={cn('flex h-full min-h-0 w-full flex-col', className)} size="sm" aria-label={m['serial.monitor_title']()}>
     <Card.Header class="border-b">
-        <Card.Title>Serial Monitor</Card.Title>
+        <Card.Title>{m['serial.monitor_title']()}</Card.Title>
         <Card.Action>
             <Select.Root type="single" name="baudRate" bind:value={baudRate} onValueChange={(value) => onUpdateBaudRate(parseInt(value))}>
                 <Select.Trigger class="w-[180px]">
@@ -87,7 +88,7 @@
                 </Select.Trigger>
                 <Select.Content>
                     <Select.Group>
-                        <Select.Label>Baud Rate</Select.Label>
+                        <Select.Label>{m['serial.baud_rate']()}</Select.Label>
                         {#each baudRates as rate}
                             <Select.Item value={rate.toString()} label={rate.toString()} >
                                 {rate}
@@ -100,12 +101,12 @@
     </Card.Header>
     <Card.Content class="flex min-h-0 flex-1 flex-col gap-2">
         {#if !isSerialAvailable}
-            <div class="text-muted-foreground">Serial not available</div>
+            <div class="text-muted-foreground">{m['serial.not_available']()}</div>
         {/if}
 
         <div
             class="border-input dark:bg-input/30 flex min-h-0 flex-1 flex-col overflow-auto border bg-transparent"
-            aria-label="Serial log"
+            aria-label={m['serial.log']()}
             bind:this={logScrollContainer}
             onscroll={handleLogScroll}
         >
@@ -114,9 +115,9 @@
 
         <form class="flex items-center gap-2" onsubmit={handleSubmit}>
             <InputGroup.Root>
-                <InputGroup.Input bind:value={inputValue} name="serialInput" placeholder="Type a command" disabled={!isSerialAvailable} />
+                <InputGroup.Input bind:value={inputValue} name="serialInput" placeholder={m['serial.placeholder']()} disabled={!isSerialAvailable} />
                 <InputGroup.Addon align="inline-end">
-                    <Button type="submit" size="sm" disabled={!isSerialAvailable}>Send</Button>
+                    <Button type="submit" size="sm" disabled={!isSerialAvailable}>{m['serial.send']()}</Button>
                 </InputGroup.Addon>
             </InputGroup.Root>
         </form>

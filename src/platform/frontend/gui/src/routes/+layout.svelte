@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { getLocale, setLocale } from '$lib/paraglide/runtime';
+	import * as m from '$lib/paraglide/messages.js';
 	import './layout.css';
 	import favicon from '$lib/assets/favicon.svg';
 	import { browser } from '$app/environment';
@@ -117,7 +118,7 @@
 				}
 			} catch(err) {
 				console.error("Failed to load project", err);
-				alert("Failed to load project");
+				alert(m['app.failed_to_load_project']());
 			}
 		};
 
@@ -167,5 +168,5 @@
 {:else}
 	<div
 		class="flex h-screen w-full items-center justify-center"
-	><p class="text-lg">Loading...</p></div>
+	><p class="text-lg">{m['app.loading']()}</p></div>
 {/if}

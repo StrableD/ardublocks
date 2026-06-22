@@ -1,5 +1,6 @@
 <script lang="ts">
     import { Button } from '$lib/components/ui/button/index.js';
+    import * as m from '$lib/paraglide/messages.js';
 
     interface CodeButtonsProps {
         onCompile: () => void;
@@ -9,6 +10,6 @@
 </script>
 
 <div class="flex gap-2">
-    <Button onclick={data.onCompile}>Compile</Button>
-    <Button onclick={data.onRun}>Run</Button>
+    <Button onclick={data.onCompile}>{m['code.compile']()}</Button>
+    <Button onclick={data.onRun}>{m['code.run']()}</Button>
 </div>

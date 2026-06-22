@@ -11,6 +11,7 @@
     import { get } from 'svelte/store';
     import type { Device } from '@/contracts/types/Devices';
     import PortSelect from '../hardware/PortSelect.svelte';
+    import * as m from '$lib/paraglide/messages.js';
 
     let projectName = $state('');
     let language = $state('');
@@ -68,12 +69,12 @@
 </script>
 
 <div class="flex flex-row w-90 h-9">
-    <Input class="h-full" bind:value={projectName} name="serialInput" placeholder="Project name" disabled />
+    <Input class="h-full" bind:value={projectName} name="serialInput" placeholder={m['project_settings.name_placeholder']()} disabled />
     <Button size="icon-lg" onclick={openSettings}><Settings /></Button>
 </div>
 
 <InputGroup.Root class="w-90">
-    <InputGroup.Input bind:value={projectName} name="serialInput" placeholder="Project name" disabled />
+    <InputGroup.Input bind:value={projectName} name="serialInput" placeholder={m['project_settings.name_placeholder']()} disabled />
     <InputGroup.Addon align="inline-end">
         <Button size="sm" onclick={openSettings} disabled={false}><Settings /></Button>
     </InputGroup.Addon>
@@ -82,19 +83,19 @@
 <Dialog.Root bind:open={openProjectSettings}>
     <Dialog.Content class="sm:max-w-[425px]">
         <Dialog.Header>
-            <Dialog.Title>Project Settings</Dialog.Title>
+            <Dialog.Title>{m['project_settings.title']()}</Dialog.Title>
         </Dialog.Header>
 
         <Field.Set>
             <Field.Group>
                 <Field.Field>
-                    <Field.Label>Project Name</Field.Label>
-                    <Input id="filename" name="filename" placeholder="Project Name" bind:value={projectName} />
+                    <Field.Label>{m['project_settings.name_label']()}</Field.Label>
+                    <Input id="filename" name="filename" placeholder={m['project_settings.name_placeholder']()} bind:value={projectName} />
                 </Field.Field>
                 <Field.Field>
-                    <Field.Label>Board</Field.Label>
+                    <Field.Label>{m['project_settings.board_label']()}</Field.Label>
                     {#await getPorts()}
-                        <p>Loading Ports</p>
+                        <p>{m['project_settings.loading_ports']()}</p>
                     {:then ports}
                         <PortSelect {ports} initialPort={port} onPortChange={handlePortChange} />
                     {/await}
@@ -107,8 +108,8 @@
         </Field.Set>
 
         <Dialog.Footer>
-            <Dialog.Close class={buttonVariants({ variant: 'destructive' })}>Cancel</Dialog.Close>
-            <Button onclick={handleSave} type="submit">Save</Button>
+            <Dialog.Close class={buttonVariants({ variant: 'destructive' })}>{m['prompt.cancel']()}</Dialog.Close>
+            <Button onclick={handleSave} type="submit">{m['project_settings.save_button']()}</Button>
         </Dialog.Footer>
     </Dialog.Content>
 </Dialog.Root>

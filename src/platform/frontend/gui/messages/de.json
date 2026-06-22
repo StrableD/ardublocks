@@ -1,12 +1,79 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
 	"hello_world": "Hello, {name} from de!",
-	"file_menu_trigger": "Datei",
-	"file_menu_project_label": "Projekt",
-	"file_menu_save": "Projekt auf Computer speichern",
-	"file_menu_load": "Projekt von Computer laden",
-	"file_menu_warning_title": "Warnung",
-	"file_menu_warning_description": "Sie haben bereits ein Projekt geöffnet. Das Erstellen eines neuen Projekts überschreibt alle ungespeicherten Änderungen.",
-	"file_menu_cancel": "Abbrechen",
-	"file_menu_create": "Erstellen"
+	"app": {
+		"loading": "Laden...",
+		"failed_to_load_project": "Projekt konnte nicht geladen werden"
+	},
+	"file_menu": {
+		"trigger": "Datei",
+		"project_label": "Projekt",
+		"save": "Projekt auf Computer speichern",
+		"load": "Projekt von Computer laden",
+		"warning_title": "Warnung",
+		"warning_description": "Sie haben bereits ein Projekt geöffnet. Das Erstellen eines neuen Projekts überschreibt alle ungespeicherten Änderungen.",
+		"cancel": "Abbrechen",
+		"create": "Erstellen"
+	},
+	"create_new_project": {
+		"title": "Neues Projekt erstellen",
+		"desc": "Wie soll Ihr neues Projekt heißen?",
+		"name_label": "Projektname",
+		"name_placeholder": "Projektname",
+		"create_button": "Erstellen"
+	},
+	"project_settings": {
+		"title": "Projekteinstellungen",
+		"name_label": "Projektname",
+		"name_placeholder": "Projektname",
+		"board_label": "Board",
+		"loading_ports": "Lade Ports",
+		"save_button": "Speichern"
+	},
+	"settings": {
+		"title": "Einstellungen",
+		"language": "Sprache",
+		"dark_theme": "Dunkles Design"
+	},
+	"serial": {
+		"monitor_title": "Serieller Monitor",
+		"baud_rate": "Baudrate",
+		"not_available": "Serielle Schnittstelle nicht verfügbar",
+		"log": "Serielles Protokoll",
+		"placeholder": "Befehl eingeben",
+		"send": "Senden"
+	},
+	"unsupported_browser": {
+		"title": "Warnung: Nicht unterstützter Browser erkannt",
+		"desc": "Dieser Browser wird nicht unterstützt. Bitte wechseln Sie zu einem Chromium-basierten Browser wie Chrome, Edge oder Brave.",
+		"remind": "Nächstes Mal erinnern",
+		"understood": "Verstanden"
+	},
+	"code": {
+		"compile": "Kompilieren",
+		"run": "Ausführen",
+		"select_device_first": "Wählen Sie zuerst ein Gerät aus.",
+		"please_select_device": "Bitte wählen Sie zuerst ein Gerät aus.",
+		"please_select_port": "Bitte wählen Sie zuerst einen Port aus.",
+		"compile_failed": "Kompilierung fehlgeschlagen: {error}",
+		"run_failed": "Ausführung fehlgeschlagen: {error}"
+	},
+	"extension": {
+		"repository": "Repository",
+		"uninstall": "Deinstallieren",
+		"install": "Installieren",
+		"loading": "Lade Erweiterungen..."
+	},
+	"hardware": {
+		"select_device": "Gerät auswählen",
+		"devices_label": "Geräte",
+		"select_port": "Port auswählen",
+		"ports_label": "Ports",
+		"unknown_device": "Unbekanntes Gerät",
+		"port_name": "Port {port}"
+	},
+	"prompt": {
+		"cancel": "Abbrechen",
+		"ok": "OK"
+	}
 }

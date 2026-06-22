@@ -2,6 +2,7 @@
     import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
     import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
     import { TriangleAlert } from '@lucide/svelte';
+    import * as m from '$lib/paraglide/messages.js';
 
         interface DialogProps {
         onUnderstood: () => void;
@@ -16,16 +17,16 @@
         <AlertDialog.Header class="flex flex-col items-center gap-4 text-center">
             <TriangleAlert class="h-12 w-12 text-red-600" />
             <div class="flex flex-col gap-2">
-                <AlertDialog.Title class="text-lg font-semibold tracking-tight">Warning: Unsupported Browser Detected</AlertDialog.Title>
+                <AlertDialog.Title class="text-lg font-semibold tracking-tight">{m['unsupported_browser.title']()}</AlertDialog.Title>
 
                 <AlertDialog.Description class="text-sm text-muted-foreground">
-                    This browser is not supported. Please switch to a Chromium-based browser like Chrome, Edge, or Brave.
+                    {m['unsupported_browser.desc']()}
                 </AlertDialog.Description>
             </div>
         </AlertDialog.Header>
         <AlertDialog.Footer>
-            <AlertDialog.Cancel>Remind me next time</AlertDialog.Cancel>
-            <Button type="submit" onclick={data.onUnderstood} >Understood</Button>
+            <AlertDialog.Cancel>{m['unsupported_browser.remind']()}</AlertDialog.Cancel>
+            <Button type="submit" onclick={data.onUnderstood} >{m['unsupported_browser.understood']()}</Button>
         </AlertDialog.Footer>
     </AlertDialog.Content>
 </AlertDialog.Root>

@@ -1,5 +1,6 @@
 <script lang="ts">
     import * as Select from '$lib/components/ui/select/index.js';
+    import * as m from '$lib/paraglide/messages.js';
 
     interface PortSelectProps {
         ports: Map<string, string | undefined>;
@@ -16,7 +17,7 @@
     }
 
     const triggerContent = $derived(
-        selectedPort ? (ports.get(selectedPort) ?? selectedPort) : 'Select device'
+        selectedPort ? (ports.get(selectedPort) ?? selectedPort) : m['hardware.select_port']()
     );
 </script>
 
@@ -26,14 +27,14 @@
     </Select.Trigger>
     <Select.Content>
         <Select.Group>
-            <Select.Label>Devices</Select.Label>
+            <Select.Label>{m['hardware.ports_label']()}</Select.Label>
             {#each ports as device}
-                <Select.Item value={device[0]} label={device[1] ?? 'Unknown Device'}>
+                <Select.Item value={device[0]} label={device[1] ?? m['hardware.unknown_device']()}>
                     <div class="flex flex-col items-start gap-1">
-                        <span class="font-medium leading-none">{device[1] ?? 'Unknown Device'}</span>
-                        <span class="text-xs text-muted-foreground">Port {device[0]}</span>
+                        <span class="font-medium leading-none">{device[1] ?? m['hardware.unknown_device']()}</span>
+                        <span class="text-xs text-muted-foreground">{m['hardware.port_name']({ port: device[0] })}</span>
                     </div>
-                    {device[1] ?? 'Unknown Device'}
+                    {device[1] ?? m['hardware.unknown_device']()}
                 </Select.Item>
             {/each}
         </Select.Group>

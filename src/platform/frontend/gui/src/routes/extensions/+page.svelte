@@ -3,6 +3,7 @@
     import type { BlockGui } from '@/platform/frontend/blockGui';
     import type { Extension } from '$lib/components/extensions/extension';
     import ExtensionCard from '$lib/components/extensions/ExtensionCard.svelte';
+    import * as m from '$lib/paraglide/messages.js';
 
     let gui = $state<BlockGui | undefined>(undefined);
 
@@ -41,7 +42,7 @@
 <main class="mx-auto flex h-full w-full flex-col">
     <div class="flex-1 min-h-0 border p-8">
     {#await getExtensions()}
-        <p>Loading extensions...</p>
+        <p>{m['extension.loading']()}</p>
     {:then extensions}
         <div class="grid grid-cols-4 gap-4">
             {#each extensions as ext}

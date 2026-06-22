@@ -10,6 +10,7 @@
     import { selectedDevice, selectedPort } from '$lib/stores/projectStore.js';
     import * as Card from '$lib/components/ui/card/index.js';
     import type { Board, Port } from '@/features/arduino-cli/types';
+    import * as m from '$lib/paraglide/messages.js';
 
     let gui = $state<BlockGui | undefined>(undefined);
     let codeString = $state('');
@@ -53,7 +54,7 @@
     async function handleCompile() {
         if (!gui) return;
         if (!$selectedDevice) {
-            alert('Select a Device first.');
+            alert(m['code.select_device_first']());
             return;
         }
 
@@ -63,7 +64,7 @@
             lastBuildPath = await gui.arduinoCompile(codeString, board);
         } catch (error) {
             console.error('Compile failed:', error);
-            alert('Compile failed: ' + String(error));
+            alert(m['code.compile_failed']({ error: String(error) }));
         } finally {
             isCompiling = false;
         }
@@ -72,11 +73,11 @@
     async function handleRun() {
         if (!gui) return;
         if (!$selectedDevice) {
-            alert('Please select a device first.');
+            alert(m['code.please_select_device']());
             return;
         }
         if (!$selectedPort) {
-            alert('Please select a port first.');
+            alert(m['code.please_select_port']());
             return;
         }
 
@@ -104,7 +105,7 @@
             await gui.arduinoUpload(lastBuildPath, boardWithPort);
         } catch (error) {
             console.error('Run failed:', error);
-            alert('Run failed: ' + String(error));
+            alert(m['code.run_failed']({ error: String(error) }));
         } finally {
             isRunning = false;
         }

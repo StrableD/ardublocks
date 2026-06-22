@@ -4,6 +4,7 @@
     import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
     import { Input } from '$lib/components/ui/input/index.js';
     import * as Field from '$lib/components/ui/field/index.js';
+    import * as m from '$lib/paraglide/messages.js';
 
     interface NewDialogProps {
       onNewProject: () => void;
@@ -18,18 +19,18 @@
 <Dialog.Root bind:open>
     <Dialog.Content class="sm:max-w-[425px]">
         <Dialog.Header>
-            <Dialog.Title>Create New Project</Dialog.Title>
-            <Dialog.Description>What should your new project be called?</Dialog.Description>
+            <Dialog.Title>{m['create_new_project.title']()}</Dialog.Title>
+            <Dialog.Description>{m['create_new_project.desc']()}</Dialog.Description>
         </Dialog.Header>
         <Field.Group class="pb-3">
             <Field.Field>
-                <Field.Label for="filename">Project Name</Field.Label>
-                <Input id="filename" name="filename" placeholder="Project Name" />
+                <Field.Label for="filename">{m['create_new_project.name_label']()}</Field.Label>
+                <Input id="filename" name="filename" placeholder={m['create_new_project.name_placeholder']()} />
             </Field.Field>
         </Field.Group>
         <Dialog.Footer>
-            <Dialog.Close class={buttonVariants({ variant: 'outline' })}>Cancel</Dialog.Close>
-            <Button type="submit">Create</Button>
+            <Dialog.Close class={buttonVariants({ variant: 'outline' })}>{m['prompt.cancel']()}</Dialog.Close>
+            <Button type="submit">{m['create_new_project.create_button']()}</Button>
         </Dialog.Footer>
     </Dialog.Content>
 </Dialog.Root>
