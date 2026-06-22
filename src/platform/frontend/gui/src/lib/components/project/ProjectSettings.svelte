@@ -11,6 +11,7 @@
     import { get } from 'svelte/store';
     import type { Device } from '@/contracts/types/Devices';
     import PortSelect from '../hardware/PortSelect.svelte';
+    import DeviceSelect from '../hardware/DeviceSelect.svelte';
     import * as m from '$lib/paraglide/messages.js';
 
     let projectName = $state('');
@@ -23,6 +24,8 @@
     let openProjectSettings = $state(false);
 
     let ports = $state<Map<string, Device | undefined>>(new Map());
+    let devices = $state<Device[]>([]);
+    let selectedDeviceIndex = $state(-1);
 
     onMount(() => {
         projectName = get(projectTitle);
@@ -36,6 +39,28 @@
         }
 
         initializeBlockGui();
+    });
+
+    $effect(() => {
+        if (selectedDeviceIndex >= 0 && selectedDeviceIndex < devices.length) {
+            const selected = devices[selectedDeviceIndex];
+            if (device?.getFQBN() !== selected.getFQBN()) {
+                device = selected;
+            }
+        } else if (selectedDeviceIndex === -1) {
+            device = undefined;
+        }
+    });
+
+    $effect(() => {
+        if (device && devices.length > 0) {
+            const index = devices.findIndex(d => d.getFQBN() === device?.getFQBN());
+            if (index !== selectedDeviceIndex) {
+                selectedDeviceIndex = index;
+            }
+        } else {
+            selectedDeviceIndex = -1;
+        }
     });
 
     function handleSave() {
@@ -63,8 +88,11 @@
         device = ports.get(newPort);
     }
 
-    function openSettings() {
+    async function openSettings() {
         openProjectSettings = true;
+        if (gui) {
+            devices = await gui.listAvailableDevices();
+        }
     }
 </script>
 
@@ -73,12 +101,12 @@
     <Button size="icon-lg" onclick={openSettings}><Settings /></Button>
 </div>
 
-<InputGroup.Root class="w-90">
+<!--<InputGroup.Root class="w-90">
     <InputGroup.Input bind:value={projectName} name="serialInput" placeholder={m['project_settings.name_placeholder']()} disabled />
     <InputGroup.Addon align="inline-end">
         <Button size="sm" onclick={openSettings} disabled={false}><Settings /></Button>
     </InputGroup.Addon>
-</InputGroup.Root>
+</InputGroup.Root>-->
 
 <Dialog.Root bind:open={openProjectSettings}>
     <Dialog.Content class="sm:max-w-[425px]">
@@ -99,6 +127,14 @@
                     {:then ports}
                         <PortSelect {ports} initialPort={port} onPortChange={handlePortChange} />
                     {/await}
+                </Field.Field>
+                <Field.Field>
+                    <Field.Label>{m['hardware.devices_label']()}</Field.Label>
+                    {#if devices.length === 0}
+                        <p>{m['project_settings.loading_devices']()}</p>
+                    {:else}
+                        <DeviceSelect {devices} bind:selectedDevice={selectedDeviceIndex} />
+                    {/if}
                 </Field.Field>
                 <!-- <Field.Field>
                     <Field.Label>Language</Field.Label>

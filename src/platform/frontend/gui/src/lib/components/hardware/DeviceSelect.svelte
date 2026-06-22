@@ -12,8 +12,10 @@
     let value = $state('');
 
     $effect(() => {
-        if (selectedDevice >= 0) {
-            value = devices[selectedDevice].getName() ?? '';
+        if (selectedDevice >= 0 && selectedDevice < devices.length) {
+            value = devices[selectedDevice].getFQBN() ?? '';
+        } else {
+            value = '';
         }
     });
 

@@ -28,6 +28,7 @@
 		"name_placeholder": "Project name",
 		"board_label": "Board",
 		"loading_ports": "Loading Ports",
+		"loading_devices": "Loading Devices",
 		"save_button": "Save"
 	},
 	"settings": {
