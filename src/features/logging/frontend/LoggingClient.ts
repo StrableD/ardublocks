@@ -14,10 +14,7 @@ export class LoggingClient extends Client<LoggingApi> {
     private async remoteLog(level: LogLevel, message: string, meta?: Record<string, unknown>) {
         // Use a safe check for development mode. 
         // Most bundlers replace process.env.NODE_ENV, but we check if it exists first.
-        const isDev = typeof process !== 'undefined' 
-            ? process.env?.NODE_ENV !== 'production' 
-            : true; 
-
+        const isDev = typeof window !== 'undefined' && window.__ARDUBLOCKS_ENV__?.NODE_ENV === 'development';
         if (isDev) {
             // eslint-disable-next-line no-console
             console[level](`[Remote] ${message}`, meta || '');

@@ -45,7 +45,6 @@ export class LoggingRuntime {
                 const { getDefaultBackendApiUrl } = await import('@/features/link');
                 transport = new HttpClient(getDefaultBackendApiUrl());
             }
-
             this.client = new LoggingClient(transport);
             await this.flushBuffer();
             this.client.setupGlobalHandlers();
@@ -74,15 +73,17 @@ export class LoggingRuntime {
     }
 
     private log(level: LogLevel, message: string, meta?: Record<string, unknown>): void {
-        const isDev = typeof process !== 'undefined' ? process.env?.NODE_ENV !== 'production' : true;
+        const isDev = typeof window !== 'undefined' && window.__ARDUBLOCKS_ENV__?.NODE_ENV === 'development';
 
         if (isDev) {
             // eslint-disable-next-line no-console
-            console[level](`[Logging] ${message}`, meta || '');
+            console[level](`[Logging] ${message}`, meta);
         }
-
         if (this.client) {
-            this.client[level](message, meta).catch(() => {});
+            this.client[level](message, meta).catch((error) => {
+                // eslint-disable-next-line no-console
+                console.error('[LoggingRuntime] Logging to the backend failed:', error);
+            });
         } else {
             this.buffer.push({ level, message, meta, timestamp: Date.now() });
         }
