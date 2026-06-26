@@ -16,7 +16,7 @@ jest.mocked(LoggingClient).mockImplementation(_ => {
 import { logger } from '@src/features/logging/frontend';
 
 describe('Frontend Logger Unit Tests', () => {
-    let originalEnv = window.__ARDUBLOCKS_ENV__?.NODE_ENV;
+    const originalEnv = window.__ARDUBLOCKS_ENV__?.NODE_ENV;
 
     beforeEach(() => {
         jest.resetModules();
@@ -43,7 +43,9 @@ describe('Frontend Logger Unit Tests', () => {
         logger.info('Test', { with: 'metadata' });
         expect(infoSpy).toHaveBeenCalledWith('Test', { with: 'metadata' });
     });
-    it.todo('should not throw when logging');
+    it('should not throw when logging', () => {
+        expect(() => logger.info('Test')).not.toThrow();
+    });
     it('should also log to console in dev mode', async () => {
         window.__ARDUBLOCKS_ENV__ = { NODE_ENV: 'development' };
         const consoleSpy = jest.spyOn(console, 'info');
@@ -51,6 +53,25 @@ describe('Frontend Logger Unit Tests', () => {
         expect(consoleSpy).toHaveBeenCalledWith('[Logging] Test', undefined);
         expect(clientInfo).toHaveBeenCalled();
     });
-    it.todo('should only log to backend in prod mode');
-    it.todo('should buffer messages when client not ready (not completely initialized)');
+    it('should only log to backend in prod mode', () => {
+        window.__ARDUBLOCKS_ENV__ = { NODE_ENV: 'production' };
+        const consoleSpy = jest.spyOn(console, 'info');
+        logger.info('Test');
+        expect(consoleSpy).not.toHaveBeenCalled();
+        expect(clientInfo).toHaveBeenCalled();
+    });
+    it('should buffer messages when client not ready (not completely initialized)', () => {
+        window.__ARDUBLOCKS_ENV__ = { NODE_ENV: 'production' };
+        (logger as unknown as { client: LoggingClient | undefined }).client = undefined;
+        const bufferSpy = jest.spyOn((logger as unknown as { buffer: unknown[] }).buffer, 'push');
+        logger.info('Buffered Test');
+        expect(clientInfo).not.toHaveBeenCalled();
+        expect((logger as unknown as { buffer: unknown[] }).buffer.length).toBe(1);
+        expect(bufferSpy).toHaveBeenCalledWith({
+            level: 'info',
+            message: 'Buffered Test',
+            meta: undefined,
+            timestamp: expect.any(Number)
+        });
+    });
 });
