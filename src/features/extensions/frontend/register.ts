@@ -11,7 +11,6 @@ export class ExtensionRegister {
     private toolboxContent: Blockly.utils.toolbox.ToolboxItemInfo[] = [];
 
     constructor(
-        private workspace: Blockly.WorkspaceSvg,
         private generators: Record<string, CodeGenerator>
     ) {}
 
