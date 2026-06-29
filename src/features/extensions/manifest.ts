@@ -12,10 +12,15 @@ export interface ExtensionAuthor {
 export interface ExtensionContribution {
     blocks: boolean;
     toolbox: boolean;
-    generators: CodingLanguage[]
+    generators: CodingLanguage[];
 }
 
 type ExtensionEntryPoint = string;
+
+type ExtensionLibraryDependency = {
+    name: string;
+    version?: string;
+};
 
 /**
  * Manifest v1 for extensions.
@@ -29,8 +34,9 @@ export interface ExtensionManifestV1 {
     description?: string;
     authors?: ExtensionAuthor[];
     repository?: string;
+    libraries?: Record<string, ExtensionLibraryDependency>;
     entry: ExtensionEntryPoint;
-    contributions: ExtensionContribution
+    contributions: ExtensionContribution;
 }
 
 /**

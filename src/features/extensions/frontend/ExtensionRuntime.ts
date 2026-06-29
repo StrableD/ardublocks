@@ -113,6 +113,10 @@ export class ExtensionRuntime extends Runtime {
         }
     }
 
+    getActiveLanguage() {
+        return this.activeLanguage;
+    }
+
     async updateLanguage(language: CodingLanguage) {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 

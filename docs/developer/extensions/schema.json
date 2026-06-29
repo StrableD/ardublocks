@@ -240,6 +240,26 @@
                     "description": "The repository of the extension. This is used to display the repository in the UI and to determine where to check for updates.",
                     "format": "uri"
                 },
+                "library": {
+                    "type": "object",
+                    "description": "The library dependencies of the extension. This is used to determine which libraries need to be installed for the extension to function.",
+                    "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "description": "The name of the library. This is used to display the library in the UI and to determine which library to install."
+                            },
+                            "version": {
+                                "type": "string",
+                                "description": "The version of the library. This is used to determine if the library is up to date and to display the version in the UI. If the version is not specified, the latest version will be installed.",
+                                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(-[a-zA-Z0-9]+)?$"
+                            }
+                        },
+                        "required": ["name"],
+                        "additionalProperties": false
+                    }
+                },
                 "entry": {
                     "type": "string",
                     "description": "The entry point of the extension. This is used to determine which file to load when loading the extension."

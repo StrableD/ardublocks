@@ -46,6 +46,10 @@ Each author needs to have a `name` defined, and can optionally have an `email` a
 This is used to credit the creators of the extension and provide contact information for support or feedback.
 - `repository`: A string to specify the URL of the extension's source code repository.
 This is used to provide access to the extension's source code and allow users to contribute or report issues.
+- `library`: An object that describes the library dependency for each language needed for the extension to function.
+This is used to specify the libraries that the extension depends on and ensure that they are installed and available for use.
+Each library dependency needs to have a `name` defined, and can optionally have a `version` property to specify the required version of the library.
+When the `version` property is not provided, the latest version of the library will be used.
 
 ## Validation Rules
 

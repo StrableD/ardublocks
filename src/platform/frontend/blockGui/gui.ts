@@ -88,6 +88,12 @@ export class BlockGui {
 
     /** Activates an extension by id. */
     public async activateExtension(id: string) {
+        const metadata = await this.runtimes.extension.getExtensionMetadata(id);
+        if (metadata === undefined) throw Error(`Extension with id '${id}' not found.`);
+        if (metadata.manifest.libraries !== undefined && metadata.manifest.libraries[this.runtimes.extension.getActiveLanguage()] !== undefined) {
+            const library = metadata.manifest.libraries[this.runtimes.extension.getActiveLanguage()];
+            await this.arduinoInstallLibrary(library.name, library.version);
+        }
         await this.runtimes.extension.activateExtension(id);
     }
 
