@@ -1,4 +1,5 @@
 import { ApiMap, ApiRoute, Method } from '../link/types';
+import { Library, Platform } from './backend/types';
 import {
     Board,
     CloseSerialResponse,
@@ -21,7 +22,7 @@ import {
 } from './types';
 
 /**
- * Defines the API routes for interacting with the Arduino CLI backend. 
+ * Defines the API routes for interacting with the Arduino CLI backend.
  * @see ApiMap
  * @see ApiRoute
  */
@@ -40,12 +41,39 @@ export const ArduinoApi = {
         listBoards: {
             method: Method.GET
         } as ApiRoute<void, ListBoardsResponse>,
-        installPlatform: {
-            method: Method.POST
-        } as ApiRoute<{ platform: string }, void>,
         listInstalledDevices: {
             method: Method.GET
         } as ApiRoute<void, Board[]>,
+        installPlatform: {
+            method: Method.POST
+        } as ApiRoute<{ platform: string }, void>,
+        listPlatforms: {
+            method: Method.GET
+        } as ApiRoute<void, Platform[]>,
+        upgradeAllPlatforms: {
+            method: Method.POST
+        } as ApiRoute<void, void>,
+        arePlatformsUpgradable: {
+            method: Method.GET
+        } as ApiRoute<void, boolean>,
+        uninstallPlatform: {
+            method: Method.POST
+        } as ApiRoute<{ platform: string }, void>,
+        listLibraries: {
+            method: Method.GET
+        } as ApiRoute<void, Library[]>,
+        installLibrary: {
+            method: Method.POST
+        } as ApiRoute<{ libraryId: string; version?: string }, void>,
+        uninstallLibrary: {
+            method: Method.POST
+        } as ApiRoute<{ libraryId: string }, void>,
+        areLibrariesUpgradable: {
+            method: Method.GET
+        } as ApiRoute<void, boolean>,
+        upgradeAllLibraries: {
+            method: Method.POST
+        } as ApiRoute<void, void>,
         compileCode: {
             method: Method.POST
         } as ApiRoute<CompileRequest, CompileResponse>,
@@ -67,8 +95,5 @@ export const ArduinoApi = {
         updateBaudRate: {
             method: Method.POST
         } as ApiRoute<UpdateBaudRateRequest, UpdateBaudRateResponse>
-        //TODO: Route for getting installed core
-        //TODO: Route for getting installed libraries
-        //TODO: Route for installing needed libraries
     }
 } satisfies ApiMap;

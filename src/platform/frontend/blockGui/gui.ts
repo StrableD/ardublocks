@@ -117,6 +117,42 @@ export class BlockGui {
         return await this.runtimes.arduino.listBoards();
     }
 
+    public async arduinoListLibraries() {
+        return await this.runtimes.arduino.listLibraries();
+    }
+
+    public async arduinoInstallLibrary(name: string, version?: string) {
+        return await this.runtimes.arduino.installLibrary(name, version);
+    }
+
+    public async arduinoUninstallLibrary(name: string) {
+        return await this.runtimes.arduino.uninstallLibrary(name);
+    }
+
+    public async arduinoUpgradeLibraries() {
+        if (await this.runtimes.arduino.areLibrariesUpgradable()) {
+            return await this.runtimes.arduino.upgradeAllLibraries();
+        }
+    }
+
+    public async arduinoListPlatforms() {
+        return await this.runtimes.arduino.listPlatforms();
+    }
+
+    public async arduinoInstallPlatform(name: string) {
+        return await this.runtimes.arduino.installPlatform(name);
+    }
+
+    public async arduinoUninstallPlatform(name: string) {
+        return await this.runtimes.arduino.uninstallPlatform(name);
+    }
+
+    public async arduinoUpgradePlatforms() {
+        if (await this.runtimes.arduino.arePlatformsUpgradable()) {
+            return await this.runtimes.arduino.upgradeAllPlatforms();
+        }
+    }
+
     /** Lists all available devices. */
     public async listAvailableDevices() {
         const loadedDevices = await this.runtimes.device.listDevices();
@@ -208,7 +244,9 @@ export class BlockGui {
                 getVersion: runtimes.arduino.getVersion.bind(runtimes.arduino),
                 isSerialOpen: runtimes.arduino.isSerialOpen.bind(runtimes.arduino),
                 listBoards: runtimes.arduino.listBoards.bind(runtimes.arduino),
-                listInstalledDevices: runtimes.arduino.listInstalledDevices.bind(runtimes.arduino)
+                listInstalledDevices: runtimes.arduino.listInstalledDevices.bind(runtimes.arduino),
+                listPlatforms: runtimes.arduino.listPlatforms.bind(runtimes.arduino),
+                listLibraries: runtimes.arduino.listLibraries.bind(runtimes.arduino)
             };
             const deviceService: DeviceService = {
                 getDeviceByFQBN: runtimes.device.getDeviceByFqbn.bind(runtimes.device),
