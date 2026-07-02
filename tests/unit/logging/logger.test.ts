@@ -49,7 +49,9 @@ describe('logger configuration', () => {
         mockPrintf.mockImplementation((formatter: unknown) => formatter);
         mockConsoleTransport.mockImplementation((opts: unknown) => ({ type: 'console', opts }));
         mockFileTransport.mockImplementation((opts: unknown) => ({ type: 'file', opts }));
-        mockCreateLogger.mockReturnValue({});
+        mockCreateLogger.mockReturnValue({
+            child: jest.fn().mockReturnThis()
+        });
     });
 
     afterEach(() => {
@@ -59,7 +61,7 @@ describe('logger configuration', () => {
     test('uses debug level and Console transport outside production', async () => {
         process.env.NODE_ENV = 'development';
 
-        await import('@src/features/logging/logger');
+        await import('@src/features/logging/backend');
 
         const loggerConfig = mockCreateLogger.mock.calls[0][0];
         expect(loggerConfig.level).toBe('debug');
@@ -70,7 +72,7 @@ describe('logger configuration', () => {
     test('uses info level and File transports in production', async () => {
         process.env.NODE_ENV = 'production';
 
-        await import('@src/features/logging/logger');
+        await import('@src/features/logging/backend');
 
         const loggerConfig = mockCreateLogger.mock.calls[0][0];
         expect(loggerConfig.level).toBe('info');

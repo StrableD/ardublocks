@@ -1,6 +1,6 @@
 import type { CatalogExtension } from '@/features/extensions/manifest';
 import { ExtensionRegistry } from '@/features/extensions/backend/registry';
-import logger from '@/features/logging';
+import { logger } from '@/features/logging/backend';
 import { ExtensionError } from '../errors';
 import { Extension } from '../sdk';
 import { validateExtensionModule } from './validation';

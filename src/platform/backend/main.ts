@@ -1,6 +1,6 @@
 import { app, BrowserWindow } from 'electron';
 import * as path from 'path';
-import { logger } from '@/features/logging/logger';
+import { logger } from '@/features/logging/backend';
 import { createIpcServer } from '@/features/link/backend';
 
 let mainWindow: BrowserWindow | null = null;

@@ -8,6 +8,7 @@ import { SerialOptions } from '@/contracts/types/ArduinoService';
 import { ArduinoService } from '@/features/arduino-cli/frontend';
 import { DeviceService } from '@/features/devices/frontend';
 import { arduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
+import { logger } from '@/features/logging/frontend';
 
 /**
  * Singleton class that manages the Blockly workspace, extensions, and interactions with backend services.
@@ -231,8 +232,7 @@ export class BlockGui {
                 await this.instance.loadAvailableExtensions();
                 await this.instance.activateBuiltinExtensions();
             } catch (e) {
-                // eslint-disable-next-line no-console
-                console.warn('Failed to load extensions from backend:', e); //TODO: Replace with frontend logger and then remove eslint disable comment
+                logger.warn('Failed to load extensions from backend:', e as Record<string, unknown>);
             } finally {
                 this.instance.initializeWorkspace();
             }
