@@ -1,7 +1,6 @@
 import * as Blockly from 'blockly/core';
 import { theme } from './theme';
-import { loadFromLocalStorage, saveToLocalStorage } from './serialization';
-import { BlockGuiOptions } from './types';
+import { BlockGuiOptions, Callbacks, CodeListener } from './types';
 import { createRuntimes, Runtimes } from '@/features/link/frontend/';
 import { Board, CodingLanguage, Port } from '@/features';
 import { SerialOptions } from '@/contracts/types/ArduinoService';
@@ -22,42 +21,66 @@ import { arduinoGenerator } from '@/features/extensions/generators/builtin/ardui
  *
  */
 export class BlockGui {
-    private static instance: BlockGui | undefined;
-    private workspace: Blockly.WorkspaceSvg;
-    private onCode: (code: string) => void;
+    private static instance?: BlockGui;
+    private options?: BlockGuiOptions;
+    private workspace?: Blockly.WorkspaceSvg;
+    /** List of registered code listeners */
+    private codeListeners: CodeListener[] = [];
     private runtimes: Runtimes;
 
-    private constructor(workspace: Blockly.WorkspaceSvg, onCode: (code: string) => void, runtimes: Runtimes, language?: CodingLanguage) {
-        this.workspace = workspace;
-        this.onCode = onCode;
+    private constructor(runtimes: Runtimes, options?: BlockGuiOptions) {
         this.runtimes = runtimes;
+        this.options = options;
 
-        if (language !== undefined) this.runtimes.extension.updateLanguage(language);
-
-        this.workspace.addChangeListener((e: Blockly.Events.Abstract) => {
-            if (e.isUiEvent) return;
-            saveToLocalStorage(this.workspace);
-        });
-
-        this.workspace.addChangeListener((e: Blockly.Events.Abstract) => {
-            if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING || this.workspace.isDragging()) return;
-            this.updateCode();
-        });
+        if (options?.language !== undefined) this.runtimes.extension.updateLanguage(options.language);
     }
 
-    /** Restores saved workspace state after extensions have been registered and activated. */
-    private initializeWorkspace() {
-        loadFromLocalStorage(this.workspace);
-        this.updateCode();
+    /**
+     * Attaches the Blockly workspace to the specified HTML element and sets up a prompt callback for user input.
+     * It also sets up the change listener for the workspace to update the generated code whenever a change occurs.
+     * Furthermore, it activates all built-in extensions that were already loaded.
+     * @param workspaceElement - The {@link HTMLElement} to inject the {@link Blockly.Workspace} into.
+     * @param promptCallback - A function providing a callback for the prompt dialog
+     */
+    public async attach(workspaceElement: HTMLElement, promptCallback?: Callbacks['promptCallback']) {
+        if (promptCallback) {
+            Blockly.dialog.setPrompt(promptCallback);
+        }
+        if (this.workspace) {
+            throw new Error('Workspace already attached');
+        }
+        this.workspace = Blockly.inject(workspaceElement, {
+            toolbox: {
+                kind: 'categoryToolbox',
+                contents: []
+            },
+            renderer: 'zelos',
+            theme: theme,
+            media: 'media/',
+            sounds: true,
+            ...this.options
+        });
+
+        this.workspace.addChangeListener((e: Blockly.Events.Abstract) => {
+            if (e.isUiEvent || e.type === Blockly.Events.FINISHED_LOADING || (this.workspace && this.workspace.isDragging())) return;
+            this.updateCode();
+        });
+        await this.activateBuiltinExtensions();
     }
 
     /** Gets the workspace as a serialized JSON object. */
-    public getWorkspaceState(): Record<string, any> {
+    public getWorkspaceState(): Record<string, unknown> {
+        if (!this.workspace) {
+            throw new Error('Workspace not initialized');
+        }
         return Blockly.serialization.workspaces.save(this.workspace);
     }
 
     /** Loads the workspace from a serialized JSON object. */
-    public loadWorkspaceState(state: Record<string, any>) {
+    public loadWorkspaceState(state: Record<string, unknown>) {
+        if (!this.workspace) {
+            throw new Error('Workspace not initialized');
+        }
         Blockly.Events.disable();
         try {
             this.workspace.clear();
@@ -105,7 +128,10 @@ export class BlockGui {
 
     /** Activates an extension by id. */
     public async activateExtension(id: string) {
-        await this.runtimes.extension.activateExtension(id);
+        if (!this.workspace) {
+            throw new Error('Workspace not initialized');
+        }
+        await this.runtimes.extension.activateExtension(id, this.workspace);
     }
 
     /** Deactivate and unregister an extension by id. */
@@ -116,7 +142,10 @@ export class BlockGui {
 
     /** Deactivates an extension by id. */
     public async deactivateExtension(id: string) {
-        await this.runtimes.extension.deactivateExtension(id);
+        if (!this.workspace) {
+            throw new Error('Workspace not initialized');
+        }
+        await this.runtimes.extension.deactivateExtension(id, this.workspace);
     }
 
     /** Retrieves a device by its FQBN. */
@@ -131,7 +160,7 @@ export class BlockGui {
 
     /** Lists all connected Arduino boards. */
     public async arduinoListBoards() {
-        const connectedBoards =  await this.runtimes.arduino.listBoards();
+        const connectedBoards = await this.runtimes.arduino.listBoards();
         const loadedDevices = await this.runtimes.device.listDevices();
         return connectedBoards.map(board => {
             const device = loadedDevices.find(device => device.getFQBN() === board.matching.find(m => m.fqbn === device?.getFQBN())?.fqbn);
@@ -176,11 +205,11 @@ export class BlockGui {
         return await this.runtimes.arduino.sendSerial(data);
     }
 
-    /** List of registered code listeners */
-    private codeListeners: ((code: string) => void)[] = [];
-
     /** Registers a code listener that is called whenever the generated code is updated. Returns an unsubscribe function*/
-    public onCodeChanged(listener: (code: string) => void) {
+    public onCodeChanged(listener: CodeListener) {
+        if (!this.workspace) {
+            throw new Error('Workspace not initialized');
+        }
         this.codeListeners.push(listener);
         listener(this.runtimes.extension.generateCode(this.workspace));
 
@@ -191,8 +220,10 @@ export class BlockGui {
 
     /** Updates the generated code based on the current workspace state and sends update to all registered listeners */
     private updateCode() {
+        if (!this.workspace) {
+            throw new Error('Workspace not initialized');
+        }
         const code = this.runtimes.extension.generateCode(this.workspace); //TODO: Implement some way to get the blocks to warn the user about (for Arduino mostly those not attached to a loop, setup or function block)
-        this.onCode(code);
         this.codeListeners.forEach(listener => listener(code));
     }
 
@@ -207,40 +238,15 @@ export class BlockGui {
      * This method is the only way to create an instance of the BlockGui.
      * If the BlockGui has already been initialized, it returns the existing instance, therefore it cannot be used to update the instance.
      * It initializes the Blockly workspace, loads (built-in and first-party) and activates (built-in) extensions, and sets up the necessary runtimes for interacting with the backend services.
-     * @param workspaceElement - The HTML element to inject the Blockly workspace into.
-     * @param onCode - A callback function that is called whenever the generated code is updated. The generated code is passed as an argument to the callback.
      * @param options - Optional configuration {@link options|BlocklyOptions} for the BlockGui, including Blockly options, callbacks, and the initial coding language.
      * @returns A promise that resolves to the initialized BlockGui instance.
      */
     public static init(): Promise<BlockGui>;
-    public static init(workspaceElement: HTMLElement, onCode: (code: string) => void, options?: BlockGuiOptions): Promise<BlockGui>;
-    static async init(workspaceElement?: HTMLElement, onCode?: (code: string) => void, options?: BlockGuiOptions): Promise<BlockGui> {
-        if (this.instance !== undefined && workspaceElement === undefined && onCode === undefined) {
+    public static async init(options?: BlockGuiOptions): Promise<BlockGui> {
+        if (this.instance !== undefined) {
             return this.instance;
-        } else if (this.instance !== undefined && (workspaceElement !== undefined || onCode !== undefined)) {
-            throw new Error(
-                'BlockGui has already been initialized. The workspace element and onCode callback function can only be provided during the first initialization. To get the existing instance, call BlockGui.init() without any arguments.'
-            );
-        } else if (workspaceElement === undefined || onCode === undefined) {
-            throw new Error('BlockGui has not been initialized yet. Please provide a workspace element and an onCode callback function to initialize the BlockGui.');
         } else {
-            if (options?.promptCallback) {
-                Blockly.dialog.setPrompt(options.promptCallback);
-            }
-
             const runtimes = await createRuntimes();
-
-            const workspace = Blockly.inject(workspaceElement, {
-                toolbox: {
-                    kind: 'categoryToolbox',
-                    contents: []
-                },
-                renderer: 'zelos',
-                theme: theme,
-                media: 'media/',
-                sounds: true,
-                ...options
-            });
             await runtimes.arduino.init({});
             await runtimes.device.init({});
             const arduinoService: ArduinoService = {
@@ -255,7 +261,6 @@ export class BlockGui {
                 getCurrentDevice: runtimes.device.getCurrentDevice.bind(runtimes.device)
             };
             await runtimes.extension.init({
-                workspace: workspace,
                 services: {
                     arduino: arduinoService,
                     device: deviceService
@@ -264,16 +269,13 @@ export class BlockGui {
                     arduino: arduinoGenerator
                 }
             });
-            this.instance = new BlockGui(workspace, onCode, runtimes, options?.language);
+            this.instance = new BlockGui(runtimes, options);
 
             try {
                 await this.instance.loadAvailableExtensions();
-                await this.instance.activateBuiltinExtensions();
             } catch (e) {
                 // eslint-disable-next-line no-console
                 console.warn('Failed to load extensions from backend:', e); //TODO: Replace with frontend logger and then remove eslint disable comment
-            } finally {
-                this.instance.initializeWorkspace();
             }
 
             return this.instance;

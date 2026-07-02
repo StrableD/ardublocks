@@ -33,7 +33,7 @@ export class ExtensionRuntime extends Runtime {
 
     async init(options: ExtensionRuntimeOptions) {
         this.options = options;
-        this.register = new ExtensionRegister(options.workspace, options.generators);
+        this.register = new ExtensionRegister(options.generators);
         await this.loadExtensionMetadata();
     }
 
@@ -83,12 +83,12 @@ export class ExtensionRuntime extends Runtime {
         return this.register.getExtensionMetadata(id);
     }
 
-    async activateExtension(id: string) {
+    async activateExtension(id: string, workspace: Blockly.WorkspaceSvg) {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         try {
             await this.register.activateExtension(id, {
-                workspace: this.options.workspace,
+                workspace: workspace,
                 Blockly: Blockly,
                 services: this.options.services
             });
@@ -98,12 +98,12 @@ export class ExtensionRuntime extends Runtime {
         }
     }
 
-    async deactivateExtension(id: string) {
+    async deactivateExtension(id: string, workspace: Blockly.WorkspaceSvg) {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         try {
             await this.register.deactivateExtension(id, {
-                workspace: this.options.workspace,
+                workspace: workspace,
                 Blockly: Blockly,
                 services: this.options.services
             });
@@ -133,7 +133,6 @@ export class ExtensionRuntime extends Runtime {
 }
 
 export interface ExtensionRuntimeOptions extends RuntimeOptions {
-    workspace: Blockly.WorkspaceSvg;
     generators: Record<CodingLanguage, CodeGenerator>;
     services: {
         arduino: ArduinoService;

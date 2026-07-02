@@ -5,7 +5,8 @@ export type Callbacks = {
     promptCallback: (message: string, defaultValue: string, callback: (result: string | null) => void) => void;
 };
 
-export type BlockGuiOptions = Blockly.BlocklyOptions &
-    Partial<Callbacks> & {
-        language?: CodingLanguage;
-    };
+export type CodeListener = (code: string) => void;
+
+export type BlockGuiOptions = Blockly.BlocklyOptions & {
+    language?: CodingLanguage;
+};
