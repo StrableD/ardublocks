@@ -34,7 +34,7 @@ export interface ExtensionManifestV1 {
     description?: string;
     authors?: ExtensionAuthor[];
     repository?: string;
-    libraries?: Record<string, ExtensionLibraryDependency>;
+    libraries?: Record<string, ExtensionLibraryDependency[]>;
     entry: ExtensionEntryPoint;
     contributions: ExtensionContribution;
 }

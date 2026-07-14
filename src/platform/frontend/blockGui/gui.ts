@@ -90,9 +90,12 @@ export class BlockGui {
     public async activateExtension(id: string) {
         const metadata = await this.runtimes.extension.getExtensionMetadata(id);
         if (metadata === undefined) throw Error(`Extension with id '${id}' not found.`);
-        if (metadata.manifest.libraries !== undefined && metadata.manifest.libraries[this.runtimes.extension.getActiveLanguage()] !== undefined) {
-            const library = metadata.manifest.libraries[this.runtimes.extension.getActiveLanguage()];
-            await this.arduinoInstallLibrary(library.name, library.version);
+        if (this.runtimes.extension.hasLibraries(id)) {
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            const libraries = this.runtimes.extension.getLibraries(id)!;
+            for (const library of libraries) {
+                await this.arduinoInstallLibrary(library.name, library.version);
+            }
         }
         await this.runtimes.extension.activateExtension(id);
     }

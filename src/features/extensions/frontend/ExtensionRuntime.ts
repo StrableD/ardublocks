@@ -83,6 +83,18 @@ export class ExtensionRuntime extends Runtime {
         return this.register.getExtensionMetadata(id);
     }
 
+    hasLibraries(id: string) {
+        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+        
+        return this.register.hasLibraries(id, this.activeLanguage);
+    }
+
+    getLibraries(id: string) {
+        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+
+        return this.register.getLibraries(id, this.activeLanguage);
+    }
+
     async activateExtension(id: string) {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
