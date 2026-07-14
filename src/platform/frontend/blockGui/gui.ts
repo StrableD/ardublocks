@@ -126,36 +126,44 @@ export class BlockGui {
         return await this.runtimes.arduino.listBoards();
     }
 
+    /** Lists all available libraries. */
     public async arduinoListLibraries() {
         return await this.runtimes.arduino.listLibraries();
     }
 
+    /** Installs the specified library. */
     public async arduinoInstallLibrary(name: string, version?: string) {
         return await this.runtimes.arduino.installLibrary(name, version);
     }
 
+    /** Uninstalls the specified library. */
     public async arduinoUninstallLibrary(name: string) {
         return await this.runtimes.arduino.uninstallLibrary(name);
     }
 
+    /** Upgrades all installed libraries. */
     public async arduinoUpgradeLibraries() {
         if (await this.runtimes.arduino.areLibrariesUpgradable()) {
             return await this.runtimes.arduino.upgradeAllLibraries();
         }
     }
 
+    /** Lists all available platforms/cores. */
     public async arduinoListPlatforms() {
         return await this.runtimes.arduino.listPlatforms();
     }
 
+    /** Installs the specified platform/core. */
     public async arduinoInstallPlatform(name: string) {
         return await this.runtimes.arduino.installPlatform(name);
     }
 
+    /** Uninstalls the specified platform/core. */
     public async arduinoUninstallPlatform(name: string) {
         return await this.runtimes.arduino.uninstallPlatform(name);
     }
 
+    /** Upgrades all installed platforms/cores. */
     public async arduinoUpgradePlatforms() {
         if (await this.runtimes.arduino.arePlatformsUpgradable()) {
             return await this.runtimes.arduino.upgradeAllPlatforms();
@@ -169,6 +177,16 @@ export class BlockGui {
         const availableDevices = installedDevices.map(board => loadedDevices.find(device => device.getFQBN() === board.fqbn)).filter(value => value !== undefined);
 
         return availableDevices;
+    }
+
+    /** Installs the platforms/cores for the specified device if it is not already installed. */
+    public async installDevicePlatform(fqbn: string) {
+        const platformNameParts = fqbn.split(':');
+        platformNameParts.pop();
+        const platformName = platformNameParts.join(':');
+        if (!await this.arduinoListPlatforms().then(platforms => platforms.some(platform => platform.metadata?.id === platformName))) {
+            await this.arduinoInstallPlatform(platformName);
+        }
     }
 
     /** Compiles the given code for the specified Arduino board. */
