@@ -2,7 +2,7 @@ import express, { Express, Request, Response } from 'express';
 import cors from 'cors';
 import { Server as HTTPServer } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
-import { logger } from '@/features/logging/logger';
+import { logger } from '@/features/logging/backend';
 import { Handler } from './Handler';
 import { ApiMap } from '../types';
 

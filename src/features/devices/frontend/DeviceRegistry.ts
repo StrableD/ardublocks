@@ -1,4 +1,5 @@
 import { Device, type DeviceData, VendorInfo } from '@/contracts/types/Devices';
+import { logger } from '@/features/logging/frontend/';
 
 /**
  * Registry for managing available devices and the currently selected device.
@@ -18,13 +19,16 @@ export class DeviceRegistry {
      */
     loadDevices(devices: Array<Device | DeviceData>) {
         if (devices.length === 0) {
-            // eslint-disable-next-line no-console
-            console.warn('No devices found in registry'); //TODO: Replace with frontend logger and then remove eslint disable comment
+            logger.warn('No devices found in registry');
             return;
         }
         devices.forEach(device => {
-            const normalized = device instanceof Device ? device : Device.fromJson(device);
-            this.devices.set(normalized.getFQBN(), normalized);
+            try {
+                const normalized = device instanceof Device ? device : Device.fromJson(device);
+                this.devices.set(normalized.getFQBN(), normalized);
+            } catch (error) {
+                logger.error('Failed to normalize device data during load', { error, device });
+            }
         });
     }
 
@@ -36,8 +40,7 @@ export class DeviceRegistry {
     getDevice(fqbn: string) {
         const device = this.devices.get(fqbn);
         if (device === undefined) {
-            // eslint-disable-next-line no-console
-            console.warn(`Device with FQBN ${fqbn} not found in registry`); //TODO: Replace with frontend logger and then remove eslint disable comment
+            logger.warn(`Device with FQBN ${fqbn} not found in registry`, { fqbn });
         }
         return device;
     }
@@ -58,7 +61,9 @@ export class DeviceRegistry {
     setCurrentDevice(fqbn: string) {
         const device = this.getDevice(fqbn);
         if (!device) {
-            throw new Error(`Cannot set current device. Device with FQBN ${fqbn} not found.`);
+            const message = `Cannot set current device. Device with FQBN ${fqbn} not found.`;
+            logger.error(message, { fqbn });
+            throw new Error(message);
         }
         this.currentDevice = device;
     }
@@ -69,8 +74,7 @@ export class DeviceRegistry {
      */
     getCurrentDevice() {
         if (this.currentDevice === undefined) {
-            // eslint-disable-next-line no-console
-            console.warn('No current device set');//TODO: Replace with frontend logger and then remove eslint disable comment
+            logger.warn('No current device set');
         }
         return this.currentDevice;
     }
@@ -94,8 +98,7 @@ export class DeviceRegistry {
                 return device.getFQBN();
             }
         }
-        // eslint-disable-next-line no-console
-        console.warn(`No matching device found for vendorId ${vendorInfo.vendorId} and productId ${vendorInfo.productId}`);//TODO: Replace with frontend logger and then remove eslint disable comment
+        logger.warn('No matching device found for vendor info', { vendorId: vendorInfo.vendorId, productId: vendorInfo.productId });
         return undefined;
     }
 

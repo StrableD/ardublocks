@@ -1,5 +1,6 @@
 import * as Blockly from 'blockly/core';
 import { CodeGenerator, ForBlock } from '../types';
+import { logger } from '@/features/logging/frontend';
 
 const RESERVED_WORDS =
     // https://en.cppreference.com/w/cpp/keyword
@@ -124,8 +125,7 @@ class ArduinoGenerator extends CodeGenerator {
 
     finish(code: string) {
         if (code) {
-            // eslint-disable-next-line no-console
-            console.warn('Code generation had code outside of a function!', code); //TODO: Replace with some way to communicate warnings to the user in the frontend (see @BlockGui#updateCode) and then remove eslint disable comment
+            logger.warn('Code generation had code outside of a function!', { code });
         }
         const including = [];
         for (const name in this._includes) {
