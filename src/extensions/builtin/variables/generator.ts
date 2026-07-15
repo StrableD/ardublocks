@@ -3,7 +3,6 @@ import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/
 import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { VariablesNames } from './names';
 import { BlockWithReturn } from '@/features';
-import { defineBlocks } from '@/features/extensions/sdk';
 
 /**
  * Generates code for getting the value of a variable.
@@ -65,7 +64,7 @@ const variablesSet = function (block: Block, generator: ArduinoGenerator) {
  * This is used by the {@link Generators.Arduino} instance to generate code for variable blocks.
  * The keys are the block names defined in {@link Names.Common.Variables}, and the values are the code generation functions defined above.
  */
-export const variables = defineBlocks({
+export const variables = {
     [VariablesNames.GET]: variablesGet,
     [VariablesNames.SET]: variablesSet
-});
+};
