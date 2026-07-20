@@ -1,4 +1,4 @@
-import * as Blockly from 'blockly/core';
+import * as Blockly from 'blockly';
 import type { FrontendExtension, FrontendExtensionMetadata } from './types';
 import { BlockContribution, Extension, ExtensionContext } from '../sdk';
 import { CodeGenerator } from '../generators/';
@@ -92,6 +92,11 @@ export class ExtensionRegister {
         if (this.activeExtensions.includes(id)) return true;
         try {
             await extension.activate?.(ctx);
+
+            this.registerBlocks(extension.contributes.blocks, ctx);
+            this.toolboxContent.push(extension.contributes.toolbox);
+            this.updateToolbox(ctx.workspace);
+
             this.activeExtensions.push(id);
             return true;
         } catch (error) {
@@ -105,6 +110,10 @@ export class ExtensionRegister {
         if (!this.activeExtensions.includes(id)) return true;
         try {
             await extension.deactivate?.(ctx);
+
+            this.toolboxContent = this.toolboxContent.filter(content => content !== extension.contributes.toolbox);
+            this.updateToolbox(ctx.workspace);
+
             this.activeExtensions = this.activeExtensions.filter(entry => entry !== id);
             return true;
         } catch (error) {

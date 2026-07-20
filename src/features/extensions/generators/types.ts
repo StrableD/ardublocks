@@ -1,5 +1,5 @@
-import type * as Blockly from 'blockly/core';
-import { CodeGenerator as BlocklyCodeGenerator } from 'blockly/core';
+import type * as Blockly from 'blockly';
+import { CodeGenerator as BlocklyCodeGenerator } from 'blockly';
 
 /**
  * Block generator signature used by Blockly for forBlock handlers.

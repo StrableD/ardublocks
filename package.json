@@ -55,7 +55,7 @@
     "dependencies": {
         "@grpc/grpc-js": "^1.14.4",
         "@grpc/proto-loader": "^0.8.0",
-        "blockly": "^12.5.1",
+        "blockly": "^13.1.1",
         "cors": "^2.8.6",
         "express": "^5.2.1",
         "monaco-editor": "^0.52.2",

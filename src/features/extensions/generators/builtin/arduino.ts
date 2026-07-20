@@ -1,4 +1,4 @@
-import * as Blockly from 'blockly/core';
+import * as Blockly from 'blockly';
 import { CodeGenerator, ForBlock } from '../types';
 import { logger } from '@/features/logging/frontend';
 
@@ -110,7 +110,7 @@ class ArduinoGenerator extends CodeGenerator {
 
         const variables = Blockly.Variables.allUsedVarModels(workspace);
         for (let i = 0; i < variables.length; i++) {
-            if (variables[i].getType() == 'list') {
+            if (variables[i].getType() == 'Array') {
                 // TODO: support list variable (maybe own type of variable with own VariableModel subclass?) with types
                 defvars.push(`${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}[]`);
             } else {
