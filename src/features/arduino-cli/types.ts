@@ -102,4 +102,3 @@ export interface SerialErrrorEvent {
 }
 
 export type BackendEvent = SerialDataEvent | SerialErrrorEvent;
-

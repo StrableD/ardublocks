@@ -2,6 +2,7 @@ import EventEmitter from 'events';
 import { Board, Port } from '../types';
 import { PathLike } from 'fs';
 import { SerialOptions, BoardInfo } from '@/contracts/types/ArduinoService';
+import { Library, Platform } from './types';
 
 /**
  * An abstract class defining the interface for Arduino services.
@@ -62,6 +63,14 @@ abstract class ArduinoService extends EventEmitter {
      * @virtual
      */
     abstract listBoards(): Promise<BoardInfo[]>;
+
+    abstract listPlatforms(): Promise<Platform[]>;
+
+    abstract upgradeAllPlatforms(): Promise<void>;
+
+    abstract arePlatformsUpgradable(): Promise<boolean>;
+
+    abstract uninstallPlatform(platform_id: string): Promise<void>;
 
     /**
      * Installs the specified platform using the Arduino CLI.
@@ -148,6 +157,16 @@ abstract class ArduinoService extends EventEmitter {
      * @virtual
      */
     abstract updateBaudRate(baudRate: number): Promise<void>;
+
+    abstract listLibraries(): Promise<Library[]>;
+
+    abstract upgradeAllLibraries(): Promise<void>;
+
+    abstract areLibrariesUpgradable(): Promise<boolean>;
+
+    abstract installLibrary(libraryId: string, version?: string): Promise<void>;
+
+    abstract uninstallLibrary(libraryId: string): Promise<void>;
 
     /**
      * Performs any necessary cleanup when the service is stopped.

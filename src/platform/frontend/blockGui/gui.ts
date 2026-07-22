@@ -89,6 +89,15 @@ export class BlockGui {
 
     /** Activates an extension by id. */
     public async activateExtension(id: string) {
+        const metadata = await this.runtimes.extension.getExtensionMetadata(id);
+        if (metadata === undefined) throw Error(`Extension with id '${id}' not found.`);
+        if (this.runtimes.extension.hasLibraries(id)) {
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+            const libraries = this.runtimes.extension.getLibraries(id)!;
+            for (const library of libraries) {
+                await this.arduinoInstallLibrary(library.name, library.version);
+            }
+        }
         await this.runtimes.extension.activateExtension(id);
     }
 
@@ -118,6 +127,50 @@ export class BlockGui {
         return await this.runtimes.arduino.listBoards();
     }
 
+    /** Lists all available libraries. */
+    public async arduinoListLibraries() {
+        return await this.runtimes.arduino.listLibraries();
+    }
+
+    /** Installs the specified library. */
+    public async arduinoInstallLibrary(name: string, version?: string) {
+        return await this.runtimes.arduino.installLibrary(name, version);
+    }
+
+    /** Uninstalls the specified library. */
+    public async arduinoUninstallLibrary(name: string) {
+        return await this.runtimes.arduino.uninstallLibrary(name);
+    }
+
+    /** Upgrades all installed libraries. */
+    public async arduinoUpgradeLibraries() {
+        if (await this.runtimes.arduino.areLibrariesUpgradable()) {
+            return await this.runtimes.arduino.upgradeAllLibraries();
+        }
+    }
+
+    /** Lists all available platforms/cores. */
+    public async arduinoListPlatforms() {
+        return await this.runtimes.arduino.listPlatforms();
+    }
+
+    /** Installs the specified platform/core. */
+    public async arduinoInstallPlatform(name: string) {
+        return await this.runtimes.arduino.installPlatform(name);
+    }
+
+    /** Uninstalls the specified platform/core. */
+    public async arduinoUninstallPlatform(name: string) {
+        return await this.runtimes.arduino.uninstallPlatform(name);
+    }
+
+    /** Upgrades all installed platforms/cores. */
+    public async arduinoUpgradePlatforms() {
+        if (await this.runtimes.arduino.arePlatformsUpgradable()) {
+            return await this.runtimes.arduino.upgradeAllPlatforms();
+        }
+    }
+
     /** Lists all available devices. */
     public async listAvailableDevices() {
         const loadedDevices = await this.runtimes.device.listDevices();
@@ -125,6 +178,16 @@ export class BlockGui {
         const availableDevices = installedDevices.map(board => loadedDevices.find(device => device.getFQBN() === board.fqbn)).filter(value => value !== undefined);
 
         return availableDevices;
+    }
+
+    /** Installs the platforms/cores for the specified device if it is not already installed. */
+    public async installDevicePlatform(fqbn: string) {
+        const platformNameParts = fqbn.split(':');
+        platformNameParts.pop();
+        const platformName = platformNameParts.join(':');
+        if (!await this.arduinoListPlatforms().then(platforms => platforms.some(platform => platform.metadata?.id === platformName))) {
+            await this.arduinoInstallPlatform(platformName);
+        }
     }
 
     /** Compiles the given code for the specified Arduino board. */
@@ -209,7 +272,9 @@ export class BlockGui {
                 getVersion: runtimes.arduino.getVersion.bind(runtimes.arduino),
                 isSerialOpen: runtimes.arduino.isSerialOpen.bind(runtimes.arduino),
                 listBoards: runtimes.arduino.listBoards.bind(runtimes.arduino),
-                listInstalledDevices: runtimes.arduino.listInstalledDevices.bind(runtimes.arduino)
+                listInstalledDevices: runtimes.arduino.listInstalledDevices.bind(runtimes.arduino),
+                listPlatforms: runtimes.arduino.listPlatforms.bind(runtimes.arduino),
+                listLibraries: runtimes.arduino.listLibraries.bind(runtimes.arduino)
             };
             const deviceService: DeviceService = {
                 getDeviceByFQBN: runtimes.device.getDeviceByFqbn.bind(runtimes.device),

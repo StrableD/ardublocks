@@ -28,7 +28,16 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
             sendSerial: async ({ data }) => await this.sendSerial(data),
             updateBaudRate: async ({ baudRate }) => await this.updateBaudRate(baudRate),
             serialStatus: async () => await this.isSerialOpen(),
-            isReady: async () => await this.ready()
+            isReady: async () => await this.ready(),
+            areLibrariesUpgradable: async () => await this.areLibrariesUpgradable(),
+            upgradeAllLibraries: async () => await this.upgradeAllLibraries(),
+            listLibraries: async () => await this.listLibraries(),
+            installLibrary: async ({ libraryId, version }) => await this.installLibrary(libraryId, version),
+            uninstallLibrary: async ({ libraryId }) => await this.uninstallLibrary(libraryId),
+            listPlatforms: async () => await this.listPlatforms(),
+            uninstallPlatform: async ({ platform }) => await this.uninstallPlatform(platform),
+            arePlatformsUpgradable: async () => await this.arePlatformsUpgradable(),
+            upgradeAllPlatforms: async () => await this.upgradeAllPlatforms()
         });
     }
 
@@ -46,7 +55,25 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
 
     private installPlatform = async (platformId: string) => await this.arduinoService.installPlatform(platformId);
 
+    private listPlatforms = async () => await this.arduinoService.listPlatforms();
+
+    private upgradeAllPlatforms = async () => await this.arduinoService.upgradeAllPlatforms();
+
+    private arePlatformsUpgradable = async () => await this.arduinoService.arePlatformsUpgradable();
+
+    private uninstallPlatform = async (platformId: string) => await this.arduinoService.uninstallPlatform(platformId);
+
     private listInstalledBoards = async () => await this.arduinoService.listInstalledBoards();
+
+    private listLibraries = async () => await this.arduinoService.listLibraries();
+
+    private installLibrary = async (libraryId: string, version?: string) => await this.arduinoService.installLibrary(libraryId, version);
+
+    private uninstallLibrary = async (libraryId: string) => await this.arduinoService.uninstallLibrary(libraryId);
+
+    private areLibrariesUpgradable = async () => await this.arduinoService.areLibrariesUpgradable();
+
+    private upgradeAllLibraries = async () => await this.arduinoService.upgradeAllLibraries();
 
     private serialOpen = async (onData: (data: string) => void, options?: { serialPort?: string; baudRate?: number }) => await this.arduinoService.openSerial(onData, options);
 

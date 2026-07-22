@@ -46,6 +46,11 @@ Each author needs to have a `name` defined, and can optionally have an `email` a
 This is used to credit the creators of the extension and provide contact information for support or feedback.
 - `repository`: A string to specify the URL of the extension's source code repository.
 This is used to provide access to the extension's source code and allow users to contribute or report issues.
+- `libraries`: An array of objects that describe the library dependencies for each language needed for the extension to function.
+This is used to specify the libraries that the extension depends on and ensure that they are installed and available for use.
+Each library dependency needs to have a `name` defined, and can optionally have a `version` property to specify the required version of the library.
+When the `version` property is not provided, the latest version of the library will be used.
+Each language can have multiple library dependencies, which will all be installed.
 
 ## Validation Rules
 
@@ -111,6 +116,17 @@ A full example of an extension manifest file with all properties is shown below:
         "blocks": true,
         "toolbox": true,
         "generators": ["arduino"]
+    },
+    "libraries": {
+        "arduino": [
+            {
+                "name": "MyLibrary",
+                "version": "1.0.0"
+            },
+            {
+                "name": "AnotherLibrary"
+            }
+        ]
     }
 }
 ```

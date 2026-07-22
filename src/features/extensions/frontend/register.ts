@@ -111,6 +111,18 @@ export class ExtensionRegister {
         }
     }
 
+    hasLibraries(id: string, language: string) {
+        const extension = this.getExtension(id);
+        if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
+        return extension.manifest.libraries?.[language] !== undefined;
+    }
+
+    getLibraries(id: string, language: string) {
+        const extension = this.getExtension(id);
+        if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
+        return extension.manifest.libraries?.[language];
+    }
+
     updateLanguage(language: string) {
         const generator = this.generators[language];
         if (generator === undefined) throw new Error(`No generator found for language ${language}`);

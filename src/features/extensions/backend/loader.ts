@@ -35,7 +35,7 @@ export async function loadExtension(registry: ExtensionRegistry, extension: Cata
             minify: process.env.NODE_ENV === 'production',
             sourcemap: process.env.NODE_ENV !== 'production'
         });
-        const module = await import(/* webpackIgnore: true */ result.outputFiles?.[0].path ?? outputPath);
+        const module = await import(/* webpackIgnore: true; viteIgnore: true */ result.outputFiles?.[0].path ?? outputPath);
         const extensionModule = unwrapExtensionModule(module);
         logger.debug(`Loaded extension module for ${extension.manifest.id} from ${entryPoint} with exports: ${Object.keys(extensionModule).join(', ')}`);
         validateExtensionModule(extensionModule, extension.manifest);
