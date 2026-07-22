@@ -72,7 +72,7 @@
         {#if isLoading}
             <p>{m['extension.loading']()}</p>
         {:else}
-            <div class="grid grid-cols-4 gap-6">
+            <div class="grid grid-cols-4 gap-6 overflow-y-auto w-full max-h-[calc(100%-(1em+var(--spacing)*6))] p-1 scrollbar-none">
                 {#each extensionList as ext}
                     <ExtensionCard
                         extension={ext}
