@@ -7,7 +7,6 @@
 	import { ModeWatcher } from "mode-watcher";
 	import { settings } from '$lib/settings.svelte';
 	import { onMount } from 'svelte';
-	import { workspaceNode } from '$lib/stores/workspaceStore.js';
 	import { selectedDevice, selectedLanguage } from '$lib/stores/projectStore.js';
 	import FileDropdown from '$lib/components/project/FileDropdown.svelte';
 	import { Settings } from '@lucide/svelte';
@@ -32,18 +31,8 @@
 
 	onMount(async () => {
 		if (!browser) return;
-
 		const { BlockGui } = await import('@/platform/frontend/blockGui');
-		const detachedElement = document.createElement('div');
-
-		detachedElement.style.width = '100%';
-		detachedElement.style.height = '100%';
-
-		await BlockGui.init(detachedElement, (code) => {
-			console.log("Generierter Code:", code);
-		});
-
-		workspaceNode.set(detachedElement);
+		await BlockGui.init();
 		isAppReady = true;
 	});
 

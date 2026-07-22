@@ -2,9 +2,12 @@
     import * as Resizable from '$lib/components/ui/resizable/index.js';
 
     import BlocklyWorkspace from '$lib/components/BlocklyWorkspace.svelte';
+    import Prompt from '$lib/components/Prompt.svelte';
     import CompileRunButtons from '$lib/components/code/CompileRunButtons.svelte';
     import CodeEditor from '$lib/components/code/CodeEditor.svelte';
     import SerialConsole from '$lib/components/SerialConsole.svelte';
+    import UnsupportedBrowserWarning from '$lib/components/UnsupportedBrowserWarning.svelte';
+    import { settings } from '$lib/settings.svelte';
     import { onMount } from 'svelte';
     import type { BlockGui } from '@/platform/frontend/blockGui';
     import { selectedDevice, selectedPort } from '$lib/stores/projectStore.js';
@@ -13,7 +16,11 @@
     import * as m from '$lib/paraglide/messages.js';
     import { mode } from 'mode-watcher';
 
-    let gui = $state<BlockGui | undefined>(undefined);
+    let gui: BlockGui | undefined;
+    let blocklyDiv = $state<HTMLDivElement | undefined>(undefined);
+    let prompt: Prompt | undefined;
+
+    let usbSupported = $state<boolean | undefined>(undefined);
     let codeString = $state('');
     let serialLog = $state<string[]>([]);
     let lastBuildPath = $state<string | undefined>(undefined);
@@ -23,13 +30,19 @@
     onMount(() => {
         let unsubscribe: (() => void) | undefined;
 
+        usbSupported = 'usb' in navigator;
+
         async function initializeBlockGui() {
             const { BlockGui } = await import('@/platform/frontend/blockGui');
             gui = await BlockGui.init();
 
-            unsubscribe = gui.onCodeChanged(newCode => {
-                codeString = newCode;
-            });
+            if (blocklyDiv) {
+                gui.attach(blocklyDiv, mode.current ?? 'dark', prompt?.showPrompt);
+
+                unsubscribe = gui.onCodeChanged(newCode => {
+                    codeString = newCode;
+                });
+            }
         }
 
         void initializeBlockGui();
@@ -114,10 +127,18 @@
 </script>
 
 <main class="mx-auto flex h-full w-full flex-col">
+    {#if usbSupported === false && settings.value.hideUnsupportedBrowserWarning !== true}
+        <UnsupportedBrowserWarning
+            onUnderstood={() => {
+                settings.value.hideUnsupportedBrowserWarning = true;
+            }}
+        />
+    {/if}
+    <Prompt bind:this={prompt} />
     <Resizable.PaneGroup direction="horizontal" class="flex-1 min-h-0 border">
         <Resizable.Pane defaultSize={75} class="min-h-0">
             <div class="flex h-full min-h-0 w-full items-center justify-center">
-                <BlocklyWorkspace language="arduino" theme={mode.current ?? 'dark'} onUpdatedCode={handleUpdatedCode} />
+                <BlocklyWorkspace bind:blocklyDiv />
             </div>
         </Resizable.Pane>
         <Resizable.Handle />

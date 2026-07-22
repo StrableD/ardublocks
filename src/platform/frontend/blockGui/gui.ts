@@ -1,5 +1,5 @@
 import * as Blockly from 'blockly/core';
-import { theme } from './theme';
+import { lightTheme, darkTheme } from './theme';
 import { BlockGuiOptions, Callbacks, CodeListener } from './types';
 import { createRuntimes, Runtimes } from '@/features/link/frontend/';
 import { Board, CodingLanguage, Port } from '@/features';
@@ -42,7 +42,7 @@ export class BlockGui {
      * @param workspaceElement - The {@link HTMLElement} to inject the {@link Blockly.Workspace} into.
      * @param promptCallback - A function providing a callback for the prompt dialog
      */
-    public async attach(workspaceElement: HTMLElement, promptCallback?: Callbacks['promptCallback']) {
+    public async attach(workspaceElement: HTMLElement, activeTheme: 'light' | 'dark', promptCallback?: Callbacks['promptCallback']) {
         if (promptCallback) {
             Blockly.dialog.setPrompt(promptCallback);
         }
@@ -55,7 +55,7 @@ export class BlockGui {
                 contents: []
             },
             renderer: 'zelos',
-            theme: theme,
+            theme: activeTheme === 'light' ? lightTheme : darkTheme,
             media: 'media/',
             sounds: true,
             ...this.options

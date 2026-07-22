@@ -37,7 +37,7 @@ export class ExtensionRegister {
 
                 this.registerBlocks(extension.contributes.blocks, ctx);
                 this.toolboxContent.push(extension.contributes.toolbox);
-                this.updateToolbox();
+                this.updateToolbox(ctx.workspace);
             };
             const originalDeactivate = extension.deactivate;
             const newDeactivate = async (ctx: ExtensionContext) => {
@@ -45,7 +45,7 @@ export class ExtensionRegister {
                     await originalDeactivate.call(extension, ctx);
                 }
                 this.toolboxContent = this.toolboxContent.filter(content => content !== extension.contributes.toolbox);
-                this.updateToolbox();
+                this.updateToolbox(ctx.workspace);
             };
             this.extensionContribution.set(id, {
                 activate: newActivate,
@@ -145,8 +145,8 @@ export class ExtensionRegister {
     /**
      * Updates a workspace toolbox with extension additions.
      */
-    private updateToolbox(): void {
-        this.workspace.updateToolbox({
+    private updateToolbox(workspace: Blockly.Workspace): void {
+        workspace.updateToolbox({
             kind: 'categoryToolbox',
             contents: this.toolboxContent
         });
