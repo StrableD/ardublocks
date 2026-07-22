@@ -146,11 +146,13 @@ export class BlockGui {
         }
     }
 
+    /** Checks if an extension is currently active. */
+    public isExtensionActive(id: string): boolean {
+        return this.runtimes.extension.isExtensionActive(id);
+    }
+
     /** Activates an extension by id. */
     public async activateExtension(id: string) {
-        if (!this.workspace) {
-            throw new Error('Workspace not initialized');
-        }
         await this.runtimes.extension.activateExtension(id, this.workspace);
     }
 
@@ -162,9 +164,6 @@ export class BlockGui {
 
     /** Deactivates an extension by id. */
     public async deactivateExtension(id: string) {
-        if (!this.workspace) {
-            throw new Error('Workspace not initialized');
-        }
         await this.runtimes.extension.deactivateExtension(id, this.workspace);
     }
 

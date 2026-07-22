@@ -83,12 +83,16 @@ export class ExtensionRuntime extends Runtime {
         return this.register.getExtensionMetadata(id);
     }
 
-    async activateExtension(id: string, workspace: Blockly.WorkspaceSvg) {
+    isExtensionActive(id: string): boolean {
+        return this.register?.isExtensionActive(id) ?? false;
+    }
+
+    async activateExtension(id: string, workspace?: Blockly.WorkspaceSvg) {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         try {
             await this.register.activateExtension(id, {
-                workspace: workspace,
+                workspace: workspace as Blockly.WorkspaceSvg,
                 Blockly: Blockly,
                 services: this.options.services
             });
@@ -98,12 +102,12 @@ export class ExtensionRuntime extends Runtime {
         }
     }
 
-    async deactivateExtension(id: string, workspace: Blockly.WorkspaceSvg) {
+    async deactivateExtension(id: string, workspace?: Blockly.WorkspaceSvg) {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         try {
             await this.register.deactivateExtension(id, {
-                workspace: workspace,
+                workspace: workspace as Blockly.WorkspaceSvg,
                 Blockly: Blockly,
                 services: this.options.services
             });

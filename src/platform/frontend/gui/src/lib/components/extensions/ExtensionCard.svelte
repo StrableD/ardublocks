@@ -6,23 +6,33 @@
 
     interface ExtensionProps {
         extension: Extension;
-        isInstalled: boolean;
-        onInstall: (extensionId: string) => void;
-        onUninstall: (extensionId: string) => void;
+        isActive: boolean;
+        isBuiltin: boolean;
+        onActivate: (extensionId: string) => void;
+        onDeactivate: (extensionId: string) => void;
     }
     let data: ExtensionProps = $props();
 
-    function handleInstall() {
-        data.onInstall(data.extension.id);
+    function handleActivate() {
+        data.onActivate(data.extension.id);
     }
-    function handleUninstall() {
-        data.onUninstall(data.extension.id);
+    function handleDeactivate() {
+        data.onDeactivate(data.extension.id);
     }
 </script>
 
-<Card.Root class="w-full">
+<Card.Root class="w-full flex flex-col justify-between">
     <Card.Header>
-        <Card.Title>{data.extension.name}</Card.Title>
+        <div class="flex items-center justify-between gap-2">
+            <Card.Title>{data.extension.name}</Card.Title>
+            {#if data.isBuiltin}
+                <span class="rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Built-in</span>
+            {:else if data.isActive}
+                <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">Aktiv</span>
+            {:else}
+                <span class="rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Inaktiv</span>
+            {/if}
+        </div>
         {#if data.extension.repository}
         <Card.Action>
             <a href={data.extension.repository} target="_blank">{m['extension.repository']()}</a>
@@ -33,10 +43,12 @@
     {data.extension.description}
     </Card.Content>
     <Card.Footer>
-        {#if data.isInstalled}
-            <Button variant="destructive" class="w-full cursor-pointer" onclick={handleUninstall}>{m['extension.uninstall']()}</Button>
+        {#if data.isBuiltin}
+            <Button disabled variant="outline" class="w-full">Built-in (Aktiv)</Button>
+        {:else if data.isActive}
+            <Button variant="destructive" class="w-full cursor-pointer" onclick={handleDeactivate}>Deaktivieren</Button>
         {:else}
-            <Button class="w-full cursor-pointer" onclick={handleInstall}>{m['extension.install']()}</Button>
+            <Button class="w-full cursor-pointer" onclick={handleActivate}>Aktivieren</Button>
         {/if}
     </Card.Footer>
 </Card.Root>
