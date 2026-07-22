@@ -60,10 +60,18 @@
 		"run_failed": "Ausführung fehlgeschlagen: {error}"
 	},
 	"extension": {
+		"title": "Erweiterungen",
 		"repository": "Repository",
 		"uninstall": "Deinstallieren",
 		"install": "Installieren",
-		"loading": "Lade Erweiterungen..."
+		"loading": "Lade Erweiterungen...",
+		"back_to_workspace": "Zurück zum Workspace",
+		"builtin": "Built-in",
+		"active": "Aktiv",
+		"inactive": "Inaktiv",
+		"builtin_active": "Built-in (Aktiv)",
+		"deactivate": "Deaktivieren",
+		"activate": "Aktivieren"
 	},
 	"hardware": {
 		"select_device": "Gerät auswählen",

@@ -3,6 +3,7 @@
     import * as Blockly from 'blockly/core';
     import { mode } from 'mode-watcher';
     import { Puzzle } from '@lucide/svelte';
+    import * as m from '$lib/paraglide/messages.js';
 
     interface WorkspaceProps {
         blocklyDiv?: HTMLDivElement; 
@@ -53,11 +54,11 @@
     <div class="workspace-host h-full w-full" bind:this={blocklyDiv}></div>
     <a
         href="/extensions"
-        title="Extensions"
+        title={m['extension.title']()}
         class="absolute bottom-3 left-3 z-30 flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground transition-opacity hover:opacity-80"
     >
         <Puzzle class="h-5 w-5 shrink-0" />
-        <span class="truncate">Extensions</span>
+        <span class="truncate">{m['extension.title']()}</span>
     </a>
 </div>
 

@@ -60,10 +60,18 @@
 		"run_failed": "Run failed: {error}"
 	},
 	"extension": {
+		"title": "Extensions",
 		"repository": "Repository",
 		"uninstall": "Uninstall",
 		"install": "Install",
-		"loading": "Loading extensions..."
+		"loading": "Loading extensions...",
+		"back_to_workspace": "Back to workspace",
+		"builtin": "Built-in",
+		"active": "Active",
+		"inactive": "Inactive",
+		"builtin_active": "Built-in (Active)",
+		"deactivate": "Deactivate",
+		"activate": "Activate"
 	},
 	"hardware": {
 		"select_device": "Select device",

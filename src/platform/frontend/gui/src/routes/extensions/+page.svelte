@@ -62,11 +62,11 @@
             <a
                 href="/"
                 class="flex items-center justify-center rounded-lg border border-border bg-background p-2 text-foreground transition-colors hover:bg-accent"
-                title="Zurück zum Workspace"
+                title={m['extension.back_to_workspace']()}
             >
                 <ArrowLeft class="h-5 w-5" />
             </a>
-            <h1 class="text-2xl font-bold tracking-tight">Extensions</h1>
+            <h1 class="text-2xl font-bold tracking-tight">{m['extension.title']()}</h1>
         </header>
 
         {#if isLoading}

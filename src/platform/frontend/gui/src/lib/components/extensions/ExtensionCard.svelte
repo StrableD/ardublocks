@@ -26,11 +26,11 @@
         <div class="flex items-center justify-between gap-2">
             <Card.Title>{data.extension.name}</Card.Title>
             {#if data.isBuiltin}
-                <span class="rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Built-in</span>
+                <span class="rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{m['extension.builtin']()}</span>
             {:else if data.isActive}
-                <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">Aktiv</span>
+                <span class="rounded bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">{m['extension.active']()}</span>
             {:else}
-                <span class="rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">Inaktiv</span>
+                <span class="rounded bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{m['extension.inactive']()}</span>
             {/if}
         </div>
         {#if data.extension.repository}
@@ -44,11 +44,11 @@
     </Card.Content>
     <Card.Footer>
         {#if data.isBuiltin}
-            <Button disabled variant="outline" class="w-full">Built-in (Aktiv)</Button>
+            <Button disabled variant="outline" class="w-full">{m['extension.builtin_active']()}</Button>
         {:else if data.isActive}
-            <Button variant="destructive" class="w-full cursor-pointer" onclick={handleDeactivate}>Deaktivieren</Button>
+            <Button variant="destructive" class="w-full cursor-pointer" onclick={handleDeactivate}>{m['extension.deactivate']()}</Button>
         {:else}
-            <Button class="w-full cursor-pointer" onclick={handleActivate}>Aktivieren</Button>
+            <Button class="w-full cursor-pointer" onclick={handleActivate}>{m['extension.activate']()}</Button>
         {/if}
     </Card.Footer>
 </Card.Root>

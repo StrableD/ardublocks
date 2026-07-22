@@ -4,42 +4,55 @@
     import { Input } from '$lib/components/ui/input/index.js';
     import * as m from '$lib/paraglide/messages.js';
 
-
-	let open = $state(false);
+    let open = $state(false);
     let promptMessage = $state('');
-    let onResultEvent: ((test: string | null) => void) | undefined = undefined;
+    let onResultEvent: ((result: string | null) => void) | undefined = undefined;
 
     let value = $state('');
 
-    export function showPrompt(message: string, defaultValue: string, onResult: (test: string | null) => void) {
+    export function showPrompt(message: string, defaultValue: string, onResult: (result: string | null) => void) {
+        console.log('showPrompt called with message:', message, 'defaultValue:', defaultValue);
         promptMessage = message;
         value = defaultValue;
         onResultEvent = onResult;
         open = true;
     }
 
-    const handleSubmit = (event: Event) => {
-        event.preventDefault();
-        onResultEvent?.(value);
+    function handleSubmit(event?: Event) {
+        event?.preventDefault();
+        if (!open) return;
+        const callback = onResultEvent;
+        const res = value;
+        onResultEvent = undefined;
         open = false;
-    };
-
-    function handleCancel() {
-        onResultEvent?.(null);
-        open = false;
+        callback?.(res);
     }
 
+    function handleCancel() {
+        if (!open) return;
+        const callback = onResultEvent;
+        onResultEvent = undefined;
+        open = false;
+        callback?.(null);
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            handleSubmit();
+        }
+    }
 </script>
 
 <Dialog.Root bind:open>
-    <form onsubmit={handleSubmit}>
-        <Dialog.Content class="sm:max-w-[425px]" onEscapeKeydown={handleCancel} onInteractOutside={handleCancel}>
+    <Dialog.Content class="sm:max-w-[425px]" onEscapeKeydown={handleCancel} onInteractOutside={handleCancel}>
+        <form onsubmit={handleSubmit} class="grid gap-4">
             <Dialog.Header>
                 <Dialog.Title>{promptMessage}</Dialog.Title>
             </Dialog.Header>
             <div class="grid gap-4">
                 <div class="grid gap-3">
-                    <Input bind:value={value} id="name-1" name="name" />
+                    <Input bind:value={value} id="prompt-input" name="promptInput" onkeydown={handleKeyDown} autofocus />
                 </div>
             </div>
             <Dialog.Footer>
@@ -48,6 +61,6 @@
                 </Dialog.Close>
                 <Button type="submit">{m['prompt.ok']()}</Button>
             </Dialog.Footer>
-        </Dialog.Content>
-    </form>
+        </form>
+    </Dialog.Content>
 </Dialog.Root>
