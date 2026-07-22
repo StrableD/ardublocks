@@ -145,20 +145,20 @@
         <Resizable.Pane defaultSize={25}>
             <Resizable.PaneGroup direction="vertical">
                 <Resizable.Pane defaultSize={60} class="min-h-0">
-                    <div class="flex min-h-0 w-full justify-center p-2">
-                        <Card.Root class="flex min-h-0 w-full">
-                            <Card.Header>
+                    <div class="flex h-full min-h-0 w-full justify-center">
+                        <Card.Root class="flex h-full min-h-0 w-full flex-col pt-4 pb-0 gap-0">
+                            <Card.Header class="border-b">
                                 <CompileRunButtons onCompile={handleCompile} onRun={handleRun} />
                             </Card.Header>
-                            <Card.Content class="flex min-h-0 w-full">
-                                <CodeEditor language="cpp" theme={mode.current ?? 'dark'} code={codeString} />
+                            <Card.Content class="flex flex-1 min-h-0 p-3 w-full">
+                                <CodeEditor language="cpp" code={codeString} />
                             </Card.Content>
                         </Card.Root>
                     </div>
                 </Resizable.Pane>
                 <Resizable.Handle />
                 <Resizable.Pane defaultSize={40} class="min-h-0">
-                    <div class="flex h-full min-h-0 w-full p-2">
+                    <div class="flex h-full min-h-0 w-full">
                         <SerialConsole class="h-full min-h-0 w-full" bind:log={serialLog} isSerialAvailable={false} {sendSerialData} onUpdateBaudRate={updateBaudRate} />
                     </div>
                 </Resizable.Pane>
