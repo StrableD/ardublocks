@@ -145,6 +145,10 @@ export class ExtensionRegister {
     /**
      * Updates a workspace toolbox with extension additions.
      */
+    public refreshToolbox(workspace: Blockly.Workspace): void {
+        this.updateToolbox(workspace);
+    }
+
     private updateToolbox(workspace: Blockly.Workspace): void {
         workspace.updateToolbox({
             kind: 'categoryToolbox',

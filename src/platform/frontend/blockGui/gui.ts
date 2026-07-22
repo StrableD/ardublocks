@@ -24,6 +24,7 @@ export class BlockGui {
     private static instance?: BlockGui;
     private options?: BlockGuiOptions;
     private workspace?: Blockly.WorkspaceSvg;
+    private savedWorkspaceState?: Record<string, unknown>;
     /** List of registered code listeners */
     private codeListeners: CodeListener[] = [];
     private runtimes: Runtimes;
@@ -47,7 +48,7 @@ export class BlockGui {
             Blockly.dialog.setPrompt(promptCallback);
         }
         if (this.workspace) {
-            throw new Error('Workspace already attached');
+            this.detach();
         }
         this.workspace = Blockly.inject(workspaceElement, {
             toolbox: {
@@ -66,6 +67,25 @@ export class BlockGui {
             this.updateCode();
         });
         await this.activateBuiltinExtensions();
+        this.runtimes.extension.refreshToolbox(this.workspace);
+        if (this.savedWorkspaceState) {
+            this.loadWorkspaceState(this.savedWorkspaceState);
+        }
+    }
+
+    /**
+     * Detaches and disposes the current Blockly workspace, saving its state in memory so it can be restored.
+     */
+    public detach() {
+        if (this.workspace) {
+            try {
+                this.savedWorkspaceState = this.getWorkspaceState();
+            } catch {
+                // Ignore if workspace state cannot be saved
+            }
+            this.workspace.dispose();
+            this.workspace = undefined;
+        }
     }
 
     /** Gets the workspace as a serialized JSON object. */

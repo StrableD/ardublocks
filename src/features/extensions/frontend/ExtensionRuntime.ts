@@ -130,6 +130,11 @@ export class ExtensionRuntime extends Runtime {
         if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
         return this.register.generateCode(this.activeLanguage, workspace);
     }
+
+    refreshToolbox(workspace: Blockly.WorkspaceSvg) {
+        if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
+        this.register.refreshToolbox(workspace);
+    }
 }
 
 export interface ExtensionRuntimeOptions extends RuntimeOptions {
