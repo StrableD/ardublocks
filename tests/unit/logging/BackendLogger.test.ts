@@ -27,7 +27,7 @@ describe('Backend Logger Unit Tests', () => {
     });
 
     it('should not throw when logging complex circular objects', () => {
-        const circular: any = { name: 'circular' };
+        const circular: unknown = { name: 'circular' };
         circular.self = circular;
         expect(() => logger.warn('Circular object test', { circular })).not.toThrow();
     });

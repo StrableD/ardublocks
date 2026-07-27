@@ -1,5 +1,5 @@
-import { ExtensionErrorCode } from '@src/features/extensions/errors';
 import { validateExtensionManifest } from '@src/features/extensions/backend/validation';
+import { ExtensionErrorCode } from '@src/features/extensions/errors';
 
 function expectExtensionError(fn: () => void, code: ExtensionErrorCode) {
     try {
@@ -34,7 +34,8 @@ describe('extension validation', () => {
         expectExtensionError(() => validateExtensionManifest({ ...manifest, manifestVersion: 2 }), ExtensionErrorCode.EXT_MANIFEST_INVALID_VERSION);
     });
 
-    it.skip('rejects duplicate block and language definitions', () => {//TODO: update test, block and languages are not used anymore
+    it.skip('rejects duplicate block and language definitions', () => {
+        //TODO: update test, block and languages are not used anymore
         expect(() =>
             validateExtensionManifest({
                 ...manifest,

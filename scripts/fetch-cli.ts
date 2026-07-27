@@ -1,7 +1,8 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { Octokit } from '@octokit/core';
 import { restEndpointMethods } from '@octokit/plugin-rest-endpoint-methods';
-import path from 'node:path';
-import fs from 'node:fs';
+
 
 // For easy fetching from the GitHub API
 const MyOctokit = Octokit.plugin(restEndpointMethods);
@@ -21,7 +22,9 @@ const run = async () => {
     const osArch = process.arch;
     console.log('Detected OS:', osPlatform);
     const cliAssets = latest.data.assets.filter(asset => {
-        if (!asset.name.endsWith('.zip') && !asset.name.endsWith('.tar.gz')) return false;
+        if (!asset.name.endsWith('.zip') && !asset.name.endsWith('.tar.gz')) {
+            return false;
+        }
         if (osPlatform === 'win32' && asset.name.toLowerCase().includes('windows')) {
             if (osArch === 'x64' && asset.name.toLowerCase().includes('64')) {
                 return true;
@@ -87,6 +90,6 @@ const run = async () => {
     console.log('CLI fetched successfully.');
 };
 
-run().catch((error) => {
+run().catch(error => {
     console.error('Error fetching CLI:', error);
 });

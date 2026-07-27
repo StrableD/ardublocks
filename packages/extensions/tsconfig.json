@@ -1,0 +1,8 @@
+{
+    "extends": "../../tsconfig.base.json",
+    "compilerOptions": {
+        "rootDir": ".",
+        "types": ["node", "w3c-web-serial", "w3c-web-usb"],
+        "lib": ["ES2022"]
+    }
+}

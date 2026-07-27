@@ -1,19 +1,9 @@
 {
     "extends": "../tsconfig.base.json",
     "compilerOptions": {
-        "rootDir": "../",
-        "outDir": "../dist-scripts",
-        "module": "ESNext",
-        "moduleResolution": "Bundler",
-        "target": "ES2022",
-        "lib": ["ES2022"],
+        "rootDir": ".",
         "types": ["node"],
-        "resolveJsonModule": true,
-        "esModuleInterop": true,
-        "skipLibCheck": true,
-        "isolatedModules": true,
-        "noEmit": true
-    },
-    "include": ["./**/*.ts"],
-    "exclude": ["../node_modules", "../dist", "../tests"]
+        "lib": ["ES2022"],
+        "outDir": ""
+    }
 }

@@ -1,8 +1,8 @@
 import '@tests/mocks/features/backendUtilsRoots';
-import { DeviceCatalogService } from '@src/features/devices/backend/DeviceCatalogService';
 import { logger } from '@src/features';
-import { resolve } from 'path';
 import { getBuiltinRoots } from '@src/features/backendUtils';
+import { DeviceCatalogService } from '@src/features/devices/backend/DeviceCatalogService';
+import { resolve } from 'node:path';
 
 // backendUtils is mocked by backendUtilsRoots
 

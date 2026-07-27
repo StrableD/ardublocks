@@ -1,12 +1,20 @@
-/* eslint-disable no-console */
-import { existsSync } from 'fs';
+import { execSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { chdir } from 'node:process';
 import { globSync } from 'fast-glob';
-import { execSync } from 'child_process';
-import { join, resolve } from 'path';
-import { chdir } from 'process';
 
 const root_path = resolve(__dirname, '..');
-const link_path = join(root_path, 'src', 'features', 'arduino-cli', 'backend');
+const link_paths = globSync('**/arduino-cli/**/backend', {
+    cwd: root_path,
+    ignore: ['node_modules', '.git'],
+    absolute: true,
+    onlyDirectories: true
+});
+if (link_paths.length > 1) {
+    throw new Error(`I found too many paths to `);
+}
+const link_path = link_paths[0];
 const script_path = join(root_path, 'scripts');
 const bin_path = join(root_path, 'bin');
 const proto_path = join(root_path, 'proto');
@@ -14,8 +22,7 @@ const proto_gen_path = resolve(link_path, 'proto_gen');
 
 // Ensure we're running from the project root where the expected directories exist
 if (!existsSync(script_path)) {
-    console.error('Error: scripts directory not found. Please run this script from the project root.');
-    process.exit(1);
+    throw new Error('Error: scripts directory not found. Please run this script from the project root.');
 }
 
 // Download the latest arduino-cli binary if it doesn't already exist in the bin directory
@@ -28,8 +35,9 @@ try {
         console.log('Fetched latest arduino-cli successfully.');
     }
 } catch (error) {
-    console.error('Error fetching arduino-cli:', error);
-    process.exit(1);
+    throw new Error(`Error fetching arduino-cli`, {
+        cause: error
+    });
 }
 
 // Fetch the protobuf files if they don't already exist
@@ -42,8 +50,9 @@ try {
         console.log('Fetched protobuf files successfully.');
     }
 } catch (error) {
-    console.error('Error fetching protobuf files:', error);
-    process.exit(1);
+    throw new Error(`Error fetching protobuf files`, {
+        cause: error
+    });
 }
 
 // Generate TypeScript code from protobuf files if it doesn't already exist
@@ -68,8 +77,9 @@ try {
         console.log('Generated TypeScript code from protobuf files successfully.');
     }
 } catch (error) {
-    console.error('Error generating TypeScript code from protobuf files:', error);
-    process.exit(1);
+    throw new Error(`Error generating TypeScript code from protobuf files`, {
+        cause: error
+    });
 }
 
 console.log('Setup completed successfully.');

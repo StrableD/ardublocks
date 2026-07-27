@@ -1,0 +1,13 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.5.5/schema.json",
+    "extends": "//",
+    "linter": {
+        "enabled": false
+    },
+    "formatter": {
+        "enabled": false
+    },
+    "assist": {
+        "enabled": false
+    }
+}

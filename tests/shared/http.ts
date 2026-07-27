@@ -16,11 +16,7 @@ export async function getFreePort(): Promise<number> {
     });
 }
 
-export function requestJson(
-    url: string,
-    method: 'GET' | 'POST' = 'GET',
-    payload?: unknown
-): Promise<{ status: number; body: string }> {
+export function requestJson(url: string, method: 'GET' | 'POST' = 'GET', payload?: unknown): Promise<{ status: number; body: string }> {
     return new Promise((resolve, reject) => {
         const data = payload ? JSON.stringify(payload) : undefined;
         const headers: Record<string, string> = {};

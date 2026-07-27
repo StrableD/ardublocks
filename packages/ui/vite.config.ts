@@ -1,0 +1,26 @@
+import { sveltekit } from '@sveltejs/kit/vite';
+import tailwindcss from '@tailwindcss/vite';
+import { join, resolve, sep } from 'path';
+import { defineConfig } from 'vite';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
+
+const rootDir = resolve(__dirname, '../../');
+
+export default defineConfig({
+    plugins: [
+        viteStaticCopy({
+            targets: [
+                {
+                    src: join(rootDir, 'node_modules', 'blockly', 'media', '*'),
+                    dest: 'media',
+                    rename: { stripBase: true }
+                }
+            ]
+        }),
+        tailwindcss(),
+        sveltekit()
+    ],
+    optimizeDeps: {
+        exclude: ['svelte-codemirror-editor', 'codemirror', '@codemirror/lang-cpp']
+    }
+});

@@ -1,5 +1,5 @@
-import { Method } from '@src/features/link/types';
 import { IpcClient } from '@src/features/link/frontend/IpcClient';
+import { Method } from '@src/features/link/types';
 
 describe('IpcClient', () => {
     const originalWindow = globalThis.window;

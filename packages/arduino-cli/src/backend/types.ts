@@ -1,0 +1,13 @@
+/**
+ * Re-exported gRPC protobuf types and ArduinoService contracts used across the backend Arduino CLI feature.
+ */
+export type { ArduinoCoreServiceClient } from './proto_gen/cc/arduino/cli/commands/v1/ArduinoCoreService';
+export type { Board } from './proto_gen/cc/arduino/cli/commands/v1/Board';
+export type { BuilderResult } from './proto_gen/cc/arduino/cli/commands/v1/BuilderResult';
+export type { Instance } from './proto_gen/cc/arduino/cli/commands/v1/Instance';
+export type { Library } from './proto_gen/cc/arduino/cli/commands/v1/Library';
+export type { MonitorRequest } from './proto_gen/cc/arduino/cli/commands/v1/MonitorRequest';
+export type { MonitorResponse, MonitorResponse__Output } from './proto_gen/cc/arduino/cli/commands/v1/MonitorResponse';
+export type { Platform } from './proto_gen/cc/arduino/cli/commands/v1/Platform';
+export type { Port } from './proto_gen/cc/arduino/cli/commands/v1/Port';
+export type { ProtoGrpcType } from './proto_gen/commands';

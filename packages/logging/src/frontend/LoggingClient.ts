@@ -1,0 +1,59 @@
+import { Client, type Transport } from '@ardublocks/link/frontend/api';
+import { LoggingApi, LogLevel } from '../api';
+
+/**
+ * Frontend logger client.
+ * Provides a standard logging interface that sends data to the backend via the link.
+ */
+export class LoggingClient extends Client<LoggingApi> {
+    constructor(transport: Transport) {
+        super(LoggingApi, transport);
+    }
+
+    private async remoteLog(level: LogLevel, message: string, meta?: Record<string, unknown>) {
+        // Use a safe check for development mode.
+        // Most bundlers replace process.env.NODE_ENV, but we check if it exists first.
+        const isDev = typeof window !== 'undefined' && window.__ARDUBLOCKS_ENV__?.NODE_ENV === 'development';
+        if (isDev) {
+            console[level](`[Remote] ${message}`, meta || '');
+        }
+
+        try {
+            await this.call('log', { level, message, meta });
+        } catch (err) {
+            console.error('Failed to send log to backend', err);
+        }
+    }
+
+    /**
+     * Attaches global listeners to capture unhandled exceptions and promise rejections.
+     * This ensures that even unexpected crashes are sent to the backend logs.
+     */
+    setupGlobalHandlers() {
+        if (typeof window === 'undefined') return;
+
+        window.addEventListener('error', event => {
+            this.error('Unhandled UI Exception', {
+                message: event.message,
+                stack: event.error?.stack
+            });
+        });
+
+        window.addEventListener('unhandledrejection', event => {
+            this.error('Unhandled Promise Rejection', { reason: event.reason });
+        });
+    }
+
+    error(message: string, meta?: Record<string, unknown>) {
+        return this.remoteLog(LogLevel.ERROR, message, meta);
+    }
+    warn(message: string, meta?: Record<string, unknown>) {
+        return this.remoteLog(LogLevel.WARN, message, meta);
+    }
+    info(message: string, meta?: Record<string, unknown>) {
+        return this.remoteLog(LogLevel.INFO, message, meta);
+    }
+    debug(message: string, meta?: Record<string, unknown>) {
+        return this.remoteLog(LogLevel.DEBUG, message, meta);
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "name": "@ardublocks/devices",
+    "version": "1.0.0",
+    "description": "Device-related features for the Ardublocks environment",
+    "main": "./dist/index",
+    "exports": {
+        ".": "./src/index.ts",
+        "./frontend": "./src/frontend/index.ts",
+        "./backend": "./src/backend/index.ts"
+    },
+    "license": "MIT",
+    "contributors": [
+        {
+            "name": "StrableD",
+            "url": "https://github.com/StrableD"
+        },
+        {
+            "name": "Ronjar",
+            "url": "https://github.com/Ronjar"
+        }
+    ],
+    "private": true,
+    "dependencies": {
+        "@ardublocks/link": "",
+        "@ardublocks/logging": ""
+    },
+    "devDependencies": {
+        "@types/node": "^25.5.2"
+    },
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "type": "module"
+}

@@ -1,0 +1,96 @@
+import { type Handler, Server } from '@ardublocks/link/backend/api';
+import { ArduinoApi } from '../api';
+import type { Board, Port } from '../types';
+import type ArduinoService from './ArduinoService';
+import CliArduinoGrpcClient from './CliArduinoGrpcClient';
+
+/**
+ * ArduinoServer is responsible for handling API requests related to the Arduino CLI backend.
+ * It extends the generic {@link Server} class to implement the specific API endpoints defined in {@link ArduinoApi} and delegates the actual work to the {@link CliArduinoGrpcClient} which communicates with the Arduino CLI daemon.
+ */
+export class ArduinoServer extends Server<typeof ArduinoApi> {
+    /** The service for communication with the arduino cli */
+    private arduinoService: ArduinoService = new CliArduinoGrpcClient();
+
+    /**
+     * Initializes the ArduinoServer with the given transport handler and sets up all route handlers.
+     *
+     * @param handler - Transport handler implementation to attach Arduino API routes to.
+     */
+    constructor(handler: Handler) {
+        super(ArduinoApi, handler);
+        this.setupHandlers({
+            init: async ({ serialPort, baudRate }) => await this.init(serialPort, baudRate),
+            getVersion: async () => await this.version(),
+            listBoards: async () => await this.listBoards(),
+            compileCode: async ({ code, board }) => await this.compile(code, board),
+            uploadCode: async ({ buildPath, board }) => await this.upload(buildPath, board),
+            installPlatform: async ({ platform }) => await this.installPlatform(platform),
+            listInstalledDevices: async () => await this.listInstalledBoards(),
+            openSerial: async ({ baudRate, serialPort }) => await this.serialOpen(data => this.handleData('serial-data', data), { serialPort, baudRate }),
+            closeSerial: async () => await this.serialClose(),
+            sendSerial: async ({ data }) => await this.sendSerial(data),
+            updateBaudRate: async ({ baudRate }) => await this.updateBaudRate(baudRate),
+            serialStatus: async () => await this.isSerialOpen(),
+            isReady: async () => await this.ready(),
+            areLibrariesUpgradable: async () => await this.areLibrariesUpgradable(),
+            upgradeAllLibraries: async () => await this.upgradeAllLibraries(),
+            listLibraries: async () => await this.listLibraries(),
+            installLibrary: async ({ libraryId, version }) => await this.installLibrary(libraryId, version),
+            uninstallLibrary: async ({ libraryId }) => await this.uninstallLibrary(libraryId),
+            listPlatforms: async () => await this.listPlatforms(),
+            uninstallPlatform: async ({ platform }) => await this.uninstallPlatform(platform),
+            arePlatformsUpgradable: async () => await this.arePlatformsUpgradable(),
+            upgradeAllPlatforms: async () => await this.upgradeAllPlatforms()
+        });
+    }
+
+    private init = async (serialPort?: string, baudRate?: number) => await this.arduinoService.init({ serialPort, baudRate });
+
+    private ready = async () => await this.arduinoService.isReady();
+
+    private version = async () => await this.arduinoService.getVersion();
+
+    private listBoards = async () => await this.arduinoService.listBoards();
+
+    private compile = async (sourceCode: string, board: Board) => await this.arduinoService.compileCode(sourceCode, board);
+
+    private upload = async (sketchPath: string, board: Board & Port) => await this.arduinoService.uploadCode(sketchPath, board);
+
+    private installPlatform = async (platformId: string) => await this.arduinoService.installPlatform(platformId);
+
+    private listPlatforms = async () => await this.arduinoService.listPlatforms();
+
+    private upgradeAllPlatforms = async () => await this.arduinoService.upgradeAllPlatforms();
+
+    private arePlatformsUpgradable = async () => await this.arduinoService.arePlatformsUpgradable();
+
+    private uninstallPlatform = async (platformId: string) => await this.arduinoService.uninstallPlatform(platformId);
+
+    private listInstalledBoards = async () => await this.arduinoService.listInstalledBoards();
+
+    private listLibraries = async () => await this.arduinoService.listLibraries();
+
+    private installLibrary = async (libraryId: string, version?: string) => await this.arduinoService.installLibrary(libraryId, version);
+
+    private uninstallLibrary = async (libraryId: string) => await this.arduinoService.uninstallLibrary(libraryId);
+
+    private areLibrariesUpgradable = async () => await this.arduinoService.areLibrariesUpgradable();
+
+    private upgradeAllLibraries = async () => await this.arduinoService.upgradeAllLibraries();
+
+    private serialOpen = async (onData: SerialDataCallback, options?: { serialPort?: string; baudRate?: number }) => await this.arduinoService.openSerial(onData, options);
+
+    private serialClose = async () => await this.arduinoService.closeSerial();
+
+    private sendSerial = async (data: string) => await this.arduinoService.sendSerial(data);
+
+    private updateBaudRate = async (baudRate: number) => await this.arduinoService.updateBaudRate(baudRate);
+
+    private isSerialOpen = async () => await this.arduinoService.isSerialOpen();
+
+    async stop(): Promise<void> {
+        super.stop();
+        await this.arduinoService.cleanup();
+    }
+}

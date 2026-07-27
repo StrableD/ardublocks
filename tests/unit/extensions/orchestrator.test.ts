@@ -1,5 +1,3 @@
-
-
 import '@tests/mocks/features/backendUtilsOs';
 import '@tests/mocks/fsPromises';
 import { mockDiscoverAll, mockLoadExtension, mockScreenEntry, resetOrchestratorMocks } from '@tests/mocks/features/extensions/orchestrator';
@@ -90,9 +88,7 @@ describe('extension orchestrator', () => {
     });
 
     it('processes extensions by loading, screening, and registering them', async () => {
-        mockDiscoverAll.mockResolvedValue([
-            { origin: 'builtin', rootPath: '/a', manifestPath: '/a/manifest.json' }
-        ]);
+        mockDiscoverAll.mockResolvedValue([{ origin: 'builtin', rootPath: '/a', manifestPath: '/a/manifest.json' }]);
         const { mockReadFile } = await import('@tests/mocks/fsPromises');
         mockReadFile.mockResolvedValue(JSON.stringify({ id: 'ext-2', entry: 'index.ts', name: 'Ext2' }));
 
@@ -111,9 +107,7 @@ describe('extension orchestrator', () => {
 
     it('handles errors during extension processing gracefully', async () => {
         // discovery returns an entry whose manifest can't be read
-        mockDiscoverAll.mockResolvedValue([
-            { origin: 'builtin', rootPath: '/bad', manifestPath: '/bad/manifest.json' }
-        ]);
+        mockDiscoverAll.mockResolvedValue([{ origin: 'builtin', rootPath: '/bad', manifestPath: '/bad/manifest.json' }]);
         const { mockReadFile } = await import('@tests/mocks/fsPromises');
         mockReadFile.mockRejectedValue(new Error('manifest read error'));
 
@@ -135,9 +129,7 @@ describe('extension orchestrator', () => {
     });
 
     it('lists registered catalog extensions when extensions are registered', async () => {
-        mockDiscoverAll.mockResolvedValue([
-            { origin: 'builtin', rootPath: '/some-ext', manifestPath: '/some-ext/manifest.json' }
-        ]);
+        mockDiscoverAll.mockResolvedValue([{ origin: 'builtin', rootPath: '/some-ext', manifestPath: '/some-ext/manifest.json' }]);
         const { mockReadFile } = await import('@tests/mocks/fsPromises');
         mockReadFile.mockResolvedValue(JSON.stringify({ id: 'some-ext', entry: 'index.ts', name: 'Some Ext' }));
 
@@ -154,9 +146,7 @@ describe('extension orchestrator', () => {
     });
 
     it('gets registered and loaded extension by ID and returns undefined for missing', async () => {
-        mockDiscoverAll.mockResolvedValue([
-            { origin: 'builtin', rootPath: '/ext', manifestPath: '/ext/manifest.json' }
-        ]);
+        mockDiscoverAll.mockResolvedValue([{ origin: 'builtin', rootPath: '/ext', manifestPath: '/ext/manifest.json' }]);
         const { mockReadFile } = await import('@tests/mocks/fsPromises');
         mockReadFile.mockResolvedValue(JSON.stringify({ id: 'my-ext', entry: 'index.ts', name: 'My Ext' }));
         mockLoadExtension.mockImplementation(async (registry: any, extension: any) => {
@@ -177,9 +167,7 @@ describe('extension orchestrator', () => {
     });
 
     it('gets loaded extension bundle by ID and returns undefined for missing', async () => {
-        mockDiscoverAll.mockResolvedValue([
-            { origin: 'builtin', rootPath: '/bundle-ext', manifestPath: '/bundle-ext/manifest.json' }
-        ]);
+        mockDiscoverAll.mockResolvedValue([{ origin: 'builtin', rootPath: '/bundle-ext', manifestPath: '/bundle-ext/manifest.json' }]);
         const { mockReadFile } = await import('@tests/mocks/fsPromises');
         mockReadFile.mockImplementation(async (path: string) => {
             if (path.endsWith('manifest.json')) return JSON.stringify({ id: 'bundle-ext', entry: 'index.ts', name: 'Bundle' });

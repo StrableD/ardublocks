@@ -1,0 +1,37 @@
+{
+    "name": "@ardublocks/desktop",
+    "version": "1.0.0",
+    "description": "Desktop application for the Ardublocks environment",
+    "main": "dist/main.js",
+    "private": true,
+    "contributors": [
+        {
+            "name": "StrableD",
+            "url": "https://github.com/StrableD"
+        },
+        {
+            "name": "Ronjar",
+            "url": "https://github.com/Ronjar"
+        }
+    ],
+    "scripts": {
+        "start": "concurrently \"npm run start:frontend\" \"npm run start:app\"",
+        "start:frontend": "npm run dev --workspace gui -- --port 5173 --strictPort",
+        "start:app": "wait-on tcp:5173 && webpack --config electron.config.mjs --mode development && chmod +x dist/bin/arduino-cli && ELECTRON_RENDERER_URL=http://localhost:5173 electron dist/main.js"
+    },
+    "keywords": ["arduino", "blockly", "scratch", "visual-programming", "electronics", "education"],
+    "dependencies": {
+        "@ardublocks/link": "^1.0.0",
+        "@ardublocks/logging": "^1.0.0"
+    },
+    "devDependencies": {
+        "@types/node": "^25.5.2",
+        "concurrently": "^9.2.3",
+        "electron": "^41.1.1",
+        "wait-on": "^8.0.3",
+        "webpack": "^5.107.2",
+        "webpack-cli": "^7.0.3"
+    },
+    "license": "MIT",
+    "type": "module"
+}

@@ -1,12 +1,8 @@
-import { resolve } from 'path';
+import { loadExtension } from '@src/features/extensions/backend/loader';
 import { ExtensionRegistry } from '@src/features/extensions/backend/registry';
 import { ExtensionErrorCode } from '@src/features/extensions/errors';
-import { loadExtension } from '@src/features/extensions/backend/loader';
-import {
-    invalidExtensionBundlePath,
-    mockEsbuildBuild,
-    validExtensionBundlePath
-} from '@tests/mocks/features/extensions/loader';
+import { invalidExtensionBundlePath, mockEsbuildBuild, validExtensionBundlePath } from '@tests/mocks/features/extensions/loader';
+import { resolve } from 'path';
 import { CatalogExtension } from '@/features/extensions/manifest';
 
 describe('extension loader', () => {
@@ -33,7 +29,7 @@ describe('extension loader', () => {
         ...validCatalogExtension,
         manifest: {
             ...validCatalogExtension.manifest,
-            id: 'ext.invalid',
+            id: 'ext.invalid'
         }
     } satisfies CatalogExtension;
 
@@ -50,9 +46,11 @@ describe('extension loader', () => {
 
         await expect(loadExtension(registry, validCatalogExtension)).resolves.toBeUndefined();
 
-        expect(mockEsbuildBuild).toHaveBeenCalledWith(expect.objectContaining({
-            entryPoints: [resolve(validCatalogExtension.rootPath, validCatalogExtension.manifest.entry)]
-        }));
+        expect(mockEsbuildBuild).toHaveBeenCalledWith(
+            expect.objectContaining({
+                entryPoints: [resolve(validCatalogExtension.rootPath, validCatalogExtension.manifest.entry)]
+            })
+        );
         expect(registry.hasId(validCatalogExtension.manifest.id)).toBe(true);
         expect(registry.getById(validCatalogExtension.manifest.id)).toMatchObject({
             manifest: validCatalogExtension.manifest,

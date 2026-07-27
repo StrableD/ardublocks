@@ -1,28 +1,28 @@
-import path from 'path';
+import path from 'node:path';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
-import tsconfig from '../tsconfig.json' with { type: 'json' };
 
-const rootDir = global.rootDir;
+const rootDir = path.resolve('..');
+
 /**
  * Webpack configuration for copying static assets to the output directory.
  * This includes extensions, devices (excluding schema.json), proto files, and binary files.
- * The output path is determined by the "outDir" specified in tsconfig.json.
+ * The output path is determined by the "outDir" oarameter, similar the root folder.
  */
-export default {
+export default outDir => ({
     entry: {},
     output: {
-        path: path.resolve(rootDir, tsconfig.compilerOptions.outDir),
+        path: outDir,
         clean: false
     },
     plugins: [
         new CopyWebpackPlugin({
             patterns: [
                 {
-                    from: path.resolve(rootDir, 'src', 'extensions'),
+                    from: path.resolve(rootDir, 'extensions'),
                     to: 'extensions'
                 },
                 {
-                    from: path.resolve(rootDir, 'src', 'devices'),
+                    from: path.resolve(rootDir, 'devices'),
                     to: 'devices',
                     globOptions: { ignore: [path.resolve('**', 'schema.json')] }
                 },
@@ -31,4 +31,4 @@ export default {
             ]
         })
     ]
-};
+});

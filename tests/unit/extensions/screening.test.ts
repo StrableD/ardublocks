@@ -1,9 +1,9 @@
-import { ExtensionScreeningService } from "@/features/extensions/backend/screening"
-import type { CatalogExtension } from "@/features/extensions/manifest"
+import { ExtensionScreeningService } from '@/features/extensions/backend/screening';
+import type { CatalogExtension } from '@/features/extensions/manifest';
 
 describe('extension screening', () => {
-    it('screens valid extensions successfully', () =>  {
-        const screening = new ExtensionScreeningService()
+    it('screens valid extensions successfully', () => {
+        const screening = new ExtensionScreeningService();
         const validExtension = {
             origin: 'builtin',
             rootPath: '/path/to/extension',
@@ -22,11 +22,11 @@ describe('extension screening', () => {
                     generators: ['arduino']
                 }
             }
-        } as CatalogExtension
-        expect(() => screening.screenEntry(validExtension)).not.toThrow()
-    })
+        } as CatalogExtension;
+        expect(() => screening.screenEntry(validExtension)).not.toThrow();
+    });
     it('throws extension errors for invalid extensions', () => {
-        const screening = new ExtensionScreeningService()
+        const screening = new ExtensionScreeningService();
         const invalidExtension = {
             origin: 'builtin',
             rootPath: '/path/to/extension',
@@ -41,10 +41,10 @@ describe('extension screening', () => {
                 contributions: {
                     blocks: true,
                     toolbox: true,
-                    generators: ['unsupported-language' as any]
+                    generators: ['unsupported-language' as unknown]
                 }
             }
-        } as unknown as CatalogExtension
-        expect(() => screening.screenEntry(invalidExtension)).toThrow()
-    })
-})
+        } as unknown as CatalogExtension;
+        expect(() => screening.screenEntry(invalidExtension)).toThrow();
+    });
+});

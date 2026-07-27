@@ -1,6 +1,6 @@
-import '@tests/mocks/features/backendUtilsOs'
-import { ExtensionDiscoveryService } from '@/features/extensions/backend/discovery';
+import '@tests/mocks/features/backendUtilsOs';
 import { join } from 'path';
+import { ExtensionDiscoveryService } from '@/features/extensions/backend/discovery';
 
 import { getBuiltinRoots, getFirstPartyRoots, getThirdPartyRoots } from '@src/features/backendUtils';
 describe('extension discovery', () => {
@@ -29,9 +29,11 @@ describe('extension discovery', () => {
         process.env.ARDUBLOCKS_THIRD_PARTY_EXTENSIONS_DIR = join(__dirname, 'non-existing');
         const discovery = new ExtensionDiscoveryService();
         const discovered = discovery.discoverAll();
-        expect(discovered).resolves.not.toContain(expect.objectContaining({
-            rootPath: expect.stringContaining('non-existing')
-        }));
+        expect(discovered).resolves.not.toContain(
+            expect.objectContaining({
+                rootPath: expect.stringContaining('non-existing')
+            })
+        );
     });
     it('skips directories without manifest.json', async () => {
         process.env.ARDUBLOCKS_THIRD_PARTY_EXTENSIONS_DIR = join(__dirname, 'no-manifest');
@@ -44,5 +46,5 @@ describe('extension discovery', () => {
             })
         );
         expect(mockedExists).toHaveBeenCalledWith(expect.stringContaining('no-manifest/manifest.json'));
-    })
-})
+    });
+});

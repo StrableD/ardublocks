@@ -1,5 +1,5 @@
-import { Method } from '@src/features/link/types';
 import { HttpClient } from '@src/features/link/frontend/HttpClient';
+import { Method } from '@src/features/link/types';
 
 describe('HttpClient', () => {
     const originalFetch = globalThis.fetch;

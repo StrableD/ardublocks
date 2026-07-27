@@ -1,7 +1,7 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { Octokit } from '@octokit/core';
 import { restEndpointMethods } from '@octokit/plugin-rest-endpoint-methods';
-import path from 'path';
-import fs from 'fs';
 
 // For easy fetching from the GitHub API
 const MyOctokit = Octokit.plugin(restEndpointMethods);
@@ -18,7 +18,9 @@ const run = async () => {
     });
 
     const protoAsset = latest.data.assets.find(asset => asset.name.toLowerCase().includes('proto'));
-    if (!protoAsset) throw new Error('No proto asset found in the latest release');
+    if (!protoAsset) {
+        throw new Error('No proto asset found in the latest release');
+    }
 
     const protoDataResponse = await octokit.rest.repos.getReleaseAsset({
         owner: 'arduino',
@@ -54,7 +56,7 @@ const run = async () => {
     console.log('Proto files fetched successfully.');
 };
 
-run().catch((error) => {
-    console.error('Error fetching proto files:', error);
-    process.exitCode = 1;
+run().catch(error => {
+    const message = error instanceof Error ? error.message : error;
+    throw new Error(`Error fetching proto files:${message}`, error);
 });
