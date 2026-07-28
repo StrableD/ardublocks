@@ -31,7 +31,7 @@
 
 	onMount(async () => {
 		if (!browser) return;
-		const { BlockGui } = await import('@/platform/frontend/blockGui');
+		const { BlockGui } = await import('$lib/controller/BlockGui');
 		await BlockGui.init();
 		isAppReady = true;
 	});
@@ -51,9 +51,9 @@
 	let { children } = $props();
 
 	async function saveProject() {
-		const { BlockGui } = await import('@/platform/frontend/blockGui');
+		const { BlockGui } = await import('$lib/controller/BlockGui');
 		const gui = await BlockGui.init();
-		const workspaceState = gui.getWorkspaceState();
+		const workspaceState = gui.workspace.getState();
 
 		const projectData = {
 			workspace: workspaceState,
@@ -86,15 +86,15 @@
 
 			try {
 				const projectData = JSON.parse(text);
-				const { BlockGui } = await import('@/platform/frontend/blockGui');
+				const { BlockGui } = await import('$lib/controller/BlockGui');
 				const gui = await BlockGui.init();
 
 				if (projectData.workspace) {
-					gui.loadWorkspaceState(projectData.workspace);
+					gui.workspace.loadState(projectData.workspace);
 				}
 
 				if (projectData.fqbn) {
-					const device = await gui.getDeviceByFqbn(projectData.fqbn);
+					const device = await gui.device.getDevice(projectData.fqbn);
 
 					if (device) {
 						$selectedDevice = device;
@@ -103,7 +103,7 @@
 
 				if (projectData.language) {
 					$selectedLanguage = projectData.language;
-					gui.changeLanguage(projectData.language as any);
+					gui.code.changeLanguage(projectData.language as any);
 				}
 			} catch(err) {
 				console.error("Failed to load project", err);
@@ -129,9 +129,9 @@
 				<FileDropdown
 					unsavedChanges={true}
 					onNewProject={() => {
-						import('@/platform/frontend/blockGui').then(({ BlockGui }) => {
+						import('$lib/controller/BlockGui').then(({ BlockGui }) => {
 							BlockGui.init().then((gui) => {
-								gui.loadWorkspaceState({});
+								gui.workspace.loadState({});
 								$selectedDevice = undefined;
 								$selectedLanguage = undefined;
 							});

@@ -6,13 +6,13 @@
     import { Input } from '$lib/components/ui/input/index.js';
     import { Settings } from '@lucide/svelte';
     import { onMount } from 'svelte';
-    import type { BlockGui } from '@/platform/frontend/blockGui';
     import { projectTitle, selectedLanguage, selectedDevice, selectedPort } from '$lib/stores/projectStore';
     import { get } from 'svelte/store';
     import type { Device } from '@/contracts/types/Devices';
     import PortSelect from '../hardware/PortSelect.svelte';
     import DeviceSelect from '../hardware/DeviceSelect.svelte';
     import * as m from '$lib/paraglide/messages.js';
+    import type { BlockGui } from '$lib/controller/BlockGui';
 
     let projectName = $state('');
     let language = $state('');
@@ -34,7 +34,7 @@
         port = get(selectedPort);
 
         async function initializeBlockGui() {
-            const { BlockGui } = await import('@/platform/frontend/blockGui');
+            const { BlockGui } = await import('$lib/controller/BlockGui');
             gui = await BlockGui.init();
         }
 
@@ -76,7 +76,7 @@
      * In Electron, list is returned directly
      */
     async function getPorts(): Promise<Map<string, string | undefined>> {
-        const availablePorts = (await gui?.arduinoListBoards()) || [];
+        const availablePorts = (await gui?.device.listConnectedDevices()) || [];
         const portList = availablePorts.filter(port => port.board.port !== undefined).map((port): [string, Device | undefined] => [port.board.port!, port.device]);
         ports = new Map<string, Device | undefined>(portList);
 
@@ -91,7 +91,7 @@
     async function openSettings() {
         openProjectSettings = true;
         if (gui) {
-            devices = await gui.listAvailableDevices();
+            devices = await gui.device.listAvailableDevices();
         }
     }
 </script>

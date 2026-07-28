@@ -20,7 +20,7 @@
         "build:electron": "npm run build:web:frontend && TARGET=electron-shell webpack --config webpack.config.mjs --mode production && chmod +x dist/bin/arduino-cli",
         "start:electron": "concurrently \"npm run start:electron:frontend\" \"npm run start:electron:app\"",
         "start:electron:frontend": "npm run sync:frontend:assets && npm run dev --workspace gui -- --port 5173 --strictPort",
-        "start:electron:app": "wait-on tcp:5173 && TARGET=electron-shell webpack --config webpack.config.mjs --mode development && chmod +x dist/bin/arduino-cli && ELECTRON_RENDERER_URL=http://localhost:5173 electron dist/main.js",
+        "start:electron:app": "wait-port 5173 && TARGET=electron-shell webpack --config webpack.config.mjs --mode development && chmod +x dist/bin/arduino-cli && ELECTRON_RENDERER_URL=http://localhost:5173 electron dist/main.js",
         "build:web:backend": "TARGET=backend webpack --config webpack.config.mjs --mode production",
         "start:web:backend": "TARGET=backend webpack --config webpack.config.mjs --mode development && chmod +x dist/bin/arduino-cli && node dist/backend-server.js",
         "build:mobile": "echo \"Mobile is not implemented yet\" && exit 1",
@@ -112,7 +112,7 @@
         "typescript-eslint": "^8.58.0",
         "esbuild": "^0.28.0",
         "supertest": "^7.1.4",
-        "wait-on": "^8.0.3",
+        "wait-port": "^1.1.0",
         "webpack": "^5.107.2",
         "webpack-cli": "^7.0.3",
         "webpack-dev-server": "^5.2.4"

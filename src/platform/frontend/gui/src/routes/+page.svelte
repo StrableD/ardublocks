@@ -9,7 +9,7 @@
     import UnsupportedBrowserWarning from '$lib/components/UnsupportedBrowserWarning.svelte';
     import { settings } from '$lib/settings.svelte';
     import { onMount } from 'svelte';
-    import type { BlockGui } from '@/platform/frontend/blockGui';
+    import type { BlockGui } from '$lib/controller/BlockGui';
     import { selectedDevice, selectedPort } from '$lib/stores/projectStore.js';
     import * as Card from '$lib/components/ui/card/index.js';
     import type { Board, Port } from '@/features/arduino-cli/types';
@@ -33,13 +33,13 @@
         usbSupported = 'usb' in navigator;
 
         async function initializeBlockGui() {
-            const { BlockGui } = await import('@/platform/frontend/blockGui');
+            const { BlockGui } = await import('$lib/controller/BlockGui');
             gui = await BlockGui.init();
 
             if (blocklyDiv) {
-                gui.attach(blocklyDiv, mode.current ?? 'dark', prompt?.showPrompt);
+                gui.workspace.attach(blocklyDiv, mode.current ?? 'dark', prompt?.showPrompt);
 
-                unsubscribe = gui.onCodeChanged(newCode => {
+                unsubscribe = gui.code.onCodeChanged(newCode => {
                     codeString = newCode;
                 });
             }
@@ -49,7 +49,7 @@
 
         return () => {
             unsubscribe?.();
-            gui?.detach();
+            gui?.workspace.detach();
         };
     });
 
@@ -60,7 +60,7 @@
     }
 
     function sendSerialData(data: string) {
-        gui?.arduinoSendSerial(data);
+        gui?.arduino.sendSerial(data);
     }
     function updateBaudRate(baudRate: number) {
         console.log('Update baud rate:', baudRate);
@@ -76,7 +76,7 @@
         isCompiling = true;
         try {
             const board: Board = { fqbn: $selectedDevice.getFQBN() } as Board;
-            lastBuildPath = await gui.arduinoCompile(codeString, board);
+            lastBuildPath = await gui.arduino.compile(codeString, board);
         } catch (error) {
             console.error('Compile failed:', error);
             alert(m['code.compile_failed']({ error: String(error) }));
@@ -102,7 +102,7 @@
                 isCompiling = true;
                 try {
                     const board: Board = { fqbn: $selectedDevice.getFQBN() } as Board;
-                    lastBuildPath = await gui.arduinoCompile(codeString, board);
+                    lastBuildPath = await gui.arduino.compile(codeString, board);
                 } finally {
                     isCompiling = false;
                 }
@@ -117,7 +117,7 @@
                 port: $selectedPort
             } as Board & Port;
 
-            await gui.arduinoUpload(lastBuildPath, boardWithPort);
+            await gui.arduino.upload(lastBuildPath, boardWithPort);
         } catch (error) {
             console.error('Run failed:', error);
             alert(m['code.run_failed']({ error: String(error) }));

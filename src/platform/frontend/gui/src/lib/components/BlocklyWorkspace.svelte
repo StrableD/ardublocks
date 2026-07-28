@@ -40,7 +40,7 @@
     $effect(() => {
         const activeTheme = mode.current ?? 'dark';
         if (mounted) {
-            import('@/platform/frontend/blockGui/theme').then(({ lightTheme, darkTheme }) => {
+            import('$lib/controller/theme').then(({ lightTheme, darkTheme }) => {
                 const mainWorkspace = Blockly.getMainWorkspace();
                 if (mainWorkspace instanceof Blockly.WorkspaceSvg) {
                     mainWorkspace.setTheme(activeTheme === 'dark' ? darkTheme : lightTheme);

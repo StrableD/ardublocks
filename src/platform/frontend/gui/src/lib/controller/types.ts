@@ -1,4 +1,4 @@
-import { CodingLanguage } from '@/features';
+import type { CodingLanguage } from '@/features';
 import * as Blockly from 'blockly';
 
 export type Callbacks = {
@@ -10,3 +10,7 @@ export type CodeListener = (code: string) => void;
 export type BlockGuiOptions = Blockly.BlocklyOptions & {
     language?: CodingLanguage;
 };
+
+export type Theme = 'light' | 'dark';
+
+export type WorkspaceState = Record<string, unknown>

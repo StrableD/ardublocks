@@ -48,9 +48,13 @@ export class ArduinoRuntime extends Runtime {
         return await this.client.uploadCode(buildPath, board);
     }
 
-    async openSerial(onData: (data: string) => void, options?: SerialOptions) {
+    onSerialDataRecieved(callback: (data: string) => void) {
+        this.client.onSerialDataRecieved(callback)
+    }
+
+    async openSerial(options?: SerialOptions) {
         if (this.options !== undefined) this.options.serialOptions = options;
-        return await this.client.openSerial(onData, options);
+        return await this.client.openSerial( options);
     }
 
     async closeSerial() {

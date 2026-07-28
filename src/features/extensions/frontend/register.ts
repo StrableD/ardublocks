@@ -10,9 +10,7 @@ export class ExtensionRegister {
     private activeExtensions: string[] = [];
     private toolboxContent: Blockly.utils.toolbox.ToolboxItemInfo[] = [];
 
-    constructor(
-        private generators: Record<string, CodeGenerator>
-    ) {}
+    constructor(private generators: Record<string, CodeGenerator>) {}
 
     registerExtensionMetadata(extensionMetadata: FrontendExtensionMetadata) {
         if (this.extensionMetadata.has(extensionMetadata.manifest.id)) {
@@ -149,11 +147,11 @@ export class ExtensionRegister {
     /**
      * Updates a workspace toolbox with extension additions.
      */
-    public refreshToolbox(workspace: Blockly.Workspace): void {
+    public refreshToolbox(workspace: Blockly.WorkspaceSvg): void {
         this.updateToolbox(workspace);
     }
 
-    private updateToolbox(workspace: Blockly.Workspace): void {
+    private updateToolbox(workspace: Blockly.WorkspaceSvg): void {
         workspace.updateToolbox({
             kind: 'categoryToolbox',
             contents: this.toolboxContent

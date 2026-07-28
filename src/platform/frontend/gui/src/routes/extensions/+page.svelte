@@ -1,7 +1,7 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import { ArrowLeft } from '@lucide/svelte';
-    import type { BlockGui } from '@/platform/frontend/blockGui';
+    import type { BlockGui } from '$lib/controller/BlockGui';
     import type { Extension } from '$lib/components/extensions/extension';
     import ExtensionCard from '$lib/components/extensions/ExtensionCard.svelte';
     import * as m from '$lib/paraglide/messages.js';
@@ -18,7 +18,7 @@
     async function loadExtensions() {
         if (!gui) return;
         isLoading = true;
-        const available = await gui.listAvailableExtensions();
+        const available = await gui.extensions.list();
         extensionList = available.map(ext => ({
             id: ext.manifest.id,
             name: ext.manifest.name,
@@ -27,7 +27,7 @@
             version: ext.manifest.version,
             repository: ext.manifest.repository,
             type: ext.origin,
-            isActive: gui?.isExtensionActive(ext.manifest.id) ?? false,
+            isActive: gui?.extensions.isActive(ext.manifest.id) ?? false,
             isBuiltin: ext.origin === 'builtin'
         }));
         isLoading = false;
@@ -35,7 +35,7 @@
 
     onMount(() => {
         async function initializeBlockGui() {
-            const { BlockGui } = await import('@/platform/frontend/blockGui');
+            const { BlockGui } = await import('$lib/controller/BlockGui');
             gui = await BlockGui.init();
             await loadExtensions();
         }
@@ -45,13 +45,13 @@
 
     async function handleActivate(id: string) {
         if (!gui) return;
-        await gui.activateExtension(id);
+        await gui.extensions.activate(id);
         await loadExtensions();
     }
 
     async function handleDeactivate(id: string) {
         if (!gui) return;
-        await gui.deactivateExtension(id);
+        await gui.extensions.deactivate(id);
         await loadExtensions();
     }
 </script>
