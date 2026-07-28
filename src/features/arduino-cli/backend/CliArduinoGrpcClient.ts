@@ -6,7 +6,19 @@ import { ArduinoDaemonManager } from './ArduinoDaemonManager';
 import { logger } from '@/features/logging/logger';
 import * as protoLoader from '@grpc/proto-loader';
 import * as grpc from '@grpc/grpc-js';
-import { ProtoGrpcType, ArduinoCoreServiceClient, BoardInfo, SerialOptions, Instance, BuilderResult__Output, MonitorRequest, MonitorResponse__Output, Board, Port, MonitorResponse } from './types';
+import {
+    ProtoGrpcType,
+    ArduinoCoreServiceClient,
+    BoardInfo,
+    SerialOptions,
+    Instance,
+    BuilderResult__Output,
+    MonitorRequest,
+    MonitorResponse__Output,
+    Board,
+    Port,
+    MonitorResponse
+} from './types';
 
 /**
  * A gRPC client implementation of the ArduinoService for desktop platforms.
@@ -23,6 +35,7 @@ class CliArduinoGrpcClient extends ArduinoService {
     private serialConnection: grpc.ClientDuplexStream<MonitorRequest, MonitorResponse> | null = null;
     private serialIsReady: boolean = false;
     private daemonManager: ArduinoDaemonManager;
+    private currentExecute: Promise<unknown> = new Promise(() => {});
 
     /**
      * Creates an instance of CliArduinoGrpcClient.
@@ -139,7 +152,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         onSuccess: (response: ResponseType) => Response,
         onError: (err: grpc.ServiceError) => Error = err => err
     ): Promise<Response> {
-        return new Promise((resolve, reject) => {
+        const call = new Promise<Response>((resolve, reject) => {
             method.call(this.client, requestData, (err, response) => {
                 if (err) {
                     return reject(onError(err));
@@ -149,6 +162,8 @@ class CliArduinoGrpcClient extends ArduinoService {
                 }
             });
         });
+        this.currentExecute = this.currentExecute.then(() => call);
+        return call;
     }
 
     /**
@@ -174,7 +189,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         onEnd?: () => void,
         onError?: (err: grpc.ServiceError | Error) => Error
     ): Promise<void> {
-        return new Promise((resolve, reject) => {
+        const call = new Promise<void>((resolve, reject) => {
             if (!metadata) metadata = new grpc.Metadata();
             if (!onEnd) onEnd = () => {};
             const handleError = onError ?? ((err: grpc.ServiceError | Error) => err);
@@ -204,6 +219,8 @@ class CliArduinoGrpcClient extends ArduinoService {
                 }
             });
         });
+        this.currentExecute = this.currentExecute.then(() => call);
+        return call;
     }
 
     /**
@@ -246,22 +263,22 @@ class CliArduinoGrpcClient extends ArduinoService {
                     if (process.download_progress) {
                         if (process.download_progress.start) {
                             logger.debug('Init download started', {
-                                label: process.download_progress.start.label,
+                                label: process.download_progress.start.label
                             });
                         } else if (process.download_progress.update) {
                             logger.debug('Init download progress', {
                                 downloaded: process.download_progress.update.downloaded,
-                                totalSize: process.download_progress.update.total_size,
+                                totalSize: process.download_progress.update.total_size
                             });
                         } else if (process.download_progress.end) {
                             logger.debug('Init download completed', {
-                                success: process.download_progress.end.success,
+                                success: process.download_progress.end.success
                             });
                         }
                     } else if (process.task_progress) {
                         logger.debug('Init task progress', {
                             percent: process.task_progress.percent,
-                            message: process.task_progress.message,
+                            message: process.task_progress.message
                         });
                     }
                 } else if (response.profile) {
@@ -271,7 +288,7 @@ class CliArduinoGrpcClient extends ArduinoService {
                         port: response.profile.port,
                         portConfig: response.profile.port_config,
                         programmer: response.profile.programmer,
-                        protocol: response.profile.protocol,
+                        protocol: response.profile.protocol
                     });
                 }
             },
@@ -297,13 +314,16 @@ class CliArduinoGrpcClient extends ArduinoService {
                 } else if (process.update) {
                     logger.debug('Index download progress', {
                         downloaded: process.update.downloaded,
-                        totalSize: process.update.total_size,
+                        totalSize: process.update.total_size
                     });
                 } else if (process.end) {
                     logger.debug('Index download completed', { success: process.end.success });
                 }
             } else if (response.result) {
-                logger.info('Index update result:', response.result.updated_indexes.map(idx => idx.index_url + ' - ' + idx.status.toLowerCase()));
+                logger.info(
+                    'Index update result:',
+                    response.result.updated_indexes.map(idx => idx.index_url + ' - ' + idx.status.toLowerCase())
+                );
             }
         });
     }
@@ -363,15 +383,16 @@ class CliArduinoGrpcClient extends ArduinoService {
      * @returns A {@link Promise} that resolves when the platform is installed.
      * @override
      */
-    installPlatform(platform_id: string): Promise<void> {
+    async installPlatform(platform_id: string): Promise<void> {
         if (!this.client) throw new Error('Platform installation service not available');
-        return this.streamCall(this.client.platformInstall, { instance: this.instance, platform_id }, response => {
+        const [platform_package, architecture] = platform_id.split(':');
+        await this.streamCall(this.client.platformInstall, { instance: this.instance, platform_package, architecture }, response => {
             if (response.result) {
                 logger.info('Platform installation result:', response.result);
             } else if (response.task_progress) {
                 logger.debug('Platform installation progress', {
                     percent: response.task_progress.percent,
-                    message: response.task_progress.message,
+                    message: response.task_progress.message
                 });
             } else {
                 logger.debug('Platform installation response', { response });
@@ -473,7 +494,7 @@ class CliArduinoGrpcClient extends ArduinoService {
                     } else if (response.progress) {
                         logger.debug('Compile progress update', {
                             percent: response.progress.percent,
-                            message: response.progress.message,
+                            message: response.progress.message
                         });
                     }
                 },
@@ -578,7 +599,7 @@ class CliArduinoGrpcClient extends ArduinoService {
                 onData(dataStr);
             } else if (response.error) {
                 logger.error('Serial monitor error received', {
-                    error: response.error,
+                    error: response.error
                 });
                 this.emitServiceError('serial-open', new Error(response.error));
             } else if (response.applied_settings) {
@@ -591,7 +612,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         duplex.on('error', (err: Error) => {
             logger.error('Serial monitor stream error', {
                 error: err.message,
-                stack: err.stack,
+                stack: err.stack
             });
             this.emitServiceError('serial-stream', err);
         });
@@ -602,7 +623,7 @@ class CliArduinoGrpcClient extends ArduinoService {
             duplex.write(req, () => {
                 logger.info('Serial monitor opened', {
                     serialPort: this.options.serialPort,
-                    baudRate: this.options.baudRate,
+                    baudRate: this.options.baudRate
                 });
                 resolve();
             });
@@ -676,7 +697,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         const message = new TextEncoder().encode(data);
         logger.debug('Sending serial data', {
             payload: data,
-            encodedLength: message.length,
+            encodedLength: message.length
         });
         const req: MonitorRequest = {
             message: 'tx_data',
@@ -684,7 +705,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         };
         this.serialConnection.write(req, () => {
             logger.debug('Serial data written to monitor stream', {
-                encodedLength: message.length,
+                encodedLength: message.length
             });
         });
     }

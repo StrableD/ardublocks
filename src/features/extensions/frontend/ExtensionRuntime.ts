@@ -54,7 +54,7 @@ export class ExtensionRuntime extends Runtime {
         const extensionRaw = await this.client.bundle(id);
         const extensionUrl = URL.createObjectURL(new Blob([extensionRaw], { type: 'text/javascript' }));
         try {
-            const extensionModule = await import(/* webpackIgnore: true */ extensionUrl);
+            const extensionModule = await import(/* @vite-ignore */ extensionUrl);
             const extension = unwrapExtensionModule(extensionModule);
             this.register.registerExtension({
                 ...extension,
