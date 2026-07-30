@@ -3,7 +3,6 @@ import path from 'path';
 import { tmpdir } from 'os';
 import ArduinoService from './ArduinoService';
 import { ArduinoDaemonManager } from './ArduinoDaemonManager';
-import { logger } from '@/features/logging/logger';
 import * as protoLoader from '@grpc/proto-loader';
 import * as grpc from '@grpc/grpc-js';
 import {
@@ -12,13 +11,15 @@ import {
     BoardInfo,
     SerialOptions,
     Instance,
-    BuilderResult__Output,
+    BuilderResult,
     MonitorRequest,
-    MonitorResponse__Output,
     Board,
     Port,
-    MonitorResponse
+    MonitorResponse,
+    Library,
+    Platform
 } from './types';
+import { logger } from '@/features/logging/backend';
 
 /**
  * A gRPC client implementation of the ArduinoService for desktop platforms.
@@ -237,8 +238,12 @@ class CliArduinoGrpcClient extends ArduinoService {
         if (!instance) throw new Error('Failed to create instance');
 
         await this.initializeInstance(instance);
-        await this.updateIndex(instance);
-        await this.initializeInstance(instance);
+        try {
+            await this.updateIndex(instance);
+            await this.initializeInstance(instance);
+        } catch (err) {
+            logger.warn('Failed to update index or re-initialize instance. This should not be fatal, but the newest information may not be available.', { error: err });
+        }
 
         return instance;
     }
@@ -379,7 +384,7 @@ class CliArduinoGrpcClient extends ArduinoService {
     /**
      * Installs the specified platform using the Arduino CLI.
      * The implementation should handle the installation process and ensure the platform is available for use.
-     * @param platform_id - The id of the platform to install (e.g. arduino:avr)
+     * @param platformId - The id of the platform to install (e.g. arduino:avr)
      * @returns A {@link Promise} that resolves when the platform is installed.
      * @override
      */
@@ -477,7 +482,7 @@ class CliArduinoGrpcClient extends ArduinoService {
             mkdirSync(tmpBuildPath, { recursive: true });
         }
 
-        const output = await new Promise<BuilderResult__Output>((resolve, reject) => {
+        const output = await new Promise<BuilderResult>((resolve, reject) => {
             this.streamCall(
                 this.client!.compile /* eslint-disable-line @typescript-eslint/no-non-null-assertion */,
                 {
@@ -593,10 +598,14 @@ class CliArduinoGrpcClient extends ArduinoService {
             }
         };
         const duplex = this.client.monitor();
-        duplex.on('data', (response: MonitorResponse__Output) => {
+        duplex.on('data', (response: MonitorResponse) => {
             if (response.rx_data) {
-                const dataStr = new TextDecoder().decode(response.rx_data);
-                onData(dataStr);
+                if (typeof response.rx_data === 'string') {
+                    onData(response.rx_data);
+                } else {
+                    const dataStr = new TextDecoder().decode(response.rx_data);
+                    onData(dataStr);
+                }
             } else if (response.error) {
                 logger.error('Serial monitor error received', {
                     error: response.error
@@ -629,7 +638,7 @@ class CliArduinoGrpcClient extends ArduinoService {
             });
         });
         await new Promise(resolve => {
-            const successListener = (response: MonitorResponse__Output) => {
+            const successListener = (response: MonitorResponse) => {
                 if (response.success) {
                     duplex.off('data', successListener);
                     resolve(true);
@@ -743,6 +752,145 @@ class CliArduinoGrpcClient extends ArduinoService {
             }
         };
         this.serialConnection.write(req);
+    }
+
+    async listLibraries(): Promise<Library[]> {
+        if (!this.client) throw new Error('Library service not available');
+        return new Promise((resolve, reject) => {
+            this.unaryCall(
+                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                this.client!.libraryList,
+                { instance: this.instance },
+                async response => {
+                    if (response?.installed_libraries) {
+                        resolve(response.installed_libraries.map(lib => lib.library).filter(Boolean) as Library[]);
+                    } else {
+                        reject(new Error('Failed to list libraries'));
+                    }
+                }
+            );
+        });
+    }
+
+    async installLibrary(libraryId: string, version?: string): Promise<void> {
+        if (!this.client) throw new Error('Library service not available');
+        return this.streamCall(this.client.libraryInstall, { instance: this.instance, name: libraryId, version }, response => {
+            if (response.result) {
+                logger.info('Library installation result:', response.result);
+            } else if (response.task_progress) {
+                logger.debug('Library installation progress', {
+                    percent: response.task_progress.percent,
+                    message: response.task_progress.message
+                });
+            } else {
+                logger.debug('Library installation response', { response });
+            }
+        });
+    }
+
+    async uninstallLibrary(libraryId: string): Promise<void> {
+        if (!this.client) throw new Error('Library service not available');
+        return this.streamCall(this.client.libraryUninstall, { instance: this.instance, name: libraryId }, response => {
+            if (response.result) {
+                logger.info('Library uninstallation result:', response.result);
+            } else if (response.task_progress) {
+                logger.debug('Library uninstallation progress', {
+                    percent: response.task_progress.percent,
+                    message: response.task_progress.message
+                });
+            } else {
+                logger.debug('Library uninstallation response', { response });
+            }
+        });
+    }
+
+    async areLibrariesUpgradable(): Promise<boolean> {
+        if (!this.client) throw new Error('Library service not available');
+        return this.unaryCall(this.client.libraryList, { instance: this.instance, updatable: true, all: true }, response => {
+            if (response?.installed_libraries !== undefined) {
+                return true;
+            } else {
+                return false;
+            }
+        });
+    }
+
+    async upgradeAllLibraries(): Promise<void> {
+        if (!this.client) throw new Error('Library service not available');
+        return this.streamCall(this.client.libraryUpgradeAll, { instance: this.instance }, response => {
+            if (response.result) {
+                logger.info('Library upgrade result:', response.result);
+            } else if (response.task_progress) {
+                logger.debug('Library upgrade progress', {
+                    percent: response.task_progress.percent,
+                    message: response.task_progress.message
+                });
+            } else {
+                logger.debug('Library upgrade response', { response });
+            }
+        });
+    }
+
+    async listPlatforms(): Promise<Platform[]> {
+        if (!this.client) throw new Error('Platform service not available');
+        return new Promise((resolve, reject) => {
+            this.unaryCall(
+                // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                this.client!.platformSearch,
+                { instance: this.instance },
+                async response => {
+                    if (response?.search_output) {
+                        resolve(response.search_output);
+                    } else {
+                        reject(new Error('Failed to list platforms'));
+                    }
+                }
+            );
+        });
+    }
+
+    async uninstallPlatform(platformId: string): Promise<void> {
+        if (!this.client) throw new Error('Platform service not available');
+        return this.streamCall(this.client.platformUninstall, { instance: this.instance, platform_id: platformId }, response => {
+            if (response.result) {
+                logger.info('Platform uninstallation result:', response.result);
+            } else if (response.task_progress) {
+                logger.debug('Platform uninstallation progress', {
+                    percent: response.task_progress.percent,
+                    message: response.task_progress.message
+                });
+            } else {
+                logger.debug('Platform uninstallation response', { response });
+            }
+        });
+    }
+
+    async arePlatformsUpgradable(): Promise<boolean> {
+        if (!this.client) throw new Error('Platform service not available');
+        const result = await this.unaryCall(this.client.platformSearch, { instance: this.instance }, response => {
+            if (response?.search_output) {
+                return response.search_output.some(platform => platform.installed_version != platform.latest_version && platform.latest_version !== '');
+            } else {
+                return false;
+            }
+        });
+        return result;
+    }
+
+    async upgradeAllPlatforms(): Promise<void> {
+        if (!this.client) throw new Error('Platform service not available');
+        return this.streamCall(this.client.platformUpgrade, { instance: this.instance }, response => {
+            if (response.result) {
+                logger.info('Platform upgraded:', response.result.platform);
+            } else if (response.task_progress) {
+                logger.debug('Platform upgrade progress', {
+                    percent: response.task_progress.percent,
+                    message: response.task_progress.message
+                });
+            } else {
+                logger.debug('Platform upgrade response', { response });
+            }
+        });
     }
 }
 

@@ -59,12 +59,48 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
         return await this.call('listBoards');
     }
 
+    async listInstalledDevices() {
+        return await this.call('listInstalledDevices');
+    }
+
     async installPlatform(platform: string) {
         return await this.call('installPlatform', { platform });
     }
 
-    async listInstalledDevices() {
-        return await this.call('listInstalledDevices');
+    async listPlatforms() {
+        return await this.call('listPlatforms');
+    }
+
+    async upgradeAllPlatforms() {
+        return await this.call('upgradeAllPlatforms');
+    }
+
+    async arePlatformsUpgradable() {
+        return await this.call('arePlatformsUpgradable');
+    }
+
+    async uninstallPlatform(platform: string) {
+        return await this.call('uninstallPlatform', { platform });
+    }
+
+    async listLibraries() {
+        return await this.call('listLibraries');
+    }
+
+    async installLibrary(libraryId: string, version?: string) {
+        return await this.call('installLibrary', { libraryId, version });
+    }
+
+    async uninstallLibrary(libraryId: string) {
+        return await this.call('uninstallLibrary', { libraryId });
+    }
+
+    async areLibrariesUpgradable() {
+        return await this.call('areLibrariesUpgradable');
+    }
+
+    async upgradeAllLibraries() {
+        return await this.call('upgradeAllLibraries');
     }
 
     async compileCode(code: string, board: Board) {

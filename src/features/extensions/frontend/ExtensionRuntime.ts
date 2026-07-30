@@ -83,6 +83,18 @@ export class ExtensionRuntime extends Runtime {
         return this.register.getExtensionMetadata(id);
     }
 
+    hasLibraries(id: string) {
+        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+        
+        return this.register.hasLibraries(id, this.activeLanguage);
+    }
+
+    getLibraries(id: string) {
+        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+
+        return this.register.getLibraries(id, this.activeLanguage) || [];
+    }
+
     isExtensionActive(id: string): boolean {
         return this.register?.isExtensionActive(id) ?? false;
     }
@@ -115,6 +127,10 @@ export class ExtensionRuntime extends Runtime {
         } catch (error) {
             throw Error('Extension could not be deactivated', { cause: error });
         }
+    }
+
+    getActiveLanguage() {
+        return this.activeLanguage;
     }
 
     async updateLanguage(language: CodingLanguage) {

@@ -1,7 +1,7 @@
 import { open } from 'fs/promises';
 import { join, resolve, sep } from 'path';
 import { Device } from '@/contracts/types/Devices';
-import { logger } from '@/features/logging/logger';
+import { logger } from '@/features/logging/backend';
 import { exists, getBuiltinRoots, getFirstPartyRoots, getThirdPartyRoots, walkFolder } from '@/features/backendUtils';
 
 /**

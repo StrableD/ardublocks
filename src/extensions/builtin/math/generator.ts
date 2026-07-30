@@ -42,9 +42,6 @@ const mathSingle = function (block: Block, generator: ArduinoGenerator): BlockWi
     const operator = block.getFieldValue('OP');
     const [template, order] = OPERATORS[operator];
     const code = template.replace('$0', argument);
-    if (operator in ['LN', 'LOG10', 'EXP']) {
-        generator._includes['math.h'] = '#include <math.h>';
-    }
     return [code, order];
 };
 
@@ -61,16 +58,13 @@ const mathTrig = function (block: Block, generator: ArduinoGenerator): BlockWith
     const operator = block.getFieldValue('OP');
     const [funcName, order] = OPERATORS[operator];
     const code = `${funcName}(${argument})`;
-    if (operator in ['ASIN', 'ACOS', 'ATAN']) {
-        generator._includes['math.h'] = '#include <math.h>';
-    }
     return [code, order];
 };
 
-const mathConstant = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+const mathConstant = function (block: Block, _generator: ArduinoGenerator): BlockWithReturn {
     const CONSTANTS: { [key: string]: string } = {
-        PI: 'PI',
-        E: 'EULER',
+        PI: 'M_PI',
+        E: 'M_E',
         GOLDEN_RATIO: '1,61803398874989484820',
         SQRT2: 'M_SQRT2',
         SQRT1_2: 'M_SQRT1_2',
@@ -81,9 +75,6 @@ const mathConstant = function (block: Block, generator: ArduinoGenerator): Block
         throw new Error(`Unknown math constant: ${constant}`);
     }
     const code = CONSTANTS[constant];
-    if (['PI', 'E'].includes(constant)) {
-        generator._includes['math.h'] = '#include <math.h>';
-    }
     return [code, Order.ATOMIC];
 };
 
@@ -206,7 +197,6 @@ const mathAtan2 = function (block: Block, generator: ArduinoGenerator): BlockWit
     const argument0 = generator.valueToCode(block, 'Y', Order.NONE);
     const argument1 = generator.valueToCode(block, 'X', Order.NONE);
     const code = `atan2(${argument0}, ${argument1})`;
-    generator._includes['math.h'] = '#include <math.h>';
     return [code, Order.UNARY_POSTFIX];
 };
 

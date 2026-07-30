@@ -1,6 +1,6 @@
 import { Service } from '@/features/link/frontend/Service';
 import { Board } from '../types';
-import { BoardInfo } from '../backend/types';
+import { BoardInfo, Library, Platform } from '../backend/types';
 
 /**
  * The `ArduinoService` interface defines the contract for the extensions that interact with the Arduino CLI.
@@ -12,4 +12,6 @@ export interface ArduinoService extends Service {
     isSerialOpen(): Promise<boolean>;
     listBoards(): Promise<BoardInfo[]>;
     listInstalledDevices(): Promise<Board[]>;
+    listPlatforms(): Promise<Platform[]>;
+    listLibraries(): Promise<Library[]>;
 }

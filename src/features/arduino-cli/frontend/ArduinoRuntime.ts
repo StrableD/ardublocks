@@ -80,4 +80,40 @@ export class ArduinoRuntime extends Runtime {
     async installPlatform(platform: string) {
         return this.client.installPlatform(platform);
     }
+
+    async listPlatforms() {
+        return this.client.listPlatforms();
+    }
+
+    async upgradeAllPlatforms() {
+        return this.client.upgradeAllPlatforms();
+    }
+
+    async arePlatformsUpgradable() {
+        return this.client.arePlatformsUpgradable();
+    }
+
+    async uninstallPlatform(platform: string) {
+        return this.client.uninstallPlatform(platform);
+    }
+
+    async listLibraries() {
+        return this.client.listLibraries();
+    }
+
+    async installLibrary(libraryId: string, version?: string) {
+        return this.client.installLibrary(libraryId, version);
+    }
+
+    async uninstallLibrary(libraryId: string) {
+        return this.client.uninstallLibrary(libraryId);
+    }
+
+    async areLibrariesUpgradable() {
+        return this.client.areLibrariesUpgradable();
+    }
+
+    async upgradeAllLibraries() {
+        return this.client.upgradeAllLibraries();
+    }
 }

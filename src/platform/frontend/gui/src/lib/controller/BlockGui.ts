@@ -24,6 +24,7 @@ export class BlockGui {
 
 		this.extensions = new ExtensionController(
 			runtimes.extension,
+			runtimes.arduino,
 			this.workspace,
 			eventBus,
 		);
@@ -58,6 +59,8 @@ export class BlockGui {
 				listInstalledDevices: runtimes.arduino.listInstalledDevices.bind(
 					runtimes.arduino,
 				),
+				listLibraries: runtimes.arduino.listLibraries.bind(runtimes.arduino),
+				listPlatforms: runtimes.arduino.listPlatforms.bind(runtimes.arduino),
 			};
 			const deviceService: DeviceService = {
 				getDeviceByFQBN: runtimes.device.getDeviceByFqbn.bind(runtimes.device),

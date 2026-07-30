@@ -1,5 +1,5 @@
 import { createHttpServer } from '@/features/link/backend';
-import { logger } from '@/features/logging/logger';
+import { logger } from '@/features/logging/backend';
 
 void (async () => {
     const servers = await createHttpServer();

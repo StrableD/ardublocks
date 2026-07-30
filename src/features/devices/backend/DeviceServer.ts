@@ -3,7 +3,7 @@ import { DeviceCatalogService } from './DeviceCatalogService';
 import { DeviceApi } from '../api';
 import { Server } from '@/features/link/backend/Server';
 import { Handler } from '@/features/link/backend/Handler';
-import { logger } from '@/features/logging/logger';
+import { logger } from '@/features/logging/backend';
 
 /**
  * The `DeviceServer` class is responsible for managing device definitions on the backend and providing them to the frontend.

@@ -1,4 +1,5 @@
-import { Board, Port } from "../types";
+import { Board, Port } from '../types';
+import { logger } from '@/features/logging/frontend';
 
 export class WebClient {
     private serialApi: Serial;
@@ -21,8 +22,7 @@ export class WebClient {
         try {
             await this.serialApi.requestPort();
         } catch (error) {
-            // eslint-disable-next-line no-console
-            console.error('Error requesting serial port:', error); //TODO: Replace with frontend logger and then remove the eslint disable comment
+            logger.error('Error requesting serial port:', error as Record<string, unknown>);
         }
         return this.serialApi.getPorts();
     }
@@ -34,15 +34,16 @@ export class WebClient {
         try {
             await port.open(options);
             this.serialPort = port;
-            port.readable?.pipeTo(new WritableStream({
-                write(chunk) {
-                    const textDecoder = new TextDecoder();
-                    callback(textDecoder.decode(chunk));
-                }
-            }));
+            port.readable?.pipeTo(
+                new WritableStream({
+                    write(chunk) {
+                        const textDecoder = new TextDecoder();
+                        callback(textDecoder.decode(chunk));
+                    }
+                })
+            );
         } catch (error) {
-            // eslint-disable-next-line no-console
-            console.error('Error opening serial port:', error); //TODO: Replace with frontend logger and then remove the eslint disable comment
+            logger.error('Error opening serial port:', error as Record<string, unknown>);
         }
     }
 
@@ -54,14 +55,13 @@ export class WebClient {
             throw new Error('No serial port is currently open.');
         }
         try {
-            if(this.writer) {
+            if (this.writer) {
                 await this.writer.close();
                 this.writer = undefined;
             }
             await this.serialPort.close();
         } catch (error) {
-            // eslint-disable-next-line no-console
-            console.error('Error closing serial port:', error); //TODO: Replace with frontend logger and then remove the eslint disable comment
+            logger.error('Error closing serial port:', error as Record<string, unknown>);
         }
     }
 
@@ -73,15 +73,14 @@ export class WebClient {
             throw new Error('No serial port is currently open.');
         }
         try {
-            if(this.writer === undefined && this.serialPort.writable) {
+            if (this.writer === undefined && this.serialPort.writable) {
                 this.writer = this.serialPort.writable.getWriter();
             } else {
                 throw new Error('Serial port is not writable or some error with the writer.');
             }
             await this.writer.write(new TextEncoder().encode(data));
         } catch (error) {
-            // eslint-disable-next-line no-console
-            console.error('Error sending serial data:', error); //TODO: Replace with frontend logger and then remove the eslint disable comment
+            logger.error('Error sending serial data:', error as Record<string, unknown>);
         }
     }
 
@@ -102,8 +101,7 @@ export class WebClient {
         try {
             await this.sendSerialPortData(`SET_BAUD_RATE:${baudRate}`); //TODO: Implement a proper protocol for communicating with the device about baud rate changes and other serial settings instead of sending commands as strings. This is just a placeholder implementation.
         } catch (error) {
-            // eslint-disable-next-line no-console
-            console.error('Error updating baud rate:', error); //TODO: Replace with frontend logger and then remove the eslint disable comment
+            logger.error('Error updating baud rate:', error as Record<string, unknown>);
         }
     }
 

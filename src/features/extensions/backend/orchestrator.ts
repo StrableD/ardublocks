@@ -3,7 +3,7 @@ import { ExtensionDiscoveryService } from './discovery';
 import { loadExtension } from './loader';
 import { ExtensionScreeningService } from './screening';
 import { ExtensionRegistry } from '@/features/extensions/backend/registry';
-import { logger } from '@/features/logging/logger';
+import { logger } from '@/features/logging/backend';
 import { CatalogExtension, ExtensionManifest } from '../manifest';
 import { Extension } from '../sdk';
 import { resolve } from 'path';

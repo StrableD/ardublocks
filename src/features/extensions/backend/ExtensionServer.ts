@@ -2,7 +2,7 @@ import { Server } from '@/features/link/backend/Server';
 import { ExtensionApi } from '../api';
 import { Handler } from '@/features/link/backend/Handler';
 import { ExtensionBackendOrchestrator } from './orchestrator';
-import logger from '@/features/logging';
+import { logger } from '@/features/logging/backend';
 
 export class ExtensionServer extends Server<typeof ExtensionApi> {
     private orchestrator: ExtensionBackendOrchestrator;

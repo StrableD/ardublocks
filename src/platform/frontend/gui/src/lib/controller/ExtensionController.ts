@@ -1,10 +1,12 @@
 import type { ExtensionRuntime } from '@/features/extensions/frontend';
 import type { WorkspaceController } from './WorkspaceController';
 import type { EventBus } from './EventBus';
+import type { ArduinoRuntime } from '@/features/arduino-cli/frontend';
 
 export class ExtensionController {
     constructor(
         private runtime: ExtensionRuntime,
+        private arduinoRuntime: ArduinoRuntime,
         private workspace: WorkspaceController,
         private eventBus: EventBus
     ) {
@@ -32,6 +34,10 @@ export class ExtensionController {
     }
 
     async activate(id: string) {
+        const libraries = await this.getLibraries(id);
+        for (const library of libraries) {
+            await this.arduinoRuntime.installLibrary(library.name, library.version);
+        }
         await this.runtime.activateExtension(id, this.workspace.current);
         this.eventBus.emit('extensionActivated', id);
     }
@@ -43,6 +49,14 @@ export class ExtensionController {
 
     isActive(id: string) {
         return this.runtime.isExtensionActive(id);
+    }
+
+    async getLibraries(id: string) {
+        const metadata = await this.runtime.getExtensionMetadata(id);
+        if (!metadata) {
+            throw new Error(`Extension with id ${id} not found`);
+        }
+        return this.runtime.getLibraries(id);
     }
 
     list() {
