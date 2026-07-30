@@ -33,7 +33,7 @@ export class ExtensionRuntime extends Runtime {
 
     async init(options: ExtensionRuntimeOptions) {
         this.options = options;
-        this.register = new ExtensionRegister(options.workspace, options.generators);
+        this.register = new ExtensionRegister(options.generators);
         await this.loadExtensionMetadata();
     }
 
@@ -54,7 +54,7 @@ export class ExtensionRuntime extends Runtime {
         const extensionRaw = await this.client.bundle(id);
         const extensionUrl = URL.createObjectURL(new Blob([extensionRaw], { type: 'text/javascript' }));
         try {
-            const extensionModule = await import(/* webpackIgnore: true */ extensionUrl);
+            const extensionModule = await import(/* @vite-ignore */ extensionUrl);
             const extension = unwrapExtensionModule(extensionModule);
             this.register.registerExtension({
                 ...extension,
@@ -92,15 +92,19 @@ export class ExtensionRuntime extends Runtime {
     getLibraries(id: string) {
         if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
 
-        return this.register.getLibraries(id, this.activeLanguage);
+        return this.register.getLibraries(id, this.activeLanguage) || [];
     }
 
-    async activateExtension(id: string) {
+    isExtensionActive(id: string): boolean {
+        return this.register?.isExtensionActive(id) ?? false;
+    }
+
+    async activateExtension(id: string, workspace?: Blockly.WorkspaceSvg) {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         try {
             await this.register.activateExtension(id, {
-                workspace: this.options.workspace,
+                workspace: workspace as Blockly.WorkspaceSvg,
                 Blockly: Blockly,
                 services: this.options.services
             });
@@ -110,12 +114,12 @@ export class ExtensionRuntime extends Runtime {
         }
     }
 
-    async deactivateExtension(id: string) {
+    async deactivateExtension(id: string, workspace?: Blockly.WorkspaceSvg) {
         if (this.register === undefined || this.options == undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         try {
             await this.register.deactivateExtension(id, {
-                workspace: this.options.workspace,
+                workspace: workspace as Blockly.WorkspaceSvg,
                 Blockly: Blockly,
                 services: this.options.services
             });
@@ -146,10 +150,14 @@ export class ExtensionRuntime extends Runtime {
         if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
         return this.register.generateCode(this.activeLanguage, workspace);
     }
+
+    refreshToolbox(workspace: Blockly.WorkspaceSvg) {
+        if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
+        this.register.refreshToolbox(workspace);
+    }
 }
 
 export interface ExtensionRuntimeOptions extends RuntimeOptions {
-    workspace: Blockly.WorkspaceSvg;
     generators: Record<CodingLanguage, CodeGenerator>;
     services: {
         arduino: ArduinoService;

@@ -10,10 +10,7 @@ export class ExtensionRegister {
     private activeExtensions: string[] = [];
     private toolboxContent: Blockly.utils.toolbox.ToolboxItemInfo[] = [];
 
-    constructor(
-        private workspace: Blockly.WorkspaceSvg,
-        private generators: Record<string, CodeGenerator>
-    ) {}
+    constructor(private generators: Record<string, CodeGenerator>) {}
 
     registerExtensionMetadata(extensionMetadata: FrontendExtensionMetadata) {
         if (this.extensionMetadata.has(extensionMetadata.manifest.id)) {
@@ -38,7 +35,7 @@ export class ExtensionRegister {
 
                 this.registerBlocks(extension.contributes.blocks, ctx);
                 this.toolboxContent.push(extension.contributes.toolbox);
-                this.updateToolbox();
+                if (ctx.workspace) this.updateToolbox(ctx.workspace);
             };
             const originalDeactivate = extension.deactivate;
             const newDeactivate = async (ctx: ExtensionContext) => {
@@ -46,7 +43,7 @@ export class ExtensionRegister {
                     await originalDeactivate.call(extension, ctx);
                 }
                 this.toolboxContent = this.toolboxContent.filter(content => content !== extension.contributes.toolbox);
-                this.updateToolbox();
+                if (ctx.workspace) this.updateToolbox(ctx.workspace);
             };
             this.extensionContribution.set(id, {
                 activate: newActivate,
@@ -83,6 +80,10 @@ export class ExtensionRegister {
 
     listExtensionMetadata() {
         return Array.from(this.extensionMetadata.values());
+    }
+
+    isExtensionActive(id: string): boolean {
+        return this.activeExtensions.includes(id);
     }
 
     async activateExtension(id: string, ctx: ExtensionContext) {
@@ -158,8 +159,12 @@ export class ExtensionRegister {
     /**
      * Updates a workspace toolbox with extension additions.
      */
-    private updateToolbox(): void {
-        this.workspace.updateToolbox({
+    public refreshToolbox(workspace: Blockly.WorkspaceSvg): void {
+        this.updateToolbox(workspace);
+    }
+
+    private updateToolbox(workspace: Blockly.WorkspaceSvg): void {
+        workspace.updateToolbox({
             kind: 'categoryToolbox',
             contents: this.toolboxContent
         });

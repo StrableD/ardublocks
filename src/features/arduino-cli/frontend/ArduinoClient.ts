@@ -25,6 +25,8 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     private readonly runtime: ArduinoClientRuntime;
     private webClient: WebClient | undefined;
 
+    private serialDataCallbacks : ((data: string) => void)[] = []
+
     constructor(transport: Transport, options?: ArduinoClientOptions) {
         super(ArduinoApi, transport);
         this.runtime = options?.runtime ?? 'web';
@@ -115,15 +117,23 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
         }
     }
 
-    async openSerial(onData: (data: string) => void, options?: SerialOptions) {
+    onSerialDataRecieved(callback: (data: string) => void){
+        this.serialDataCallbacks.push(callback)
+    }
+
+    async openSerial(options?: SerialOptions) {
         if (this.runtime === 'web' && this.webClient !== undefined) {
             const serialPort = await this.webClient.listSerialPorts().then(ports => ports.find(port => port.getInfo().usbVendorId === options?.serialPort));
             if (serialPort === undefined) throw new Error('Serial port not found. Please make sure the device is connected and the correct serial port is specified.');
-            return this.webClient.openSerialPort(serialPort, { baudRate: options?.baudRate ?? 9600 }, onData);
+            return this.webClient.openSerialPort(serialPort, { baudRate: options?.baudRate ?? 9600 }, (data: string) => {
+                this.serialDataCallbacks.forEach(cb => cb(data))
+            });
         } else if (this.runtime === 'web') {
             throw new Error('WebClient is not initialized. Please call init() before opening serial port.');
         }
-        this.handleEmits('serialData', onData);
+        this.handleEmits('serialData', (data: string) => {
+            this.serialDataCallbacks.forEach(cb => cb(data));
+        });
         return this.call('openSerial', { baudRate: options?.baudRate, serialPort: options?.serialPort });
     }
 

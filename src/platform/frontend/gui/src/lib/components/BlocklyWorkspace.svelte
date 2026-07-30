@@ -1,32 +1,21 @@
 <script lang="ts">
     import { onMount } from 'svelte';
     import * as Blockly from 'blockly/core';
-	import Prompt from '$lib/components/Prompt.svelte';
-    import UnsupportedBrowserWarning from '$lib/components/UnsupportedBrowserWarning.svelte';
-    import { settings } from '$lib/settings.svelte';
+    import { mode } from 'mode-watcher';
+    import { Puzzle } from '@lucide/svelte';
+    import * as m from '$lib/paraglide/messages.js';
 
     interface WorkspaceProps {
-        language: string;
-        theme: string;
-        onUpdatedCode: (codeString: string) => void;
+        blocklyDiv?: HTMLDivElement; 
     }
-    let data: WorkspaceProps = $props();
+    
+    let { blocklyDiv = $bindable() }: WorkspaceProps = $props();
 
-    let workspaceHost: HTMLDivElement | undefined;
-	let resizeObserver: ResizeObserver | undefined;
+    let resizeObserver: ResizeObserver | undefined;
     let mounted = false;
 
-    let prompt: Prompt | undefined;
-
-    let usbSupported = $state<boolean | undefined>(undefined);
-
     onMount(() => {
-        if (!workspaceHost) {
-            return;
-        }
-
-        usbSupported = 'usb' in navigator;
-        console.log('USB Supported:', usbSupported);
+        if (!blocklyDiv) return;
 
         const resizeWorkspace = () => {
             const mainWorkspace = Blockly.getMainWorkspace();
@@ -39,75 +28,52 @@
             resizeWorkspace();
         });
 
-        resizeObserver.observe(workspaceHost);
-
+        resizeObserver.observe(blocklyDiv);
         mounted = true;
-
-        const initializeBlockly = async () => {
-            const { BlockGui } = await import('@/platform/frontend/blockGui');
-            if (!mounted || !workspaceHost) {
-                return;
-            }
-
-            try {
-            BlockGui.init(
-                workspaceHost,
-                code => {
-                    data.onUpdatedCode(code);
-                },
-                {
-                    language: data.language,
-                    promptCallback: (message, defaultValue, callback) => {
-                        prompt?.showPrompt(message, defaultValue, result => {
-                            callback(result);
-                        });
-                    }
-                }
-            );
-            } catch {
-                BlockGui.init();
-            }
-
-            resizeWorkspace();
-        };
-
-        void initializeBlockly();
 
         return () => {
             mounted = false;
             resizeObserver?.disconnect();
         };
     });
+
+    $effect(() => {
+        const activeTheme = mode.current ?? 'dark';
+        if (mounted) {
+            import('$lib/controller/theme').then(({ lightTheme, darkTheme }) => {
+                const mainWorkspace = Blockly.getMainWorkspace();
+                if (mainWorkspace instanceof Blockly.WorkspaceSvg) {
+                    mainWorkspace.setTheme(activeTheme === 'dark' ? darkTheme : lightTheme);
+                }
+            });
+        }
+    });
 </script>
 
-<Prompt bind:this={prompt} />
-
-{#if usbSupported === false && settings.value.hideUnsupportedBrowserWarning !== true}
-    <UnsupportedBrowserWarning onUnderstood={() => {
-        settings.value.hideUnsupportedBrowserWarning = true;
-    }} />
-{/if}
-
-<div class="workspace-shell">
-    <div class="workspace-host" bind:this={workspaceHost}></div>
+<div class="workspace-shell relative h-full w-full min-h-[420px] overflow-hidden bg-background">
+    <div class="workspace-host h-full w-full" bind:this={blocklyDiv}></div>
+    <a
+        href="/extensions"
+        title={m['extension.title']()}
+        class="absolute bottom-3 left-3 z-30 flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground transition-opacity hover:opacity-80"
+    >
+        <Puzzle class="h-5 w-5 shrink-0" />
+        <span class="truncate">{m['extension.title']()}</span>
+    </a>
 </div>
 
 <style>
-    .workspace-shell {
-        height: 100%;
-        min-height: 420px;
-        width: 100%;
-        overflow: hidden;
-        background: var(--background);
-    }
-
-    .workspace-host {
-        height: 100%;
-        width: 100%;
-    }
-
     :global(.workspace-host svg[display="none"]),
     :global(.workspace-host svg[display="none"]) {
         display: none !important;
+    }
+
+    :global(.blocklyToolbox) {
+        z-index: 20 !important;
+        width: 165px !important;
+        min-width: 165px !important;
+    }
+    :global(.blocklyFlyout) {
+        left: 0px !important;
     }
 </style>

@@ -36,6 +36,7 @@ class CliArduinoGrpcClient extends ArduinoService {
     private serialConnection: grpc.ClientDuplexStream<MonitorRequest, MonitorResponse> | null = null;
     private serialIsReady: boolean = false;
     private daemonManager: ArduinoDaemonManager;
+    private currentExecute: Promise<unknown> = new Promise(() => {});
 
     /**
      * Creates an instance of CliArduinoGrpcClient.
@@ -152,7 +153,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         onSuccess: (response: ResponseType) => Response,
         onError: (err: grpc.ServiceError) => Error = err => err
     ): Promise<Response> {
-        return new Promise((resolve, reject) => {
+        const call = new Promise<Response>((resolve, reject) => {
             method.call(this.client, requestData, (err, response) => {
                 if (err) {
                     return reject(onError(err));
@@ -162,6 +163,8 @@ class CliArduinoGrpcClient extends ArduinoService {
                 }
             });
         });
+        this.currentExecute = this.currentExecute.then(() => call);
+        return call;
     }
 
     /**
@@ -187,7 +190,7 @@ class CliArduinoGrpcClient extends ArduinoService {
         onEnd?: () => void,
         onError?: (err: grpc.ServiceError | Error) => Error
     ): Promise<void> {
-        return new Promise((resolve, reject) => {
+        const call = new Promise<void>((resolve, reject) => {
             if (!metadata) metadata = new grpc.Metadata();
             if (!onEnd) onEnd = () => {};
             const handleError = onError ?? ((err: grpc.ServiceError | Error) => err);
@@ -217,6 +220,8 @@ class CliArduinoGrpcClient extends ArduinoService {
                 }
             });
         });
+        this.currentExecute = this.currentExecute.then(() => call);
+        return call;
     }
 
     /**
@@ -383,9 +388,10 @@ class CliArduinoGrpcClient extends ArduinoService {
      * @returns A {@link Promise} that resolves when the platform is installed.
      * @override
      */
-    installPlatform(platformId: string): Promise<void> {
+    async installPlatform(platform_id: string): Promise<void> {
         if (!this.client) throw new Error('Platform installation service not available');
-        return this.streamCall(this.client.platformInstall, { instance: this.instance, platform_id: platformId }, response => {
+        const [platform_package, architecture] = platform_id.split(':');
+        await this.streamCall(this.client.platformInstall, { instance: this.instance, platform_package, architecture }, response => {
             if (response.result) {
                 logger.info('Platform installation result:', response.result);
             } else if (response.task_progress) {

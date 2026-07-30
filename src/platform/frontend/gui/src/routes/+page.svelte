@@ -1,64 +1,166 @@
 <script lang="ts">
-    import { Settings } from '@lucide/svelte';
-
     import * as Resizable from '$lib/components/ui/resizable/index.js';
-    import { Button } from '$lib/components/ui/button/index.js';
 
     import BlocklyWorkspace from '$lib/components/BlocklyWorkspace.svelte';
-	import CodeEditor from '$lib/components/CodeEditor.svelte';
+    import Prompt from '$lib/components/Prompt.svelte';
+    import CompileRunButtons from '$lib/components/code/CompileRunButtons.svelte';
+    import CodeEditor from '$lib/components/code/CodeEditor.svelte';
     import SerialConsole from '$lib/components/SerialConsole.svelte';
-    import SettingsSheet from '$lib/components/settings/SettingsSheet.svelte';
+    import UnsupportedBrowserWarning from '$lib/components/UnsupportedBrowserWarning.svelte';
+    import { settings } from '$lib/settings.svelte';
+    import { onMount } from 'svelte';
+    import type { BlockGui } from '$lib/controller/BlockGui';
+    import { selectedDevice, selectedPort } from '$lib/stores/projectStore.js';
+    import * as Card from '$lib/components/ui/card/index.js';
+    import type { Board, Port } from '@/features/arduino-cli/types';
+    import * as m from '$lib/paraglide/messages.js';
+    import { mode } from 'mode-watcher';
 
+    let gui: BlockGui | undefined;
+    let blocklyDiv = $state<HTMLDivElement | undefined>(undefined);
+    let prompt: Prompt | undefined;
+
+    let usbSupported = $state<boolean | undefined>(undefined);
     let codeString = $state('');
     let serialLog = $state<string[]>([]);
-    let settingsOpen = $state(false)
+    let lastBuildPath = $state<string | undefined>(undefined);
+    let isCompiling = $state(false);
+    let isRunning = $state(false);
 
+    onMount(() => {
+        let unsubscribe: (() => void) | undefined;
+
+        usbSupported = 'usb' in navigator;
+
+        async function initializeBlockGui() {
+            const { BlockGui } = await import('$lib/controller/BlockGui');
+            gui = await BlockGui.init();
+
+            if (blocklyDiv) {
+                gui.workspace.attach(blocklyDiv, mode.current ?? 'dark', prompt?.showPrompt);
+
+                unsubscribe = gui.code.onCodeChanged(newCode => {
+                    codeString = newCode;
+                });
+            }
+        }
+
+        void initializeBlockGui();
+
+        return () => {
+            unsubscribe?.();
+            gui?.workspace.detach();
+        };
+    });
 
     function handleUpdatedCode(updatedCodeString: string) {
         console.log('Updated code string:', updatedCodeString);
         codeString = updatedCodeString;
+        lastBuildPath = undefined;
     }
 
     function sendSerialData(data: string) {
-        console.log('Serial send:', data);
+        gui?.arduino.sendSerial(data);
+    }
+    function updateBaudRate(baudRate: number) {
+        console.log('Update baud rate:', baudRate);
+    }
+
+    async function handleCompile() {
+        if (!gui) return;
+        if (!$selectedDevice) {
+            alert(m['code.select_device_first']());
+            return;
+        }
+
+        isCompiling = true;
+        try {
+            const board: Board = { fqbn: $selectedDevice.getFQBN() } as Board;
+            lastBuildPath = await gui.arduino.compile(codeString, board);
+        } catch (error) {
+            console.error('Compile failed:', error);
+            alert(m['code.compile_failed']({ error: String(error) }));
+        } finally {
+            isCompiling = false;
+        }
+    }
+
+    async function handleRun() {
+        if (!gui) return;
+        if (!$selectedDevice) {
+            alert(m['code.please_select_device']());
+            return;
+        }
+        if (!$selectedPort) {
+            alert(m['code.please_select_port']());
+            return;
+        }
+
+        isRunning = true;
+        try {
+            if (!lastBuildPath) {
+                isCompiling = true;
+                try {
+                    const board: Board = { fqbn: $selectedDevice.getFQBN() } as Board;
+                    lastBuildPath = await gui.arduino.compile(codeString, board);
+                } finally {
+                    isCompiling = false;
+                }
+            }
+
+            if (!lastBuildPath) {
+                throw new Error('No build yet');
+            }
+
+            const boardWithPort: Board & Port = {
+                fqbn: $selectedDevice.getFQBN(),
+                port: $selectedPort
+            } as Board & Port;
+
+            await gui.arduino.upload(lastBuildPath, boardWithPort);
+        } catch (error) {
+            console.error('Run failed:', error);
+            alert(m['code.run_failed']({ error: String(error) }));
+        } finally {
+            isRunning = false;
+        }
     }
 </script>
 
-<main class="mx-auto flex min-h-[100dvh] w-full  flex-col gap-4 p-4">
-    <header class="flex items-center justify-between gap-3">
-        <div>
-            <h1 class="text-xl font-semibold">ArduBlocks</h1>
-        </div>
-        <Button variant="outline" size="icon-lg" onclick={() => (settingsOpen = true)}>
-            <Settings />
-        </Button>
-    </header>
-
-    <SettingsSheet bind:open={settingsOpen} />
-
+<main class="mx-auto flex h-full w-full flex-col">
+    {#if usbSupported === false && settings.value.hideUnsupportedBrowserWarning !== true}
+        <UnsupportedBrowserWarning
+            onUnderstood={() => {
+                settings.value.hideUnsupportedBrowserWarning = true;
+            }}
+        />
+    {/if}
+    <Prompt bind:this={prompt} />
     <Resizable.PaneGroup direction="horizontal" class="flex-1 min-h-0 border">
         <Resizable.Pane defaultSize={75} class="min-h-0">
             <div class="flex h-full min-h-0 w-full items-center justify-center">
-                <BlocklyWorkspace language="arduino" theme="dark" onUpdatedCode={handleUpdatedCode} />
+                <BlocklyWorkspace bind:blocklyDiv />
             </div>
         </Resizable.Pane>
         <Resizable.Handle />
         <Resizable.Pane defaultSize={25}>
             <Resizable.PaneGroup direction="vertical">
-                <Resizable.Pane defaultSize={60}>
-                    <div class="flex h-full min-h-0 w-full items-center justify-center p-2">
-                        <CodeEditor language="cpp" theme="dark" code={codeString} />
+                <Resizable.Pane defaultSize={60} class="min-h-0">
+                    <div class="flex h-full min-h-0 w-full justify-center">
+                        <Card.Root class="flex h-full min-h-0 w-full flex-col pt-4 pb-0 gap-0">
+                            <Card.Header class="border-b">
+                                <CompileRunButtons onCompile={handleCompile} onRun={handleRun} />
+                            </Card.Header>
+                            <Card.Content class="flex flex-1 min-h-0 p-3 w-full">
+                                <CodeEditor language="cpp" code={codeString} />
+                            </Card.Content>
+                        </Card.Root>
                     </div>
                 </Resizable.Pane>
                 <Resizable.Handle />
                 <Resizable.Pane defaultSize={40} class="min-h-0">
-                    <div class="flex h-full min-h-0 w-full p-2">
-                        <SerialConsole
-                            class="h-full min-h-0 w-full"
-                            bind:log={serialLog}
-                            isSerialAvailable={false}
-                            sendSerialData={sendSerialData}
-                        />
+                    <div class="flex h-full min-h-0 w-full">
+                        <SerialConsole class="h-full min-h-0 w-full" bind:log={serialLog} isSerialAvailable={false} {sendSerialData} onUpdateBaudRate={updateBaudRate} />
                     </div>
                 </Resizable.Pane>
             </Resizable.PaneGroup>

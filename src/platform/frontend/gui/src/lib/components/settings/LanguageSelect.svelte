@@ -1,24 +1,26 @@
 <script lang="ts">
     import * as Select from '$lib/components/ui/select/index.js';
     import { settings } from '$lib/settings.svelte';
+    import { getLocale, setLocale } from '$lib/paraglide/runtime';
 
     let { id }: { id?: string } = $props();
 
     const languages = [
         { value: 'en', label: 'English' },
-        { value: 'de', label: 'German' }
+        { value: 'de', label: 'Deutsch' }
     ];
 
-    let value = $state(settings.value.language);
+    const value = $derived(getLocale());
 
     function setLanguage(newLanguage: string) {
         settings.value.language = newLanguage;
+        setLocale(newLanguage as any);
     }
 
     const triggerContent = $derived(languages.find(f => f.value === value)?.label ?? 'Select language');
 </script>
 
-<Select.Root type="single" name="language" bind:value onValueChange={setLanguage}>
+<Select.Root type="single" name="language" value={value} onValueChange={setLanguage}>
     <Select.Trigger {id} class="w-45">
         {triggerContent}
     </Select.Trigger>
