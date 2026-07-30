@@ -24,7 +24,7 @@ try {
         console.log('arduino-cli already exists. Skipping fetch.');
     } else {
         console.log('Fetching latest arduino-cli ...');
-        execSync(`npx tsx ${join(script_path, 'fetch-cli.cts')}`);
+        execSync(`npx tsx ${join(script_path, 'fetch-cli.ts')}`);
         console.log('Fetched latest arduino-cli successfully.');
     }
 } catch (error) {
@@ -38,7 +38,7 @@ try {
         console.log('Protobuf files already exist. Skipping fetch.');
     } else {
         console.log('Fetching protobuf files ...');
-        execSync(`npx tsx ${join(script_path, 'fetch-protos.cts')}`);
+        execSync(`npx tsx ${join(script_path, 'fetch-protos.ts')}`);
         console.log('Fetched protobuf files successfully.');
     }
 } catch (error) {

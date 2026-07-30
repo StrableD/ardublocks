@@ -36,12 +36,12 @@ const run = async () => {
     console.log(protoData.byteLength, 'bytes downloaded and saved to', outputPath);
 
     if (protoAsset.name.endsWith('.zip')) {
-        const zip = require('adm-zip');
+        const zip = (await import('adm-zip')).default;
         const zipFile = new zip(outputPath);
         zipFile.extractAllTo(destDir, true);
         console.log('Extracted proto files to', destDir);
     } else if (protoAsset.name.endsWith('.tar.gz')) {
-        const tar = require('tar');
+        const tar = await import('tar');
         await tar.x({
             file: outputPath,
             cwd: destDir
