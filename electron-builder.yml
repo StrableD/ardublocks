@@ -1,0 +1,17 @@
+appId: com.ardublocks.desktop
+productName: Ardublocks
+
+directories:
+  output: dist/installers
+
+files:
+  - dist/**/*
+  - package.json
+
+linux:
+  target:
+    - AppImage
+    - deb
+    - rpm
+  category: Development
+  artifactName: ${productName}-${version}-${os}-${arch}.${ext}
