@@ -14,7 +14,7 @@
     import { onMount } from 'svelte';
     import { projectTitle, selectedLanguage, selectedDevice, selectedPort } from '$lib/stores/projectStore';
     import { get } from 'svelte/store';
-    import type { Device } from '@/contracts/types/Devices';
+    import type { Device } from '@ardublocks/devices';
     import PortSelect from '../hardware/PortSelect.svelte';
     import DeviceSelect from '../hardware/DeviceSelect.svelte';
     import * as m from '$lib/paraglide/messages.js';

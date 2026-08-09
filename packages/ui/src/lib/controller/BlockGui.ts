@@ -1,4 +1,8 @@
-import { createRuntimes, type Runtimes } from "@/features/link/frontend";
+/**
+ * @fileoverview Main facade and singleton entry point for the ArduBlocks GUI controller architecture, orchestrating workspace, extension, device, Arduino, and code generation subsystems.
+ */
+
+import { createRuntimes, type Runtimes } from "@ardublocks/link/frontend";
 import { EventBus } from "./EventBus";
 import type { BlockGuiOptions } from "./types";
 import { WorkspaceController } from "./WorkspaceController";
@@ -6,9 +10,9 @@ import { DeviceController } from "./DeviceController";
 import { ExtensionController } from "./ExtensionController";
 import { ArduinoController } from "./ArduinoController";
 import { CodeController } from "./CodeController";
-import type { DeviceService } from "@/features/devices/frontend";
-import type { ArduinoService } from "@/features/arduino-cli/frontend";
-import { arduinoGenerator } from "@/features/extensions/generators/builtin/arduino";
+import type { DeviceService } from "@ardublocks/devices/frontend";
+import type { ArduinoService } from "@ardublocks/arduino-cli/frontend";
+import { arduinoGenerator } from "@ardublocks/extensions/generators/builtin";
 
 /**
  * Main application facade that initializes and holds references to all sub-controllers.

@@ -1,7 +1,7 @@
 <script lang="ts">
     import * as Select from '$lib/components/ui/select/index.js';
     import * as m from '$lib/paraglide/messages.js';
-    import { Device } from '@/contracts/types/Devices';
+    import type { Device } from '@ardublocks/devices';
 
     /**
      * Props for the DeviceSelect component.

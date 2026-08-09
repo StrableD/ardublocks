@@ -1,7 +1,7 @@
 import path from 'node:path';
 import CopyWebpackPlugin from 'copy-webpack-plugin';
 
-const rootDir = path.resolve('..');
+const rootDir = path.resolve(import.meta.dirname, '..');
 
 /**
  * Webpack configuration for copying static assets to the output directory.

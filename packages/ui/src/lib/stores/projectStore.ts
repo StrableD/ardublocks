@@ -1,4 +1,8 @@
-import type { Device } from '@/contracts/types/Devices';
+/**
+ * @fileoverview Svelte stores managing current project state, including project title, selected programming language, target device, and serial port.
+ */
+
+import type { Device } from "@ardublocks/devices";
 import { writable } from 'svelte/store';
 
 /**

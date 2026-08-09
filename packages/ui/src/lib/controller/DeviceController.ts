@@ -1,6 +1,10 @@
-import type { DeviceRuntime } from "@/features/devices/frontend";
+/**
+ * @fileoverview Controller managing board/device definitions and queries for available and connected hardware.
+ */
+
+import type { DeviceRuntime } from "@ardublocks/devices/frontend";
 import type { EventBus } from "./EventBus";
-import type { ArduinoRuntime } from "@/features/arduino-cli/frontend";
+import type { ArduinoRuntime } from "@ardublocks/arduino-cli/frontend";
 
 /**
  * Controller for managing hardware devices and their corresponding Arduino boards.

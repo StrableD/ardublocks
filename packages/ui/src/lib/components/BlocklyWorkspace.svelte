@@ -1,6 +1,6 @@
 <script lang="ts">
     import { onMount } from 'svelte';
-    import * as Blockly from 'blockly/core';
+    import * as Blockly from 'blockly';
     import { mode } from 'mode-watcher';
     import { Puzzle } from '@lucide/svelte';
     import * as m from '$lib/paraglide/messages.js';

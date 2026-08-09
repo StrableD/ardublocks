@@ -1,10 +1,10 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { join, resolve, sep } from 'path';
+import { join, resolve } from 'path';
 import { defineConfig } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 
-const rootDir = resolve(__dirname, '../../');
+const rootDir = resolve(import.meta.dirname, "../../");
 
 export default defineConfig({
     plugins: [

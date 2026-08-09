@@ -1,6 +1,6 @@
 <script lang="ts">
-    import { Button } from '$lib/components/ui/button/index.js';
-    import * as m from '$lib/paraglide/messages.js';
+	import { Button } from "$lib/components/ui/button/index.js";
+	import * as m from "$lib/paraglide/messages.js";
 
     /**
      * Props for the CompileRunButtons component.
@@ -15,6 +15,6 @@
 </script>
 
 <div class="flex gap-2">
-    <Button onclick={data.onCompile}>{m['code.compile']()}</Button>
-    <Button onclick={data.onRun}>{m['code.run']()}</Button>
+	<Button onclick={data.onCompile}>{m["code.compile"]()}</Button>
+	<Button onclick={data.onRun}>{m["code.run"]()}</Button>
 </div>

@@ -4,7 +4,7 @@
         "types": ["node", "jest", "w3c-web-serial", "w3c-web-usb"],
         "lib": ["es2022", "dom"],
         "target": "es2015",
-        "outDir": "dist",
+        "outDir": "${configDir}/dist",
         "useDefineForClassFields": true,
         "module": "esnext",
         "moduleResolution": "bundler",
@@ -16,5 +16,5 @@
         "noUnusedParameters": true,
         "noFallthroughCasesInSwitch": true
     },
-    "exclude": ["node_modules", "dist", "tests"]
+    "exclude": ["${configDir}/node_modules", "${configDir}/dist", "${configDir}/tests"]
 }

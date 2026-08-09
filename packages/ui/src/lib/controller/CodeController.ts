@@ -1,7 +1,11 @@
-import type { ExtensionRuntime } from "@/features/extensions/frontend";
+/**
+ * @fileoverview Controller responsible for real-time code generation from the Blockly workspace and language target switching.
+ */
+
+import type { ExtensionRuntime } from "@ardublocks/extensions/frontend";
 import type { EventBus } from "./EventBus";
 import type { WorkspaceController } from "./WorkspaceController";
-import type { CodingLanguage } from "@/features";
+import type { CodingLanguage } from "@ardublocks/extensions/";
 import type { CodeListener } from "./types";
 
 /**

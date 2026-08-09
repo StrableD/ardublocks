@@ -2,7 +2,7 @@
  * @fileoverview Type definitions and interfaces for the Block GUI controller layer.
  */
 
-import type { CodingLanguage } from '@/features';
+import type { CodingLanguage } from "@ardublocks/extensions";
 import * as Blockly from 'blockly';
 
 /**

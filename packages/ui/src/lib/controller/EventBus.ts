@@ -1,4 +1,8 @@
-import type { CodingLanguage } from "@/features";
+/**
+ * @fileoverview Central event bus coordinating asynchronous communication between Block GUI controllers.
+ */
+
+import type { CodingLanguage } from "@ardublocks/extensions";
 import type { WorkspaceState } from "./types";
 
 /**

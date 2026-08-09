@@ -1,8 +1,11 @@
-import type { ExtensionRuntime } from '@/features/extensions/frontend';
-import type { ExtensionClient } from '@/features/extensions/frontend/ExtensionClient';
+/**
+ * @fileoverview Controller managing extension lifecycle, including block loading, toolbox synchronization, library dependencies, and activation state.
+ */
+
+import type { ExtensionRuntime, ExtensionClient } from "@ardublocks/extensions/frontend";
 import type { WorkspaceController } from './WorkspaceController';
 import type { EventBus } from './EventBus';
-import type { ArduinoRuntime } from '@/features/arduino-cli/frontend';
+import type { ArduinoRuntime } from "@ardublocks/arduino-cli/frontend";
 
 /**
  * Controller for managing extensions, their loading states, and necessary libraries.

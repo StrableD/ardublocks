@@ -1,190 +1,203 @@
-import type { ArduinoRuntime } from "@/features/arduino-cli/frontend";
+/**
+ * @fileoverview Controller managing interactions with the Arduino CLI runtime, including code compilation, board flashing, library/platform package management, and serial communication.
+ */
+
+import type { ArduinoRuntime } from "@ardublocks/arduino-cli/frontend";
 import type { EventBus } from "./EventBus";
-import type { Board, Port, SerialDataCallback } from "@/features";
-import type { SerialOptions } from "@/contracts/types/ArduinoService";
+import type { Board, Port } from "@ardublocks/arduino-cli";
+import type { SerialOptions } from "@ardublocks/arduino-cli";
 
 /**
  * Controller for interacting with the Arduino CLI runtime.
  * Handles compiling, uploading, and managing libraries/platforms.
  */
 export class ArduinoController {
-    /**
-     * Creates an ArduinoController instance.
-     * @param runtime - The underlying Arduino CLI runtime.
-     * @param eventBus - The event bus to broadcast serial data.
-     */
-    constructor(private runtime: ArduinoRuntime, private eventBus: EventBus) {
-        runtime.onSerialDataRecieved((data) => {
-            this.eventBus.emit("serialDataReceived", data)
-        })
-    }
+	/**
+	 * Initializes the ArduinoController and binds incoming serial monitor events to the event bus.
+	 *
+	 * @param runtime - Arduino runtime interface for CLI and daemon communications.
+	 * @param eventBus - Central event bus for dispatching UI notifications.
+	 */
+	constructor(
+		private runtime: ArduinoRuntime,
+		private eventBus: EventBus,
+	) {
+		runtime.onSerialDataRecieved((data) => {
+			this.eventBus.emit("serialDataReceived", data);
+		});
+	}
 
-    /**
-     * Compiles the given code for a specific board.
-     * 
-     * @param code - The source code to compile.
-     * @param board - The board configuration to compile for.
-     * @returns A promise resolving to the compilation result.
-     */
-    compile(code: string, board: Board) {
-        return this.runtime.compileCode(code, board)
-    }
+	/**
+	 * Compiles C++/Arduino source code for the specified target board.
+	 *
+	 * @param code - Source code string to compile.
+	 * @param board - Target board specification containing the FQBN.
+	 * @returns Promise resolving to the filesystem path of the compilation output artifact.
+	 */
+	compile(code: string, board: Board) {
+		return this.runtime.compileCode(code, board);
+	}
 
-    /**
-     * Uploads the compiled code to a specific board and port.
-     * 
-     * @param buildPath - The path to the compiled build directory or file.
-     * @param board - The board and port configuration.
-     * @returns A promise resolving to the upload result.
-     */
-    upload(buildPath: string, board: Board & Port) {
-        return this.runtime.uploadCode(buildPath, board)
-    }
+	/**
+	 * Uploads/flashes a compiled binary to the connected board.
+	 *
+	 * @param buildPath - Path to the compiled binary artifact.
+	 * @param board - Target board specification and serial port information.
+	 * @returns Promise resolving when upload completes successfully.
+	 */
+	upload(buildPath: string, board: Board & Port) {
+		return this.runtime.uploadCode(buildPath, board);
+	}
 
-    /**
-     * Checks if the Arduino runtime is ready.
-     * 
-     * @returns A boolean indicating readiness.
-     */
-    isReady() {
-        return this.runtime.isReady()
-    }
+	/**
+	 * Checks if the underlying Arduino CLI service daemon is ready and responding.
+	 *
+	 * @returns Promise resolving to true if ready, otherwise false.
+	 */
+	isReady() {
+		return this.runtime.isReady();
+	}
 
-    isSerialSupported() {
-        return this.runtime.isSerialSupported()
-    }
+	/**
+	 * Checks if the serial monitor feature is supported.
+	 *
+	 * @returns A boolean indicating if serial is supported.
+	 */
+	isSerialSupported() {
+		return this.runtime.isSerialSupported();
+	}
 
-    /**
-     * Opens a serial connection.
-     * 
-     * @param onData - Callback executed when serial data is received.
-     * @param options - Serial connection options (e.g., baudrate, port).
-     * @returns A promise resolving when the serial connection is opened.
-     */
-    openSerial(onData: (data: string) => void, options?: SerialOptions) {
-        this.eventBus.on('serialDataReceived', onData);
-        return this.runtime.openSerial(options)
-    }
+	/**
+	 * Opens a serial communication connection with the target device.
+	 *
+	 * @param onData - Listener callback receiving incoming serial stream chunks.
+	 * @param options - Serial port connection options (baud rate, port path, etc.).
+	 * @returns Promise resolving when the serial port is opened.
+	 */
+	openSerial(onData: (data: string) => void, options?: SerialOptions) {
+		this.eventBus.on("serialDataReceived", onData);
+		return this.runtime.openSerial(options);
+	}
 
-    /**
-     * Closes the active serial connection.
-     * 
-     * @returns A promise resolving when the serial connection is closed.
-     */
-    closeSerial() {
-        return this.runtime.closeSerial();
-    }
+	/**
+	 * Closes the active serial communication connection.
+	 *
+	 * @returns Promise resolving when the serial port is closed.
+	 */
+	closeSerial() {
+		return this.runtime.closeSerial();
+	}
 
-    /**
-     * Sends data over the active serial connection.
-     * 
-     * @param data - The string data to send.
-     * @returns A promise resolving when the data is sent.
-     */
-    sendSerial(data: string) {
-        return this.runtime.sendSerial(data)
-    }
+	/**
+	 * Transmits a string message over the active serial port to the connected board.
+	 *
+	 * @param data - String data payload to transmit.
+	 * @returns Promise resolving when data is sent.
+	 */
+	sendSerial(data: string) {
+		return this.runtime.sendSerial(data);
+	}
 
-    /**
-     * Lists all installed libraries.
-     * 
-     * @returns A promise resolving to a list of libraries.
-     */
-    listLibraries() {
-        return this.runtime.listLibraries()
-    }
+	/**
+	 * Retrieves the list of currently installed Arduino libraries.
+	 *
+	 * @returns Promise resolving to an array of installed library descriptors.
+	 */
+	listLibraries() {
+		return this.runtime.listLibraries();
+	}
 
-    /**
-     * Installs a specific library.
-     * 
-     * @param libraryId - The ID/name of the library to install.
-     * @param version - The specific version to install (optional).
-     * @returns A promise resolving when the library is installed.
-     */
-    installLibrary(libraryId: string, version?: string) {
-        return this.runtime.installLibrary(libraryId, version)
-    }
+	/**
+	 * Installs an Arduino library by identifier and optional version.
+	 *
+	 * @param libraryId - Unique identifier/name of the library.
+	 * @param version - Optional version string to install.
+	 * @returns Promise resolving when installation completes.
+	 */
+	installLibrary(libraryId: string, version?: string) {
+		return this.runtime.installLibrary(libraryId, version);
+	}
 
-    /**
-     * Uninstalls a specific library.
-     * 
-     * @param libraryId - The ID/name of the library to uninstall.
-     * @returns A promise resolving when the library is uninstalled.
-     */
-    uninstallLibrary(libraryId: string) {
-        return this.runtime.uninstallLibrary(libraryId)
-    }
+	/**
+	 * Uninstalls an Arduino library by identifier.
+	 *
+	 * @param libraryId - Unique identifier/name of the library.
+	 * @returns Promise resolving when uninstallation completes.
+	 */
+	uninstallLibrary(libraryId: string) {
+		return this.runtime.uninstallLibrary(libraryId);
+	}
 
-    /**
-     * Checks if any installed libraries have available upgrades.
-     * 
-     * @returns A promise resolving to a boolean indicating if upgrades are available.
-     */
-    areLibrariesUpgradable() {
-        return this.runtime.areLibrariesUpgradable()
-    }
+	/**
+	 * Checks if any installed Arduino libraries have newer versions available.
+	 *
+	 * @returns Promise resolving to true if updates exist.
+	 */
+	areLibrariesUpgradable() {
+		return this.runtime.areLibrariesUpgradable();
+	}
 
-    /**
-     * Upgrades all installed libraries to their latest versions.
-     * 
-     * @returns A promise resolving when libraries are upgraded.
-     */
-    upgradeAllLibraries() {
-        return this.runtime.upgradeAllLibraries()
-    }
+	/**
+	 * Upgrades all installed Arduino libraries to their latest versions.
+	 *
+	 * @returns Promise resolving when all library upgrades complete.
+	 */
+	upgradeAllLibraries() {
+		return this.runtime.upgradeAllLibraries();
+	}
 
-    /**
-     * Lists all installed platforms (boards).
-     * 
-     * @returns A promise resolving to a list of platforms.
-     */
-    listPlatforms() {
-        return this.runtime.listPlatforms()
-    }
+	/**
+	 * Lists all installed core platforms/toolchains.
+	 *
+	 * @returns Promise resolving to an array of installed core platforms.
+	 */
+	listPlatforms() {
+		return this.runtime.listPlatforms();
+	}
 
-    /**
-     * Installs a specific platform.
-     * 
-     * @param platformOrFqbn - The platform name or FQBN to install.
-     * @returns A promise resolving when the platform is installed.
-     */
-    installPlatform(platformOrFqbn: string) {
-        if (platformOrFqbn.indexOf(":") !== platformOrFqbn.lastIndexOf(":")) {
-            const [platformName, architecture] = platformOrFqbn.split(":");
-            return this.runtime.installPlatform(`${platformName}:${architecture}`);
-        }
-        return this.runtime.installPlatform(platformOrFqbn)
-    }
+	/**
+	 * Installs an Arduino platform core (e.g. `arduino:avr`) or extracts the core package from an FQBN.
+	 *
+	 * @param platformOrFqbn - Platform identifier or full FQBN string.
+	 * @returns Promise resolving when platform installation completes.
+	 */
+	installPlatform(platformOrFqbn: string) {
+		if (platformOrFqbn.indexOf(":") !== platformOrFqbn.lastIndexOf(":")) {
+			const [platformName, architecture] = platformOrFqbn.split(":");
+			return this.runtime.installPlatform(`${platformName}:${architecture}`);
+		}
+		return this.runtime.installPlatform(platformOrFqbn);
+	}
 
-    /**
-     * Uninstalls a specific platform.
-     * 
-     * @param platformOrFqbn - The platform name or FQBN to uninstall.
-     * @returns A promise resolving when the platform is uninstalled.
-     */
-    uninstallPlatform(platformOrFqbn: string) {
-        if (platformOrFqbn.indexOf(':') !== platformOrFqbn.lastIndexOf(':')) {
-            const [platformName, architecture] = platformOrFqbn.split(':');
-            return this.runtime.installPlatform(`${platformName}:${architecture}`);
-        }
-        return this.runtime.uninstallPlatform(platformOrFqbn)
-    }
+	/**
+	 * Uninstalls an Arduino platform core package.
+	 *
+	 * @param platformOrFqbn - Platform identifier or full FQBN string.
+	 * @returns Promise resolving when platform uninstallation completes.
+	 */
+	uninstallPlatform(platformOrFqbn: string) {
+		if (platformOrFqbn.indexOf(":") !== platformOrFqbn.lastIndexOf(":")) {
+			const [platformName, architecture] = platformOrFqbn.split(":");
+			return this.runtime.installPlatform(`${platformName}:${architecture}`);
+		}
+		return this.runtime.uninstallPlatform(platformOrFqbn);
+	}
 
-    /**
-     * Checks if any installed platforms have available upgrades.
-     * 
-     * @returns A promise resolving to a boolean indicating if platform upgrades are available.
-     */
-    arePlatformsUpgradable() {
-        return this.runtime.arePlatformsUpgradable()
-    }
+	/**
+	 * Checks if any installed Arduino core platforms have newer releases available.
+	 *
+	 * @returns Promise resolving to true if updates exist.
+	 */
+	arePlatformsUpgradable() {
+		return this.runtime.arePlatformsUpgradable();
+	}
 
-    /**
-     * Upgrades all installed platforms to their latest versions.
-     * 
-     * @returns A promise resolving when platforms are upgraded.
-     */
-    upgradeAllPlatforms() {
-        return this.runtime.upgradeAllPlatforms()
-    }
+	/**
+	 * Upgrades all installed Arduino platform cores to their latest versions.
+	 *
+	 * @returns Promise resolving when platform core upgrades complete.
+	 */
+	upgradeAllPlatforms() {
+		return this.runtime.upgradeAllPlatforms();
+	}
 }
