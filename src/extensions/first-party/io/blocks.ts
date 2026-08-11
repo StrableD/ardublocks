@@ -66,11 +66,11 @@ function defineDigitalReadBlock(ctx: ExtensionContext) {
             this.setStyle('arduino_block');
             this.setTooltip('Reads the value from a specified digital pin.');
 
-            const pinOptions = this.getPinOptions();
+            this._pinOptions = this.getPinOptions();
 
             const dropdown = ctx.Blockly.fieldRegistry.fromJson({
                 type: 'field_dropdown',
-                options: pinOptions
+                options: this._pinOptions
             });
             if (!dropdown) throw new Error('Dropdown field could not be created.');
             this.appendDummyInput().appendField('read digital pin').appendField(dropdown, 'PIN');
@@ -128,11 +128,11 @@ function definePinModeBlock(ctx: ExtensionContext) {
             this.setStyle('arduino_block');
             this.setTooltip('Sets the mode of a specified digital pin.');
 
-            const pinOptions = this.getPinOptions();
+            this._pinOptions = this.getPinOptions();
 
             const pinDropdown = ctx.Blockly.fieldRegistry.fromJson({
                 type: 'field_dropdown',
-                options: pinOptions
+                options: this._pinOptions
             });
             if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
 
@@ -165,11 +165,11 @@ function defineAnalogReadBlock(ctx: ExtensionContext) {
             this.setStyle('arduino_block');
             this.setTooltip('Reads the value from a specified analog pin.');
 
-            const pinOptions = this.getPinOptions();
+            this._pinOptions = this.getPinOptions();
 
             const dropdown = ctx.Blockly.fieldRegistry.fromJson({
                 type: 'field_dropdown',
-                options: pinOptions
+                options: this._pinOptions
             });
             if (!dropdown) throw new Error('Dropdown field could not be created.');
             this.appendDummyInput().appendField('read analog pin').appendField(dropdown, 'PIN');
@@ -193,11 +193,11 @@ function defineAnalogWriteBlock(ctx: ExtensionContext) {
             this.setStyle('arduino_block');
             this.setTooltip('Writes an analog value (PWM wave) to a pin.');
 
-            const pinOptions = this.getPinOptions();
+            this._pinOptions = this.getPinOptions();
 
             const pinDropdown = ctx.Blockly.fieldRegistry.fromJson({
                 type: 'field_dropdown',
-                options: pinOptions
+                options: this._pinOptions
             });
             if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
 

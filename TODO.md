@@ -42,28 +42,28 @@
     - [x] IO (digital read/write, analog read/write, pin mode, ...)
       - [ ] Advanced IO? (shift out, tone, pulseIn, ...)
     - [x] Time (delay, millis, ...)
-    - [ ] Serial (print, println, available, read, ...)
+    - [x] Serial (print, println, available, read, ...)
     - [ ] Interrupts? (attach, detach, interrupts, ...)
     - [ ] Character? (isAlpha, isDigit, toUpperCase, ...)
     - [ ] Bits and Bytes? (bitRead, bitWrite, bitSet, bitClear, ...)
-    - [ ] SPI? (begin, end, interrupt)
-    - [ ] Print? ()
-    - [ ] Stream? ()
-    - [ ] Wire? ()
+    - [x] SPI? (begin, end, interrupt)
+    - [x] Print? ()
+    - [x] Stream? ()
+    - [x] Wire? ()
     - [ ] Keyboard?
     - [ ] Mouse?
     - [ ] WiFi?
   - Add blocks for common libraries
-    - [ ] Servo?
-    - [ ] Stepper?
+    - [x] Servo?
+    - [x] Stepper?
   - Implement missing generators for all blocks
     - [x] Implement missing generators for list blocks (with arrays)
-    - [ ] Implement missing generators for math blocks (NOTE: some math functions are dependent on the list handling library, e.g. math on lists, ...)
-    - [ ] Implement missing generators for text blocks (NOTE: some text functions are dependent on the list handling library, e.g. text join, ...)
+    - [x] Implement missing generators for math blocks (NOTE: some math functions are dependent on the list handling library, e.g. math on lists, ...)
+    - [x] Implement missing generators for text blocks (NOTE: some text functions are dependent on the list handling library, e.g. text join, ...)
   - [ ] Implement/fix comment generator for all blocks
   - [ ] Implement variable types (int, float, (int?,) string, boolean, ...) (currently variable type is tried to be inferred on first usage of the variable. There needs to be a better solution!)
   - [ ] Improve block categories and organization
-  - [ ] Test all blocks for correct functionality and code generation
+  - [x] Test all blocks for correct functionality and code generation
 
 - *Link (Desktop, Mobile, Web)*
   - [ ] add web support via WebUSB, WebBluetooth and WebSerial
@@ -121,8 +121,8 @@
 
 - External Files & Extensions
   - [ ] implement support for uploading external files to project (.h, .cpp?, .ino?, .py with micropython?, ...)
-  - [ ] implement support for external extensions (custom blocks, custom generators, ...) (either upload or through a folder in the user directory)
-  - [ ] ?? implement extension manager (install, update, remove extensions)
+  - [x] implement support for external extensions (custom blocks, custom generators, ...) (either upload or through a folder in the user directory)
+  - [x] ?? implement extension manager (install, update, remove extensions)
 
 - implement mobile app
   - [ ] use react native

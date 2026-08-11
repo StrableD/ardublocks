@@ -53,7 +53,7 @@ const flush = {
 const write = {
     type: SerialNames.WRITE,
     message0: 'Send %1 as binary data',
-    args0: [{ type: 'field_input', name: 'VALUE' }],
+    args0: [{ type: 'input_value', name: 'VALUE' }],
     style: 'arduino_block',
     tooltip: 'Sends data as bytes. Check if sending is possible without blocking with the "available for writing" block',
     helpUrl: '',
@@ -137,7 +137,7 @@ function defineReadBlock(ctx: ExtensionContext) {
 
             const dropdown = new ctx.Blockly.FieldDropdown(this._options, this.validate.bind(this));
 
-            this.appendDummyInput().appendField('Read').appendField(dropdown, 'TYPE').appendField('from Serial');
+            this.appendDummyInput('DUMMY').appendField('Read').appendField(dropdown, 'TYPE').appendField('from Serial');
             this.setOutput(true);
         },
         validate: function (this: ReadSerialBlock, newValue: string) {
@@ -153,7 +153,7 @@ function defineReadBlock(ctx: ExtensionContext) {
             input.removeField('TERMINATOR', true);
             input.removeField('BUFFER', true);
             input.removeField('LENGTH', true);
-            if (newValue == 'BYTE') {
+            if (newValue === 'BYTES' || newValue === 'BYTE') {
                 const buffer = new ctx.Blockly.FieldVariable('buffer', undefined, ['Array'], 'Array');
                 const length = new ctx.Blockly.FieldNumber(undefined, 0, undefined, 1);
                 input.appendField(buffer, 'BUFFER').appendField(length, 'LENGTH');
@@ -225,15 +225,16 @@ function defineFindBlock(ctx: ExtensionContext) {
             this.setOutput(true, 'Boolean');
             const until = new ctx.Blockly.FieldCheckbox(undefined, this.validate.bind(this));
             const target = new ctx.Blockly.FieldTextInput();
-            this.appendDummyInput().appendField('Find').appendField(target, 'TARGET').appendField('in serial data').appendField(until, 'UNTIL');
+            this.appendDummyInput('DUMMY').appendField('Find').appendField(target, 'TARGET').appendField('in serial data').appendField(until, 'UNTIL');
         },
+
         validate: function (this: FindSerialBlock, newValue: string) {
             const input = this.getInput('DUMMY');
             if (input === null) {
                 return;
             }
-            input.removeField('UNTIL_TEXT');
-            input.removeField('TERMINATOR');
+            input.removeField('UNTIL_TEXT', true);
+            input.removeField('TERMINATOR', true);
             if (newValue == 'TRUE') {
                 input.appendField('until', 'UNTIL_TEXT');
                 const terminator = new ctx.Blockly.FieldTextInput();
@@ -241,6 +242,7 @@ function defineFindBlock(ctx: ExtensionContext) {
             }
             return newValue;
         }
+
     };
     return find;
 }

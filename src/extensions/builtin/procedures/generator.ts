@@ -34,7 +34,7 @@ function prepareProcedureBlock(block: Block, generator: ArduinoGenerator) {
         returnValue = generator.valueToCode(block, 'RETURN', Order.NONE);
         if (returnBlock?.getVarModels().length) {
             const variable = returnBlock?.getVarModels().find(v => v.getName() === returnValue);
-            if (variable && variable.getType()) returnType = variable.getType();
+            if (variable && (variable as any).getType?.()) returnType = (variable as any).getType?.();
         } else if (returnValue) {
             returnType = guessTypeFromValue(returnValue);
         }

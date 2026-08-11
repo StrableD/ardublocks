@@ -1,5 +1,6 @@
 import { Device, PinType } from '@src/contracts/types/Devices';
 import DeviceRegistry from '@src/features/devices/frontend/DeviceRegistry';
+import { logger } from '@src/features/logging/frontend';
 
 function createDevice(fqbn: string, vendorId = '9025', productId = '1a86') {
     return Device.fromJson({
@@ -42,14 +43,14 @@ describe('DeviceRegistry', () => {
     });
 
     it('exposes the current device without logging when nothing is selected', () => {
-        const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => undefined as any);
 
         expect(registry.peekCurrentDevice()).toBeUndefined();
         expect(warnSpy).not.toHaveBeenCalled();
     });
 
     it('returns null and warns for missing devices', () => {
-        const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+        const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => undefined as any);
 
         expect(registry.getDevice('missing:fqbn')).toBeUndefined();
         expect(() => registry.setCurrentDevice('missing:fqbn')).toThrow('Cannot set current device');
@@ -57,6 +58,7 @@ describe('DeviceRegistry', () => {
         expect(registry.getFQBNForDevice({ vendorId: '1111', productId: '2222' })).toBeUndefined();
         expect(warnSpy).toHaveBeenCalled();
     });
+
 
     it('keeps the latest device for duplicate FQBNs', () => {
         const first = createDevice('arduino:avr:uno', '1000', '1000');
