@@ -1,4 +1,8 @@
-import { readFile } from 'fs/promises';
+import { readFile, cp, mkdir, rm, stat } from 'fs/promises';
+import AdmZip from 'adm-zip';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+import { getThirdPartyRoots } from '@/features/backendUtils';
 import { ExtensionDiscoveryService } from './discovery';
 import { loadExtension } from './loader';
 import { ExtensionScreeningService } from './screening';
@@ -6,7 +10,7 @@ import { ExtensionRegistry } from '@/features/extensions/backend/registry';
 import { logger } from '@/features/logging/backend';
 import { CatalogExtension, ExtensionManifest } from '../manifest';
 import { Extension } from '../sdk';
-import { resolve } from 'path';
+import { resolve, basename, extname, join } from 'path';
 
 /**
  * Coordinates extension discovery and registration at backend startup.
@@ -95,6 +99,49 @@ export class ExtensionBackendOrchestrator {
 
         const bundlePath = resolve(ext.rootPath, 'dist', 'index.js');
         const bundleSource = await readFile(bundlePath, 'utf-8');
-        return ['const module = { exports: {} };', 'const exports = module.exports;', bundleSource, 'export default module.exports.default ?? module.exports;'].join('\n');
+        return bundleSource;
+    }
+
+    async installExtension(payload: { source: string; type: string }): Promise<void> {
+        const roots = getThirdPartyRoots();
+        if (roots.length === 0) throw new Error('No third-party extensions root configured');
+        const thirdPartyRoot = roots[0];
+
+        const folderName = basename(payload.source, extname(payload.source)) + '-' + Date.now().toString();
+        const targetPath = join(thirdPartyRoot, folderName);
+
+        const stats = await stat(targetPath).catch(() => null);
+        if (stats) throw new Error('Extension already exists');
+
+        if (payload.type === 'local') {
+            await cp(payload.source, targetPath, { recursive: true });
+        } else if (payload.type === 'zip') {
+            await mkdir(targetPath, { recursive: true });
+            const zipBuffer = await readFile(payload.source);
+            const zip = new AdmZip(zipBuffer);
+            await new Promise<void>((resolvePromise, reject) => {
+                zip.extractAllToAsync(targetPath, true, false, (error) => {
+                    if (error) reject(error);
+                    else resolvePromise();
+                });
+            });
+        } else if (payload.type === 'git') {
+            if (!payload.source.startsWith('http://') && !payload.source.startsWith('https://')) {
+                throw new Error('Invalid Git URL');
+            }
+            const execAsync = promisify(exec);
+            await execAsync(`git clone ${payload.source} ${targetPath}`);
+        } else {
+            throw new Error(`Unsupported installation type: ${payload.type}`);
+        }
+    }
+
+    async uninstallExtension(id: string): Promise<void> {
+        const roots = getThirdPartyRoots();
+        if (roots.length === 0) throw new Error('No third-party extensions root configured');
+        const thirdPartyRoot = roots[0];
+
+        const targetPath = join(thirdPartyRoot, id);
+        await rm(targetPath, { recursive: true, force: true });
     }
 }

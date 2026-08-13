@@ -68,6 +68,9 @@ export class BlockGui {
 				getCurrentDevice: runtimes.device.getCurrentDevice.bind(
 					runtimes.device,
 				),
+				setCurrentDevice: runtimes.device.setCurrentDevice.bind(
+					runtimes.device,
+				),
 			};
 			await runtimes.extension.init({
 				services: {

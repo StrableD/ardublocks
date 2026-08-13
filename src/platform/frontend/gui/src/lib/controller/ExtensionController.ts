@@ -1,4 +1,5 @@
 import type { ExtensionRuntime } from '@/features/extensions/frontend';
+import type { ExtensionClient } from '@/features/extensions/frontend/ExtensionClient';
 import type { WorkspaceController } from './WorkspaceController';
 import type { EventBus } from './EventBus';
 import type { ArduinoRuntime } from '@/features/arduino-cli/frontend';
@@ -8,7 +9,8 @@ export class ExtensionController {
         private runtime: ExtensionRuntime,
         private arduinoRuntime: ArduinoRuntime,
         private workspace: WorkspaceController,
-        private eventBus: EventBus
+        private eventBus: EventBus,
+        private client: ExtensionClient
     ) {
         eventBus.on('workspaceOpened', () => {
             this.setup().then(() => {
@@ -17,11 +19,20 @@ export class ExtensionController {
                 }
             });
         });
+
+        eventBus.on('workspaceClosing', async () => {
+            const activeIds = this.runtime.listActiveExtensions();
+            for (const id of activeIds) {
+                await this.deactivate(id);
+            }
+        });
     }
 
     async load(id: string, options?: { activate?: boolean }) {
-        await this.runtime.loadExtension(id);
-        this.eventBus.emit('extensionLoaded', id);
+        if (!this.runtime.isExtensionLoaded(id)) {
+            await this.runtime.loadExtension(id);
+            this.eventBus.emit('extensionLoaded', id);
+        }
         if (options?.activate) {
             await this.activate(id);
         }
@@ -63,16 +74,28 @@ export class ExtensionController {
         return this.runtime.listExtensionMetadata();
     }
 
+    async install(source: string) {
+        await this.client.install(source);
+        if (this.workspace.current) {
+            this.runtime.refreshToolbox(this.workspace.current);
+        }
+    }
+
+    async uninstall(id: string) {
+        await this.client.uninstall(id);
+        if (this.workspace.current) {
+            this.runtime.refreshToolbox(this.workspace.current);
+        }
+    }
+
     private async setup() {
         const extensions = await this.list();
-        return extensions.forEach(async extension => {
+        await Promise.all(extensions.map(async extension => {
             const options = { activate: false };
             if (extension.origin === 'builtin') {
                 options.activate = true;
             }
-            if (extension.origin !== 'third-party') {
-                await this.load(extension.manifest.id, options);
-            }
-        });
+            await this.load(extension.manifest.id, options);
+        }));
     }
 }

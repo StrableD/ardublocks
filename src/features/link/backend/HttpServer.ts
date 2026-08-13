@@ -37,7 +37,7 @@ class HttpHandler implements Handler {
     }
 
     private setupMiddleware() {
-        this.app.use(cors());
+        this.app.use(cors({ origin: true, credentials: true }));
         this.app.use(express.json());
     }
 

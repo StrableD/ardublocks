@@ -22,7 +22,7 @@ export class WorkspaceController {
             dialog.setPrompt(promptCallback);
         }
         if (this._workspace) {
-            this.detach();
+            await this.detach();
         }
         this._workspace = inject(workspaceElement, {
             toolbox: {
@@ -46,7 +46,7 @@ export class WorkspaceController {
         }
     }
 
-    detach() {
+    async detach() {
         if (this._workspace) {
             try {
                 this.savedState = this.getState()
@@ -54,6 +54,7 @@ export class WorkspaceController {
             } catch {
                 // Ignore
             }
+            await this.eventBus.emitAsync('workspaceClosing', this.savedState);
             this._workspace.dispose()
             this._workspace = undefined
             this.eventBus.emit('workspaceClosed', this.savedState);

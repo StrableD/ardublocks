@@ -5,10 +5,15 @@ import type { default as Blockly } from 'blockly';
 
 function registerShareableProcedures(ctx: ExtensionContext) {
     const Blockly = ctx.Blockly;
-    const procedureBlocksAlreadyRegistered = Boolean(Blockly.Blocks[ProcedureNames.PROCEDURE_DEFINITION] || Blockly.Blocks[ProcedureNames.PROCEDURE_CALL]);
+    const procedureBlocksAlreadyRegistered = Boolean(Blockly.registry.hasItem(Blockly.registry.Type.BLOCK, ProcedureNames.PROCEDURE_DEFINITION));
 
     if (!procedureBlocksAlreadyRegistered) {
         unregisterProcedureBlocks();
+        for (const blockName in blocks) {
+            if (Blockly.registry.hasItem(Blockly.registry.Type.BLOCK, blockName)) {
+                Blockly.registry.unregister(Blockly.registry.Type.BLOCK, blockName);
+            }
+        }
         Blockly.common.defineBlocks(blocks);
     }
 }
@@ -852,7 +857,7 @@ function registerCallerOnChangeMixin(ctx: ExtensionContext) {
             let def = Blockly.Procedures.getDefinition(name, this.workspace);
             if (!this._defMatches(def)) def = null;
             if (!def) {
-                Blockly.Events.setGroup(event.group);
+                Blockly.Events.setGroup(event.group || true);
                 this._model = this._createDef(this.getFieldValue('NAME'), this._paramsFromSerializedState);
                 Blockly.Events.setGroup(false);
             }

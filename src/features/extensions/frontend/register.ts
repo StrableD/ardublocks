@@ -27,27 +27,9 @@ export class ExtensionRegister {
         });
 
         if (!this.extensionContribution.has(id)) {
-            const originalActivate = extension.activate;
-            const newActivate = async (ctx: ExtensionContext) => {
-                if (typeof originalActivate === 'function') {
-                    await originalActivate.call(extension, ctx);
-                }
-
-                this.registerBlocks(extension.contributes.blocks, ctx);
-                this.toolboxContent.push(extension.contributes.toolbox);
-                if (ctx.workspace) this.updateToolbox(ctx.workspace);
-            };
-            const originalDeactivate = extension.deactivate;
-            const newDeactivate = async (ctx: ExtensionContext) => {
-                if (typeof originalDeactivate === 'function') {
-                    await originalDeactivate.call(extension, ctx);
-                }
-                this.toolboxContent = this.toolboxContent.filter(content => content !== extension.contributes.toolbox);
-                if (ctx.workspace) this.updateToolbox(ctx.workspace);
-            };
             this.extensionContribution.set(id, {
-                activate: newActivate,
-                deactivate: newDeactivate,
+                activate: extension.activate,
+                deactivate: extension.deactivate,
                 contributes: extension.contributes
             });
         }
@@ -78,12 +60,20 @@ export class ExtensionRegister {
         } as FrontendExtension;
     }
 
+    isExtensionLoaded(id: string): boolean {
+        return this.extensionContribution.has(id);
+    }
+
     listExtensionMetadata() {
         return Array.from(this.extensionMetadata.values());
     }
 
     isExtensionActive(id: string): boolean {
         return this.activeExtensions.includes(id);
+    }
+
+    listActiveExtensions(): string[] {
+        return [...this.activeExtensions];
     }
 
     async activateExtension(id: string, ctx: ExtensionContext) {
@@ -168,11 +158,12 @@ export class ExtensionRegister {
     /**
      * Updates a workspace toolbox with extension additions.
      */
-    public refreshToolbox(workspace: Blockly.WorkspaceSvg): void {
+    public refreshToolbox(workspace?: Blockly.WorkspaceSvg): void {
         this.updateToolbox(workspace);
     }
 
-    private updateToolbox(workspace: Blockly.WorkspaceSvg): void {
+    private updateToolbox(workspace?: Blockly.WorkspaceSvg): void {
+        if (!workspace) return;
         workspace.updateToolbox({
             kind: 'categoryToolbox',
             contents: this.toolboxContent

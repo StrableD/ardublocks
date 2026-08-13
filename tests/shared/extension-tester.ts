@@ -97,7 +97,8 @@ export class ExtensionTester {
         this.mockDeviceService = options.mockDeviceService || {
             getCurrentDevice: jest.fn().mockReturnValue(mockDevice),
             listDevices: jest.fn().mockResolvedValue([mockDevice]),
-            getDeviceByFQBN: jest.fn().mockResolvedValue(mockDevice)
+            getDeviceByFQBN: jest.fn().mockResolvedValue(mockDevice),
+            setCurrentDevice: jest.fn()
         };
 
         this.mockArduinoService = options.mockArduinoService || {};

@@ -34,7 +34,7 @@ const controlsFor = function (block: Block, generator: ArduinoGenerator) {
     const to = generator.valueToCode(block, 'TO', Order.NONE);
     const by = generator.valueToCode(block, 'BY', Order.NONE);
     const branch = generator.statementToCode(block, 'DO');
-    const code = `for (int ${variable} = ${from}; ${variable} <= ${to}; ${variable} += ${by}) {\n${generator.prefixLines(branch, generator.INDENT)}}\n`;
+    const code = `for (${variable} = ${from}; ${variable} <= ${to}; ${variable} += ${by}) {\n${generator.prefixLines(branch, generator.INDENT)}}\n`;
     return code;
 };
 
@@ -42,7 +42,9 @@ const controlsForEach = function (block: Block, generator: ArduinoGenerator) {
     const variable = generator.getVariableName(block.getFieldValue('VAR'));
     const list = generator.valueToCode(block, 'LIST', Order.NONE);
     const branch = generator.statementToCode(block, 'DO');
-    const code = `for (auto ${variable} : ${list}) {\n${generator.prefixLines(branch, generator.INDENT)}}\n`; // TODO: check if that works
+    const itemVar = generator.nameDB_ ? generator.nameDB_.getDistinctName('item', 'VARIABLE') : '_item';
+    generator._includes['initializer_list'] = '#include <initializer_list>';
+    const code = `for (auto ${itemVar} : ${list}) {\n${generator.INDENT}${variable} = ${itemVar};\n${generator.prefixLines(branch, generator.INDENT)}}\n`;
     return code;
 };
 

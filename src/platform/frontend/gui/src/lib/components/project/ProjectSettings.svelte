@@ -67,6 +67,9 @@
         projectTitle.set(projectName);
         selectedLanguage.set('arduino'); // For now, only Arduino is supported
         selectedDevice.set(device);
+        if (device && gui) {
+            gui.device.setCurrentDevice(device.getFQBN());
+        }
         selectedPort.set(port);
         openProjectSettings = false;
     }

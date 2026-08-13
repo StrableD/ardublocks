@@ -18,46 +18,58 @@ export function inferVariableTypes(workspace: Workspace): Map<string, VariableIn
     for (const variable of variables) {
         const varId = variable.getId();
         
-        // Find all variables_set blocks for this variable
-        const setBlocks = allBlocks.filter(b => b.type === VariablesNames.SET && b.getFieldValue('VAR') === varId);
+        const isSetBlock = (b: Blockly.Block) => {
+            return (b.type === VariablesNames.SET || 
+                    b.type === 'math_change' || 
+                    b.type === 'controls_for' || 
+                    b.type === 'controls_forEach');
+        };
+        const setBlocks = allBlocks.filter(b => isSetBlock(b) && b.getFieldValue('VAR') === varId);
+        const getBlocks = allBlocks.filter(b => b.type === VariablesNames.GET && b.getFieldValue('VAR') === varId);
         
-        if (setBlocks.length === 0) {
-            inferences.set(varId, { type: DEFAULT_TYPE, conflict: false, uninitialized: true });
-            continue;
-        }
-
         let inferredType: string | null = null;
         let conflict = false;
 
+        const analyzeCheck = (check: string[] | null) => {
+            if (!check) return null;
+            if (check.includes('Number')) return 'float';
+            if (check.includes('String') || check.includes('Text')) return 'String';
+            if (check.includes('Boolean')) return 'bool';
+            return null;
+        };
+
         for (const block of setBlocks) {
             const targetBlock = block.getInputTargetBlock('VALUE');
-            let blockType = DEFAULT_TYPE;
-            
             if (targetBlock && targetBlock.outputConnection) {
-                const check = targetBlock.outputConnection.getCheck();
-                if (check) {
-                    if (check.includes('Number')) {
-                        blockType = 'float';
-                    } else if (check.includes('String') || check.includes('Text')) {
-                        blockType = 'String';
-                    } else if (check.includes('Boolean')) {
-                        blockType = 'bool';
+                const blockType = analyzeCheck(targetBlock.outputConnection.getCheck());
+                if (blockType !== null) {
+                    if (inferredType === null) {
+                        inferredType = blockType;
+                    } else if (inferredType !== blockType) {
+                        conflict = true;
                     }
                 }
             }
+        }
 
-            if (inferredType === null) {
-                inferredType = blockType;
-            } else if (inferredType !== blockType) {
-                conflict = true;
-                break;
+        for (const block of getBlocks) {
+            const parentConnection = block.outputConnection?.targetConnection;
+            if (parentConnection) {
+                const blockType = analyzeCheck(parentConnection.getCheck());
+                if (blockType !== null) {
+                    if (inferredType === null) {
+                        inferredType = blockType;
+                    } else if (inferredType !== blockType) {
+                        conflict = true;
+                    }
+                }
             }
         }
 
         inferences.set(varId, { 
             type: conflict ? DEFAULT_TYPE : (inferredType || DEFAULT_TYPE), 
             conflict, 
-            uninitialized: false 
+            uninitialized: setBlocks.length === 0 
         });
     }
 
@@ -78,6 +90,14 @@ export function typeInferenceChangeListener(event: Blockly.Events.Abstract, ctx:
     const workspace = ctx.workspace;
     const inferences = inferVariableTypes(workspace);
     const allBlocks = workspace.getAllBlocks(false);
+    
+    // Annotate variables with inferred types safely without breaking VariableMap
+    for (const variable of workspace.getVariableMap().getAllVariables()) {
+        const inference = inferences.get(variable.getId());
+        if (inference) {
+            (variable as any).arduinoType = inference.conflict ? DEFAULT_TYPE : (inference.type || DEFAULT_TYPE);
+        }
+    }
 
     for (const block of allBlocks) {
         if (block.type === VariablesNames.SET || block.type === VariablesNames.GET) {
@@ -86,11 +106,16 @@ export function typeInferenceChangeListener(event: Blockly.Events.Abstract, ctx:
             
             if (inference) {
                 if (inference.conflict) {
-                    block.setWarningText(`Type conflict: Variable '${workspace.getVariableById(varId)?.name}' is assigned values of different types. Arduino requires a single static type.`);
+                    const msg = `Type conflict: Variable '${workspace.getVariableMap().getVariableById(varId)?.name}' is assigned or used as different types. Arduino requires a single static type.`;
+                    block.setWarningText(msg);
+                    block.setTooltip(msg);
                 } else if (inference.uninitialized && block.type === VariablesNames.GET) {
-                    block.setWarningText(`Warning: Variable '${workspace.getVariableById(varId)?.name}' is used but never assigned. Defaulting to '${DEFAULT_TYPE}'.`);
+                    const msg = `Warning: Variable '${workspace.getVariableMap().getVariableById(varId)?.name}' is used but never assigned. Defaulting to '${DEFAULT_TYPE}'.`;
+                    block.setWarningText(msg);
+                    block.setTooltip(msg);
                 } else {
                     block.setWarningText(null); // Clear warning
+                    block.setTooltip(''); // Clear tooltip
                 }
             }
         }

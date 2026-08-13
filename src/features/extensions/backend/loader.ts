@@ -28,7 +28,7 @@ export async function loadExtension(registry: ExtensionRegistry, extension: Cata
             entryPoints: [entryPoint],
             bundle: true,
             platform: 'browser',
-            format: 'cjs',
+            format: 'esm',
             loader: { '.ts': 'ts', '.js': 'js' },
             outfile: outputPath,
             write: true,

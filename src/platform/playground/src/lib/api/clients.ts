@@ -46,7 +46,7 @@ export const uninstallExtension = async (id: string) => {
 
 export const addListener = (listener: CodeListener) => listeners.push(listener);
 
-const updateCode = () => {
+function updateCode() {
     if (currentWorkspace === undefined) return;
     const code = extension.generateCode(currentWorkspace);
     listeners.forEach(listener => listener(code));

@@ -13,7 +13,9 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
         this.setupHandlers({
             list: async () => await this.getLoadedExtensions(),
             reload: async () => await this.reloadExtensions(),
-            bundle: async ({ id }) => await this.getExtensionBundle(id)
+            bundle: async ({ id }) => await this.getExtensionBundle(id),
+            install: async (payload) => await this.install(payload),
+            uninstall: async (payload) => await this.uninstall(payload)
         });
     }
 
@@ -58,5 +60,13 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
             throw new Error(`Extension not found: ${id}`);
         }
         return extensionBundle;
+    }
+
+    public async install(payload: { source: string; type: 'local' | 'zip' | 'git' }) {
+        await this.orchestrator.installExtension(payload);
+    }
+
+    public async uninstall(payload: { id: string }) {
+        await this.orchestrator.uninstallExtension(payload.id);
     }
 }

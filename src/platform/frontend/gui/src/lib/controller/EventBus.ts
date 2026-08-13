@@ -7,6 +7,7 @@ type Events = {
 	workspaceLoaded: undefined;
 	workspaceSaved: WorkspaceState;
 	workspaceOpened: WorkspaceState | undefined;
+	workspaceClosing: WorkspaceState | undefined;
 	workspaceClosed: WorkspaceState | undefined;
 	languageChanged: CodingLanguage;
 	codeChanged: string;
@@ -33,5 +34,10 @@ export class EventBus {
 		this.listeners.get(event)?.forEach((cb) => {
 			cb(data);
 		});
+	}
+
+	async emitAsync<K extends keyof Events>(event: K, data: Events[K]) {
+		const callbacks = this.listeners.get(event) ?? [];
+		await Promise.all(callbacks.map((cb) => cb(data)));
 	}
 }

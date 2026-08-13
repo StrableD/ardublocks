@@ -110,11 +110,12 @@ class ArduinoGenerator extends CodeGenerator {
 
         const variables = Blockly.Variables.allUsedVarModels(workspace);
         for (let i = 0; i < variables.length; i++) {
+            const varType = (variables[i] as any).arduinoType || variables[i].getType() || 'int';
             if (variables[i].getType() == 'Array') {
                 // TODO: support list variable (maybe own type of variable with own VariableModel subclass?) with types
                 defvars.push(`${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}[]`);
             } else {
-                defvars.push(`${variables[i].getType()} ${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}`);
+                defvars.push(`${varType} ${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}`);
             }
         }
         if (defvars.length > 0) {

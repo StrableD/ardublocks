@@ -18,4 +18,12 @@ export class ExtensionClient extends Client<typeof ExtensionApi> {
     bundle(id: string) {
         return this.call('bundle', { id });
     }
+
+    install(source: string) {
+        return this.call('install', { source });
+    }
+
+    uninstall(id: string) {
+        return this.call('uninstall', { id });
+    }
 }

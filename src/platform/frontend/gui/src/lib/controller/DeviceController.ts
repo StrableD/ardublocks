@@ -41,4 +41,8 @@ export class DeviceController {
     getDevice(fqbn: string) {
         return this.runtime.getDeviceByFqbn(fqbn);
     }
+
+    setCurrentDevice(fqbn: string) {
+        this.runtime.setCurrentDevice(fqbn);
+    }
 }

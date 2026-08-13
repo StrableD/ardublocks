@@ -33,16 +33,18 @@ export class LoggingClient extends Client<LoggingApi> {
      * This ensures that even unexpected crashes are sent to the backend logs.
      */
     setupGlobalHandlers() {
-        window.addEventListener('error', (event) => {
-            this.error('Unhandled UI Exception', { 
-                message: event.message, 
-                stack: event.error?.stack 
+        if (typeof window !== 'undefined') {
+            window.addEventListener('error', (event) => {
+                this.error('Unhandled UI Exception', { 
+                    message: event.message, 
+                    stack: event.error?.stack 
+                });
             });
-        });
 
-        window.addEventListener('unhandledrejection', (event) => {
-            this.error('Unhandled Promise Rejection', { reason: event.reason });
-        });
+            window.addEventListener('unhandledrejection', (event) => {
+                this.error('Unhandled Promise Rejection', { reason: event.reason });
+            });
+        }
     }
 
     error(message: string, meta?: Record<string, unknown>) { return this.remoteLog(LogLevel.ERROR, message, meta); }

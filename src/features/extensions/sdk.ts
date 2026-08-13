@@ -5,7 +5,7 @@ import { ArduinoService } from '@/features/arduino-cli/frontend';
 
 export interface ExtensionContext {
     Blockly: typeof Blockly;
-    workspace: Blockly.WorkspaceSvg;
+    workspace?: Blockly.WorkspaceSvg;
     services: {
         arduino: ArduinoService;
         device: DeviceService;

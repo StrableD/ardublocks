@@ -42,4 +42,8 @@ export class DeviceRuntime extends Runtime {
     getCurrentDevice() {
         return this.registry.peekCurrentDevice();
     }
+
+    setCurrentDevice(fqbn: string) {
+        this.registry.setCurrentDevice(fqbn);
+    }
 }

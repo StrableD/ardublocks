@@ -8,8 +8,8 @@ export const variablesToolbox = {
         };
 
 const registerVariablesToolbox = function (ctx: ExtensionContext) {
-    if (typeof (ctx.workspace as any).registerToolboxCategoryCallback === 'function') {
-        (ctx.workspace as any).registerToolboxCategoryCallback(ctx.Blockly.Variables.CATEGORY_NAME, ctx.Blockly.Variables.internalFlyoutCategory);
+    if (ctx.workspace && typeof (ctx.workspace as any).registerToolboxCategoryCallback === 'function') {
+        (ctx.workspace as any).registerToolboxCategoryCallback(ctx.Blockly.Variables.CATEGORY_NAME, ctx.Blockly.Variables.flyoutCategory);
     }
 };
 

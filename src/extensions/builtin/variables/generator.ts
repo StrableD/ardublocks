@@ -60,13 +60,8 @@ const variablesSet = function (block: Block, generator: ArduinoGenerator) {
         type = guessTypeFromValue(value); // fallback
     }
 
-    const variableModel = block.getVarModels().find(v => v.getId() === variableId);
-    if (variableModel && !(variableModel as any).getType?.() && value !== '') {
-        // Just best effort set if method exists
-        (variableModel as any).setType?.(type);
-    } else if (variableModel && (variableModel as any).getType?.() && (variableModel as any).getType?.() !== type && value !== '') {
-        console.warn(`Type mismatch for variable ${variable}: existing type ${(variableModel as any).getType?.()}, new type ${type}`);
-    } else if (!variableModel) {
+    const variableModel = block.workspace.getVariableMap().getVariableById(variableId);
+    if (!variableModel) {
         console.warn(`Variable model not found for variable ${variable}`);
     }
     const code = `${variable} = ${value};\n`;

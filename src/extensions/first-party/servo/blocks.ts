@@ -1,26 +1,37 @@
+import { DevicePin, PinType } from '@/contracts/types/Devices';
 import { defineBlocks, ExtensionContext } from '@/features/extensions/sdk';
+import type { default as Blockly } from 'blockly';
 import { ServoNames } from './names';
 
-const attachBlock = {
-    type: ServoNames.ATTACH,
-    message0: 'Attach Servo %1 to pin %2',
-    args0: [
-        {
-            type: 'field_input',
-            name: 'VAR',
-            text: 'myServo'
-        },
-        {
-            type: 'input_value',
-            name: 'PIN'
+function getPinOptions(ctx: ExtensionContext, type?: PinType): [string, string][] {
+    let pins: DevicePin[] = ctx.services.device.getCurrentDevice()?.getPins() || [];
+    if (type) {
+        pins = pins.filter(pin => pin.type.includes(type));
+    }
+    if (pins.length === 0) {
+        return [['Select a board first', '__no_device__']];
+    }
+
+    return pins.map(pin => [pin.label || String(pin.pinId), String(pin.pinId)]);
+}
+
+function defineAttachBlock(ctx: ExtensionContext) {
+    return {
+        init: function (this: Blockly.Block) {
+            this.setHelpUrl('');
+            this.setStyle('arduino_block');
+            this.setTooltip('Attaches a Servo motor instance to a specific pin.');
+
+            this.appendDummyInput()
+                .appendField('Attach Servo')
+                .appendField(new ctx.Blockly.FieldTextInput('myServo'), 'VAR')
+                .appendField('to pin')
+                .appendField(new ctx.Blockly.FieldDropdown(getPinOptions.bind(null, ctx, undefined)), 'PIN');
+            this.setPreviousStatement(true, null);
+            this.setNextStatement(true, null);
         }
-    ],
-    style: 'arduino_block',
-    tooltip: 'Attaches a Servo motor instance to a specific pin.',
-    helpUrl: '',
-    previousStatement: null,
-    nextStatement: null
-};
+    };
+}
 
 const writeBlock = {
     type: ServoNames.WRITE,
@@ -100,7 +111,6 @@ const writeMicrosecondsBlock = {
 };
 
 export const servo = defineBlocks([
-    attachBlock,
     writeBlock,
     readBlock,
     detachBlock,
@@ -108,9 +118,11 @@ export const servo = defineBlocks([
 ]);
 
 /**
- * Activates dynamic block definitions for Servo if needed.
- * @param _ctx Extension context
+ * Activates dynamic block definitions for Servo.
+ * @param ctx Extension context
  */
-export const activate = (_ctx: ExtensionContext) => {
-    // Static block definitions registered via defineBlocks above
+export const activate = (ctx: ExtensionContext) => {
+    ctx.Blockly.common.defineBlocks({
+        [ServoNames.ATTACH]: defineAttachBlock(ctx)
+    });
 };
