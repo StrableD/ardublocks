@@ -2,14 +2,25 @@ import type { Workspace } from 'blockly';
 import type { default as Blockly } from 'blockly';
 import { VariablesNames } from './names';
 
+/**
+ * Represents the inferred type information for a variable.
+ */
 export interface VariableInference {
+    /** The inferred C++ type (e.g., 'int', 'String'). */
     type: string;
+    /** Whether there is a conflict in the inferred types (e.g., used as both number and string). */
     conflict: boolean;
+    /** Whether the variable is used without being initialized. */
     uninitialized: boolean;
 }
 
 const DEFAULT_TYPE = 'int';
 
+/**
+ * Infers the types of all variables in a given Blockly workspace based on their usage.
+ * @param workspace - The Blockly workspace to analyze.
+ * @returns A map of variable IDs to their inferred types.
+ */
 export function inferVariableTypes(workspace: Workspace): Map<string, VariableInference> {
     const inferences = new Map<string, VariableInference>();
     const variables = workspace.getVariableMap().getAllVariables();
@@ -85,6 +96,12 @@ export function inferVariableTypes(workspace: Workspace): Map<string, VariableIn
     return inferences;
 }
 
+/**
+ * A Blockly event listener that updates variable type inferences and block warnings
+ * when the workspace changes.
+ * @param event - The Blockly event that occurred.
+ * @param ctx - The extension context, providing access to the workspace and Blockly.
+ */
 export function typeInferenceChangeListener(event: Blockly.Events.Abstract, ctx: any) {
     if (event.isUiEvent) return;
     

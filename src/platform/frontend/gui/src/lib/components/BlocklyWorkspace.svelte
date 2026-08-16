@@ -6,7 +6,13 @@
     import * as m from '$lib/paraglide/messages.js';
     import ExtensionsModal from '$lib/components/extensions/ExtensionsModal.svelte';
 
+    /**
+     * Props for the BlocklyWorkspace component.
+     */
     interface WorkspaceProps {
+        /**
+         * Optional reference to the underlying HTMLDivElement hosting the Blockly workspace.
+         */
         blocklyDiv?: HTMLDivElement; 
     }
     

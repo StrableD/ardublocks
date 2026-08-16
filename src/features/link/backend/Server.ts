@@ -13,6 +13,10 @@ export abstract class Server<API extends ApiMap> {
         protected handler: Handler
     ) {}
 
+    /**
+     * Sets up handlers for the defined API routes.
+     * @param routeHandlers - An object mapping route keys to handler functions.
+     */
     protected setupHandlers(routeHandlers: { [K in keyof API['routes']]: (payload: API['routes'][K]['req']) => Promise<API['routes'][K]['res']> }) {
         for (const routeKey in this.api.routes) {
             const route = this.api.routes[routeKey];
@@ -27,10 +31,19 @@ export abstract class Server<API extends ApiMap> {
         }
     }
 
+    /**
+     * Emits data to the client using the configured handler.
+     * @param type - The type of event to emit.
+     * @param data - The data payload for the event.
+     */
     protected handleData(type: string, data: string): void {
         this.handler.emit(type, data);
     }
 
+    /**
+     * Stops the server and its underlying handler.
+     * @returns A promise that resolves when the server is stopped.
+     */
     async stop(): Promise<void> {
         await this.handler.stop();
     }

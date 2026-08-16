@@ -4,10 +4,25 @@
     import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
     import * as m from '$lib/paraglide/messages.js';
 
+    /**
+     * Properties for the FileDropdown component.
+     */
     interface FileProps {
+        /**
+         * Indicates whether there are unsaved changes in the current project.
+         */
         unsavedChanges: boolean;
+        /**
+         * Callback fired when creating a new project is requested.
+         */
         onNewProject: () => void;
+        /**
+         * Callback fired when saving the project is requested.
+         */
         onSaveProject: () => void;
+        /**
+         * Callback fired when loading an existing project is requested.
+         */
         onLoadProject: () => void;
     }
     let data: FileProps = $props();

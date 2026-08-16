@@ -1,3 +1,6 @@
+/**
+ * Block type names for the IO extension.
+ */
 export enum IONames {
     DIGITAL_READ = 'io_digital_read',
     DIGITAL_WRITE = 'io_digital_write',

@@ -168,7 +168,14 @@ function defineAnalogWriteBlock(ctx: ExtensionContext) {
     return analogWrite;
 }
 
+/**
+ * IO block definitions.
+ */
 export const io = defineBlocks({});
+/**
+ * Activates the IO blocks by dynamically defining them with the given context.
+ * @param ctx - The extension context.
+ */
 export const activate = (ctx: ExtensionContext) => {
     const blocks: {
         [key: string]: unknown;

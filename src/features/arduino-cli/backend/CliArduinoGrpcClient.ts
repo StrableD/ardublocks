@@ -755,6 +755,11 @@ class CliArduinoGrpcClient extends ArduinoService {
         this.serialConnection.write(req);
     }
 
+    /**
+     * Lists all currently installed libraries.
+     * @returns A {@link Promise} resolving to an array of {@link Library} objects.
+     * @override
+     */
     async listLibraries(): Promise<Library[]> {
         if (!this.client) throw new Error('Library service not available');
         return new Promise((resolve, reject) => {
@@ -773,6 +778,13 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
     }
 
+    /**
+     * Installs a specific library.
+     * @param libraryId - The name or ID of the library to install.
+     * @param version - The specific version to install (optional, defaults to latest).
+     * @returns A {@link Promise} that resolves when the library is installed.
+     * @override
+     */
     async installLibrary(libraryId: string, version?: string): Promise<void> {
         if (!this.client) throw new Error('Library service not available');
         return this.streamCall(this.client.libraryInstall, { instance: this.instance, name: libraryId, version }, response => {
@@ -789,6 +801,12 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
     }
 
+    /**
+     * Uninstalls a specific library.
+     * @param libraryId - The name or ID of the library to uninstall.
+     * @returns A {@link Promise} that resolves when the library is uninstalled.
+     * @override
+     */
     async uninstallLibrary(libraryId: string): Promise<void> {
         if (!this.client) throw new Error('Library service not available');
         return this.streamCall(this.client.libraryUninstall, { instance: this.instance, name: libraryId }, response => {
@@ -805,6 +823,11 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
     }
 
+    /**
+     * Checks if any installed libraries have available upgrades.
+     * @returns A {@link Promise} resolving to true if any libraries can be upgraded.
+     * @override
+     */
     async areLibrariesUpgradable(): Promise<boolean> {
         if (!this.client) throw new Error('Library service not available');
         return this.unaryCall(this.client.libraryList, { instance: this.instance, updatable: true, all: true }, response => {
@@ -816,6 +839,11 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
     }
 
+    /**
+     * Upgrades all installed libraries to their latest versions.
+     * @returns A {@link Promise} that resolves when all libraries are upgraded.
+     * @override
+     */
     async upgradeAllLibraries(): Promise<void> {
         if (!this.client) throw new Error('Library service not available');
         return this.streamCall(this.client.libraryUpgradeAll, { instance: this.instance }, response => {
@@ -832,6 +860,11 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
     }
 
+    /**
+     * Lists all available platforms from the Arduino index.
+     * @returns A {@link Promise} resolving to an array of {@link Platform} objects.
+     * @override
+     */
     async listPlatforms(): Promise<Platform[]> {
         if (!this.client) throw new Error('Platform service not available');
         return new Promise((resolve, reject) => {
@@ -850,6 +883,12 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
     }
 
+    /**
+     * Uninstalls a specific platform.
+     * @param platformId - The id of the platform to uninstall.
+     * @returns A {@link Promise} that resolves when the platform is uninstalled.
+     * @override
+     */
     async uninstallPlatform(platformId: string): Promise<void> {
         if (!this.client) throw new Error('Platform service not available');
         return this.streamCall(this.client.platformUninstall, { instance: this.instance, platform_id: platformId }, response => {
@@ -866,6 +905,11 @@ class CliArduinoGrpcClient extends ArduinoService {
         });
     }
 
+    /**
+     * Checks if there are any upgradable platforms available.
+     * @returns A {@link Promise} resolving to true if any installed platforms can be upgraded.
+     * @override
+     */
     async arePlatformsUpgradable(): Promise<boolean> {
         if (!this.client) throw new Error('Platform service not available');
         const result = await this.unaryCall(this.client.platformSearch, { instance: this.instance }, response => {
@@ -878,6 +922,11 @@ class CliArduinoGrpcClient extends ArduinoService {
         return result;
     }
 
+    /**
+     * Upgrades all installed platforms to their latest versions.
+     * @returns A {@link Promise} that resolves when all platforms are upgraded.
+     * @override
+     */
     async upgradeAllPlatforms(): Promise<void> {
         if (!this.client) throw new Error('Platform service not available');
         return this.streamCall(this.client.platformUpgrade, { instance: this.instance }, response => {

@@ -10,6 +10,12 @@
 
     let value = $state('');
 
+    /**
+     * Opens the prompt dialog with a specified message and default value.
+     * @param message - The message to display to the user.
+     * @param defaultValue - The initial value populated in the input field.
+     * @param onResult - Callback executed with the user's input string, or null if cancelled.
+     */
     export function showPrompt(message: string, defaultValue: string, onResult: (result: string | null) => void) {
         console.log('showPrompt called with message:', message, 'defaultValue:', defaultValue);
         promptMessage = message;

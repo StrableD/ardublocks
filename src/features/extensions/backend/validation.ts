@@ -75,6 +75,13 @@ export function validateExtensionManifest(manifest: unknown): asserts manifest i
     }
 }
 
+/**
+ * Validates that an extension module conforms to its manifest declaration.
+ * Checks for the presence and correctness of contributed blocks, toolbox, and generators.
+ * Throws {@link ExtensionError} when invalid.
+ * @param module - The loaded module object to validate.
+ * @param manifest - The manifest to validate against.
+ */
 export function validateExtensionModule(module: unknown, manifest: ExtensionManifest): asserts module is Extension {
     const candidate = unwrapExtensionModule(module);
 

@@ -3,11 +3,19 @@ import type { EventBus } from "./EventBus";
 import type { BlockGuiOptions, Callbacks, Theme, WorkspaceState } from "./types";
 import { darkTheme, lightTheme } from "./theme";
 
-
+/**
+ * Controller responsible for managing the Blockly workspace's lifecycle,
+ * injecting it into the DOM, and synchronizing its state with the EventBus.
+ */
 export class WorkspaceController {
     private _workspace?: WorkspaceSvg;
     private savedState?: WorkspaceState;
 
+    /**
+     * Creates a new WorkspaceController instance.
+     * @param eventBus - The application event bus.
+     * @param options - Additional options for configuring the Blockly workspace.
+     */
     constructor(
         private eventBus: EventBus,
         private options?: BlockGuiOptions
@@ -17,6 +25,12 @@ export class WorkspaceController {
         })
     }
 
+    /**
+     * Attaches and injects the Blockly workspace into the specified DOM element.
+     * @param workspaceElement - The HTML element to contain the workspace.
+     * @param activeTheme - The UI theme to apply ('light' or 'dark').
+     * @param promptCallback - Optional callback for handling UI prompts.
+     */
     async attach(workspaceElement: HTMLElement, activeTheme: Theme, promptCallback?: Callbacks['promptCallback']) {
         if (promptCallback) {
             dialog.setPrompt(promptCallback);
@@ -46,6 +60,9 @@ export class WorkspaceController {
         }
     }
 
+    /**
+     * Detaches and disposes the current Blockly workspace, saving its state.
+     */
     async detach() {
         if (this._workspace) {
             try {
@@ -61,10 +78,18 @@ export class WorkspaceController {
         }
     }
 
+    /**
+     * Retrieves the serialized state of the current workspace.
+     * @returns The serialized workspace state.
+     */
     getState() {
         return serialization.workspaces.save(this.workspace)
     }
 
+    /**
+     * Loads a serialized state into the current workspace.
+     * @param state - The serialized workspace state to load.
+     */
     loadState(state: WorkspaceState) {
         Events.disable()
         try {
@@ -76,6 +101,10 @@ export class WorkspaceController {
         this.eventBus.emit("workspaceLoaded", undefined)
     }
 
+    /**
+     * Private helper to access the raw Blockly Workspace instance.
+     * Throws an error if the workspace hasn't been initialized yet.
+     */
     private get workspace() {
         if (!this._workspace) {
             throw new Error('Workspace not initialized');
@@ -83,6 +112,9 @@ export class WorkspaceController {
         return this._workspace
     }
 
+    /**
+     * Gets the currently active Blockly WorkspaceSvg instance, or undefined if not attached.
+     */
     get current() {
 
         return this._workspace;

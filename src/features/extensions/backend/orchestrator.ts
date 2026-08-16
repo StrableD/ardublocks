@@ -71,18 +71,36 @@ export class ExtensionBackendOrchestrator {
         );
     }
 
+    /**
+     * Lists all registered catalog extensions.
+     * @returns An array of {@link CatalogExtension} objects.
+     */
     listRegisteredCatalogExtensions(): CatalogExtension[] {
         return this.registry.list();
     }
 
+    /**
+     * Lists all loaded extensions.
+     * @returns An array of loaded {@link Extension} objects.
+     */
     listLoadedExtensions(): Extension[] {
         return this.registry.list();
     }
 
+    /**
+     * Gets a registered catalog extension by its ID.
+     * @param id - The ID of the extension to retrieve.
+     * @returns The {@link CatalogExtension} if found, or undefined otherwise.
+     */
     getRegisteredCatalogExtensionById(id: string): CatalogExtension | undefined {
         return this.registry.getById(id);
     }
 
+    /**
+     * Gets a loaded extension by its ID.
+     * @param id - The ID of the extension to retrieve.
+     * @returns The {@link Extension} if found, or undefined otherwise.
+     */
     getLoadedExtensionById(id: string): Extension | undefined {
         const ext = this.registry.getById(id);
         if (ext === undefined) return undefined;
@@ -93,6 +111,11 @@ export class ExtensionBackendOrchestrator {
         };
     }
 
+    /**
+     * Gets the bundled source code of a loaded extension by its ID.
+     * @param id - The ID of the extension.
+     * @returns A promise that resolves to the bundled source string if found, or undefined otherwise.
+     */
     async getLoadedExtensionBundleById(id: string): Promise<string | undefined> {
         const ext = this.registry.getById(id);
         if (ext === undefined) return undefined;
@@ -102,6 +125,11 @@ export class ExtensionBackendOrchestrator {
         return bundleSource;
     }
 
+    /**
+     * Installs an extension from a specified source.
+     * @param payload - The installation details containing the source path/URL and the type ('local', 'zip', 'git').
+     * @returns A promise that resolves when the installation is complete.
+     */
     async installExtension(payload: { source: string; type: string }): Promise<void> {
         const roots = getThirdPartyRoots();
         if (roots.length === 0) throw new Error('No third-party extensions root configured');
@@ -136,6 +164,11 @@ export class ExtensionBackendOrchestrator {
         }
     }
 
+    /**
+     * Uninstalls an extension by its ID.
+     * @param id - The ID of the extension to uninstall.
+     * @returns A promise that resolves when the extension is removed.
+     */
     async uninstallExtension(id: string): Promise<void> {
         const roots = getThirdPartyRoots();
         if (roots.length === 0) throw new Error('No third-party extensions root configured');

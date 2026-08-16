@@ -950,12 +950,19 @@ function registerProcedureCaller(ctx: ExtensionContext) {
     registerCallerContextMenuMixin(ctx);
 }
 
+/**
+ * Activates and registers all procedure-related blocks and extensions.
+ * @param ctx - The extension context.
+ */
 export function activateBlocks(ctx: ExtensionContext) {
     registerShareableProcedures(ctx);
     registerProcedureDef(ctx);
     registerProcedureCaller(ctx);
 }
 
+/**
+ * The defined procedure blocks.
+ */
 export const procedures = defineBlocks([
     {
         type: ProcedureNames.PROCEDURE_DEFINITION,

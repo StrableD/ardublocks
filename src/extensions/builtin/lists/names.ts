@@ -1,3 +1,6 @@
+/**
+ * Enum containing the block names for list operations.
+ */
 export enum ListsNames {
     CREATE_EMPTY_LIST = 'lists_create_empty',
     CREATE_WITH = 'lists_create_with',
@@ -13,6 +16,9 @@ export enum ListsNames {
     REVERSE = 'lists_reverse'
 }
 
+/**
+ * Enum containing the block names for variable operations.
+ */
 export enum VariablesNames {
     VARIABLE_GET = 'variables_get'
 }

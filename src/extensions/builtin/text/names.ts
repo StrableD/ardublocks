@@ -1,3 +1,6 @@
+/**
+ * Enum containing the block names for text operations.
+ */
 export enum TextNames {
     TEXT = 'text',
     JOIN = 'text_join',
@@ -14,6 +17,9 @@ export enum TextNames {
     REVERSE = 'text_reverse'
 }
 
+/**
+ * Enum containing the block names for variable operations.
+ */
 export enum VariableNames {
     GET = 'variables_get'
 }

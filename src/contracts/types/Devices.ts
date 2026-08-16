@@ -91,6 +91,10 @@ export class Device {
         return new Device(data.fqbn, data.name, data.description, data.pins, data.capabilities, data.manufacturer, data.vendors);
     }
 
+    /**
+     * Converts the {@link Device} instance into a JSON object conforming to the {@link DeviceData} interface.
+     * @returns A {@link DeviceData} object representing the device.
+     */
     toJSON(): DeviceData {
         return {
             fqbn: this.fqbn,
@@ -103,24 +107,58 @@ export class Device {
         };
     }
 
+    /**
+     * Gets the pins available on the device.
+     * @returns An array of {@link DevicePin} objects.
+     */
     getPins(): DevicePin[] {
         return this.pins;
     }
+
+    /**
+     * Gets the display name of the device.
+     * @returns The name of the device.
+     */
     getName(): string {
         return this.name;
     }
+
+    /**
+     * Gets the description of the device.
+     * @returns A brief description of the device.
+     */
     getDescription(): string {
         return this.description;
     }
+
+    /**
+     * Gets the fully qualified board name (FQBN) of the device.
+     * @returns The FQBN string.
+     */
     getFQBN(): string {
         return this.fqbn;
     }
+
+    /**
+     * Gets the manufacturer of the device, if available.
+     * @returns The manufacturer name or undefined.
+     */
     getManufacturer(): string | undefined {
         return this.manufacturer;
     }
+
+    /**
+     * Gets the vendor information for the device.
+     * @returns An array of {@link VendorInfo} objects.
+     */
     getVendors(): VendorInfo[] {
         return this.vendors;
     }
+
+    /**
+     * Gets the capabilities of the device.
+     * @returns An array of strings representing the capabilities.
+     */
     getCapabilities(): string[] {
         return this.capabilities;
     }

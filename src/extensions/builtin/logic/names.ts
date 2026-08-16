@@ -1,3 +1,6 @@
+/**
+ * Enum containing the block names for logic operations.
+ */
 export enum LogicNames {
     IF = 'controls_if',
     IF_ELSE = 'controls_if_else',

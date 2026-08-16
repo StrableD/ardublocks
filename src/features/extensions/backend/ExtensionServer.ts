@@ -62,10 +62,18 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
         return extensionBundle;
     }
 
+    /**
+     * Installs an extension from a specified source payload.
+     * @param payload - Object containing the source string and type of the extension source.
+     */
     public async install(payload: { source: string; type: 'local' | 'zip' | 'git' }) {
         await this.orchestrator.installExtension(payload);
     }
 
+    /**
+     * Uninstalls an extension based on the provided payload containing its ID.
+     * @param payload - Object containing the ID of the extension to uninstall.
+     */
     public async uninstall(payload: { id: string }) {
         await this.orchestrator.uninstallExtension(payload.id);
     }

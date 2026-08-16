@@ -1,3 +1,6 @@
+/**
+ * Enum containing the block names for math operations.
+ */
 export enum MathNames {
     NUMBER = 'math_number',
     ARITHMETIC = 'math_arithmetic',

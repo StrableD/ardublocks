@@ -18,13 +18,20 @@ export class DeviceCatalogService {
         }
     }
 
-    /** Loads all configured device roots. */
+    /**
+     * Loads all configured device roots.
+     * @returns A promise that resolves when all devices have been loaded.
+     */
     async loadAll(): Promise<void> {
         this.loading = this.loadInternal();
         await this.loading;
     }
 
-    /** Adds another root directory and reloads the cache. */
+    /**
+     * Adds another root directory and reloads the cache.
+     * @param path - The absolute or relative path to the device definitions root directory.
+     * @returns A promise that resolves when the cache has been reloaded.
+     */
     async addRoot(path: string): Promise<void> {
         const resolvedPath = resolve(path);
         if (this.loadedRoots.has(resolvedPath)) {
@@ -34,7 +41,10 @@ export class DeviceCatalogService {
         await this.loadAll();
     }
 
-    /** Returns all loaded device fqbn keys. */
+    /**
+     * Returns all loaded device FQBN keys.
+     * @returns A promise that resolves to an array of loaded device FQBN strings.
+     */
     async listDeviceFqbns(): Promise<string[]> {
         if (this.loading) {
             await this.loading;
@@ -42,7 +52,11 @@ export class DeviceCatalogService {
         return Array.from(this.deviceCache.keys());
     }
 
-    /** Returns one loaded device by fqbn. */
+    /**
+     * Returns one loaded device by FQBN.
+     * @param fqbn - The Fully Qualified Board Name of the device.
+     * @returns A promise that resolves to the {@link Device} object if found, or null otherwise.
+     */
     async getDeviceByFqbn(fqbn: string): Promise<Device | null> {
         if (this.loading) {
             await this.loading;

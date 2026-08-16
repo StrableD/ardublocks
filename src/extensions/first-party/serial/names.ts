@@ -1,3 +1,6 @@
+/**
+ * Block type names for the Serial extension.
+ */
 export enum SerialNames {
     BEGIN = 'serial_begin',
     END = 'serial_end',
