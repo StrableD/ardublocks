@@ -92,8 +92,8 @@ export class Device {
     }
 
     /**
-     * Converts the {@link Device} instance into a JSON object conforming to the {@link DeviceData} interface.
-     * @returns A {@link DeviceData} object representing the device.
+     * Converts the device instance to a JSON object conforming to the DeviceData interface.
+     * @returns A JSON representation of the device.
      */
     toJSON(): DeviceData {
         return {
@@ -109,7 +109,7 @@ export class Device {
 
     /**
      * Gets the pins available on the device.
-     * @returns An array of {@link DevicePin} objects.
+     * @returns An array of DevicePin objects.
      */
     getPins(): DevicePin[] {
         return this.pins;
@@ -117,7 +117,7 @@ export class Device {
 
     /**
      * Gets the display name of the device.
-     * @returns The name of the device.
+     * @returns The device name.
      */
     getName(): string {
         return this.name;
@@ -125,7 +125,7 @@ export class Device {
 
     /**
      * Gets the description of the device.
-     * @returns A brief description of the device.
+     * @returns The device description.
      */
     getDescription(): string {
         return this.description;
@@ -133,7 +133,7 @@ export class Device {
 
     /**
      * Gets the fully qualified board name (FQBN) of the device.
-     * @returns The FQBN string.
+     * @returns The device FQBN.
      */
     getFQBN(): string {
         return this.fqbn;
@@ -149,15 +149,15 @@ export class Device {
 
     /**
      * Gets the vendor information for the device.
-     * @returns An array of {@link VendorInfo} objects.
+     * @returns An array of VendorInfo objects.
      */
     getVendors(): VendorInfo[] {
         return this.vendors;
     }
 
     /**
-     * Gets the capabilities of the device.
-     * @returns An array of strings representing the capabilities.
+     * Gets the capabilities supported by the device.
+     * @returns An array of capability strings.
      */
     getCapabilities(): string[] {
         return this.capabilities;

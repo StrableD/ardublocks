@@ -9,32 +9,18 @@
     import type { SerialDataCallback } from '@/features';
 
     /**
-     * Properties for the SerialConsole component.
+     * Props for the SerialConsole component.
      */
     interface SerialConsoleProps {
-        /**
-         * Indicates whether the serial connection is currently open and available.
-         */
+        /** Indicates whether the serial port is currently open and available. */
         isSerialAvailable?: boolean;
-
-        /**
-         * Callback function to execute when the user submits data to be sent.
-         */
-        sendSerialData: SerialDataCallback;
-
-        /**
-         * Callback function to execute when the user selects a new baud rate.
-         */
+        /** Callback executed when the user sends data through the console. */
+        sendSerialData: (data: string) => void;
+        /** Callback executed when the selected baud rate changes. */
         onUpdateBaudRate: (baudRate: number) => void;
-
-        /**
-         * An array of string logs representing the serial output history.
-         */
+        /** The current array of log messages to display. */
         log?: string[];
-
-        /**
-         * Additional CSS classes to apply to the component container.
-         */
+        /** Optional CSS class to apply to the root card component. */
         class?: string;
     }
 
@@ -63,9 +49,9 @@
     }
 
     /**
-     * Appends new text to the serial log output.
-     * Automatically scrolls to the bottom if the user was already near the bottom.
-     * @param text - The string to append.
+     * Appends new text to the serial console log and handles auto-scrolling.
+     * 
+     * @param text - The string to append to the log.
      */
     export async function append(text: string) {
         const shouldAutoScroll = isNearBottom();
@@ -77,7 +63,7 @@
     }
 
     /**
-     * Clears all log entries from the serial console.
+     * Clears all contents from the serial console log.
      */
     export async function clear() {
         log = [];

@@ -2,7 +2,7 @@ import type { CodingLanguage } from "@/features";
 import type { WorkspaceState } from "./types";
 
 /**
- * Mapping of event names to their corresponding payload types.
+ * Event types and their corresponding data payloads emitted by the EventBus.
  */
 type Events = {
 	initCompleted: undefined;
@@ -22,7 +22,7 @@ type Events = {
 };
 
 /**
- * A simple publish-subscribe event bus for managing application-wide events.
+ * A simple event bus for managing application-wide pub/sub communication.
  */
 export class EventBus {
 	// eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
@@ -30,7 +30,8 @@ export class EventBus {
 
 	/**
 	 * Registers a listener for a specific event.
-	 * @param event - The name of the event.
+	 *
+	 * @param event - The event name to listen for.
 	 * @param listener - The callback function to execute when the event is emitted.
 	 */
 	on<K extends keyof Events>(event: K, listener: (data: Events[K]) => void) {
@@ -42,9 +43,10 @@ export class EventBus {
 	}
 
 	/**
-	 * Synchronously emits an event, calling all registered listeners.
-	 * @param event - The name of the event.
-	 * @param data - The payload to pass to the listeners.
+	 * Emits an event with the specified data, triggering all registered listeners.
+	 *
+	 * @param event - The event name to emit.
+	 * @param data - The data payload to pass to the listeners.
 	 */
 	emit<K extends keyof Events>(event: K, data: Events[K]) {
 		this.listeners.get(event)?.forEach((cb) => {

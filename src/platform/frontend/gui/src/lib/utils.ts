@@ -2,9 +2,10 @@ import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
 /**
- * Merges Tailwind CSS classes, resolving conflicts using tailwind-merge and clsx.
- * @param inputs - An array of class values to merge.
- * @returns A single merged string of CSS classes.
+ * Merges Tailwind CSS classes efficiently, handling conflicts and conditional classes.
+ * 
+ * @param inputs - CSS class names or conditional class objects.
+ * @returns The merged class string.
  */
 export function cn(...inputs: ClassValue[]) {
 	return twMerge(clsx(inputs));

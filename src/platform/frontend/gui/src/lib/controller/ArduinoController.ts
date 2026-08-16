@@ -4,8 +4,8 @@ import type { Board, Port, SerialDataCallback } from "@/features";
 import type { SerialOptions } from "@/contracts/types/ArduinoService";
 
 /**
- * Controller responsible for managing interactions with the Arduino CLI,
- * handling compilation, uploading, serial communication, and library/platform management.
+ * Controller for interacting with the Arduino CLI runtime.
+ * Handles compiling, uploading, and managing libraries/platforms.
  */
 export class ArduinoController {
     /**
@@ -20,25 +20,31 @@ export class ArduinoController {
     }
 
     /**
-     * Compiles the given Arduino code for a specific board.
-     * @param code - The C++ code string.
-     * @param board - The target board configuration.
+     * Compiles the given code for a specific board.
+     * 
+     * @param code - The source code to compile.
+     * @param board - The board configuration to compile for.
+     * @returns A promise resolving to the compilation result.
      */
     compile(code: string, board: Board) {
         return this.runtime.compileCode(code, board)
     }
 
     /**
-     * Uploads a compiled sketch to a connected board.
-     * @param buildPath - The path where the compiled binaries are located.
-     * @param board - The target board and port configuration.
+     * Uploads the compiled code to a specific board and port.
+     * 
+     * @param buildPath - The path to the compiled build directory or file.
+     * @param board - The board and port configuration.
+     * @returns A promise resolving to the upload result.
      */
     upload(buildPath: string, board: Board & Port) {
         return this.runtime.uploadCode(buildPath, board)
     }
 
     /**
-     * Checks if the Arduino runtime is properly initialized and ready.
+     * Checks if the Arduino runtime is ready.
+     * 
+     * @returns A boolean indicating readiness.
      */
     isReady() {
         return this.runtime.isReady()
@@ -49,74 +55,98 @@ export class ArduinoController {
     }
 
     /**
-     * Opens a serial connection to the board.
-     * @param onData - Callback triggered when serial data is received.
-     * @param options - Serial connection options.
+     * Opens a serial connection.
+     * 
+     * @param onData - Callback executed when serial data is received.
+     * @param options - Serial connection options (e.g., baudrate, port).
+     * @returns A promise resolving when the serial connection is opened.
      */
-    openSerial(onData: SerialDataCallback, options?: SerialOptions) {
+    openSerial(onData: (data: string) => void, options?: SerialOptions) {
         this.eventBus.on('serialDataReceived', onData);
         return this.runtime.openSerial(options)
     }
 
     /**
      * Closes the active serial connection.
+     * 
+     * @returns A promise resolving when the serial connection is closed.
      */
     closeSerial() {
         return this.runtime.closeSerial();
     }
 
     /**
-     * Sends a data string over the open serial connection.
-     * @param data - The string to send.
+     * Sends data over the active serial connection.
+     * 
+     * @param data - The string data to send.
+     * @returns A promise resolving when the data is sent.
      */
-    sendSerial(data:string) {
+    sendSerial(data: string) {
         return this.runtime.sendSerial(data)
     }
 
     /**
-     * Lists installed Arduino libraries.
+     * Lists all installed libraries.
+     * 
+     * @returns A promise resolving to a list of libraries.
      */
     listLibraries() {
         return this.runtime.listLibraries()
     }
 
     /**
-     * Installs an Arduino library by its name/ID and optional version.
+     * Installs a specific library.
+     * 
+     * @param libraryId - The ID/name of the library to install.
+     * @param version - The specific version to install (optional).
+     * @returns A promise resolving when the library is installed.
      */
     installLibrary(libraryId: string, version?: string) {
         return this.runtime.installLibrary(libraryId, version)
     }
 
     /**
-     * Uninstalls an Arduino library by its name/ID.
+     * Uninstalls a specific library.
+     * 
+     * @param libraryId - The ID/name of the library to uninstall.
+     * @returns A promise resolving when the library is uninstalled.
      */
     uninstallLibrary(libraryId: string) {
         return this.runtime.uninstallLibrary(libraryId)
     }
 
     /**
-     * Checks if any installed Arduino libraries can be upgraded.
+     * Checks if any installed libraries have available upgrades.
+     * 
+     * @returns A promise resolving to a boolean indicating if upgrades are available.
      */
     areLibrariesUpgradable() {
         return this.runtime.areLibrariesUpgradable()
     }
 
     /**
-     * Upgrades all updatable Arduino libraries.
+     * Upgrades all installed libraries to their latest versions.
+     * 
+     * @returns A promise resolving when libraries are upgraded.
      */
     upgradeAllLibraries() {
         return this.runtime.upgradeAllLibraries()
     }
 
     /**
-     * Lists installed Arduino hardware platforms (cores).
+     * Lists all installed platforms (boards).
+     * 
+     * @returns A promise resolving to a list of platforms.
      */
     listPlatforms() {
         return this.runtime.listPlatforms()
     }
 
     /**
-     * Installs an Arduino hardware platform using its FQBN or identifier.
+     * Installs a specific platform.
+     * 
+     * @param platformOrFqbn - The platform name or FQBN to install.
+     * @returns A promise resolving when the platform is installed.
      */
     installPlatform(platformOrFqbn: string) {
         if (platformOrFqbn.indexOf(":") !== platformOrFqbn.lastIndexOf(":")) {
@@ -127,7 +157,10 @@ export class ArduinoController {
     }
 
     /**
-     * Uninstalls an Arduino hardware platform using its FQBN or identifier.
+     * Uninstalls a specific platform.
+     * 
+     * @param platformOrFqbn - The platform name or FQBN to uninstall.
+     * @returns A promise resolving when the platform is uninstalled.
      */
     uninstallPlatform(platformOrFqbn: string) {
         if (platformOrFqbn.indexOf(':') !== platformOrFqbn.lastIndexOf(':')) {
@@ -138,14 +171,18 @@ export class ArduinoController {
     }
 
     /**
-     * Checks if any installed hardware platforms can be upgraded.
+     * Checks if any installed platforms have available upgrades.
+     * 
+     * @returns A promise resolving to a boolean indicating if platform upgrades are available.
      */
     arePlatformsUpgradable() {
         return this.runtime.arePlatformsUpgradable()
     }
 
     /**
-     * Upgrades all updatable Arduino hardware platforms.
+     * Upgrades all installed platforms to their latest versions.
+     * 
+     * @returns A promise resolving when platforms are upgraded.
      */
     upgradeAllPlatforms() {
         return this.runtime.upgradeAllPlatforms()

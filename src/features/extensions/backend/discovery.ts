@@ -24,6 +24,12 @@ export class ExtensionDiscoveryService {
         return this.discoveredExtensions;
     }
 
+    /**
+     * Reads manifest directories and discovers catalog extensions.
+     * @param roots - An array of root directories to scan for manifests.
+     * @param origin - The origin type of the extensions being read.
+     * @returns A {@link Promise} that resolves to an array of discovered catalog extensions.
+     */
     private async readManifestDirectories(roots: string[], origin: ExtensionOrigin) {
         logger.debug(`Reading extension manifest directories for origin "${origin}"`, { roots });
         const result = [];

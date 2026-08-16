@@ -25,6 +25,10 @@ export class ExtensionBackendOrchestrator {
         this.init();
     }
 
+    /**
+     * Initializes the orchestrator by discovering and registering extensions.
+     * @returns A {@link Promise} that resolves when initialization is complete.
+     */
     async init() {
         if (!this.initialized) {
             await this.processExtensions();
@@ -72,7 +76,7 @@ export class ExtensionBackendOrchestrator {
     }
 
     /**
-     * Lists all registered catalog extensions.
+     * Returns a list of all registered catalog extensions.
      * @returns An array of {@link CatalogExtension} objects.
      */
     listRegisteredCatalogExtensions(): CatalogExtension[] {
@@ -80,26 +84,26 @@ export class ExtensionBackendOrchestrator {
     }
 
     /**
-     * Lists all loaded extensions.
-     * @returns An array of loaded {@link Extension} objects.
+     * Returns a list of all loaded extensions.
+     * @returns An array of {@link Extension} objects.
      */
     listLoadedExtensions(): Extension[] {
         return this.registry.list();
     }
 
     /**
-     * Gets a registered catalog extension by its ID.
+     * Retrieves a registered catalog extension by its ID.
      * @param id - The ID of the extension to retrieve.
-     * @returns The {@link CatalogExtension} if found, or undefined otherwise.
+     * @returns The {@link CatalogExtension} or undefined if not found.
      */
     getRegisteredCatalogExtensionById(id: string): CatalogExtension | undefined {
         return this.registry.getById(id);
     }
 
     /**
-     * Gets a loaded extension by its ID.
+     * Retrieves a loaded extension by its ID.
      * @param id - The ID of the extension to retrieve.
-     * @returns The {@link Extension} if found, or undefined otherwise.
+     * @returns The {@link Extension} or undefined if not found.
      */
     getLoadedExtensionById(id: string): Extension | undefined {
         const ext = this.registry.getById(id);
@@ -112,9 +116,9 @@ export class ExtensionBackendOrchestrator {
     }
 
     /**
-     * Gets the bundled source code of a loaded extension by its ID.
+     * Retrieves the bundled source code for a specific loaded extension by its ID.
      * @param id - The ID of the extension.
-     * @returns A promise that resolves to the bundled source string if found, or undefined otherwise.
+     * @returns A {@link Promise} resolving to the bundled source string or undefined if not found.
      */
     async getLoadedExtensionBundleById(id: string): Promise<string | undefined> {
         const ext = this.registry.getById(id);

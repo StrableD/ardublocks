@@ -5,7 +5,7 @@ import type { EventBus } from './EventBus';
 import type { ArduinoRuntime } from '@/features/arduino-cli/frontend';
 
 /**
- * Controller handling the lifecycle, activation, and installation of custom block extensions.
+ * Controller for managing extensions, their loading states, and necessary libraries.
  */
 export class ExtensionController {
     /**
@@ -30,19 +30,13 @@ export class ExtensionController {
                 }
             });
         });
-
-        eventBus.on('workspaceClosing', async () => {
-            const activeIds = this.runtime.listActiveExtensions();
-            for (const id of activeIds) {
-                await this.deactivate(id);
-            }
-        });
     }
 
     /**
-     * Loads an extension into the runtime without necessarily adding its blocks to the workspace.
-     * @param id - The ID of the extension.
-     * @param options - Configuration options, e.g., to immediately activate.
+     * Loads an extension into the runtime and optionally activates it.
+     * 
+     * @param id - The ID of the extension to load.
+     * @param options - Additional options (e.g., whether to auto-activate).
      */
     async load(id: string, options?: { activate?: boolean }) {
         if (!this.runtime.isExtensionLoaded(id)) {
@@ -55,8 +49,9 @@ export class ExtensionController {
     }
 
     /**
-     * Unloads an extension from the runtime and deactivates it.
-     * @param id - The ID of the extension.
+     * Deactivates and unloads an extension from the runtime.
+     * 
+     * @param id - The ID of the extension to unload.
      */
     async unload(id: string) {
         await this.deactivate(id);
@@ -65,9 +60,9 @@ export class ExtensionController {
     }
 
     /**
-     * Activates a loaded extension, injecting its blocks into the workspace
-     * and automatically installing its Arduino library dependencies.
-     * @param id - The ID of the extension.
+     * Activates a loaded extension, resolving and installing its required libraries first.
+     * 
+     * @param id - The ID of the extension to activate.
      */
     async activate(id: string) {
         const libraries = await this.getLibraries(id);
@@ -79,8 +74,9 @@ export class ExtensionController {
     }
 
     /**
-     * Deactivates an extension, removing its blocks from the workspace toolbox.
-     * @param id - The ID of the extension.
+     * Deactivates an active extension.
+     * 
+     * @param id - The ID of the extension to deactivate.
      */
     async deactivate(id: string) {
         await this.runtime.deactivateExtension(id, this.workspace.current);
@@ -88,15 +84,20 @@ export class ExtensionController {
     }
 
     /**
-     * Checks if a given extension is currently active in the workspace.
+     * Checks if a given extension is currently active.
+     * 
+     * @param id - The ID of the extension.
+     * @returns True if the extension is active, false otherwise.
      */
     isActive(id: string) {
         return this.runtime.isExtensionActive(id);
     }
 
     /**
-     * Retrieves the Arduino library dependencies for a given extension.
+     * Retrieves the list of required libraries for a specific extension.
+     * 
      * @param id - The ID of the extension.
+     * @returns A promise resolving to an array of library requirements.
      */
     async getLibraries(id: string) {
         const metadata = await this.runtime.getExtensionMetadata(id);
@@ -107,37 +108,17 @@ export class ExtensionController {
     }
 
     /**
-     * Lists metadata for all currently known/installed extensions.
+     * Lists metadata for all available extensions.
+     * 
+     * @returns A promise resolving to an array of extension metadata.
      */
     list() {
         return this.runtime.listExtensionMetadata();
     }
 
     /**
-     * Installs a new extension from a given source URL or path.
-     * @param source - The installation source.
-     */
-    async install(source: string) {
-        await this.client.install(source);
-        if (this.workspace.current) {
-            this.runtime.refreshToolbox(this.workspace.current);
-        }
-    }
-
-    /**
-     * Uninstalls an extension completely.
-     * @param id - The ID of the extension.
-     */
-    async uninstall(id: string) {
-        await this.client.uninstall(id);
-        if (this.workspace.current) {
-            this.runtime.refreshToolbox(this.workspace.current);
-        }
-    }
-
-    /**
-     * Initial setup routine called when a workspace is opened.
-     * Automatically loads all known extensions and activates builtin ones.
+     * Internal setup method to load and potentially activate available extensions 
+     * based on their origin (e.g. builtin).
      */
     private async setup() {
         const extensions = await this.list();

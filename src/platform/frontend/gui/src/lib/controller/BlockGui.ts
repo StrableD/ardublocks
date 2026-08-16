@@ -11,8 +11,8 @@ import type { ArduinoService } from "@/features/arduino-cli/frontend";
 import { arduinoGenerator } from "@/features/extensions/generators/builtin/arduino";
 
 /**
- * Main application controller and entry point for the Blockly-based GUI.
- * Acts as a facade to orchestrate various sub-controllers.
+ * Main application facade that initializes and holds references to all sub-controllers.
+ * Follows the Singleton pattern to ensure only one instance coordinates the UI state.
  */
 export class BlockGui {
 	private static instance?: BlockGui;
@@ -63,9 +63,10 @@ export class BlockGui {
 
 	public static init(): Promise<BlockGui>;
 	/**
-	 * Initializes the GUI singleton, setting up all required backend runtimes and services.
-	 * @param options - Optional configuration for Blockly and extensions.
-	 * @returns A promise that resolves to the singleton BlockGui instance.
+	 * Initializes the BlockGui application, its runtimes, and all controllers.
+	 * 
+	 * @param options - Configuration options for the GUI.
+	 * @returns A promise resolving to the singleton BlockGui instance.
 	 */
 	public static async init(options?: BlockGuiOptions): Promise<BlockGui> {
 		if (!BlockGui.instance) {

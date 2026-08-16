@@ -20,7 +20,7 @@ export class DeviceCatalogService {
 
     /**
      * Loads all configured device roots.
-     * @returns A promise that resolves when all devices have been loaded.
+     * @returns A {@link Promise} that resolves when all default and added roots are loaded.
      */
     async loadAll(): Promise<void> {
         this.loading = this.loadInternal();
@@ -29,8 +29,8 @@ export class DeviceCatalogService {
 
     /**
      * Adds another root directory and reloads the cache.
-     * @param path - The absolute or relative path to the device definitions root directory.
-     * @returns A promise that resolves when the cache has been reloaded.
+     * @param path - The filesystem path to the new root directory.
+     * @returns A {@link Promise} that resolves when the directory is added and loaded.
      */
     async addRoot(path: string): Promise<void> {
         const resolvedPath = resolve(path);
@@ -42,8 +42,8 @@ export class DeviceCatalogService {
     }
 
     /**
-     * Returns all loaded device FQBN keys.
-     * @returns A promise that resolves to an array of loaded device FQBN strings.
+     * Returns all loaded device fqbn keys.
+     * @returns A {@link Promise} that resolves to an array of Fully Qualified Board Names (FQBNs).
      */
     async listDeviceFqbns(): Promise<string[]> {
         if (this.loading) {
@@ -53,9 +53,9 @@ export class DeviceCatalogService {
     }
 
     /**
-     * Returns one loaded device by FQBN.
-     * @param fqbn - The Fully Qualified Board Name of the device.
-     * @returns A promise that resolves to the {@link Device} object if found, or null otherwise.
+     * Returns one loaded device by its Fully Qualified Board Name (FQBN).
+     * @param fqbn - The string identifier for the device (e.g. arduino:avr:uno).
+     * @returns A {@link Promise} resolving to the {@link Device} if found, or null otherwise.
      */
     async getDeviceByFqbn(fqbn: string): Promise<Device | null> {
         if (this.loading) {

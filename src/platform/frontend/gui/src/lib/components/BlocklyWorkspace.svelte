@@ -11,7 +11,7 @@
      */
     interface WorkspaceProps {
         /**
-         * Optional reference to the underlying HTMLDivElement hosting the Blockly workspace.
+         * Optional bindable reference to the internal div element hosting the workspace.
          */
         blocklyDiv?: HTMLDivElement; 
     }
