@@ -1,68 +1,229 @@
-# Extension Author Guide
+# Extension Authoring Guide
 
-## Scope
+This guide provides a comprehensive walkthrough for building, packaging, and testing extensions in Ardublocks.
 
-Extensions currently provide:
+---
 
-- extension metadata
-- Blockly block definitions
-- toolbox category definition
-- generator handlers for language base generators
-- library metadata for future manager integration
+## 1. Scope and Concepts
 
-Device definitions are not part of extension packages.
+An extension in Ardublocks is a self-contained package that contributes custom visual programming capabilities to the editor. Extensions can provide:
+- **Blockly Block Definitions**: Custom blocks with inputs, dropdowns, icons, and connection rules.
+- **Toolbox Category Definitions**: Categories and flyout structures for the Blockly toolbox.
+- **Code Generators**: Code emission functions for target languages (currently `arduino` / C++).
+- **Library Dependencies**: Automatic Arduino library requirements needed by generated code.
+- **Lifecycle Hooks**: Optional `activate` and `deactivate` hooks to access editor and hardware services.
 
-## Manifest
+> [!NOTE]
+> Device profiles (pin mappings, FQBNs) are authored separately from extensions. See the [Device Authoring Guide](./devices-authoring.md).
 
-Use `manifest.json` with manifest version 1.
+---
 
-Required fields:
+## 2. Directory Layout and File Structure
 
-- `manifestVersion`
-- `id`
-- `name`
-- `version`
-- `license`
-- `entry`
-- `contributions`
+Extensions are stored in dedicated directories identified by their unique extension ID:
 
-Each block must have a generator function exported for each language described in the `generators` property of the `contributions`.
-For more information look at the [extension manifest documentation](./extensions/extension-manifest-v1.md).
+```
+<root>/<extension-id>/
+├── manifest.json       # Required metadata and contribution flags
+├── index.ts            # Entry point exporting the extension definition
+├── blocks.ts           # Block definitions (JSON or JS factories)
+├── toolbox.ts          # Toolbox category and item definitions
+├── generator.ts        # Language code generation handlers
+└── names.ts            # Constant identifiers for block types
+```
 
-## Extension package
+### Discovery Roots
 
-The extension package is constituted by an [extension manifest](#manifest), an optional package.json and the JavaScript or TypeScript files defining the extension.
+- **Built-in Extensions**: `src/extensions/builtin/<extension-id>/`
+- **First-Party Extensions**: `src/extensions/first-party/<extension-id>/`
+- **Third-Party Extensions**: `~/.ardublocks/extensions/<extension-id>/`
 
-The exports should happen from the entry point defined in the [manifests](extensions/extension-manifest-v1.md#required-properties) `entry` property as either default or named properties.
-This means when importing the package from the `entry` point the resulting `module` or `module.default` should satisfy the type `Extension`.
+---
 
-To help with the writing of an extensions the `sdk` of the `features/extension` package supplies some utility functions and interfaces.
-The code generator is an extended Blockly CodeGenerator meaning the generator handler get a subclass provided as argument.
-For the code generation itself you can refer to [Blockly's code generation documentation](https://docs.blockly.com/guides/create-custom-blocks/code-generation/overview/).
-The block definition follows the standard [Blockly block definition format](https://docs.blockly.com/guides/create-custom-blocks/define/json-and-js/), the toolbox definition follows the standard [Blockly toolbox category definition format](https://docs.blockly.com/guides/configure/toolboxes/category/).
+## 3. The Extension Manifest (`manifest.json`)
 
-## Generator Backbone Contract
+The manifest is validated against the [Extension Manifest v1 Schema](./extensions/schema.json). For complete field specifications, refer to the [Manifest v1 Reference](./extensions/extension-manifest-v1.md).
 
-The app owns base generators (for now: `arduino`).
-
-Your extension contributes `forBlock` handlers.
-The runtime registers handlers in the shape:
-
-```ts
+```json
 {
-    my_block: (block, generator) => '...';
+    "manifestVersion": 1,
+    "id": "io",
+    "name": "I/O Blocks",
+    "version": "1.0.0",
+    "license": "MIT",
+    "description": "Digital and analog pin operations for Arduino.",
+    "authors": [
+        {
+            "name": "David Raichle",
+            "url": "https://github.com/StrableD"
+        }
+    ],
+    "entry": "./index.ts",
+    "contributions": {
+        "blocks": true,
+        "toolbox": true,
+        "generators": ["arduino"]
+    },
+    "libraries": {
+        "arduino": [
+            {
+                "name": "Servo",
+                "version": "1.2.1"
+            }
+        ]
+    }
 }
 ```
 
-The handler key must exactly match block's `type` that is exported.
+---
 
-## Folder Placement
+## 4. Authoring Extensions using the SDK
 
-- First-party: `src/extensions/first-party/<extension-id>/manifest.json`
-- Third-party: `~/.ardublocks/extensions/<extension-id>/manifest.json` (`~` is the user folder).
+Ardublocks provides an SDK in `src/features/extensions/sdk.ts` to construct type-safe extensions.
 
-## Validation Failures
+### 4.1 Entry Point (`index.ts`)
 
-Validation is fail-closed.
-Invalid manifests are skipped with backend warnings.
-Invalid extensions are also skipped with backend warnings.
+Export a default or named `Extension` object created via `defineExtension()`:
+
+```ts
+import { defineExtension, ExtensionContext } from '@/features/extensions/sdk';
+import { io as generator } from './generator';
+import { io as blocks, activate as blockActivate } from './blocks';
+import { ioToolbox as toolbox } from './toolbox';
+
+const activate = (ctx: ExtensionContext) => {
+    // Optional startup logic, workspace subscriptions, or service access
+    blockActivate(ctx);
+};
+
+const deactivate = (ctx: ExtensionContext) => {
+    // Optional cleanup logic
+};
+
+export default defineExtension({
+    contributes: {
+        blocks,
+        toolbox,
+        generator: {
+            arduino: generator
+        }
+    },
+    activate,
+    deactivate
+});
+```
+
+### 4.2 Defining Blocks (`blocks.ts`)
+
+Blocks can be defined statically via standard Blockly JSON format or dynamically using a factory function:
+
+```ts
+import { defineBlocks, ExtensionContext } from '@/features/extensions/sdk';
+import { IONames } from './names';
+
+export const io = defineBlocks({
+    [IONames.DIGITAL_WRITE]: {
+        type: IONames.DIGITAL_WRITE,
+        message0: 'digital write pin %1 to %2',
+        args0: [
+            {
+                type: 'field_dropdown',
+                name: 'PIN',
+                options: [['13', '13'], ['12', '12']]
+            },
+            {
+                type: 'field_dropdown',
+                name: 'VALUE',
+                options: [['HIGH', 'HIGH'], ['LOW', 'LOW']]
+            }
+        ],
+        previousStatement: null,
+        nextStatement: null,
+        colour: 230,
+        tooltip: 'Write a digital value (HIGH/LOW) to a pin'
+    }
+});
+```
+
+### 4.3 Defining the Toolbox (`toolbox.ts`)
+
+Toolbox definitions use the standard Blockly Toolbox category structure:
+
+```ts
+import { ToolboxItemInfo } from 'blockly/core/utils/toolbox';
+import { IONames } from './names';
+
+export const ioToolbox: ToolboxItemInfo = {
+    kind: 'category',
+    name: 'Input/Output',
+    colour: '#4C97FF',
+    contents: [
+        {
+            kind: 'block',
+            type: IONames.DIGITAL_WRITE
+        }
+    ]
+};
+```
+
+### 4.4 Implementing Code Generators (`generator.ts`)
+
+Generators implement `forBlock` functions that translate block configurations into C++/Arduino code:
+
+```ts
+import type { Block } from 'blockly';
+import { Order } from '@/features/extensions/generators/builtin/arduino';
+import { BlockWithReturn, CodeGenerator } from '@/features';
+import { IONames } from './names';
+
+// Statement block generator (returns code string with trailing newline)
+const digitalWrite = function (block: Block, _generator: CodeGenerator): string {
+    const pin = block.getFieldValue('PIN');
+    const value = block.getFieldValue('VALUE');
+    return `digitalWrite(${pin}, ${value});\n`;
+};
+
+// Expression block with return value (returns tuple [codeString, operatorPrecedence])
+const digitalRead = function (block: Block, _generator: CodeGenerator): BlockWithReturn {
+    const pin = block.getFieldValue('PIN');
+    return [`digitalRead(${pin})`, Order.UNARY_POSTFIX];
+};
+
+export const io = {
+    [IONames.DIGITAL_WRITE]: digitalWrite,
+    [IONames.DIGITAL_READ]: digitalRead
+};
+```
+
+---
+
+## 5. Generator Backbone Contracts and Utilities
+
+The Arduino code generator maintains code segments across compilation units:
+- `generator.definitions_`: Global definitions, function prototypes, and constants.
+- `generator.setups_`: Statements inserted inside Arduino's `setup()` function.
+- `generator.includes_`: Header includes (e.g., `#include <Servo.h>`).
+
+### Example of Adding Setup Code or Includes
+
+```ts
+const initServo = function(block: Block, generator: CodeGenerator): string {
+    const pin = block.getFieldValue('PIN');
+    generator.includes_['servo'] = '#include <Servo.h>';
+    generator.definitions_['servo_inst'] = 'Servo myServo;';
+    generator.setups_['servo_attach'] = `myServo.attach(${pin});`;
+    return '';
+};
+```
+
+---
+
+## 6. Security and Validation Pipeline
+
+When an extension is loaded:
+1. **Static Validation**: `manifest.json` is validated against schema constraints and semantic requirements.
+2. **Screening**: Extension source code is inspected to disallow malicious patterns and verify exported contribution interfaces.
+3. **Bundling**: Code is bundled into an isolated, self-contained module via `esbuild`.
+4. **Lifecycle Activation**: Handlers are registered and the `activate()` hook is invoked.
+
+Any failure transitions the extension into the `ERROR` state and skips registration, protecting runtime stability.

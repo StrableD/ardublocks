@@ -3,9 +3,10 @@ import { homedir } from 'os';
 import { join, resolve } from 'path';
 
 /**
- * Checks if a file or directory exists at the given path.
- * @param path - The path to check.
- * @returns A promise resolving to true if the path exists, false otherwise.
+ * Checks whether a given filesystem path exists.
+ *
+ * @param path - The absolute or relative filesystem path to check.
+ * @returns A promise that resolves to `true` if the path exists, or `false` otherwise.
  */
 export async function exists(path: string) {
     try {
@@ -17,11 +18,12 @@ export async function exists(path: string) {
 }
 
 /**
- * Recursively walks a folder yielding subdirectories that contain a specific file.
- * Once a directory containing the searched file is found, it is yielded and its children are not searched further.
- * @param root - The root directory to start searching from.
- * @param searchedFilename - The filename to look for.
- * @returns An async generator yielding paths to directories containing the searched file.
+ * Recursively traverses a directory structure starting from `root` and yields paths
+ * of directories that contain a specific file (`searchedFilename`).
+ *
+ * @param root - Root directory path to begin scanning from.
+ * @param searchedFilename - Target filename to search for in subdirectories (e.g. `manifest.json` or `definition.json`).
+ * @returns An async generator yielding matching absolute directory paths.
  */
 export async function* walkFolder(root: string, searchedFilename: string): AsyncGenerator<string> {
     const resolvedRoot = resolve(root);
@@ -41,30 +43,33 @@ export async function* walkFolder(root: string, searchedFilename: string): Async
 }
 
 /**
- * Gets the root paths for built-in components of a specific feature.
- * @param feature - The name of the feature (e.g., 'devices', 'extensions').
- * @returns An array of absolute paths pointing to the built-in roots.
+ * Retrieves the root directory paths for built-in resources of a specified feature.
+ *
+ * @param feature - Name of the feature (e.g. `'devices'`, `'extensions'`).
+ * @returns Array of absolute paths pointing to the built-in resource folders.
  */
-export function getBuiltinRoots(feature: string) {
+export function getBuiltinRoots(feature: string): string[] {
     const roots = [resolve(process.cwd(), 'dist', feature, 'builtin')];
     return roots;
 }
 
 /**
- * Gets the root paths for first-party components of a specific feature.
- * @param feature - The name of the feature (e.g., 'devices', 'extensions').
- * @returns An array of absolute paths pointing to the first-party roots.
+ * Retrieves the root directory paths for first-party resources of a specified feature.
+ *
+ * @param feature - Name of the feature (e.g. `'devices'`, `'extensions'`).
+ * @returns Array of absolute paths pointing to first-party resource folders.
  */
-export function getFirstPartyRoots(feature: string) {
+export function getFirstPartyRoots(feature: string): string[] {
     const roots = [resolve(process.cwd(), 'dist', feature, 'first-party')];
     return roots;
 }
 
 /**
- * Gets the root paths for third-party components of a specific feature.
- * This includes the default user directory and any directories specified via environment variables.
+ * Resolves the root directories for third-party assets/definitions of a given feature.
+ * Includes user home directory location (`~/.ardublocks/<feature>`) and any paths defined in environment variables.
+ *
  * @param feature - The name of the feature (e.g., 'devices', 'extensions').
- * @returns An array of absolute paths pointing to the third-party roots.
+ * @returns An array of resolved absolute paths for third-party feature assets.
  */
 export function getThirdPartyRoots(feature: string) {
     const roots = [resolve(homedir(), '.ardublocks', feature)];

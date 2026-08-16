@@ -4,9 +4,18 @@ import { Handler } from '@/features/link/backend/Handler';
 import { ExtensionBackendOrchestrator } from './orchestrator';
 import { logger } from '@/features/logging/backend';
 
+/**
+ * Server implementation for extension management and bundling endpoints.
+ * Handles listing registered extensions, reloading catalogs from disk, and serving compiled extension bundles.
+ */
 export class ExtensionServer extends Server<typeof ExtensionApi> {
     private orchestrator: ExtensionBackendOrchestrator;
 
+    /**
+     * Initializes the ExtensionServer with the given transport handler and sets up route handlers.
+     *
+     * @param handler - Transport handler implementation to bind routes to.
+     */
     constructor(handler: Handler) {
         super(ExtensionApi, handler);
         this.orchestrator = new ExtensionBackendOrchestrator();

@@ -1,72 +1,53 @@
 # Extension Format v1
 
-An extension for Ardublocks is a package that adds new blocks and generators to the Ardublocks editor.
-It can be used to add support for new devices, libraries, programming languages, or custom functionality.
-An extension is defined by a manifest file, which describes the extension's metadata, blocks, generators, and other resources.
+An extension for Ardublocks is a package that adds new blocks, toolbox categories, code generators, and library dependencies to the Ardublocks visual editor.
+An extension is defined by a manifest file named `manifest.json`, located in the root directory of the extension package.
 
-## Overview
+---
 
-The extension manifest is a JSON file.
-It contains the properties as described below.
-The manifest file must be named `manifest.json` and has to be located in the root directory of the extension package.
-All required properties must be included in the manifest file for the extension to be valid.
-Optional properties can be included to provide additional information about the extension, but they are not required for the extension to function.
+## 1. Overview
+
+The extension manifest is a JSON file conforming to the [Extension Manifest v1 JSON Schema](./schema.json).
+All required properties must be present and non-empty for the manifest to be valid. Optional properties supply extra metadata or dependencies.
 
 ### Required Properties
 
-- `manifestVersion`: The version of the extension manifest format.
-This should be an integer that indicates the version of the manifest format being used.
-For this version of the extension format, the value must be `1`.
-This is used to ensure compatibility between the extension and the Ardublocks editor, and to allow for future updates to the extension format without breaking existing extensions.
-- `id`: A unique identifier for the extension.
-This should be a string that is not used by any other extension, and it will be used to reference the extension in the Ardublocks editor.
-If two extensions have the same `id`, it will cause a conflict and may prevent the second loaded extension from being loaded.
-- `name`: The name of the extension.
-This is the name that will be displayed in the Ardublocks editor when the extension is installed.
-There can be multiple extensions with the same name, but they must have different `id` values to avoid conflicts.
-- `version`: The version of the extension.
-This should be a string in the format "major.minor.patch", where major, minor, and patch are integers that represent the version of the extension.
-This is used to manage updates and compatibility with the Ardublocks editor.
-- `license`: The license under which the extension is released.
-This should be a string that specifies the license for the extension, such as "MIT", "GPL-3.0", or "Apache-2.0".
-This is used to inform users about the terms of use and distribution for the extension.
-The license name must be provided or else the extension will be considered invalid and may not be loaded by the Ardublocks editor.
-It can be either a standard open source license identifier (from the SPDX License List with a yes for FSF Free/Libre or OSI Approved, see <https://spdx.org/licenses/>),
-a file named `LICENSE` with or without an `md` or `txt` extension in the root of the extension package, or a custom license file (only `md` and `txt` files are allowed) with the name specified here.
-- `entry`: The entry point for the extension. All needed properties need to be exported from here, either as default or named export. The entry point has to be a relative path from the root of the extension (the manifest).
-- `contributions`: An object with the properties `blocks`, `toolbox` and `generators`. The `blocks` and `toolbox` properties are boolean values that denote if blocks or a toolbox is provided by the extension. The `generators` property is an array of strings that describe the programming languages the extensions exports generators for.
+- `manifestVersion` (`integer`): The version of the manifest schema. Must be exactly `1`.
+- `id` (`string`): A unique identifier for the extension (e.g., `"io"`, `"com.example.sensors"`). Duplicate IDs will cause conflict errors during loading.
+- `name` (`string`): Human-readable display name presented in the UI extension catalog.
+- `version` (`string`): Semantic version string in `"major.minor.patch"` format (e.g., `"1.0.0"`).
+- `license` (`string`): The license identifier under which the extension is distributed. This can be:
+  - An SPDX license identifier from the OSI/FSF approved list (e.g., `"MIT"`, `"Apache-2.0"`, `"GPL-3.0-only"`).
+  - A relative reference to a license file in the extension root (e.g., `"LICENSE"`, `"LICENSE.txt"`, `"LICENSE.md"`).
+- `entry` (`string`): Relative path to the JavaScript/TypeScript entry point file from the extension root (e.g., `"./index.ts"`, `"./src/index.js"`). The entry point must export the extension definition satisfying the `Extension` contract.
+- `contributions` (`object`): Declares what capabilities the extension provides:
+  - `blocks` (`boolean`): Whether custom Blockly block definitions are provided.
+  - `toolbox` (`boolean`): Whether a custom Blockly toolbox category or flyout is provided.
+  - `generators` (`string[]`): Array of target language identifiers for which code generators are exported (e.g., `["arduino"]`).
 
 ### Optional Properties
 
-- `description`: A brief description of the extension.
-This is a string that provides an overview of what the extension does and what features it offers.
-This is displayed in the Ardublocks editor when the extension is installed.
-- `authors`: An array of author metadata.
-Each author needs to have a `name` defined, and can optionally have an `email` and `url` property.
-This is used to credit the creators of the extension and provide contact information for support or feedback.
-- `repository`: A string to specify the URL of the extension's source code repository.
-This is used to provide access to the extension's source code and allow users to contribute or report issues.
-- `libraries`: An array of objects that describe the library dependencies for each language needed for the extension to function.
-This is used to specify the libraries that the extension depends on and ensure that they are installed and available for use.
-Each library dependency needs to have a `name` defined, and can optionally have a `version` property to specify the required version of the library.
-When the `version` property is not provided, the latest version of the library will be used.
-Each language can have multiple library dependencies, which will all be installed.
+- `description` (`string`): A brief description of what the extension does.
+- `authors` (`AuthorInfo[]`): Array of author metadata objects:
+  - `name` (`string`, required): Author's name.
+  - `email` (`string`, optional): Contact email address.
+  - `url` (`string`, optional): Website or GitHub profile URL.
+- `repository` (`string`): URL of the source code repository (must be a valid URI).
+- `libraries` (`Record<string, LibraryDependency[]>`): An object mapping language names (e.g., `"arduino"`) to an array of required library dependencies:
+  - `name` (`string`, required): Name of the Arduino library (e.g., `"Servo"`, `"Adafruit NeoPixel"`).
+  - `version` (`string`, optional): Semantic version requirement for the library. If omitted, the latest compatible version is used.
 
-## Validation Rules
+---
 
-The extension manifest must follow the structure and rules defined in this document to be considered valid.
-If the manifest is considered invalid, the Ardublocks editor may not load the extension.
-The following validation rules apply to the extension manifest:
+## 2. Validation Rules
 
-1. The `manifestVersion` property must be set to `1` to indicate that the manifest follows the extension format v1.
-2. The `id` property must be a unique string that is not used by any other extension.
-The easiest way to ensure uniqueness is to use a reverse domain name notation, such as `com.example.myextension`.
-3. If the `blocks` or the `toolbox` property of the `contributions` are set to `true` these properties have to be exported by the entry point. Same for each language in the `generators` property, the exported `generators` property needs a key with the name for each provided language.
-4. If a generator is provided for a language it has to provide a code generating function for each block the extension provides (either via the `blocks` or the `toolbox` property).
-5. The manifest must include all required properties (`manifestVersion`, `id`, `name`, `version`, `license`, `entry`, and `contributions`) for the extension to be considered valid.
-These properties all have to be non-empty (neither null/undefined nor a empty string).
-Optional properties can be included but are not required for the extension to function.
-Any unknown properties in the manifest will be ignored and will not affect the validity of the manifest.
+1. `manifestVersion` must equal `1`.
+2. `id` must be non-empty and unique across all loaded extensions.
+3. If `contributions.blocks` is `true`, block definitions must be exported by the entry point.
+4. If `contributions.toolbox` is `true`, toolbox definition must be exported by the entry point.
+5. For every language declared in `contributions.generators`, corresponding `forBlock` code generators must be provided for all contributed blocks.
+6. Failures in validation result in structured error codes and prevent the extension from activating without destabilizing other extensions.
+
 
 ## Example Manifest
 
@@ -150,7 +131,7 @@ Required loader behavior:
 
 1. If manifestVersion is greater than the highest supported version, Ardublocks must reject the extension with a clear error.
 2. If required fields are missing or invalid, Ardublocks must reject the extension with a clear error.
-3. If the resolved extension does not export the defined contributions, Ardublocks must reject the extension with a clean error.
+3. If the resolved extension does not export the defined contributions, Ardublocks must reject the extension with a clear error.
 
 Optional future compatibility mode:
 

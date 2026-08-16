@@ -1,40 +1,46 @@
+/**
+ * @fileoverview Type definitions and interfaces for the Block GUI controller layer.
+ */
+
 import type { CodingLanguage } from '@/features';
 import * as Blockly from 'blockly';
 
 /**
- * Callbacks object containing functions used to interface with UI prompts.
+ * Custom dialog/interaction callback handlers passed into Blockly.
  */
 export type Callbacks = {
     /**
-     * Callback used to trigger a prompt dialog.
-     * @param message - The message to display.
-     * @param defaultValue - The default input value.
-     * @param callback - The function to call with the result or null if cancelled.
+     * Handler invoked when Blockly prompts the user for text input (e.g. creating/renaming variables).
+     *
+     * @param message - The prompt message shown to the user.
+     * @param defaultValue - The initial/default text value.
+     * @param callback - Callback receiving the confirmed string value, or null if cancelled.
      */
     promptCallback: (message: string, defaultValue: string, callback: (result: string | null) => void) => void;
 };
 
 /**
- * A listener callback that receives generated code.
+ * Callback function listener for generated code updates.
+ *
+ * @param code - The newly generated source code string.
  */
 export type CodeListener = (code: string) => void;
 
 /**
- * Options for configuring the Blockly GUI.
+ * Configuration options for initializing Blockly within the BlockGui architecture.
  */
 export type BlockGuiOptions = Blockly.BlocklyOptions & {
-    /**
-     * The programming language to use.
-     */
+    /** Target coding language for code generators. */
     language?: CodingLanguage;
 };
 
 /**
- * Available themes for the application.
+ * Active color theme variant for the Blockly workspace UI.
  */
 export type Theme = 'light' | 'dark';
 
 /**
- * Represents the serialized state of a Blockly workspace.
+ * Serialized workspace JSON state representation.
  */
-export type WorkspaceState = Record<string, unknown>
+export type WorkspaceState = Record<string, unknown>;
+

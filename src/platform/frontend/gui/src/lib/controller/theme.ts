@@ -1,5 +1,12 @@
-import { Theme, Themes } from 'blockly';
+/**
+ * @fileoverview Blockly visual theme definitions for ArduBlocks, configuring color palettes, category colors, and component styles for light and dark modes based on the Zelos renderer.
+ */
 
+import { Theme, Themes } from 'blockly/core';
+
+/**
+ * Custom visual styling configuration for blocks organized by functional categories.
+ */
 const blockStyles: { [key: string]: Partial<Theme.BlockStyle> } = {
     event_blocks: {
         colourPrimary: '#5CB1D6',
@@ -54,6 +61,9 @@ const blockStyles: { [key: string]: Partial<Theme.BlockStyle> } = {
     }
 };
 
+/**
+ * Styling configuration for the Blockly toolbox category tree.
+ */
 const categoryStyles: { [key: string]: Theme.CategoryStyle } = {
     event_category: { colour: '#5CB1D6' },
     list_category: { colour: '#FF661A' },
@@ -67,11 +77,17 @@ const categoryStyles: { [key: string]: Theme.CategoryStyle } = {
     arduino_category: { colour: '#0670ae' }
 };
 
+/**
+ * Styling options for workspace component highlights in light theme.
+ */
 const componentStyles: Theme.ComponentStyle = {
     selectedGlowColour: '#fff200',
     replacementGlowColour: '#fff200'
 };
 
+/**
+ * Styling options for workspace background, toolbox, flyout, and scrollbars in dark theme.
+ */
 const darkComponentStyles: Theme.ComponentStyle = {
     workspaceBackgroundColour: '#1e1e24',
     toolboxBackgroundColour: '#111115',
@@ -87,12 +103,18 @@ const darkComponentStyles: Theme.ComponentStyle = {
     replacementGlowColour: '#fff200'
 };
 
+/**
+ * Default typography settings for block text labels.
+ */
 const fontStyle: Theme.FontStyle = {
     family: 'Georgia, serif',
     weight: 'bold',
     size: 12
 };
 
+/**
+ * Light theme definition for the ArduBlocks Blockly workspace based on Zelos.
+ */
 export const lightTheme = Theme.defineTheme('ardublocks-light', {
     base: Themes.Zelos,
     blockStyles: blockStyles,
@@ -103,6 +125,9 @@ export const lightTheme = Theme.defineTheme('ardublocks-light', {
     name: 'ardublocks-light'
 });
 
+/**
+ * Dark theme definition for the ArduBlocks Blockly workspace based on Zelos.
+ */
 export const darkTheme = Theme.defineTheme('ardublocks-dark', {
     base: Themes.Zelos,
     blockStyles: blockStyles,
@@ -113,4 +138,8 @@ export const darkTheme = Theme.defineTheme('ardublocks-dark', {
     name: 'ardublocks-dark'
 });
 
+/**
+ * Default fallback theme for the workspace.
+ */
 export const theme = lightTheme;
+

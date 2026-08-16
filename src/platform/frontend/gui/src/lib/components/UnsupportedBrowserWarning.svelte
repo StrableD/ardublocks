@@ -1,16 +1,28 @@
+<!--
+  @component
+  UnsupportedBrowserWarning
+  
+  Alert dialog displayed when the application detects that the browser environment does not support WebUSB / WebSerial,
+  offering options to dismiss the warning or be reminded next time.
+-->
 <script lang="ts">
     import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
     import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
     import { TriangleAlert } from '@lucide/svelte';
     import * as m from '$lib/paraglide/messages.js';
 
-        interface DialogProps {
+    /**
+     * Properties accepted by the UnsupportedBrowserWarning component.
+     */
+    interface DialogProps {
+        /** Callback invoked when the user acknowledges the unsupported browser warning. */
         onUnderstood: () => void;
     }
     let data: DialogProps = $props();
 
     let open = $state(true);
 </script>
+
 
 <AlertDialog.Root bind:open>
     <AlertDialog.Content>

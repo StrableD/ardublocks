@@ -1,3 +1,9 @@
+<!--
+  @component
+  CreateNewProject
+  
+  Dialog modal prompting the user for project initialization parameters when creating a fresh project.
+-->
 <script lang="ts">
     import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
     import * as Dialog from '$lib/components/ui/dialog/index.js';
@@ -6,15 +12,22 @@
     import * as Field from '$lib/components/ui/field/index.js';
     import * as m from '$lib/paraglide/messages.js';
 
+    /**
+     * Properties accepted by the CreateNewProject dialog component.
+     */
     interface NewDialogProps {
+      /** Callback invoked when a new project creation is confirmed. */
       onNewProject: () => void;
+      /** Callback invoked to save the current project. */
       onSaveProject: () => void;
+      /** Callback invoked to load an existing project file. */
       onLoadProject: () => void;
     }
     let data: NewDialogProps = $props();
 
     let open = $state(true);
 </script>
+
 
 <Dialog.Root bind:open>
     <Dialog.Content class="sm:max-w-[425px]">

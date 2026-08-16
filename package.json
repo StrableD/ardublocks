@@ -58,7 +58,7 @@
             "url": "https://github.com/Ronjar"
         }
     ],
-    "license": "MIT",
+    "license": "Apache-2.0",
     "dependencies": {
         "@grpc/grpc-js": "^1.14.4",
         "@grpc/proto-loader": "^0.8.0",

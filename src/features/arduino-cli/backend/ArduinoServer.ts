@@ -13,6 +13,11 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
     /** The service for communication with the arduino cli */
     private arduinoService: ArduinoService = new CliArduinoGrpcClient();
 
+    /**
+     * Initializes the ArduinoServer with the given transport handler and sets up all route handlers.
+     *
+     * @param handler - Transport handler implementation to attach Arduino API routes to.
+     */
     constructor(handler: Handler) {
         super(ArduinoApi, handler);
         this.setupHandlers({

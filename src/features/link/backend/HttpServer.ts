@@ -41,6 +41,14 @@ class HttpHandler implements Handler {
         this.app.use(express.json());
     }
 
+    /**
+     * Registers an API route handler on the Express instance.
+     *
+     * @typeParam API - The {@link ApiMap} schema.
+     * @typeParam RouteKey - The route key identifier.
+     * @param req - Route descriptor including prefix, route key, and HTTP method.
+     * @param handler - Handler function returning a promise resolving to the route response.
+     */
     handle<API extends ApiMap, RouteKey extends keyof ApiMap['routes']>(
         req: {
             prefix: API['prefix'];
@@ -96,6 +104,11 @@ class HttpHandler implements Handler {
         }
     }
 
+    /**
+     * Starts listening on the configured HTTP port and opens the WebSocket server.
+     *
+     * @returns A promise that resolves when the HTTP server is listening.
+     */
     async start(): Promise<void> {
         if (this.started) {
             return;
@@ -112,6 +125,13 @@ class HttpHandler implements Handler {
         this.started = true;
     }
 
+    /**
+     * Emits a real-time event message to all connected WebSocket clients.
+     *
+     * @param type - The event type name.
+     * @param data - The serialized event payload string.
+     * @returns A promise that resolves after emitting to active sockets.
+     */
     async emit(type: string, data: string): Promise<void> {
         for (const client of this.wsClients) {
             if (client.readyState === WebSocket.OPEN) {
@@ -120,6 +140,11 @@ class HttpHandler implements Handler {
         }
     }
 
+    /**
+     * Gracefully stops the HTTP and WebSocket servers.
+     *
+     * @returns A promise that resolves when the servers are closed.
+     */
     async stop() {
         return new Promise<void>((resolve, reject) => {
             const timeout = setTimeout(() => {

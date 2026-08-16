@@ -1,3 +1,10 @@
+<!--
+  @component
+  ExtensionsPage
+  
+  Gallery view listing all builtin, first-party, and third-party extensions, allowing users
+  to browse descriptions, view repository links, and activate or deactivate extensions in their project.
+-->
 <script lang="ts">
     import { onMount } from 'svelte';
     import { ArrowLeft } from '@lucide/svelte';
@@ -6,8 +13,13 @@
     import ExtensionCard from '$lib/components/extensions/ExtensionCard.svelte';
     import * as m from '$lib/paraglide/messages.js';
 
+    /**
+     * Internal view model representing an extension item with active and builtin flags.
+     */
     interface ExtensionItem extends Extension {
+        /** Whether the extension is currently active in the workspace. */
         isActive: boolean;
+        /** Whether the extension is a core builtin extension. */
         isBuiltin: boolean;
     }
 
@@ -15,6 +27,9 @@
     let extensionList = $state<ExtensionItem[]>([]);
     let isLoading = $state(true);
 
+    /**
+     * Fetches metadata for all registered extensions and builds the presentation list.
+     */
     async function loadExtensions() {
         if (!gui) return;
         isLoading = true;
@@ -33,6 +48,9 @@
         isLoading = false;
     }
 
+    /**
+     * Initializes BlockGui and queries extension status on mount.
+     */
     onMount(() => {
         async function initializeBlockGui() {
             const { BlockGui } = await import('$lib/controller/BlockGui');
@@ -43,18 +61,29 @@
         initializeBlockGui();
     });
 
+    /**
+     * Activates an extension and refreshes the list view.
+     *
+     * @param id - Extension identifier.
+     */
     async function handleActivate(id: string) {
         if (!gui) return;
         await gui.extensions.activate(id);
         await loadExtensions();
     }
 
+    /**
+     * Deactivates an extension and refreshes the list view.
+     *
+     * @param id - Extension identifier.
+     */
     async function handleDeactivate(id: string) {
         if (!gui) return;
         await gui.extensions.deactivate(id);
         await loadExtensions();
     }
 </script>
+
 
 <main class="mx-auto flex h-full w-full flex-col">
     <div class="flex-1 min-h-0 border p-6">

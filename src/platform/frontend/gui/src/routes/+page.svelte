@@ -1,3 +1,10 @@
+<!--
+  @component
+  MainWorkspacePage
+  
+  Primary application view providing a resizable split layout with the visual Blockly canvas on the left,
+  and the real-time C++ code editor and interactive serial monitor on the right.
+-->
 <script lang="ts">
     import * as Resizable from '$lib/components/ui/resizable/index.js';
 
@@ -27,6 +34,9 @@
     let isCompiling = $state(false);
     let isRunning = $state(false);
 
+    /**
+     * Initializes the Blockly workspace, attaches it to the DOM container, and binds code generation change listeners.
+     */
     onMount(() => {
         let unsubscribe: (() => void) | undefined;
 
@@ -53,19 +63,38 @@
         };
     });
 
+    /**
+     * Handles manual code editor updates and invalidates the cached compilation artifact.
+     *
+     * @param updatedCodeString - Updated code string.
+     */
     function handleUpdatedCode(updatedCodeString: string) {
         console.log('Updated code string:', updatedCodeString);
         codeString = updatedCodeString;
         lastBuildPath = undefined;
     }
 
+    /**
+     * Transmits serial data to the connected target device.
+     *
+     * @param data - String data payload.
+     */
     function sendSerialData(data: string) {
         gui?.arduino.sendSerial(data);
     }
+
+    /**
+     * Handles serial baud rate configuration updates.
+     *
+     * @param baudRate - New baud rate value.
+     */
     function updateBaudRate(baudRate: number) {
         console.log('Update baud rate:', baudRate);
     }
 
+    /**
+     * Triggers compilation of the generated code for the currently selected board.
+     */
     async function handleCompile() {
         if (!gui) return;
         if (!$selectedDevice) {
@@ -85,6 +114,9 @@
         }
     }
 
+    /**
+     * Compiles (if necessary) and uploads/flashes the binary code to the selected device and port.
+     */
     async function handleRun() {
         if (!gui) return;
         if (!$selectedDevice) {
@@ -126,6 +158,7 @@
         }
     }
 </script>
+
 
 <main class="mx-auto flex h-full w-full flex-col">
     {#if usbSupported === false && settings.value.hideUnsupportedBrowserWarning !== true}

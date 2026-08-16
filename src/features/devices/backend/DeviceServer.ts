@@ -17,12 +17,11 @@ export class DeviceServer extends Server<typeof DeviceApi> {
     private catalog = new DeviceCatalogService();
 
     /**
-     * Initializes the DeviceServer.
-     * The constructor is private to enforce the singleton pattern. Use {@link getInstance} to access the single instance of DeviceServer.
-     * Device definitions are loaded from the default feature-owned paths under `src/devices/` upon initialization.
-     * @see {@link getInstance} for accessing the DeviceServer instance
-     * @see {@link addDevicePath} for adding additional paths to load device definitions from
-     * @internal
+     * Initializes the DeviceServer and attaches device API route handlers.
+     * Starts preloading device definitions from default catalog roots in the background.
+     *
+     * @param handler - Transport handler implementation to bind routes to.
+     * @see {@link addDevicePath} for adding additional directories to load device definitions from.
      */
     constructor(handler: Handler) {
         super(DeviceApi, handler);
@@ -42,32 +41,30 @@ export class DeviceServer extends Server<typeof DeviceApi> {
     }
 
     /**
-     * Looks up a device by its Fully Qualified Board Name (FQBN) in the device cache.
-     * The device must be loaded into the cache (via {@link loadDevices}) before it can be retrieved.
-     * @param deviceFQBN - the FQBN to get the {@link Device} for
-     * @returns The {@link Device} with the specified FQBN or null if it isn't loaded
+     * Looks up a device by its Fully Qualified Board Name (FQBN) in the device catalog.
+     *
+     * @param deviceFQBN - The FQBN string to query the device definition for.
+     * @returns A promise resolving to the {@link Device} with the specified FQBN or `null` if not found.
      */
     private async getDeviceByFQBN(deviceFQBN: string): Promise<Device | null> {
         return this.catalog.getDeviceByFqbn(deviceFQBN);
     }
 
     /**
-     * Gets a list of all loaded devices.
-     * This only returns the FQBNs of the loaded devices, not the full device definitions. To get a device definition, use {@link getDeviceByFQBN}.
-     * Devices must be loaded into the cache (via {@link loadDevices}) before they can be retrieved.
-     * @returns A {@link Promise} that resolves to a {@link Array} of the FQBNs loaded in the device cache
+     * Gets a list of all loaded device definitions.
+     *
+     * @returns A promise resolving to an array of loaded {@link Device} objects.
      */
     private async getLoadedDevices(): Promise<Device[]> {
         return await this.catalog.listDevices();
     }
 
     /**
-     * Adds a new path to load device definitions from. If the path has already been added, it will not be added again.
-     * Device definitions from the new path will be loaded and added to the device cache.
-     * Device definitions must be in JSON format and follow the expected directory structure for their FQBN.
-     * @param path - the path to the device definitions to be loaded
-     * @returns A {@link Promise} that resolves when the device definitions from the new path have been loaded and added to the cache
-     * @see [schema](src/devices/schema.json) for the expected format of device definition files
+     * Adds a new path to load device definitions from.
+     * Scans the new directory and reloads the catalog cache.
+     *
+     * @param path - Filesystem path containing device definition files.
+     * @returns A promise that resolves when the device definitions have been loaded and cached.
      */
     async addDevicePath(path: string): Promise<void> {
         await this.catalog.addRoot(path);

@@ -1,26 +1,42 @@
 ---
 name: Feature request
-about: Suggest an idea or enhancement
-title: "[Feature] "
-labels: [enhancement]
+about: Suggest an idea or enhancement for ArduBlocks
+title: "[Feature]: "
+labels: ["enhancement"]
 assignees: []
 ---
 
 ## Summary
 
-## Problem statement
+A clear and concise summary of the proposed feature or improvement.
 
-What problem are you trying to solve?
+## Problem Statement
 
-## Proposed solution
+Is your feature request related to a problem or limitation?
+*Example: "I'm always frustrated when trying to use servo motors because there are no built-in servo blocks."*
 
-What would you like to see implemented?
+## Proposed Solution
 
-### Area of the app
+Describe the solution you would like to see implemented.
+*How should the feature work? What new blocks, UI controls, or APIs should be added?*
 
-What part of the app would this feature affect? (e.g. code generation, block editor, UI/UX, etc.)
-A rough assessment will suffice.
+## Affected Area
 
-## Alternatives considered
+Select all areas that this feature would affect:
+- [ ] Blockly Blocks & Generators
+- [ ] Device Support (Boards, Pinouts, FQBNs)
+- [ ] Extension System / Manifests
+- [ ] Compiler & Upload Pipeline (`arduino-cli`, Link)
+- [ ] Serial Monitor & Web Serial
+- [ ] Frontend UI / UX / Monaco Editor
+- [ ] Desktop App (Electron)
+- [ ] Web Platform
+- [ ] Documentation
 
-## Additional context
+## Alternatives Considered
+
+Describe any alternative solutions, workarounds, or features you have considered.
+
+## Additional Context / Mockups
+
+Add any other context, screenshots, block design mockups, or example Arduino C++ code here.

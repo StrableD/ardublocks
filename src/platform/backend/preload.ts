@@ -1,8 +1,13 @@
+/**
+ * Preload script for Electron renderer process.
+ * Safely exposes a secure subset of Electron APIs and environment variables to the renderer window via `contextBridge`.
+ */
+
 import { contextBridge, ipcRenderer, IpcRendererEvent } from 'electron';
 
 /**
- * Expose protected methods that allow the renderer process to use
- * the ipcRenderer without exposing the entire object
+ * Expose protected methods and runtime environment configuration to the renderer process
+ * via `window.electron` without exposing the entire `ipcRenderer` object.
  */
 contextBridge.exposeInMainWorld('electron', {
     env: {

@@ -24,7 +24,9 @@ function assertRequiredString(value: unknown, key: string): asserts value is str
 
 /**
  * Validates extension manifest semantics for manifest version 1.
- * Throws {@link ExtensionError} when invalid.
+ *
+ * @param manifest - The raw candidate manifest object to validate.
+ * @throws {@link ExtensionError} when manifest structure or required fields are invalid.
  */
 export function validateExtensionManifest(manifest: unknown): asserts manifest is ExtensionManifest {
     if (!manifest || typeof manifest !== 'object') {
@@ -76,11 +78,11 @@ export function validateExtensionManifest(manifest: unknown): asserts manifest i
 }
 
 /**
- * Validates that an extension module conforms to its manifest declaration.
- * Checks for the presence and correctness of contributed blocks, toolbox, and generators.
- * Throws {@link ExtensionError} when invalid.
- * @param module - The loaded module object to validate.
- * @param manifest - The manifest to validate against.
+ * Validates a loaded extension module's exports against its declared manifest contributions.
+ *
+ * @param module - The loaded extension module (default export or namespace export).
+ * @param manifest - The extension manifest declaring expected contributions.
+ * @throws {@link ExtensionError} if the module structure does not conform to the {@link Extension} interface or declared contributions.
  */
 export function validateExtensionModule(module: unknown, manifest: ExtensionManifest): asserts module is Extension {
     const candidate = unwrapExtensionModule(module);

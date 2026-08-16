@@ -20,6 +20,14 @@ class IpcHandler implements Handler {
         this.mainWindow = mainWindow || (Electron.BaseWindow.getFocusedWindow() as Electron.BrowserWindow) || new Electron.BrowserWindow();
     }
 
+    /**
+     * Registers an IPC invocation handler with Electron's `ipcMain`.
+     *
+     * @typeParam API - The {@link ApiMap} schema.
+     * @typeParam RouteKey - The route key identifier.
+     * @param req - Route descriptor with prefix, route, and method.
+     * @param handler - Handler function processing requests and returning response promises.
+     */
     handle<API extends ApiMap, RouteKey extends keyof ApiMap['routes']>(
         req: { prefix: API['prefix']; route: RouteKey; method: API['routes'][RouteKey]['method'] },
         handler: (req: API['routes'][RouteKey]['req']) => Promise<API['routes'][RouteKey]['res']>
@@ -35,14 +43,31 @@ class IpcHandler implements Handler {
         this.channels.push(channel);
     }
 
+    /**
+     * Emits an IPC event to the main window renderer process via `webContents.send`.
+     *
+     * @param type - The event name/channel.
+     * @param data - The serialized event payload string.
+     * @returns A promise that resolves when the event is dispatched.
+     */
     async emit(type: string, data: string): Promise<void> {
         if (this.mainWindow && !this.mainWindow.isDestroyed()) {
             this.mainWindow.webContents.send(type, data);
         }
     }
 
+    /**
+     * Starts the IPC transport handler (no-op for IPC as channels are registered on handle).
+     *
+     * @returns A promise that resolves immediately.
+     */
     async start(): Promise<void> {}
 
+    /**
+     * Unregisters all registered IPC handlers from `ipcMain`.
+     *
+     * @returns A promise that resolves when all IPC handlers have been removed.
+     */
     async stop(): Promise<void> {
         return new Promise<void>((resolve, reject) => {
             try {

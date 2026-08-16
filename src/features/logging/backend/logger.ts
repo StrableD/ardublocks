@@ -60,6 +60,12 @@ if (isProduction) {
     }
 }
 
+/**
+ * Primary logger instance for backend operations with origin tag `backend`.
+ */
 export const logger = baseLogger.child({ origin: 'backend' });
 
+/**
+ * Dedicated logger instance for ingested frontend messages with origin tag `frontend`.
+ */
 export const frontendLogger = baseLogger.child({ origin: 'frontend' });

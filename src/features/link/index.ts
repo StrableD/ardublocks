@@ -1,7 +1,13 @@
 import type { RuntimeEnvironment } from '@/contracts/types/electron';
 export type * from './types';
 
-function getRuntimeEnvironment(): RuntimeEnvironment {
+/**
+ * Resolves the active runtime environment values across Electron IPC preload,
+ * injected window variables (`window.__ARDUBLOCKS_ENV__`), or Node process variables (`process.env`).
+ *
+ * @returns The resolved {@link RuntimeEnvironment} object.
+ */
+export function getRuntimeEnvironment(): RuntimeEnvironment {
     const browserWindow = typeof window !== 'undefined'
         ? (window as Window & {
             __ARDUBLOCKS_ENV__?: RuntimeEnvironment;
@@ -23,10 +29,12 @@ function getRuntimeEnvironment(): RuntimeEnvironment {
 }
 
 /**
- * Gets the default backend API URL based on environment variables and development settings.
- * @returns The default backend API URL as a string.
+ * Computes the default backend REST API base URL based on active environment variables,
+ * port overrides, and development configuration.
+ *
+ * @returns The normalized backend API base URL string ending with `/api`.
  */
-export function getDefaultBackendApiUrl() { //DISCUSSION: Is this the right place for this function? Should it be in a separate utility file?
+export function getDefaultBackendApiUrl(): string {
     const env = getRuntimeEnvironment();
 
     if (env.BACKEND_API_URL) {
@@ -48,3 +56,4 @@ export function getDefaultBackendApiUrl() { //DISCUSSION: Is this the right plac
     }
     return 'http://localhost:3001/api';
 }
+

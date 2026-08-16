@@ -17,7 +17,12 @@ function unwrapExtensionModule(module: unknown): Extension {
 }
 
 /**
- * Loads catalog extensions into the extension registry.
+ * Bundles, dynamically loads, validates, and registers a single catalog extension.
+ *
+ * @param registry - The target {@link ExtensionRegistry} to register the loaded extension into.
+ * @param extension - The {@link CatalogExtension} metadata describing the extension.
+ * @returns A promise that resolves when the extension is built, loaded, and registered.
+ * @throws {@link ExtensionError} if validation fails or building errors out.
  */
 export async function loadExtension(registry: ExtensionRegistry, extension: CatalogExtension) {
     const entryPoint = resolve(extension.rootPath, extension.manifest.entry);

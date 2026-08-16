@@ -1,32 +1,72 @@
+# Contributing to Ardublocks
 
-# Contributing to ardublocks
+Thank you for contributing to Ardublocks! This guide explains the development setup, project conventions, coding standards, and pull request workflow.
 
-Thanks for wanting to help! Here's how you can contribute.
+---
 
-## Getting Started
+## 1. Development Setup
 
-Fork the repo, clone your fork, and create a new branch for your changes.
+### Prerequisites
+- **Node.js**: >= 20.x
+- **npm**: >= 10.x
+- **Git**
+
+### Installation
 
 ```bash
-git clone https://github.com/yourusername/ardublocks.git
-cd ardublocks
-git checkout -b your-feature-name
+# Clone repository
+git clone https://github.com/StrableD/ardublocks.git
+cd ardublocks/main
+
+# Install dependencies (automatically runs setup script to fetch arduino-cli & protos)
+npm install
 ```
 
-## Making Changes
+---
 
-- Keep commits clear and descriptive
-- Write code that's readable and follows the project style
-- Document your code and changes in the codebase
-- Test your changes before submitting
+## 2. Common Development Scripts
 
-## Submitting a Pull Request
+| Command | Purpose |
+| :--- | :--- |
+| `npm run start:electron` | Starts the Svelte frontend Vite dev server and launches the Electron desktop container. |
+| `npm run start:web` | Starts both the web frontend Vite dev server (`:8080`) and the standalone backend server concurrently. |
+| `npm run start:web:backend` | Builds and starts the standalone Express backend server only. |
+| `npm run build` | Builds both the web bundle and Electron desktop distribution. |
+| `npm run build:types` | Runs TypeScript declaration emit verification (`tsc -p tsconfig.build.json`). |
+| `npm run lint` | Runs ESLint across all TypeScript and Svelte files in `src/`. |
+| `npm run lint:fix` | Automatically fixes autofixable ESLint and Prettier formatting issues. |
+| `npm test` | Runs the Jest test suite (unit and integration tests). |
+| `npm run typecheck:tests` | Verifies TypeScript types across the test suite. |
 
-1. Push your branch to your fork
-2. Open a PR against the `main` branch
-3. Describe what you changed and why
-4. Check that CI passes
+---
 
-## Questions?
+## 3. Architectural Rules and Directory Conventions
 
-Feel free to open an issue or start a discussion. We're here to help!
+1. **Feature Modularity**:
+   - All core capabilities must reside in `src/features/<feature-name>/`.
+   - Feature directories should separate `backend/`, `frontend/`, `api.ts`, and `types.ts`.
+2. **First-Party Extensions**:
+   - Add new first-party block extensions to `src/extensions/first-party/<extension-id>/`.
+   - Follow the [Extension Authoring Guide](./extensions-authoring.md).
+3. **First-Party Devices**:
+   - Add new device and board definitions to `src/devices/builtin/` or `src/devices/first-party/`.
+   - Follow the [Device Authoring Guide](./devices-authoring.md).
+4. **Transport Independence**:
+   - Never couple frontend logic directly to Electron IPC or Express HTTP APIs. Always consume backend services through the `features/link` abstraction (`Client` / `ApiMap`).
+5. **TSDoc Documentation Standard**:
+   - Every public interface, type, class, method, and function must have complete TSDoc documentation compatible with `@microsoft/tsdoc`.
+   - Document parameter types, return values, exceptions thrown, and edge-case behavior.
+6. **No Business Logic Alteration**:
+   - Preserve existing algorithmic behavior and API contracts when refactoring or documenting.
+
+---
+
+## 4. Pull Request Checklist
+
+Before submitting a PR:
+- [ ] Code compiles without errors (`npm run build:types`).
+- [ ] Linting checks pass cleanly (`npm run lint`).
+- [ ] Unit and integration tests pass (`npm test`).
+- [ ] All new functions, types, and classes have comprehensive TSDoc comments.
+- [ ] Associated developer documentation in `docs/developer/` and `docs/api/` is updated.
+- [ ] Commits are structured logically with clear commit messages.

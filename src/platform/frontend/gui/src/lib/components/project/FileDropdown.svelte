@@ -1,3 +1,10 @@
+<!--
+  @component
+  FileDropdown
+  
+  Top-level file menu dropdown providing options to create a new project, save the workspace to disk,
+  or load an existing project file, with overwrite warnings for unsaved changes.
+-->
 <script lang="ts">
     import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
     import * as Dialog from '$lib/components/ui/dialog/index.js';
@@ -5,30 +12,25 @@
     import * as m from '$lib/paraglide/messages.js';
 
     /**
-     * Properties for the FileDropdown component.
+     * Properties accepted by the FileDropdown component.
      */
     interface FileProps {
-        /**
-         * Indicates whether there are unsaved changes in the current project.
-         */
+        /** Indicates whether there are unsaved workspace modifications. */
         unsavedChanges: boolean;
-        /**
-         * Callback fired when creating a new project is requested.
-         */
+        /** Callback invoked when a new project should be created. */
         onNewProject: () => void;
-        /**
-         * Callback fired when saving the project is requested.
-         */
+        /** Callback invoked when the user saves the project. */
         onSaveProject: () => void;
-        /**
-         * Callback fired when loading an existing project is requested.
-         */
+        /** Callback invoked when the user loads a project file. */
         onLoadProject: () => void;
     }
     let data: FileProps = $props();
 
     let showOverwritingDialog = $state(false);
 
+    /**
+     * Handles new project initiation, checking for unsaved changes before proceeding.
+     */
     function handleNewProject() {
         if (data.unsavedChanges) {
             showOverwritingDialog = true;
@@ -37,6 +39,7 @@
         }
     }
 </script>
+
 
 <DropdownMenu.Root>
     <DropdownMenu.Trigger>

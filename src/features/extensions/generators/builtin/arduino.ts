@@ -44,6 +44,10 @@ const RESERVED_WORDS =
     // Used by code generator
     'index';
 
+/**
+ * Operator precedence order for Arduino C/C++ code generation.
+ * Controls parentheses emission to maintain correct operator evaluation order.
+ */
 export enum Order {
     ATOMIC = 0, // 0 "" ...
     UNARY_POSTFIX = 1, // expr++ expr-- () [] .
@@ -63,6 +67,11 @@ export enum Order {
     NONE = 99 // (...)
 }
 
+/**
+ * Arduino C/C++ code generator for Blockly workspaces.
+ * Generates full Arduino sketches containing `#include` directives, global definitions,
+ * `setup()` and `loop()` functions, and custom helper routines.
+ */
 class ArduinoGenerator extends CodeGenerator {
     _includes: { [name: string]: string } = Object.create(null);
     _definitions: { [name: string]: string } = Object.create(null);
@@ -70,6 +79,9 @@ class ArduinoGenerator extends CodeGenerator {
 
     // DISCUSSION: implement a ORDER_OVERRIDES list to minimize the clutter of parentheses in generated code. What Orders could be overridden without changing the meaning of the code? Does the Order enum need a rework?
 
+    /**
+     * Initializes the Arduino code generator and registers C/C++ reserved words.
+     */
     constructor() {
         super('Arduino');
         this.addReservedWords(RESERVED_WORDS);
@@ -80,6 +92,8 @@ class ArduinoGenerator extends CodeGenerator {
     /**
      * Registers block code handlers into the language forBlock map.
      * Extensions call this during activation.
+     *
+     * @param handlers - Mapping of block types to generator handler functions.
      */
     registerBlockHandlers(handlers: ForBlock): void {
         Object.assign(this.forBlock, handlers);
@@ -92,6 +106,11 @@ class ArduinoGenerator extends CodeGenerator {
         this.forBlock = Object.create(null);
     }
 
+    /**
+     * Initializes code generator state before traversing the workspace.
+     *
+     * @param workspace - The workspace being compiled to code.
+     */
     init(workspace: Blockly.Workspace) {
         if (!this.nameDB_) {
             this.nameDB_ = new Blockly.Names(this.RESERVED_WORDS_);
@@ -143,6 +162,12 @@ class ArduinoGenerator extends CodeGenerator {
         this.isInitialized = true;
     }
 
+    /**
+     * Finalizes generated code by combining includes, variable/struct definitions, functions, and setup/loop logic.
+     *
+     * @param code - Generated body code.
+     * @returns Complete Arduino sketch code.
+     */
     finish(code: string) {
         if (code) {
             logger.warn('Code generation had code outside of a function!', { code });
@@ -212,6 +237,12 @@ class ArduinoGenerator extends CodeGenerator {
         return finalCode;
     }
 
+    /**
+     * Escapes and wraps a string in C/C++ string literal quotes.
+     *
+     * @param string - The raw string to quote.
+     * @returns Quoted and escaped C/C++ string literal.
+     */
     quote(string: string) {
         string = string.replace(/\\/g, '\\\\')
                        .replace(/\n/g, '\\n')
@@ -219,7 +250,14 @@ class ArduinoGenerator extends CodeGenerator {
         return '"' + string + '"';
     }
 
-    // Needs to be called for all top-level blocks to handle comments. Calls itself recursively to handle comments on nested blocks.
+    /**
+     * Common task for converting a block into code and attaching comments.
+     *
+     * @param block - The block to scrape comments and generate code from.
+     * @param code - The generated code string for the block.
+     * @param thisOnly - True if only this block (and not chained blocks) should be converted.
+     * @returns Code with comments attached.
+     */
     scrub_(block: Blockly.Block, code: string, thisOnly?: boolean) {
         if (code === null) {
             return '';
@@ -254,5 +292,6 @@ class ArduinoGenerator extends CodeGenerator {
     }
 }
 
+/** Default singleton instance of the {@link ArduinoGenerator}. */
 export const arduinoGenerator = new ArduinoGenerator();
 export type { ArduinoGenerator };
