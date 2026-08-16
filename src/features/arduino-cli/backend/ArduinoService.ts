@@ -1,5 +1,5 @@
 import EventEmitter from 'events';
-import { Board, Port } from '../types';
+import { Board, Port, SerialDataCallback } from '../types';
 import { PathLike } from 'fs';
 import { SerialOptions, BoardInfo } from '@/contracts/types/ArduinoService';
 import { Library, Platform } from './types';
@@ -121,7 +121,7 @@ abstract class ArduinoService extends EventEmitter {
      * @returns A {@link Promise} that resolves when the serial connection is successfully opened.
      * @virtual
      */
-    abstract openSerial(onData: (data: string) => void, options?: SerialOptions): Promise<void>;
+    abstract openSerial(onData: SerialDataCallback, options?: SerialOptions): Promise<void>;
 
     /**
      * Closes the currently open serial connection to the Arduino board.

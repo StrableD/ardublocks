@@ -2,7 +2,7 @@ import { Client } from '@/features/link/frontend/Client';
 import { ArduinoApi } from '../api';
 import { SerialOptions } from '@/contracts/types/ArduinoService';
 import { Transport } from '@/features/link/frontend/Transport';
-import { Board, Port } from '../types';
+import { Board, Port, SerialDataCallback } from '../types';
 import type { WebClient } from './WebClient';
 
 /** Represents the runtime environment for the Arduino client. */
@@ -25,7 +25,7 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     private readonly runtime: ArduinoClientRuntime;
     private webClient: WebClient | undefined;
 
-    private serialDataCallbacks : ((data: string) => void)[] = []
+    private serialDataCallbacks : (SerialDataCallback)[] = []
 
     constructor(transport: Transport, options?: ArduinoClientOptions) {
         super(ArduinoApi, transport);
@@ -117,7 +117,7 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
         }
     }
 
-    onSerialDataRecieved(callback: (data: string) => void){
+    onSerialDataRecieved(callback: SerialDataCallback){
         this.serialDataCallbacks.push(callback)
     }
 

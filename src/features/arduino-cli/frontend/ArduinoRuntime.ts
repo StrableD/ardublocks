@@ -1,7 +1,7 @@
 import { Transport } from '@/features/link/frontend';
 import { Runtime, RuntimeOptions } from '@/features/link/frontend/Runtime';
 import { ArduinoClient, ArduinoClientOptions } from './ArduinoClient';
-import { Board, Port } from '../types';
+import { Board, Port, SerialDataCallback } from '../types';
 import { SerialOptions } from '../backend/types';
 
 /** The options for the {@link ArduinoRuntime} constructor.*/
@@ -48,7 +48,7 @@ export class ArduinoRuntime extends Runtime {
         return await this.client.uploadCode(buildPath, board);
     }
 
-    onSerialDataRecieved(callback: (data: string) => void) {
+    onSerialDataRecieved(callback: SerialDataCallback) {
         this.client.onSerialDataRecieved(callback)
     }
 

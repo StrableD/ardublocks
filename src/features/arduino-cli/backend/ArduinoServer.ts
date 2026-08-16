@@ -1,5 +1,5 @@
 import CliArduinoGrpcClient from './CliArduinoGrpcClient';
-import { Board, Port } from '../types';
+import { Board, Port, SerialDataCallback } from '../types';
 import { Server } from '@/features/link/backend/Server';
 import { ArduinoApi } from '../api';
 import { Handler } from '@/features/link/backend/Handler';
@@ -75,7 +75,7 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
 
     private upgradeAllLibraries = async () => await this.arduinoService.upgradeAllLibraries();
 
-    private serialOpen = async (onData: (data: string) => void, options?: { serialPort?: string; baudRate?: number }) => await this.arduinoService.openSerial(onData, options);
+    private serialOpen = async (onData: SerialDataCallback, options?: { serialPort?: string; baudRate?: number }) => await this.arduinoService.openSerial(onData, options);
 
     private serialClose = async () => await this.arduinoService.closeSerial();
 
