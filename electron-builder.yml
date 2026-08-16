@@ -2,7 +2,7 @@ appId: com.ardublocks.desktop
 productName: Ardublocks
 
 directories:
-  output: dist/installers
+  output: packages/installers
 
 files:
   - dist/**/*
@@ -15,3 +15,24 @@ linux:
     - rpm
   category: Development
   artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+deb:
+  compression: gz
+
+mac:
+  target:
+    - dmg
+    - pkg
+  category: public.app-category.developer-tools
+  artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+win:
+  target:
+    - nsis
+    - msi
+  artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true

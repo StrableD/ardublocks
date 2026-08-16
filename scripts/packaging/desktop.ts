@@ -1,27 +1,31 @@
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ReleaseTarget } from './package.js';
 
-const formatToElectronBuilderTarget: Record<'appimage' | 'deb' | 'rpm', string> = {
+const formatToElectronBuilderTarget: Record<string, string> = {
     appimage: 'AppImage',
     deb: 'deb',
-    rpm: 'rpm'
+    rpm: 'rpm',
+    exe: 'nsis',
+    msi: 'msi',
+    dmg: 'dmg',
+    pkg: 'pkg'
 };
 
 export async function buildDesktopPackage(target: ReleaseTarget, outputPath: string, version: string): Promise<string> {
-    if (target.product !== 'desktop' || target.platform !== 'linux') {
-        throw new Error(`Unsupported desktop target: ${target.product}/${target.platform}/${target.format}`);
+    if (target.product !== 'desktop') {
+        throw new Error(`Unsupported product for desktop builder: ${target.product}`);
     }
 
-    if (target.format !== 'appimage' && target.format !== 'deb' && target.format !== 'rpm') {
-        throw new Error(`Unsupported Linux desktop format: ${target.format}`);
+    const electronBuilderTarget = formatToElectronBuilderTarget[target.format];
+    if (!electronBuilderTarget) {
+        throw new Error(`Unsupported desktop format: ${target.format}`);
     }
 
     const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
     const builderBinary = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-    const linuxTarget = formatToElectronBuilderTarget[target.format];
     const mainBundlePath = path.join(rootDir, 'dist', 'main.js');
 
     if (!existsSync(mainBundlePath)) {
@@ -32,12 +36,31 @@ export async function buildDesktopPackage(target: ReleaseTarget, outputPath: str
         });
     }
 
-    execFileSync(builderBinary, ['electron-builder', '--config', 'electron-builder.yml', '--linux', linuxTarget, '--publish', 'never'], {
+    let platformFlag = '';
+    if (target.platform === 'linux') {
+        platformFlag = '--linux';
+    } else if (target.platform === 'windows') {
+        platformFlag = '--win';
+    } else if (target.platform === 'macos') {
+        platformFlag = '--mac';
+    } else {
+        throw new Error(`Unsupported desktop platform: ${target.platform}`);
+    }
+
+    const tmpDir = path.join(rootDir, 'packages', 'tmp');
+    if (!existsSync(tmpDir)) {
+        mkdirSync(tmpDir, { recursive: true });
+    }
+
+    execFileSync(builderBinary, ['electron-builder', '--config', 'electron-builder.yml', platformFlag, electronBuilderTarget, '--publish', 'never'], {
         cwd: rootDir,
         stdio: 'inherit',
         env: {
             ...process.env,
-            APP_VERSION: version
+            APP_VERSION: version,
+            TMPDIR: tmpDir,
+            TMP: tmpDir,
+            TEMP: tmpDir
         }
     });
 

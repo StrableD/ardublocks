@@ -7,7 +7,7 @@ import { buildServerPackage } from './server.js';
 
 export type ProductType = 'desktop' | 'server';
 export type PlatformType = 'linux' | 'windows' | 'macos';
-export type PackageFormat = 'appimage' | 'deb' | 'rpm' | 'exe' | 'dmg';
+export type PackageFormat = 'appimage' | 'deb' | 'rpm' | 'exe' | 'msi' | 'dmg' | 'pkg' | 'sh';
 export type ArchitectureType = 'x64' | 'arm64';
 
 export interface ReleaseTarget {
@@ -111,7 +111,7 @@ function parseCliArgs(argv: string[]): CliOptions {
 export async function createReleasePlan(options?: ReleasePlanOptions): Promise<ReleasePlanEntry[]> {
     const projectRoot = getProjectRoot();
     const version = options?.version ?? readPackageVersion(projectRoot);
-    const outputRoot = options?.outputRoot ?? path.join(projectRoot, 'dist', 'releases');
+    const outputRoot = options?.outputRoot ?? path.join(projectRoot, 'packages', 'releases');
 
     return resolveTargets()
         .filter(target => (options?.product ? target.product === options.product : true))

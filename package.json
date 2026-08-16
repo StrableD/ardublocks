@@ -1,7 +1,10 @@
 {
     "name": "ardublocks",
+    "desktopName": "ardublocks",
     "version": "1.0.0",
     "description": "Visual block-based programming environment for Arduino development",
+    "author": "Ardublocks Team <team@ardublocks.com>",
+    "homepage": "https://github.com/StrableD/ardublocks",
     "main": "dist/main.js",
     "private": true,
     "workspaces": [
