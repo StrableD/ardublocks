@@ -136,33 +136,198 @@ const mathRound = function (block: Block, generator: ArduinoGenerator): BlockWit
     return [code, Order.UNARY_POSTFIX];
 };
 
-const mathOnList = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
-    const func = block.getFieldValue('OP');
-    const list = generator.valueToCode(block, 'LIST', Order.NONE);
-    generator._includes['simpleList'] = '#include <SimpleList.h>'; // FIXME: this should be including the right header when we have a list library!
-    let code = '';
-    switch (func) {
-        case 'SUM': {
-            const functionName = generator.provideFunction_(
-                'mathSumList',
-                `
-                int ${generator.FUNCTION_NAME_PLACEHOLDER_}(SimpleList list) {
-                    int sum = 0;
-                    for (int i = 0; i < list.size(); i++) {
-                        sum += list.get(i);
-                    }
-                    return sum;
-                }
-                `
-            );
-            code = `${functionName}(${list})`;
-            break;
-        }
-        // Additional list operations can be implemented here.
-        // TODO: MIN, MAX, AVERAGE, MEDIAN, MODE, STD_DEV, RANDOM
-        default:
-            code = '0';
+/**
+ * Configuration descriptor for a math-on-list C++ helper function.
+ */
+interface MathListOperation {
+    /** The base function name registered with the generator. */
+    readonly functionName: string;
+    /**
+     * Generates the C++ template function definition.
+     *
+     * @param functionPlaceholder - The unique function name placeholder to replace.
+     * @returns The C++ function template definition string.
+     */
+    readonly template: (functionPlaceholder: string) => string;
+}
+
+/**
+ * Mapping of list math operation keys to their corresponding C++ function definitions.
+ */
+const MATH_ON_LIST_OPERATIONS: Record<string, MathListOperation> = {
+    SUM: {
+        functionName: 'mathSumList',
+        template: (functionPlaceholder: string) => `
+template <typename T, size_t N>
+T ${functionPlaceholder}(const T (&arr)[N]) {
+    T sum = 0;
+    for (size_t i = 0; i < N; ++i) {
+        sum += arr[i];
     }
+    return sum;
+}
+`
+    },
+    MIN: {
+        functionName: 'mathMinList',
+        template: (functionPlaceholder: string) => `
+template <typename T, size_t N>
+T ${functionPlaceholder}(const T (&arr)[N]) {
+    if (N == 0) return 0;
+    T minVal = arr[0];
+    for (size_t i = 1; i < N; ++i) {
+        if (arr[i] < minVal) {
+            minVal = arr[i];
+        }
+    }
+    return minVal;
+}
+`
+    },
+    MAX: {
+        functionName: 'mathMaxList',
+        template: (functionPlaceholder: string) => `
+template <typename T, size_t N>
+T ${functionPlaceholder}(const T (&arr)[N]) {
+    if (N == 0) return 0;
+    T maxVal = arr[0];
+    for (size_t i = 1; i < N; ++i) {
+        if (arr[i] > maxVal) {
+            maxVal = arr[i];
+        }
+    }
+    return maxVal;
+}
+`
+    },
+    AVERAGE: {
+        functionName: 'mathAverageList',
+        template: (functionPlaceholder: string) => `
+template <typename T, size_t N>
+double ${functionPlaceholder}(const T (&arr)[N]) {
+    if (N == 0) return 0.0;
+    double sum = 0.0;
+    for (size_t i = 0; i < N; ++i) {
+        sum += arr[i];
+    }
+    return sum / N;
+}
+`
+    },
+    MEDIAN: {
+        functionName: 'mathMedianList',
+        template: (functionPlaceholder: string) => `
+template <typename T, size_t N>
+double ${functionPlaceholder}(const T (&arr)[N]) {
+    if (N == 0) return 0.0;
+    T sorted[N];
+    for (size_t i = 0; i < N; ++i) {
+        sorted[i] = arr[i];
+    }
+    for (size_t i = 0; i < N - 1; ++i) {
+        for (size_t j = 0; j < N - i - 1; ++j) {
+            if (sorted[j] > sorted[j + 1]) {
+                T temp = sorted[j];
+                sorted[j] = sorted[j + 1];
+                sorted[j + 1] = temp;
+            }
+        }
+    }
+    if (N % 2 == 1) {
+        return sorted[N / 2];
+    } else {
+        return (sorted[N / 2 - 1] + sorted[N / 2]) / 2.0;
+    }
+}
+`
+    },
+    MODE: {
+        functionName: 'mathModeList',
+        template: (functionPlaceholder: string) => `
+template <typename T, size_t N>
+T ${functionPlaceholder}(const T (&arr)[N]) {
+    if (N == 0) return 0;
+    T modeVal = arr[0];
+    size_t maxCount = 0;
+    for (size_t i = 0; i < N; ++i) {
+        size_t count = 0;
+        for (size_t j = 0; j < N; ++j) {
+            if (arr[j] == arr[i]) {
+                ++count;
+            }
+        }
+        if (count > maxCount) {
+            maxCount = count;
+            modeVal = arr[i];
+        }
+    }
+    return modeVal;
+}
+`
+    },
+    STD_DEV: {
+        functionName: 'mathStdDevList',
+        template: (functionPlaceholder: string) => `
+template <typename T, size_t N>
+double ${functionPlaceholder}(const T (&arr)[N]) {
+    if (N == 0) return 0.0;
+    double sum = 0.0;
+    for (size_t i = 0; i < N; ++i) {
+        sum += arr[i];
+    }
+    double mean = sum / N;
+    double sumSqDiff = 0.0;
+    for (size_t i = 0; i < N; ++i) {
+        double diff = arr[i] - mean;
+        sumSqDiff += diff * diff;
+    }
+    return sqrt(sumSqDiff / N);
+}
+`
+    },
+    RANDOM: {
+        functionName: 'mathRandomList',
+        template: (functionPlaceholder: string) => `
+template <typename T, size_t N>
+T ${functionPlaceholder}(const T (&arr)[N]) {
+    if (N == 0) return 0;
+    return arr[random(0, N)];
+}
+`
+    }
+};
+
+/**
+ * Generates Arduino C++ code for performing mathematical/statistical operations on an array (list).
+ *
+ * Supported operations:
+ * - `SUM`: Calculates the sum of all elements in the array.
+ * - `MIN`: Finds the minimum value in the array.
+ * - `MAX`: Finds the maximum value in the array.
+ * - `AVERAGE`: Computes the arithmetic mean of all elements.
+ * - `MEDIAN`: Computes the median value of the array.
+ * - `MODE`: Finds the most frequently occurring value in the array.
+ * - `STD_DEV`: Calculates the population standard deviation of the array elements.
+ * - `RANDOM`: Picks a pseudo-random element from the array.
+ *
+ * @param block - The Blockly block instance containing the operation type and list input.
+ * @param generator - The Arduino code generator instance.
+ * @returns A tuple with the generated function call expression and the operator precedence.
+ */
+const mathOnList = function (block: Block, generator: ArduinoGenerator): BlockWithReturn {
+    const operator = block.getFieldValue('OP');
+    const list = generator.valueToCode(block, 'LIST', Order.NONE);
+    const operation = MATH_ON_LIST_OPERATIONS[operator];
+
+    if (!operation) {
+        return ['0', Order.UNARY_POSTFIX];
+    }
+
+    const functionName = generator.provideFunction_(
+        operation.functionName,
+        operation.template(generator.FUNCTION_NAME_PLACEHOLDER_)
+    );
+    const code = `${functionName}(${list})`;
     return [code, Order.UNARY_POSTFIX];
 };
 

@@ -189,8 +189,130 @@ describe('Math Extension', () => {
         tester.connectValueInput(block, 'LIST', listBlock);
 
         const [code] = tester.generateBlockCode(block) as [string, number];
-        expect(code).toMatch(/mathSumList\d*\(myList\)/);
+        expect(code).toMatch(/\w+\(myList\)/);
+        expect(code).toMatch(/sum/i);
         const workspaceCode = tester.generateWorkspaceCode();
-        expect(workspaceCode).toContain('int mathSumList');
+        expect(workspaceCode).toContain('template <typename T, size_t N>');
+        expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
+        expect(workspaceCode).not.toContain('SimpleList.h');
+        expect(tester.generator._includes['simpleList']).toBeUndefined();
+    });
+
+    it('generates math_on_list (MIN)', () => {
+        const block = tester.createBlockWithFields(MathNames.ON_LIST, { OP: 'MIN' });
+        const listVar = tester.workspace.getVariableMap().createVariable('myList', 'Array');
+        const listBlock = tester.createBlock(VariablesNames.GET);
+        listBlock.setFieldValue(listVar.getId(), 'VAR');
+        tester.connectValueInput(block, 'LIST', listBlock);
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toMatch(/\w+\(myList\)/);
+        expect(code).toMatch(/min/i);
+        const workspaceCode = tester.generateWorkspaceCode();
+        expect(workspaceCode).toContain('template <typename T, size_t N>');
+        expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
+        expect(workspaceCode).not.toContain('SimpleList.h');
+        expect(tester.generator._includes['simpleList']).toBeUndefined();
+    });
+
+    it('generates math_on_list (MAX)', () => {
+        const block = tester.createBlockWithFields(MathNames.ON_LIST, { OP: 'MAX' });
+        const listVar = tester.workspace.getVariableMap().createVariable('myList', 'Array');
+        const listBlock = tester.createBlock(VariablesNames.GET);
+        listBlock.setFieldValue(listVar.getId(), 'VAR');
+        tester.connectValueInput(block, 'LIST', listBlock);
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toMatch(/\w+\(myList\)/);
+        expect(code).toMatch(/max/i);
+        const workspaceCode = tester.generateWorkspaceCode();
+        expect(workspaceCode).toContain('template <typename T, size_t N>');
+        expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
+        expect(workspaceCode).not.toContain('SimpleList.h');
+        expect(tester.generator._includes['simpleList']).toBeUndefined();
+    });
+
+    it('generates math_on_list (AVERAGE)', () => {
+        const block = tester.createBlockWithFields(MathNames.ON_LIST, { OP: 'AVERAGE' });
+        const listVar = tester.workspace.getVariableMap().createVariable('myList', 'Array');
+        const listBlock = tester.createBlock(VariablesNames.GET);
+        listBlock.setFieldValue(listVar.getId(), 'VAR');
+        tester.connectValueInput(block, 'LIST', listBlock);
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toMatch(/\w+\(myList\)/);
+        expect(code).toMatch(/avg|average|mean/i);
+        const workspaceCode = tester.generateWorkspaceCode();
+        expect(workspaceCode).toContain('template <typename T, size_t N>');
+        expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
+        expect(workspaceCode).not.toContain('SimpleList.h');
+        expect(tester.generator._includes['simpleList']).toBeUndefined();
+    });
+
+    it('generates math_on_list (MEDIAN)', () => {
+        const block = tester.createBlockWithFields(MathNames.ON_LIST, { OP: 'MEDIAN' });
+        const listVar = tester.workspace.getVariableMap().createVariable('myList', 'Array');
+        const listBlock = tester.createBlock(VariablesNames.GET);
+        listBlock.setFieldValue(listVar.getId(), 'VAR');
+        tester.connectValueInput(block, 'LIST', listBlock);
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toMatch(/\w+\(myList\)/);
+        expect(code).toMatch(/median/i);
+        const workspaceCode = tester.generateWorkspaceCode();
+        expect(workspaceCode).toContain('template <typename T, size_t N>');
+        expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
+        expect(workspaceCode).not.toContain('SimpleList.h');
+        expect(tester.generator._includes['simpleList']).toBeUndefined();
+    });
+
+    it('generates math_on_list (MODE)', () => {
+        const block = tester.createBlockWithFields(MathNames.ON_LIST, { OP: 'MODE' });
+        const listVar = tester.workspace.getVariableMap().createVariable('myList', 'Array');
+        const listBlock = tester.createBlock(VariablesNames.GET);
+        listBlock.setFieldValue(listVar.getId(), 'VAR');
+        tester.connectValueInput(block, 'LIST', listBlock);
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toMatch(/\w+\(myList\)/);
+        expect(code).toMatch(/mode/i);
+        const workspaceCode = tester.generateWorkspaceCode();
+        expect(workspaceCode).toContain('template <typename T, size_t N>');
+        expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
+        expect(workspaceCode).not.toContain('SimpleList.h');
+        expect(tester.generator._includes['simpleList']).toBeUndefined();
+    });
+
+    it('generates math_on_list (STD_DEV)', () => {
+        const block = tester.createBlockWithFields(MathNames.ON_LIST, { OP: 'STD_DEV' });
+        const listVar = tester.workspace.getVariableMap().createVariable('myList', 'Array');
+        const listBlock = tester.createBlock(VariablesNames.GET);
+        listBlock.setFieldValue(listVar.getId(), 'VAR');
+        tester.connectValueInput(block, 'LIST', listBlock);
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toMatch(/\w+\(myList\)/);
+        expect(code).toMatch(/stddev|standarddeviation|std_dev/i);
+        const workspaceCode = tester.generateWorkspaceCode();
+        expect(workspaceCode).toContain('template <typename T, size_t N>');
+        expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
+        expect(workspaceCode).not.toContain('SimpleList.h');
+        expect(tester.generator._includes['simpleList']).toBeUndefined();
+    });
+
+    it('generates math_on_list (RANDOM)', () => {
+        const block = tester.createBlockWithFields(MathNames.ON_LIST, { OP: 'RANDOM' });
+        const listVar = tester.workspace.getVariableMap().createVariable('myList', 'Array');
+        const listBlock = tester.createBlock(VariablesNames.GET);
+        listBlock.setFieldValue(listVar.getId(), 'VAR');
+        tester.connectValueInput(block, 'LIST', listBlock);
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toContain('myList');
+        const workspaceCode = tester.generateWorkspaceCode();
+        expect(workspaceCode).toContain('template <typename T, size_t N>');
+        expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
+        expect(workspaceCode).not.toContain('SimpleList.h');
+        expect(tester.generator._includes['simpleList']).toBeUndefined();
     });
 });

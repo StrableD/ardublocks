@@ -29,10 +29,55 @@ describe('Text Extension', () => {
         expect(code).toBe('"hello world"');
     });
 
-    it('generates text_join', () => {
+    it('generates text_join with 0 items', () => {
         const block = tester.createBlock(TextNames.JOIN);
-        const code = tester.generateBlockCode(block);
-        expect(code).toBe("");
+        tester.applyExtraState(block, { itemCount: 0 });
+        (block as any).itemCount_ = 0;
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toBe('String("")');
+    });
+
+    it('generates text_join with 1 item', () => {
+        const block = tester.createBlock(TextNames.JOIN);
+        tester.applyExtraState(block, { itemCount: 1 });
+        (block as any).itemCount_ = 1;
+
+        const textBlock = tester.createBlockWithFields(TextNames.TEXT, { TEXT: 'hello' });
+        tester.connectValueInput(block, 'ADD0', textBlock);
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toBe('String("hello")');
+    });
+
+    it('generates text_join with 2 items', () => {
+        const block = tester.createBlock(TextNames.JOIN);
+        tester.applyExtraState(block, { itemCount: 2 });
+        (block as any).itemCount_ = 2;
+
+        const text0 = tester.createBlockWithFields(TextNames.TEXT, { TEXT: 'hello' });
+        const text1 = tester.createBlockWithFields(TextNames.TEXT, { TEXT: ' world' });
+        tester.connectValueInput(block, 'ADD0', text0);
+        tester.connectValueInput(block, 'ADD1', text1);
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toBe('String("hello") + String(" world")');
+    });
+
+    it('generates text_join with 3 items', () => {
+        const block = tester.createBlock(TextNames.JOIN);
+        tester.applyExtraState(block, { itemCount: 3 });
+        (block as any).itemCount_ = 3;
+
+        const text0 = tester.createBlockWithFields(TextNames.TEXT, { TEXT: 'hello' });
+        const text1 = tester.createBlockWithFields(TextNames.TEXT, { TEXT: ' ' });
+        const text2 = tester.createBlockWithFields(TextNames.TEXT, { TEXT: 'world' });
+        tester.connectValueInput(block, 'ADD0', text0);
+        tester.connectValueInput(block, 'ADD1', text1);
+        tester.connectValueInput(block, 'ADD2', text2);
+
+        const [code] = tester.generateBlockCode(block) as [string, number];
+        expect(code).toBe('String("hello") + String(" ") + String("world")');
     });
 
     it('generates text_append', () => {
