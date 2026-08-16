@@ -130,7 +130,7 @@ export class ExtensionRegister {
         const handlers = this.activeExtensions
             .map(id => this.getExtension(id))
             .filter(ext => ext !== undefined)
-            .map(ext => ext.contributes.generator[language])
+            .map(ext => ext.contributes?.generator?.[language])
             .filter((gen): gen is NonNullable<typeof gen> => gen !== undefined);
         const handlerKeys = handlers.flatMap(gen => Object.keys(gen));
         if (new Set(handlerKeys).size !== handlerKeys.length) {

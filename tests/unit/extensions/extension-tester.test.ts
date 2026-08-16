@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment jsdom
+ */
 import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
 import { defineExtension, defineBlocks } from '@/features/extensions/sdk';
 import { Order } from '@/features/extensions/generators/builtin/arduino';
@@ -54,7 +57,7 @@ describe('ExtensionTester Framework', () => {
 
         const block = tester.createBlockWithFields('test_dummy_block', { VAL: 'hello' });
         const code = tester.generateBlockCode(block);
-        expect(code).toEqual(["'hello'", Order.UNARY_POSTFIX]);
+        expect(code).toEqual(['"hello"', Order.UNARY_POSTFIX]);
     });
 
     it('supports connecting value inputs and statement inputs', async () => {
@@ -116,6 +119,82 @@ describe('ExtensionTester Framework', () => {
     it('compiles valid Arduino sketch code with compileCode', async () => {
         const result = await tester.compileCode('void setup() {} void loop() {}');
         expect(result).toBeDefined();
+    });
+
+    it('handles mutation xml and extra state serialization helpers', async () => {
+        const dummyBlocks = defineBlocks([
+            {
+                type: 'test_mutator_block',
+                message0: 'mutator block',
+                style: 'arduino_block'
+            }
+        ]);
+        const ext = defineExtension({
+            contributes: {
+                blocks: dummyBlocks
+            }
+        });
+        await tester.activateExtension(ext, 'test.mutator');
+
+        const block = tester.createBlock('test_mutator_block');
+
+        // Initially without mutation methods
+        expect(tester.getMutationXml(block)).toBeNull();
+        expect(tester.getExtraState(block)).toBeNull();
+
+        // With mutation methods attached
+        const mockDom = document.createElement('mutation');
+        mockDom.setAttribute('items', '3');
+        (block as any).mutationToDom = vi.fn().mockReturnValue(mockDom);
+        (block as any).domToMutation = vi.fn();
+
+        expect(tester.getMutationXml(block)).toBe(mockDom);
+        tester.applyMutationXml(block, mockDom);
+        expect((block as any).domToMutation).toHaveBeenCalledWith(mockDom);
+
+        // With extra state methods attached
+        const mockState = { itemCount: 5 };
+        (block as any).saveExtraState = vi.fn().mockReturnValue(mockState);
+        (block as any).loadExtraState = vi.fn();
+
+        expect(tester.getExtraState(block)).toEqual(mockState);
+        tester.applyExtraState(block, mockState);
+        expect((block as any).loadExtraState).toHaveBeenCalledWith(mockState);
+    });
+
+    it('loads workspace from JSON serialization', async () => {
+        const dummyBlocks = defineBlocks([
+            {
+                type: 'test_json_block',
+                message0: 'json block',
+                style: 'arduino_block'
+            }
+        ]);
+        const ext = defineExtension({
+            contributes: {
+                blocks: dummyBlocks
+            }
+        });
+        await tester.activateExtension(ext, 'test.json');
+
+        const jsonState = {
+            blocks: {
+                languageVersion: 0,
+                blocks: [
+                    {
+                        type: 'test_json_block',
+                        id: 'block_1',
+                        x: 10,
+                        y: 20
+                    }
+                ]
+            }
+        };
+
+        tester.loadWorkspaceFromJson(jsonState);
+        const allBlocks = tester.workspace.getAllBlocks(false);
+        expect(allBlocks.length).toBe(1);
+        expect(allBlocks[0].type).toBe('test_json_block');
     });
 });
 

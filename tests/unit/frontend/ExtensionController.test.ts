@@ -1,4 +1,4 @@
-import { ExtensionController } from '../../../../src/platform/frontend/gui/src/lib/controller/ExtensionController';
+import { ExtensionController } from '@/platform/frontend/gui/src/lib/controller/ExtensionController';
 
 describe('ExtensionController', () => {
     let controller: any;
@@ -13,19 +13,20 @@ describe('ExtensionController', () => {
         eventHandlers = {};
         
         mockRuntime = {
-            listExtensionMetadata: jest.fn(),
-            refreshToolbox: jest.fn(),
-            loadExtension: jest.fn(),
-            unloadExtension: jest.fn(),
-            activateExtension: jest.fn(),
-            deactivateExtension: jest.fn(),
-            isExtensionActive: jest.fn(),
-            getExtensionMetadata: jest.fn(),
-            getLibraries: jest.fn()
+            listExtensionMetadata: vi.fn(),
+            refreshToolbox: vi.fn(),
+            loadExtension: vi.fn(),
+            unloadExtension: vi.fn(),
+            activateExtension: vi.fn(),
+            deactivateExtension: vi.fn(),
+            isExtensionActive: vi.fn(),
+            isExtensionLoaded: vi.fn(),
+            getExtensionMetadata: vi.fn(),
+            getLibraries: vi.fn().mockResolvedValue([])
         };
 
         mockArduinoRuntime = {
-            installLibrary: jest.fn()
+            installLibrary: vi.fn()
         };
 
         mockWorkspace = {
@@ -33,18 +34,18 @@ describe('ExtensionController', () => {
         };
 
         mockEventBus = {
-            on: jest.fn((event, handler) => {
+            on: vi.fn((event, handler) => {
                 eventHandlers[event] = handler;
             }),
-            emit: jest.fn()
+            emit: vi.fn()
         };
 
         mockClient = {
-            install: jest.fn(),
-            uninstall: jest.fn(),
-            list: jest.fn(),
-            reload: jest.fn(),
-            bundle: jest.fn()
+            install: vi.fn(),
+            uninstall: vi.fn(),
+            list: vi.fn(),
+            reload: vi.fn(),
+            bundle: vi.fn()
         };
 
         // We use 'any' to bypass TS errors since we are in TDD and the real class isn't updated yet.
@@ -54,11 +55,15 @@ describe('ExtensionController', () => {
 
     describe('setup() via workspaceOpened', () => {
         it('loads third-party extensions', async () => {
-            mockRuntime.listExtensionMetadata.mockResolvedValue([
+            const metadataList = [
                 { origin: 'builtin', manifest: { id: 'ext-builtin' } },
                 { origin: 'third-party', manifest: { id: 'ext-third-party' } },
                 { origin: 'user', manifest: { id: 'ext-user' } }
-            ]);
+            ];
+            mockRuntime.listExtensionMetadata.mockResolvedValue(metadataList);
+            mockRuntime.getExtensionMetadata.mockImplementation(async (id: string) => 
+                metadataList.find(m => m.manifest.id === id)
+            );
 
             // Setup is triggered by workspaceOpened
             const setupPromise = eventHandlers['workspaceOpened']();

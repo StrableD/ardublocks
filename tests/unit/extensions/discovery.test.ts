@@ -2,8 +2,7 @@ import '@tests/mocks/features/backendUtilsOs'
 import { ExtensionDiscoveryService } from '@/features/extensions/backend/discovery';
 import { join } from 'path';
 
-const { getBuiltinRoots, getFirstPartyRoots, getThirdPartyRoots } = jest.requireActual<typeof import('@src/features/backendUtils')>('@src/features/backendUtils');
-
+import { getBuiltinRoots, getFirstPartyRoots, getThirdPartyRoots } from '@src/features/backendUtils';
 describe('extension discovery', () => {
     it('discovers extensions from the catalog', () => {
         const discovery = new ExtensionDiscoveryService();

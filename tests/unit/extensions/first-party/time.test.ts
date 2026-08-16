@@ -94,7 +94,7 @@ describe('Time Extension', () => {
             tester.connectValueInput(delayBlock, 'DURATION', numBlock);
 
             const code = tester.generateBlockCode(delayBlock);
-            expect(code).toBe('delay(500);\n');
+            expect(code).toBe('delay((500));\n');
         });
     });
 

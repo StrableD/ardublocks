@@ -4,13 +4,13 @@ import { TimeNames } from './names';
 import { BlockWithReturn, CodeGenerator } from '@/features';
 
 const delay = function (block: Block, generator: CodeGenerator) {
-    const duration = generator.valueToCode(block, 'DURATION', Order.UNARY_POSTFIX) || '0';
+    const duration = generator.valueToCode(block, 'DURATION', Order.ATOMIC) || '0';
     const code = `delay(${duration});\n`;
     return code;
 };
 
 const delayMicroseconds = function (block: Block, generator: CodeGenerator) {
-    const duration = generator.valueToCode(block, 'DURATION', Order.UNARY_POSTFIX) || '0';
+    const duration = generator.valueToCode(block, 'DURATION', Order.ATOMIC) || '0';
     const code = `delayMicroseconds(${duration});\n`;
     return code;
 };

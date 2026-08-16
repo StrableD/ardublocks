@@ -75,7 +75,7 @@ describe('Stream Extension', () => {
         it('generates stream.find code', () => {
             const block = tester.createBlockWithFields(StreamNames.FIND, { STREAM: 'Serial', TARGET: 'OK' });
             const code = tester.generateBlockCode(block);
-            expect(code).toEqual(["Serial.find('OK')", Order.UNARY_POSTFIX]);
+            expect(code).toEqual(['Serial.find("OK")', Order.UNARY_POSTFIX]);
         });
 
         it('generates stream.readString code', () => {

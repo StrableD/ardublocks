@@ -5,7 +5,7 @@ describe('HttpClient', () => {
     const originalFetch = globalThis.fetch;
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     afterEach(() => {
@@ -13,10 +13,10 @@ describe('HttpClient', () => {
     });
 
     test('returns undefined for empty no-content responses', async () => {
-        const fetchMock = jest.fn().mockResolvedValue({
+        const fetchMock = vi.fn().mockResolvedValue({
             ok: true,
             status: 204,
-            json: jest.fn().mockResolvedValue({}),
+            json: vi.fn().mockResolvedValue({}),
         });
 
         globalThis.fetch = fetchMock as typeof fetch;
@@ -34,10 +34,10 @@ describe('HttpClient', () => {
     });
 
     test('parses json bodies when present', async () => {
-        const fetchMock = jest.fn().mockResolvedValue({
+        const fetchMock = vi.fn().mockResolvedValue({
             ok: true,
             status: 200,
-            json: jest.fn().mockResolvedValue(['arduino:avr:uno']),
+            json: vi.fn().mockResolvedValue(['arduino:avr:uno']),
         });
 
         globalThis.fetch = fetchMock as typeof fetch;

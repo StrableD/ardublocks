@@ -43,14 +43,14 @@ describe('DeviceRegistry', () => {
     });
 
     it('exposes the current device without logging when nothing is selected', () => {
-        const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => undefined as any);
+        const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined as any);
 
         expect(registry.peekCurrentDevice()).toBeUndefined();
         expect(warnSpy).not.toHaveBeenCalled();
     });
 
     it('returns null and warns for missing devices', () => {
-        const warnSpy = jest.spyOn(logger, 'warn').mockImplementation(() => undefined as any);
+        const warnSpy = vi.spyOn(logger, 'warn').mockImplementation(() => undefined as any);
 
         expect(registry.getDevice('missing:fqbn')).toBeUndefined();
         expect(() => registry.setCurrentDevice('missing:fqbn')).toThrow('Cannot set current device');

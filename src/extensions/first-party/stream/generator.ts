@@ -41,8 +41,12 @@ const streamParseFloat = function (block: Block, _generator: CodeGenerator): Blo
 
 const streamFind = function (block: Block, generator: CodeGenerator): BlockWithReturn {
     const stream = block.getFieldValue('STREAM') || 'Serial';
-    const targetCode = generator.valueToCode(block, 'TARGET', Order.UNARY_POSTFIX);
-    const target = targetCode || generator.quote(block.getFieldValue('TARGET') || '');
+    let target = '';
+    if (block.getInput('TARGET')) {
+        target = generator.valueToCode(block, 'TARGET', Order.UNARY_POSTFIX) || '';
+    } else if (block.getField('TARGET')) {
+        target = generator.quote(block.getFieldValue('TARGET'));
+    }
     return [`${stream}.find(${target})`, Order.UNARY_POSTFIX];
 };
 

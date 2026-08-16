@@ -1,8 +1,8 @@
 export const mockArduinoClient = {
-    init: jest.fn().mockResolvedValue(undefined),
-    isReady: jest.fn().mockResolvedValue(true),
-    getVersion: jest.fn().mockResolvedValue('1.2.3'),
-    listBoards: jest.fn().mockResolvedValue([
+    init: vi.fn().mockResolvedValue(undefined),
+    isReady: vi.fn().mockResolvedValue(true),
+    getVersion: vi.fn().mockResolvedValue('1.2.3'),
+    listBoards: vi.fn().mockResolvedValue([
         {
             port: '/dev/ttyACM0',
             hardware_id: 'usb-uno',
@@ -11,20 +11,20 @@ export const mockArduinoClient = {
             matching: [{ name: 'Arduino Uno', fqbn: 'arduino:avr:uno' }]
         }
     ]),
-    installPlatform: jest.fn().mockResolvedValue(undefined),
-    listInstalledBoards: jest.fn().mockResolvedValue([]),
-    compileCode: jest.fn().mockResolvedValue('/tmp/sketch.ino'),
-    uploadCode: jest.fn().mockResolvedValue(undefined),
-    openSerial: jest.fn().mockResolvedValue(undefined),
-    closeSerial: jest.fn().mockResolvedValue(undefined),
-    sendSerial: jest.fn().mockResolvedValue(undefined),
-    updateBaudRate: jest.fn().mockResolvedValue(undefined),
-    isSerialOpen: jest.fn().mockResolvedValue(false),
-    cleanup: jest.fn().mockResolvedValue(undefined)
+    installPlatform: vi.fn().mockResolvedValue(undefined),
+    listInstalledBoards: vi.fn().mockResolvedValue([]),
+    compileCode: vi.fn().mockResolvedValue('/tmp/sketch.ino'),
+    uploadCode: vi.fn().mockResolvedValue(undefined),
+    openSerial: vi.fn().mockResolvedValue(undefined),
+    closeSerial: vi.fn().mockResolvedValue(undefined),
+    sendSerial: vi.fn().mockResolvedValue(undefined),
+    updateBaudRate: vi.fn().mockResolvedValue(undefined),
+    isSerialOpen: vi.fn().mockResolvedValue(false),
+    cleanup: vi.fn().mockResolvedValue(undefined)
 };
 
 export const mockExtensionCatalog = {
-    listExtensions: jest.fn().mockResolvedValue([
+    listExtensions: vi.fn().mockResolvedValue([
         {
             origin: 'builtin',
             rootPath: '/virtual/extensions/logic',
@@ -32,14 +32,14 @@ export const mockExtensionCatalog = {
             manifest: { id: 'logic', name: 'Logic' }
         }
     ]),
-    reloadExtensions: jest.fn().mockResolvedValue(undefined)
+    reloadExtensions: vi.fn().mockResolvedValue(undefined)
 };
 
-export const mockReadFile = jest.fn();
-export const mockEsbuildBuild = jest.fn();
+export const mockReadFile = vi.fn();
+export const mockEsbuildBuild = vi.fn();
 
 export function resetLinkApiMocks(): void {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 
     mockReadFile.mockReset();
     mockEsbuildBuild.mockReset();

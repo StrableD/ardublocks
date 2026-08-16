@@ -113,7 +113,7 @@ describe('Serial Extension', () => {
         it('generates Serial.write code', () => {
             const block = tester.createBlock(SerialNames.WRITE);
             const code = tester.generateBlockCode(block);
-            expect(code).toBe("Serial.write('0');\n");
+            expect(code).toBe('Serial.write("0");\n');
         });
 
         it('generates Serial.available code for PORT, READ, and WRITE modes', () => {
@@ -129,10 +129,10 @@ describe('Serial Extension', () => {
 
         it('generates Serial.print and Serial.println code', () => {
             const printBlock = tester.createBlockWithFields(SerialNames.PRINT, { VALUE: 'Hello', NEWLINE: 'FALSE' });
-            expect(tester.generateBlockCode(printBlock)).toBe("Serial.print('Hello');\n");
+            expect(tester.generateBlockCode(printBlock)).toBe('Serial.print("Hello");\n');
 
             const printlnBlock = tester.createBlockWithFields(SerialNames.PRINT, { VALUE: 'World', NEWLINE: 'TRUE' });
-            expect(tester.generateBlockCode(printlnBlock)).toBe("Serial.println('World');\n");
+            expect(tester.generateBlockCode(printlnBlock)).toBe('Serial.println("World");\n');
         });
 
         it('generates Serial.read code for INT, STRING, and BYTES modes', () => {
@@ -147,7 +147,7 @@ describe('Serial Extension', () => {
             stringUntilBlock.setFieldValue('STRING', 'TYPE');
             stringUntilBlock.setFieldValue('TRUE', 'UNTIL');
             stringUntilBlock.setFieldValue('\\n', 'TERMINATOR');
-            expect(tester.generateBlockCode(stringUntilBlock)).toEqual(["Serial.readStringUntil('\\\\n')", Order.UNARY_POSTFIX]);
+            expect(tester.generateBlockCode(stringUntilBlock)).toEqual(['Serial.readStringUntil("\\\\n")', 1]);
 
             const bytesReadBlock = tester.createBlock(SerialNames.READ);
             bytesReadBlock.setFieldValue('BYTES', 'TYPE');
@@ -165,13 +165,12 @@ describe('Serial Extension', () => {
 
         it('generates Serial.find and Serial.findUntil code', () => {
             const findBlock = tester.createBlockWithFields(SerialNames.FIND, { TARGET: 'OK' });
-            expect(tester.generateBlockCode(findBlock)).toEqual(["Serial.find('OK')", Order.UNARY_POSTFIX]);
-
+            expect(tester.generateBlockCode(findBlock)).toEqual(['Serial.find("OK")', 1]);
             const findUntilBlock = tester.createBlock(SerialNames.FIND);
             findUntilBlock.setFieldValue('OK', 'TARGET');
             findUntilBlock.setFieldValue('TRUE', 'UNTIL');
             findUntilBlock.setFieldValue('\\n', 'TERMINATOR');
-            expect(tester.generateBlockCode(findUntilBlock)).toEqual(["Serial.findUntil('OK', '\\\\n')", Order.UNARY_POSTFIX]);
+            expect(tester.generateBlockCode(findUntilBlock)).toEqual(['Serial.findUntil("OK", "\\\\n")', 1]);
         });
 
     });
@@ -187,7 +186,7 @@ describe('Serial Extension', () => {
 
             const workspaceCode = tester.generateWorkspaceCode();
             expect(workspaceCode).toContain('Serial.begin(9600);');
-            expect(workspaceCode).toContain("Serial.println('Ready');");
+            expect(workspaceCode).toContain('Serial.println("Ready");');
             expect(workspaceCode).toContain('void setup()');
             expect(workspaceCode).toContain('void loop()');
 

@@ -32,7 +32,7 @@ const validExtension = {
 describe('extension registry', () => {
     it('registers valid extensions into the catalog', () => {
         const registry = new ExtensionRegistry();
-        const spied = jest.spyOn((registry as unknown as { extensions: Map<string, Extension & CatalogExtension> }).extensions, 'set');
+        const spied = vi.spyOn((registry as unknown as { extensions: Map<string, Extension & CatalogExtension> }).extensions, 'set');
         expect(spied).not.toHaveBeenCalled();
         registry.register(validExtension);
         expect(spied).toHaveBeenCalledWith(validExtension.manifest.id, validExtension);
@@ -40,7 +40,7 @@ describe('extension registry', () => {
     })
     it('throws extension errors for extensions already registered', () => {
         const registry = new ExtensionRegistry();
-        const spied = jest.spyOn((registry as unknown as { extensions: Map<string, Extension & CatalogExtension> }).extensions, 'set');
+        const spied = vi.spyOn((registry as unknown as { extensions: Map<string, Extension & CatalogExtension> }).extensions, 'set');
         registry.register(validExtension);
         expect(spied).toHaveBeenCalledTimes(1);
         expect(() => registry.register(validExtension)).toThrow(`Duplicate extension id: ${validExtension.manifest.id}`);

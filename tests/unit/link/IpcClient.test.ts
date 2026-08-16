@@ -6,7 +6,7 @@ describe('IpcClient', () => {
 
     beforeEach(() => {
         globalThis.window = {} as typeof originalWindow;
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     afterEach(() => {
@@ -18,7 +18,7 @@ describe('IpcClient', () => {
     });
 
     test('invokes api-prefixed channel with payload', async () => {
-        const invoke = jest.fn().mockResolvedValue({ ok: true });
+        const invoke = vi.fn().mockResolvedValue({ ok: true });
         globalThis.window = {
             electron: {
                 ipcRenderer: {

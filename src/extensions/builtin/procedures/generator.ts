@@ -51,7 +51,14 @@ function prepareProcedureBlock(block: Block, generator: ArduinoGenerator) {
     const args = [];
     const variables = block.getVarModels(); //DISCUSSION: Should we try to implement local/dev variables for the function?
     for (let i = 0; i < variables.length; i++) {
-        args[i] = generator.getVariableName(variables[i].getId());
+        const varModel = variables[i];
+        let varType = 'int';
+        if ((varModel as any).arduinoType) {
+            varType = (varModel as any).arduinoType;
+        } else if ((varModel as any).getType?.()) {
+            varType = (varModel as any).getType();
+        }
+        args[i] = varType + ' ' + generator.getVariableName(varModel.getId());
     }
 
     return {

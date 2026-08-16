@@ -588,9 +588,12 @@ function registerCallerGetMixin(ctx: ExtensionContext) {
             },
 
             getVarModels: function (this: ProcedureCall) {
-                return this.getProcedureModel()
+                const model = this.getProcedureModel();
+                if (!model) return [];
+                return model
                     .getParameters()
-                    .map(param => (param as ObservableParameterModel).getVariableModel());
+                    .map(param => (param as ObservableParameterModel).getVariableModel())
+                    .filter(v => v !== null) as Blockly.VariableModel[];
             }
         };
 
@@ -792,7 +795,9 @@ function registerCallerUpdateShapeMixin(ctx: ExtensionContext) {
             if (this.getProcedureModel().getParameters().length) {
                 if (!this.getField('WITH')) {
                     topRow.appendField('with', 'WITH');
-                    topRow.init();
+                    if (this.workspace.rendered) {
+                        topRow.init();
+                    }
                 }
             } else if (this.getField('WITH')) {
                 topRow.removeField('WITH');

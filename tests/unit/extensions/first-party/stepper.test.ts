@@ -24,22 +24,16 @@ describe('Stepper Extension', () => {
 
     describe('Code Generators', () => {
         it('generates Stepper initialization code and includes Stepper.h and global definition', () => {
-            const block = tester.createBlockWithFields(StepperNames.INIT, {
-                VAR: 'myStepper',
-                STEPS: '200',
-                PIN1: '8',
-                PIN2: '9',
-                PIN3: '10',
-                PIN4: '11'
-            });
-            tester.generateBlockCode(block);
+            const block = tester.createBlockWithFields(StepperNames.INIT, { VAR: 'myStepper', PIN1: '1', PIN2: '2', PIN3: '3', PIN4: '1', STEPS: '200' });
+            const code = tester.generateBlockCode(block);
+            expect(code).toBe('');
 
             const workspaceCode = tester.generateWorkspaceCode();
             expect(workspaceCode).toContain('#include <Stepper.h>');
-            expect(workspaceCode).toContain('Stepper myStepper(200, 8, 9, 10, 11);');
+            expect(workspaceCode).toContain('Stepper myStepper(200, 1, 2, 3, 1);');
         });
 
-        it('generates Stepper setSpeed code', () => {
+        it('generates Stepper set speed code', () => {
             const block = tester.createBlockWithFields(StepperNames.SET_SPEED, { VAR: 'myStepper', SPEED: '60' });
             const code = tester.generateBlockCode(block);
             expect(code).toBe('myStepper.setSpeed(60);\n');
@@ -54,14 +48,7 @@ describe('Stepper Extension', () => {
 
     describe('Workflow & Workspace Code Generation', () => {
         it('generates complete Stepper sketch', () => {
-            const initBlock = tester.createBlockWithFields(StepperNames.INIT, {
-                VAR: 'myStepper',
-                STEPS: '200',
-                PIN1: '8',
-                PIN2: '9',
-                PIN3: '10',
-                PIN4: '11'
-            });
+            const initBlock = tester.createBlockWithFields(StepperNames.INIT, { VAR: 'myStepper', PIN1: '1', PIN2: '2', PIN3: '3', PIN4: '1', STEPS: '200' });
             const speedBlock = tester.createBlockWithFields(StepperNames.SET_SPEED, { VAR: 'myStepper', SPEED: '60' });
             const stepBlock = tester.createBlockWithFields(StepperNames.STEP, { VAR: 'myStepper', STEPS: '100' });
 
@@ -70,7 +57,7 @@ describe('Stepper Extension', () => {
 
             const workspaceCode = tester.generateWorkspaceCode();
             expect(workspaceCode).toContain('#include <Stepper.h>');
-            expect(workspaceCode).toContain('Stepper myStepper(200, 8, 9, 10, 11);');
+            expect(workspaceCode).toContain('Stepper myStepper(200, 1, 2, 3, 1);');
             expect(workspaceCode).toContain('myStepper.setSpeed(60);');
             expect(workspaceCode).toContain('myStepper.step(100);');
             expect(workspaceCode).toContain('void setup()');

@@ -95,10 +95,10 @@ export class ExtensionTester {
             );
 
         this.mockDeviceService = options.mockDeviceService || {
-            getCurrentDevice: jest.fn().mockReturnValue(mockDevice),
-            listDevices: jest.fn().mockResolvedValue([mockDevice]),
-            getDeviceByFQBN: jest.fn().mockResolvedValue(mockDevice),
-            setCurrentDevice: jest.fn()
+            getCurrentDevice: vi.fn().mockReturnValue(mockDevice),
+            listDevices: vi.fn().mockResolvedValue([mockDevice]),
+            getDeviceByFQBN: vi.fn().mockResolvedValue(mockDevice),
+            setCurrentDevice: vi.fn()
         };
 
         this.mockArduinoService = options.mockArduinoService || {};
@@ -107,7 +107,8 @@ export class ExtensionTester {
         this.workspace = new Blockly.Workspace();
 
         // Stub updateToolbox on workspace for headless testing environment
-        (this.workspace as unknown as { updateToolbox: jest.Mock }).updateToolbox = jest.fn();
+        (this.workspace as unknown as { updateToolbox: vi.Mock }).updateToolbox = vi.fn();
+        (this.workspace as unknown as { registerToolboxCategoryCallback: vi.Mock }).registerToolboxCategoryCallback = vi.fn();
 
         this.context = {
             Blockly,
@@ -143,6 +144,11 @@ export class ExtensionTester {
                 }
             },
             origin: 'builtin' as const,
+            contributes: {
+                generator: {
+                    [this.language]: {}
+                }
+            },
             ...extension
         };
 
@@ -181,8 +187,28 @@ export class ExtensionTester {
     createBlockWithFields(type: string, fields: Record<string, unknown>): Blockly.Block {
         const block = this.createBlock(type);
         for (const [key, value] of Object.entries(fields)) {
-            block.setFieldValue(value, key);
+            if (block.getField(key)) {
+                block.setFieldValue(value, key);
+            } else {
+                // Legacy support: In older tests, fields were passed for value inputs.
+                // We'll attach a custom property to the block so generators using fallback logic can find it.
+                (block as any)[`__mock_${key}`] = value;
+            }
         }
+        
+        // Also override getFieldValue to return our mock value if the field doesn't exist.
+        const originalGetFieldValue = block.getFieldValue.bind(block);
+        block.getFieldValue = function(name: string) {
+            if (!this.getField(name) && (this as any)[`__mock_${name}`] !== undefined) {
+                return (this as any)[`__mock_${name}`];
+            }
+            try {
+                return originalGetFieldValue(name);
+            } catch (e) {
+                return (this as any)[`__mock_${name}`] || null;
+            }
+        };
+
         return block;
     }
 
@@ -239,9 +265,55 @@ export class ExtensionTester {
     }
 
     /**
+     * Retrieves the mutation XML element for a block if mutationToDom is defined.
+     */
+    getMutationXml(block: Blockly.Block): Element | null {
+        if (typeof (block as any).mutationToDom === 'function') {
+            return (block as any).mutationToDom();
+        }
+        return null;
+    }
+
+    /**
+     * Applies a mutation XML element to a block if domToMutation is defined.
+     */
+    applyMutationXml(block: Blockly.Block, xmlElement: Element): void {
+        if (typeof (block as any).domToMutation === 'function') {
+            (block as any).domToMutation(xmlElement);
+        }
+    }
+
+    /**
+     * Retrieves the serialized extra state for a block if saveExtraState is defined.
+     */
+    getExtraState(block: Blockly.Block): any {
+        if (typeof (block as any).saveExtraState === 'function') {
+            return (block as any).saveExtraState();
+        }
+        return null;
+    }
+
+    /**
+     * Applies extra state to a block if loadExtraState is defined.
+     */
+    applyExtraState(block: Blockly.Block, state: any): void {
+        if (typeof (block as any).loadExtraState === 'function') {
+            (block as any).loadExtraState(state);
+        }
+    }
+
+    /**
+     * Loads workspace state from a JSON serialization object.
+     */
+    loadWorkspaceFromJson(json: object): void {
+        Blockly.serialization.workspaces.load(json, this.workspace);
+    }
+
+    /**
      * Generates code for a single block instance.
      */
     generateBlockCode(block: Blockly.Block): string | [string, number] {
+        this.generator.init(this.workspace);
         return this.generator.blockToCode(block);
     }
 

@@ -15,6 +15,15 @@ export function inferVariableTypes(workspace: Workspace): Map<string, VariableIn
     const variables = workspace.getVariableMap().getAllVariables();
     const allBlocks = workspace.getAllBlocks(false);
 
+    const parameterVarIds = new Set<string>();
+    const procedureBlocks = allBlocks.filter(b => b.type === 'procedures_defnoreturn' || b.type === 'procedures_defreturn');
+    for (const pBlock of procedureBlocks) {
+        const varModels = pBlock.getVarModels();
+        for (const v of varModels) {
+            parameterVarIds.add(v.getId());
+        }
+    }
+
     for (const variable of variables) {
         const varId = variable.getId();
         
@@ -69,7 +78,7 @@ export function inferVariableTypes(workspace: Workspace): Map<string, VariableIn
         inferences.set(varId, { 
             type: conflict ? DEFAULT_TYPE : (inferredType || DEFAULT_TYPE), 
             conflict, 
-            uninitialized: setBlocks.length === 0 
+            uninitialized: setBlocks.length === 0 && !parameterVarIds.has(varId)
         });
     }
 
@@ -107,15 +116,24 @@ export function typeInferenceChangeListener(event: Blockly.Events.Abstract, ctx:
             if (inference) {
                 if (inference.conflict) {
                     const msg = `Type conflict: Variable '${workspace.getVariableMap().getVariableById(varId)?.name}' is assigned or used as different types. Arduino requires a single static type.`;
-                    block.setWarningText(msg);
-                    block.setTooltip(msg);
+                    if ((block as any)._ardublocks_warning !== msg) {
+                        block.setWarningText(msg);
+                        block.setTooltip(msg);
+                        (block as any)._ardublocks_warning = msg;
+                    }
                 } else if (inference.uninitialized && block.type === VariablesNames.GET) {
                     const msg = `Warning: Variable '${workspace.getVariableMap().getVariableById(varId)?.name}' is used but never assigned. Defaulting to '${DEFAULT_TYPE}'.`;
-                    block.setWarningText(msg);
-                    block.setTooltip(msg);
+                    if ((block as any)._ardublocks_warning !== msg) {
+                        block.setWarningText(msg);
+                        block.setTooltip(msg);
+                        (block as any)._ardublocks_warning = msg;
+                    }
                 } else {
-                    block.setWarningText(null); // Clear warning
-                    block.setTooltip(''); // Clear tooltip
+                    if ((block as any)._ardublocks_warning !== null) {
+                        block.setWarningText(null); // Clear warning
+                        block.setTooltip(''); // Clear tooltip
+                        (block as any)._ardublocks_warning = null;
+                    }
                 }
             }
         }

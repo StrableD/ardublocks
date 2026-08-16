@@ -69,7 +69,7 @@ describe('Wire Extension', () => {
         it('generates Wire.write code', () => {
             const block = tester.createBlockWithFields(WireNames.WRITE, { VALUE: '0x00' });
             const code = tester.generateBlockCode(block);
-            expect(code).toBe("Wire.write('0x00');\n");
+            expect(code).toBe('Wire.write("0x00");\n');
         });
 
         it('generates Wire.available code', () => {
@@ -100,7 +100,7 @@ describe('Wire Extension', () => {
             expect(workspaceCode).toContain('#include <Wire.h>');
             expect(workspaceCode).toContain('Wire.begin();');
             expect(workspaceCode).toContain('Wire.beginTransmission(0x08);');
-            expect(workspaceCode).toContain("Wire.write('0x01');");
+            expect(workspaceCode).toContain('Wire.write("0x01");');
             expect(workspaceCode).toContain('Wire.endTransmission();');
             expect(workspaceCode).toContain('void setup()');
             expect(workspaceCode).toContain('void loop()');

@@ -1,20 +1,65 @@
-import { ExtensionBackendOrchestrator } from '@/features/extensions/backend/orchestrator';
-import { ExtensionServer } from '@/features/extensions/backend/ExtensionServer';
-import { Handler } from '@/features/link/backend/Handler';
+import { ExtensionBackendOrchestrator } from '@src/features/extensions/backend/orchestrator';
+import { ExtensionServer } from '@src/features/extensions/backend/ExtensionServer';
+import { Handler } from '@src/features/link/backend/Handler';
 import fs from 'fs/promises';
-import { getThirdPartyRoots } from '@/features/backendUtils';
+import { getThirdPartyRoots } from '@src/features/backendUtils';
+import { ExtensionRegistry } from '@src/features/extensions/backend/registry';
 
-jest.mock('fs/promises');
-jest.mock('@/features/backendUtils', () => ({
-    ...jest.requireActual('@/features/backendUtils'),
-    getThirdPartyRoots: jest.fn().mockReturnValue(['/mock/third-party'])
+const mockDiscoverAll = vi.hoisted(() => vi.fn().mockResolvedValue([]));
+
+vi.mock('child_process', () => ({
+    exec: vi.fn((cmd, cb) => {
+        if (cb) cb(null, { stdout: '', stderr: '' });
+    })
 }));
+
+const mockCp = vi.hoisted(() => vi.fn());
+const mockMkdir = vi.hoisted(() => vi.fn());
+const mockRm = vi.hoisted(() => vi.fn());
+const mockStat = vi.hoisted(() => vi.fn().mockRejectedValue(new Error('ENOENT')));
+const mockReadFile = vi.hoisted(() => vi.fn().mockResolvedValue(''));
+
+vi.mock('fs/promises', async () => {
+    const actual = await vi.importActual<any>('fs/promises');
+    const mocks = {
+        cp: mockCp,
+        mkdir: mockMkdir,
+        rm: mockRm,
+        stat: mockStat,
+        readFile: mockReadFile
+    };
+    return {
+        ...actual,
+        ...mocks,
+        default: {
+            ...(actual.default || {}),
+            ...mocks
+        }
+    };
+});
+
+const getThirdPartyRoots = vi.hoisted(() => vi.fn().mockReturnValue(['/mock/third-party']));
+vi.mock('@src/features/backendUtils', async () => {
+    const actual = await vi.importActual<any>('@src/features/backendUtils');
+    return {
+        ...actual,
+        getThirdPartyRoots
+    };
+});
+
+vi.mock('@src/features/extensions/backend/discovery', () => {
+    return {
+        ExtensionDiscoveryService: vi.fn().mockImplementation(function(this: any) {
+            this.discoverAll = mockDiscoverAll;
+        })
+    };
+});
 
 describe('Extension Installation and Uninstallation (TDD)', () => {
     let orchestrator: any;
 
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         orchestrator = new ExtensionBackendOrchestrator() as any;
     });
 
@@ -61,13 +106,13 @@ describe('Extension Installation and Uninstallation (TDD)', () => {
         it('should handle missing ZIP files', async () => {
             const payload = { source: '/missing.zip', type: 'zip' };
             // Mock fs to throw error
-            (fs.readFile as jest.Mock).mockRejectedValueOnce(new Error('ENOENT'));
+            (fs.readFile as vi.Mock).mockRejectedValueOnce(new Error('ENOENT'));
             await expect(orchestrator.installExtension(payload)).rejects.toThrow();
         });
 
         it('should handle duplicate installations by overwriting or throwing', async () => {
             const payload = { source: '/path/to/ext', type: 'local' };
-            (fs.stat as jest.Mock).mockResolvedValueOnce({ isDirectory: () => true });
+            (fs.stat as vi.Mock).mockResolvedValueOnce({ isDirectory: () => true });
             await expect(orchestrator.installExtension(payload)).rejects.toThrow(/already exists/);
         });
     });
@@ -78,9 +123,9 @@ describe('Extension Installation and Uninstallation (TDD)', () => {
 
         beforeEach(() => {
             mockHandler = {
-                registerHandler: jest.fn(),
-                handle: jest.fn(),
-                send: jest.fn()
+                registerHandler: vi.fn(),
+                handle: vi.fn(),
+                send: vi.fn()
             } as unknown as Handler;
             server = new ExtensionServer(mockHandler) as any;
         });
@@ -92,7 +137,7 @@ describe('Extension Installation and Uninstallation (TDD)', () => {
         });
 
         it('should call install logic when install route is triggered', async () => {
-            server.orchestrator = { installExtension: jest.fn().mockResolvedValue(true) };
+            server.orchestrator = { installExtension: vi.fn().mockResolvedValue(true) };
             // Simulate the handler invocation (it will fail until implemented)
             if (server.install) {
                 await server.install({ source: 'local', type: 'local' });
@@ -103,7 +148,7 @@ describe('Extension Installation and Uninstallation (TDD)', () => {
         });
 
         it('should call uninstall logic when uninstall route is triggered', async () => {
-            server.orchestrator = { uninstallExtension: jest.fn().mockResolvedValue(true) };
+            server.orchestrator = { uninstallExtension: vi.fn().mockResolvedValue(true) };
             if (server.uninstall) {
                 await server.uninstall({ id: 'ext-id' });
                 expect(server.orchestrator.uninstallExtension).toHaveBeenCalledWith('ext-id');

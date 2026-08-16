@@ -27,14 +27,14 @@ describe('Servo Extension', () => {
 
     describe('Code Generators', () => {
         it('generates Servo attach code and includes Servo.h and global definition', () => {
-            const block = tester.createBlockWithFields(ServoNames.ATTACH, { VAR: 'myServo', PIN: '9' });
+            const block = tester.createBlockWithFields(ServoNames.ATTACH, { VAR: 'myServo', PIN: '1' });
             const code = tester.generateBlockCode(block);
-            expect(code).toBe('myServo.attach(9);\n');
+            expect(code).toBe('myServo.attach(1);\n');
 
             const workspaceCode = tester.generateWorkspaceCode();
             expect(workspaceCode).toContain('#include <Servo.h>');
             expect(workspaceCode).toContain('Servo myServo;');
-            expect(workspaceCode).toContain('myServo.attach(9);');
+            expect(workspaceCode).toContain('myServo.attach(1);');
         });
 
         it('generates Servo write angle code', () => {
@@ -64,14 +64,14 @@ describe('Servo Extension', () => {
 
     describe('Workflow & Workspace Code Generation', () => {
         it('generates complete Servo sketch', () => {
-            const attachBlock = tester.createBlockWithFields(ServoNames.ATTACH, { VAR: 'myServo', PIN: '9' });
+            const attachBlock = tester.createBlockWithFields(ServoNames.ATTACH, { VAR: 'myServo', PIN: '1' });
             const writeBlock = tester.createBlockWithFields(ServoNames.WRITE, { VAR: 'myServo', ANGLE: '180' });
             tester.connectNext(attachBlock, writeBlock);
 
             const workspaceCode = tester.generateWorkspaceCode();
             expect(workspaceCode).toContain('#include <Servo.h>');
             expect(workspaceCode).toContain('Servo myServo;');
-            expect(workspaceCode).toContain('myServo.attach(9);');
+            expect(workspaceCode).toContain('myServo.attach(1);');
             expect(workspaceCode).toContain('myServo.write(180);');
             expect(workspaceCode).toContain('void setup()');
             expect(workspaceCode).toContain('void loop()');

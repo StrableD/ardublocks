@@ -1,3 +1,3 @@
 afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
 });

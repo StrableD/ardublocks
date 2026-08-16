@@ -24,7 +24,7 @@ const mathArithmetic = function (block: Block, generator: ArduinoGenerator): Blo
         return [code, Order.UNARY_POSTFIX];
     }
     const [operatorSymbol, order] = OPERATORS[operator];
-    const code = `${argument0} ${operatorSymbol} ${argument1}`;
+    const code = `${argument0}${operatorSymbol}${argument1}`;
     return [code, order];
 };
 
