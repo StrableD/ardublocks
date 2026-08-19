@@ -3,6 +3,7 @@ import tailwindcss from '@tailwindcss/vite';
 import { join, resolve } from 'path';
 import { defineConfig } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
+import wails from '@wailsio/runtime/plugins/vite';
 
 const rootDir = resolve(import.meta.dirname, "../../");
 
@@ -18,7 +19,7 @@ export default defineConfig({
             ]
         }),
         tailwindcss(),
-        sveltekit()
+        sveltekit(), wails("./bindings")
     ],
     optimizeDeps: {
         exclude: ['svelte-codemirror-editor', 'codemirror', '@codemirror/lang-cpp']

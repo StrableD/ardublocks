@@ -1,0 +1,7 @@
+go 1.26.2
+
+use (
+	./apps/wails
+	./packages/logging
+	./packages/ui
+)
