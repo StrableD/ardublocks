@@ -4,4 +4,5 @@ use (
 	./apps/wails
 	./packages/logging
 	./packages/ui
+	./packages/devices
 )

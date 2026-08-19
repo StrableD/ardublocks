@@ -6,6 +6,7 @@ import { Device } from '../types';
 
 /**
  * Device catalog that loads built-in and filesystem-provided device definitions.
+ * @deprecated Use Wails backend bindings instead (DeviceCatalogService.ts in Go).
  */
 export class DeviceCatalogService extends DiscoveryService<Device> {
     private deviceCache: Map<string, Device> = new Map();

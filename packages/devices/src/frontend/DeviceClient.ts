@@ -1,28 +1,17 @@
-import { Method } from '@ardublocks/link';
-import { Client, type Transport } from '@ardublocks/link/frontend/api';
-import { DeviceApi } from '../api';
+import { Device, DeviceData } from '../types.js';
+import { DeviceCatalogService } from '../bindings/ardublocks/packages/devices/backend/devicecatalogservice.js';
 
-/**
- * DeviceClient is the frontend counterpart to {@link DeviceServer}.
- * It provides methods to interact with the device definitions managed by the {@link DeviceServer}.
- * The DeviceClient uses the API routes defined in {@link DeviceApi} to request device information from the backend.
- * @see {@link DeviceServer} for the backend implementation that manages device definitions
- * @see {@link DeviceApi} for the API routes used to interact with the DeviceServer
- */
-export class DeviceClient extends Client<typeof DeviceApi> {
-    constructor(transport: Transport) {
-        super(DeviceApi, transport);
-    }
-    protected readonly routes = {
-        list: { method: Method.GET },
-        'by-fqbn': { method: Method.GET }
-    } as const;
+export class DeviceClient {
+    constructor() {}
 
-    list() {
-        return this.call('list');
+    async list(): Promise<Device[]> {
+        const devices = await DeviceCatalogService.ListAll();
+        return devices.map((d: any) => Device.fromJson(d as DeviceData));
     }
 
-    getByFqbn(fqbn: string) {
-        return this.call('by-fqbn', { fqbn });
+    async getByFqbn(fqbn: string): Promise<Device | null> {
+        const device = await DeviceCatalogService.GetDeviceByFqbn(fqbn);
+        if (!device) return null;
+        return Device.fromJson(device as any as DeviceData);
     }
 }
