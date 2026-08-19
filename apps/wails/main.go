@@ -6,6 +6,7 @@ import (
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"ardublocks/packages/ui"
+	logging "ardublocks/packages/logging/backend"
 )
 
 func init() {
@@ -17,7 +18,7 @@ func main() {
 		Name:        "ardublocks2",
 		Description: "Ardublocks Desktop App",
 		Services: []application.Service{
-			application.NewService(&GreetService{}),
+			application.NewService(logging.NewLoggingService()),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(ui.Assets),

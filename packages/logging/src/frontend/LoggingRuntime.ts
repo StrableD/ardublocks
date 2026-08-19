@@ -34,9 +34,8 @@ export class LoggingRuntime {
         this.isInitializing = true;
 
         try {
-            const { createClient } = await import('@ardublocks/link/frontend/api');
-            const transport = await createClient();
-            this.client = new LoggingClient(transport);
+            // Instantiate directly since Wails bindings are used
+            this.client = new LoggingClient();
             await this.flushBuffer();
             this.client.setupGlobalHandlers();
         } catch (error) {

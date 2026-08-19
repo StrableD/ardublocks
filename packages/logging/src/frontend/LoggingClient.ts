@@ -1,34 +1,26 @@
-import { Client, type Transport } from '@ardublocks/link/frontend/api';
-import { LoggingApi, LogLevel } from '../api';
+import { LogLevel } from '../api';
+// Using the Wails generated binding
+import { Log } from '../bindings/ardublocks/packages/logging/backend/loggingservice';
 
 /**
  * Frontend logger client.
- * Provides a standard logging interface that sends data to the backend via the link.
+ * Provides a standard logging interface that sends data to the backend via Wails bindings.
  */
-export class LoggingClient extends Client<LoggingApi> {
-    constructor(transport: Transport) {
-        super(LoggingApi, transport);
-    }
-
+export class LoggingClient {
     private async remoteLog(level: LogLevel, message: string, meta?: Record<string, unknown>) {
-        // Use a safe check for development mode.
-        // Most bundlers replace process.env.NODE_ENV, but we check if it exists first.
         const isDev = typeof window !== 'undefined' && window.__ARDUBLOCKS_ENV__?.NODE_ENV === 'development';
         if (isDev) {
             console[level](`[Remote] ${message}`, meta || '');
         }
 
         try {
-            await this.call('log', { level, message, meta });
+            // Wails binding call
+            await Log({ level, message, meta });
         } catch (err) {
             console.error('Failed to send log to backend', err);
         }
     }
 
-    /**
-     * Attaches global listeners to capture unhandled exceptions and promise rejections.
-     * This ensures that even unexpected crashes are sent to the backend logs.
-     */
     setupGlobalHandlers() {
         if (typeof window === 'undefined') return;
 
