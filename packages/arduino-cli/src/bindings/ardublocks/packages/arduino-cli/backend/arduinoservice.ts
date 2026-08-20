@@ -21,6 +21,10 @@ export function ArePlatformsUpgradable(): $CancellablePromise<boolean> {
     return $Call.ByID(68105208);
 }
 
+export function CompileCode(code: string, board: $models.Board): $CancellablePromise<string> {
+    return $Call.ByID(2727706013, code, board);
+}
+
 export function GetVersion(): $CancellablePromise<string> {
     return $Call.ByID(1463477591);
 }
@@ -75,6 +79,10 @@ export function UpgradeAllLibraries(): $CancellablePromise<void> {
 
 export function UpgradeAllPlatforms(): $CancellablePromise<void> {
     return $Call.ByID(1648435888);
+}
+
+export function UploadCode(sketchPath: string, board: $models.Board, port: string): $CancellablePromise<void> {
+    return $Call.ByID(2333595043, sketchPath, board, port);
 }
 
 // Private type creation functions

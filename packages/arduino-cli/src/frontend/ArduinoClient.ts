@@ -147,6 +147,9 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     }
 
     async compileCode(code: string, board: Board) {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.CompileCode(code, board);
+        }
         return await this.call('compileCode', { code, board });
     }
 
@@ -155,6 +158,8 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
             return await this.webClient.uploadCode(sketchPath, board);
         } else if (this.runtime === 'web') {
             throw new Error('WebClient is not initialized. Please call init() before uploading code.');
+        } else if (this.runtime === 'electron') {
+            return await ArduinoService.UploadCode(sketchPath, board, board.address || '');
         } else {
             return await this.call('uploadCode', { buildPath: sketchPath, board });
         }

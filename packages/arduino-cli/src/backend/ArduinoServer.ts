@@ -59,9 +59,9 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
         throw new Error('Deprecated: ListBoards is now handled by the Wails Go backend natively.');
     };
 
-    private compile = async (sourceCode: string, board: Board) => await this.arduinoService.compileCode(sourceCode, board);
+    private compile = async (sourceCode: string, board: Board) => { throw new Error('Deprecated: compileCode is now handled by the Wails Go backend natively.'); }
 
-    private upload = async (sketchPath: string, board: Board & Port) => await this.arduinoService.uploadCode(sketchPath, board);
+    private upload = async (sketchPath: string, board: Board & Port) => { throw new Error('Deprecated: uploadCode is now handled by the Wails Go backend natively.'); }
 
     private installPlatform = async (platformId: string) => {
         throw new Error('Deprecated: InstallPlatform is now handled by the Wails Go backend natively.');
