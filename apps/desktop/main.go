@@ -3,6 +3,7 @@ package main
 import (
 	"log"
 	"net/http"
+	"runtime"
 	"strings"
 	"time"
 
@@ -54,12 +55,25 @@ func main() {
 		},
 	})
 
+	menu := app.NewMenu()
+	if runtime.GOOS == "darwin" {
+		menu.AddRole(application.AppMenu)
+	}
+	menu.AddRole(application.FileMenu)
+	menu.AddRole(application.EditMenu)
+	menu.AddRole(application.ViewMenu)
+	menu.AddRole(application.WindowMenu)
+	menu.AddRole(application.HelpMenu)
+
+	app.Menu.Set(menu)
+
 	app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title: "Ardublocks",
 		Width:  1000,
 		Height: 618,
 		BackgroundColour: application.NewRGB(6, 7, 15),
 		URL:              "/",
+		UseApplicationMenu: true,
 	})
 
 	go func() {

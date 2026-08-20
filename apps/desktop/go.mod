@@ -1,4 +1,4 @@
-module ardublocks/apps/wails
+module ardublocks/apps/desktop
 
 go 1.25.0
 
