@@ -1,7 +1,8 @@
 {
     "name": "@ardublocks/link",
     "version": "1.0.0",
-    "description": "Link feature for Ardublocks",
+    "description": "Deprecated IPC link abstraction. Moving to Wails natively.",
+    "deprecated": "True",
     "exports": {
         ".": "./src/index.ts",
         "./frontend": "./src/frontend/index.ts",
