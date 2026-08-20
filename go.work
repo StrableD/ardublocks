@@ -2,7 +2,8 @@ go 1.26.2
 
 use (
 	./apps/wails
+	./packages/arduino-cli
+	./packages/devices
 	./packages/logging
 	./packages/ui
-	./packages/devices
 )

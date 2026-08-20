@@ -8,6 +8,7 @@ import (
 	"ardublocks/packages/ui"
 	logging "ardublocks/packages/logging/backend"
 	devices "ardublocks/packages/devices/backend"
+	arduino "ardublocks/packages/arduino-cli/backend"
 )
 
 func init() {
@@ -21,6 +22,7 @@ func main() {
 		Services: []application.Service{
 			application.NewService(logging.NewLoggingService()),
 			application.NewService(devices.NewDeviceCatalogService()),
+			application.NewService(arduino.NewArduinoService()),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(ui.Assets),

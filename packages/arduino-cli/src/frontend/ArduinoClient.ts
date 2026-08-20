@@ -2,6 +2,7 @@ import { Client, type Transport } from '@ardublocks/link/frontend/api';
 import { ArduinoApi } from '../api';
 import type { Board, Port, SerialOptions, SerialDataCallback } from '../types';
 import type { WebClient } from './WebClient';
+import * as ArduinoService from '../bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js';
 
 /** Represents the runtime environment for the Arduino client. */
 export type ArduinoClientRuntime = 'web' | 'electron';
@@ -31,6 +32,11 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     }
 
     async init(options?: SerialOptions) {
+        if (this.runtime === 'electron') {
+            await ArduinoService.Init();
+            return;
+        }
+
         const serialOptions =
             this.runtime === 'electron'
                 ? {
@@ -50,6 +56,9 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     }
 
     async getVersion() {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.GetVersion();
+        }
         return await this.call('getVersion');
     }
 

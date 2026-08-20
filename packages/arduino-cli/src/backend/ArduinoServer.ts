@@ -45,11 +45,15 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
         });
     }
 
-    private init = async (serialPort?: string, baudRate?: number) => await this.arduinoService.init({ serialPort, baudRate });
+    private init = async (serialPort?: string, baudRate?: number) => {
+        throw new Error('Deprecated: Init is now handled by the Wails Go backend natively.');
+    };
 
     private ready = async () => await this.arduinoService.isReady();
 
-    private version = async () => await this.arduinoService.getVersion();
+    private version = async () => {
+        throw new Error('Deprecated: GetVersion is now handled by the Wails Go backend natively.');
+    };
 
     private listBoards = async () => await this.arduinoService.listBoards();
 
