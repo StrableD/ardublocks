@@ -55,7 +55,9 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
         throw new Error('Deprecated: GetVersion is now handled by the Wails Go backend natively.');
     };
 
-    private listBoards = async () => await this.arduinoService.listBoards();
+    private listBoards = async () => {
+        throw new Error('Deprecated: ListBoards is now handled by the Wails Go backend natively.');
+    };
 
     private compile = async (sourceCode: string, board: Board) => await this.arduinoService.compileCode(sourceCode, board);
 
@@ -71,7 +73,9 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
 
     private uninstallPlatform = async (platformId: string) => await this.arduinoService.uninstallPlatform(platformId);
 
-    private listInstalledBoards = async () => await this.arduinoService.listInstalledBoards();
+    private listInstalledBoards = async () => {
+        throw new Error('Deprecated: ListInstalledDevices is now handled by the Wails Go backend natively.');
+    };
 
     private listLibraries = async () => await this.arduinoService.listLibraries();
 

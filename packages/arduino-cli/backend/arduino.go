@@ -8,7 +8,26 @@ import (
 )
 
 type ArduinoService struct {
-	srv rpc.ArduinoCoreServiceServer
+	srv      rpc.ArduinoCoreServiceServer
+	instance *rpc.Instance
+}
+
+type MatchingBoard struct {
+	Name string `json:"name"`
+	Fqbn string `json:"fqbn"`
+}
+
+type BoardInfo struct {
+	Port       *string           `json:"port"`
+	HardwareId *string           `json:"hardware_id"`
+	Protocol   *string           `json:"protocol"`
+	Properties map[string]string `json:"properties"`
+	Matching   []MatchingBoard   `json:"matching"`
+}
+
+type Board struct {
+	Name string `json:"name"`
+	Fqbn string `json:"fqbn"`
 }
 
 func NewArduinoService() *ArduinoService {
@@ -18,7 +37,12 @@ func NewArduinoService() *ArduinoService {
 }
 
 func (s *ArduinoService) Init() error {
-	// For the spike, we just initialize the basic service
+	ctx := context.Background()
+	resp, err := s.srv.Create(ctx, &rpc.CreateRequest{})
+	if err != nil {
+		return err
+	}
+	s.instance = resp.Instance
 	return nil
 }
 
@@ -28,4 +52,74 @@ func (s *ArduinoService) GetVersion() string {
 		return "unknown"
 	}
 	return resp.Version
+}
+
+func (s *ArduinoService) ListBoards() ([]BoardInfo, error) {
+	if s.instance == nil {
+		if err := s.Init(); err != nil {
+			return nil, err
+		}
+	}
+
+	resp, err := s.srv.BoardList(context.Background(), &rpc.BoardListRequest{
+		Instance:                       s.instance,
+		Timeout:                        200,
+		SkipCloudApiForBoardDetection:  true,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	boards := make([]BoardInfo, 0)
+	for _, port := range resp.Ports {
+		info := BoardInfo{
+			Properties: make(map[string]string),
+			Matching:   make([]MatchingBoard, 0),
+		}
+
+		if port.Port != nil {
+			info.Port = &port.Port.Address
+			info.HardwareId = &port.Port.HardwareId
+			info.Protocol = &port.Port.Protocol
+			if port.Port.Properties != nil {
+				info.Properties = port.Port.Properties
+			}
+		}
+
+		for _, match := range port.MatchingBoards {
+			info.Matching = append(info.Matching, MatchingBoard{
+				Name: match.Name,
+				Fqbn: match.Fqbn,
+			})
+		}
+
+		boards = append(boards, info)
+	}
+
+	return boards, nil
+}
+
+func (s *ArduinoService) ListInstalledDevices() ([]Board, error) {
+	if s.instance == nil {
+		if err := s.Init(); err != nil {
+			return nil, err
+		}
+	}
+
+	resp, err := s.srv.BoardListAll(context.Background(), &rpc.BoardListAllRequest{
+		Instance: s.instance,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	boards := make([]Board, 0)
+	for _, board := range resp.Boards {
+		boards = append(boards, Board{
+			Name: board.Name,
+			Fqbn: board.Fqbn,
+		})
+	}
+
+	return boards, nil
 }

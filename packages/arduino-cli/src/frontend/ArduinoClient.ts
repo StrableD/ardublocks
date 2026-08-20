@@ -63,10 +63,16 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     }
 
     async listBoards() {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.ListBoards() as any; // Cast for now, will map later if needed
+        }
         return await this.call('listBoards');
     }
 
     async listInstalledDevices() {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.ListInstalledDevices() as any;
+        }
         return await this.call('listInstalledDevices');
     }
 
