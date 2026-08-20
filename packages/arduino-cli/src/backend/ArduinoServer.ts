@@ -63,15 +63,25 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
 
     private upload = async (sketchPath: string, board: Board & Port) => await this.arduinoService.uploadCode(sketchPath, board);
 
-    private installPlatform = async (platformId: string) => await this.arduinoService.installPlatform(platformId);
+    private installPlatform = async (platformId: string) => {
+        throw new Error('Deprecated: InstallPlatform is now handled by the Wails Go backend natively.');
+    };
 
-    private listPlatforms = async () => await this.arduinoService.listPlatforms();
+    private listPlatforms = async () => {
+        throw new Error('Deprecated: ListPlatforms is now handled by the Wails Go backend natively.');
+    };
 
-    private upgradeAllPlatforms = async () => await this.arduinoService.upgradeAllPlatforms();
+    private upgradeAllPlatforms = async () => {
+        throw new Error('Deprecated: UpgradeAllPlatforms is now handled by the Wails Go backend natively.');
+    };
 
-    private arePlatformsUpgradable = async () => await this.arduinoService.arePlatformsUpgradable();
+    private arePlatformsUpgradable = async () => {
+        throw new Error('Deprecated: ArePlatformsUpgradable is now handled by the Wails Go backend natively.');
+    };
 
-    private uninstallPlatform = async (platformId: string) => await this.arduinoService.uninstallPlatform(platformId);
+    private uninstallPlatform = async (platformId: string) => {
+        throw new Error('Deprecated: UninstallPlatform is now handled by the Wails Go backend natively.');
+    };
 
     private listInstalledBoards = async () => {
         throw new Error('Deprecated: ListInstalledDevices is now handled by the Wails Go backend natively.');

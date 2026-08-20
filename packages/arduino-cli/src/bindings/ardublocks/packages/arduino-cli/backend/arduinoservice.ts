@@ -7,7 +7,15 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
+import * as commands$0 from "../../../../github.com/arduino/arduino-cli/rpc/cc/arduino/cli/commands/v1/models.js";
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
 import * as $models from "./models.js";
+
+export function ArePlatformsUpgradable(): $CancellablePromise<boolean> {
+    return $Call.ByID(68105208);
+}
 
 export function GetVersion(): $CancellablePromise<string> {
     return $Call.ByID(1463477591);
@@ -15,6 +23,10 @@ export function GetVersion(): $CancellablePromise<string> {
 
 export function Init(): $CancellablePromise<void> {
     return $Call.ByID(830402165);
+}
+
+export function InstallPlatform(platformID: string): $CancellablePromise<void> {
+    return $Call.ByID(1227214993, platformID);
 }
 
 export function ListBoards(): $CancellablePromise<$models.BoardInfo[]> {
@@ -29,8 +41,25 @@ export function ListInstalledDevices(): $CancellablePromise<$models.Board[]> {
     });
 }
 
+export function ListPlatforms(): $CancellablePromise<(commands$0.PlatformSummary | null)[]> {
+    return $Call.ByID(1831324941).then(($result: any) => {
+        return $$createType6($result);
+    });
+}
+
+export function UninstallPlatform(platformID: string): $CancellablePromise<void> {
+    return $Call.ByID(1589962904, platformID);
+}
+
+export function UpgradeAllPlatforms(): $CancellablePromise<void> {
+    return $Call.ByID(1648435888);
+}
+
 // Private type creation functions
 const $$createType0 = $models.BoardInfo.createFrom;
 const $$createType1 = $Create.Array($$createType0);
 const $$createType2 = $models.Board.createFrom;
 const $$createType3 = $Create.Array($$createType2);
+const $$createType4 = commands$0.PlatformSummary.createFrom;
+const $$createType5 = $Create.Nullable($$createType4);
+const $$createType6 = $Create.Array($$createType5);

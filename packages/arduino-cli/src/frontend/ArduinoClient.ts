@@ -77,22 +77,37 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     }
 
     async installPlatform(platform: string) {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.InstallPlatform(platform);
+        }
         return await this.call('installPlatform', { platform });
     }
 
     async listPlatforms() {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.ListPlatforms() as any;
+        }
         return await this.call('listPlatforms');
     }
 
     async upgradeAllPlatforms() {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.UpgradeAllPlatforms();
+        }
         return await this.call('upgradeAllPlatforms');
     }
 
     async arePlatformsUpgradable() {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.ArePlatformsUpgradable();
+        }
         return await this.call('arePlatformsUpgradable');
     }
 
     async uninstallPlatform(platform: string) {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.UninstallPlatform(platform);
+        }
         return await this.call('uninstallPlatform', { platform });
     }
 
