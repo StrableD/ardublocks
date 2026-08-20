@@ -2,6 +2,7 @@ package backend
 
 import (
 	"context"
+	"sync"
 
 	"github.com/arduino/arduino-cli/commands"
 	rpc "github.com/arduino/arduino-cli/rpc/cc/arduino/cli/commands/v1"
@@ -10,6 +11,9 @@ import (
 type ArduinoService struct {
 	srv      rpc.ArduinoCoreServiceServer
 	instance *rpc.Instance
+
+	monitorMu sync.Mutex
+	monitor   *monitorStream
 }
 
 type MatchingBoard struct {

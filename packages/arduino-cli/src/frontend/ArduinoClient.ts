@@ -178,7 +178,17 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
             });
         } else if (this.runtime === 'web') {
             throw new Error('WebClient is not initialized. Please call init() before opening serial port.');
+        } else if (this.runtime === 'electron') {
+            // @ts-ignore
+            if (window.wails) {
+                // @ts-ignore
+                window.wails.Events.On('serial-data', (event: any) => {
+                    this.serialDataCallbacks.forEach(cb => cb(event.data));
+                });
+            }
+            return await ArduinoService.OpenSerial(options?.serialPort || '', options?.baudRate || 9600);
         }
+        
         this.handleEmits('serialData', (data: string) => {
             this.serialDataCallbacks.forEach(cb => cb(data));
         });
@@ -190,6 +200,8 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
             await this.webClient.closeSerialPort();
         } else if (this.runtime === 'web') {
             throw new Error('WebClient is not initialized. Please call init() before closing serial port.');
+        } else if (this.runtime === 'electron') {
+            return await ArduinoService.CloseSerial();
         }
         return await this.call('closeSerial');
     }
@@ -199,6 +211,8 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
             return await this.webClient.sendSerialPortData(data);
         } else if (this.runtime === 'web') {
             throw new Error('WebClient is not initialized. Please call init() before sending serial data.');
+        } else if (this.runtime === 'electron') {
+            return await ArduinoService.SendSerial(data);
         }
         return await this.call('sendSerial', { data });
     }
@@ -215,8 +229,10 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
             return await this.webClient.isSerialPortOpen();
         } else if (this.runtime === 'web') {
             throw new Error('WebClient is not initialized. Please call init() before checking serial port status.');
+        } else if (this.runtime === 'electron') {
+            return await ArduinoService.IsSerialOpen();
         }
-        return await this.call('serialStatus');
+        return await this.call('isSerialOpen');
     }
 
     async updateBaudRate(baudRate: number) {
@@ -224,6 +240,8 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
             return await this.webClient.updateBaudRate(baudRate);
         } else if (this.runtime === 'web') {
             throw new Error('WebClient is not initialized. Please call init() before updating baud rate.');
+        } else if (this.runtime === 'electron') {
+            return await ArduinoService.UpdateBaudRate(baudRate);
         }
         return await this.call('updateBaudRate', { baudRate });
     }

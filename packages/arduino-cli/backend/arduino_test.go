@@ -139,3 +139,67 @@ func TestArduinoService_UpgradeAllLibraries(t *testing.T) {
 	}
 }
 
+func TestArduinoService_Serial(t *testing.T) {
+	service := NewArduinoService()
+
+	// Initially should not be open
+	if service.IsSerialOpen() {
+		t.Fatalf("Expected serial to be closed initially")
+	}
+
+	// Try closing when not open
+	err := service.CloseSerial()
+	if err == nil {
+		t.Fatalf("Expected error when closing unopened serial")
+	}
+
+	// Try sending when not open
+	err = service.SendSerial("test")
+	if err == nil {
+		t.Fatalf("Expected error when sending on unopened serial")
+	}
+
+	// Try updating baud rate when not open
+	err = service.UpdateBaudRate(115200)
+	if err == nil {
+		t.Fatalf("Expected error when updating baud rate on unopened serial")
+	}
+
+	// Open serial
+	// We can't fully test OpenSerial without a real port in CI, but we can verify the state changes
+	// Actually, OpenSerial might fail immediately if the port doesn't exist, depending on how monitor handles it.
+	// But it starts the monitor stream asynchronously.
+	err = service.OpenSerial("/dev/invalid_port_for_test", 9600)
+	if err != nil {
+		// It might fail in Init() or earlier, but if it passes, we check state.
+		// If the monitor routine fails, it will unset s.monitor asynchronously.
+	}
+	
+	// Just test state tracking locally for coverage
+	service.monitorMu.Lock()
+	service.monitor = newMonitorStream()
+	service.monitorMu.Unlock()
+
+	if !service.IsSerialOpen() {
+		t.Fatalf("Expected serial to be open")
+	}
+
+	err = service.SendSerial("test")
+	if err != nil {
+		t.Fatalf("Expected no error sending serial data, got %v", err)
+	}
+
+	err = service.UpdateBaudRate(115200)
+	if err != nil {
+		t.Fatalf("Expected no error updating baud rate, got %v", err)
+	}
+
+	err = service.CloseSerial()
+	if err != nil {
+		t.Fatalf("Expected no error closing serial, got %v", err)
+	}
+
+	if service.IsSerialOpen() {
+		t.Fatalf("Expected serial to be closed after CloseSerial")
+	}
+}

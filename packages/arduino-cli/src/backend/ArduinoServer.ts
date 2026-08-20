@@ -107,15 +107,15 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
         throw new Error('Deprecated: UpgradeAllLibraries is now handled by the Wails Go backend natively.');
     };
 
-    private serialOpen = async (onData: SerialDataCallback, options?: { serialPort?: string; baudRate?: number }) => await this.arduinoService.openSerial(onData, options);
+    private serialOpen = async (onData: (data: string) => void, options?: { serialPort?: string; baudRate?: number }) => { throw new Error('Deprecated: openSerial is now handled by the Wails Go backend natively.'); }
 
-    private serialClose = async () => await this.arduinoService.closeSerial();
+    private serialClose = async () => { throw new Error('Deprecated: closeSerial is now handled by the Wails Go backend natively.'); }
 
-    private sendSerial = async (data: string) => await this.arduinoService.sendSerial(data);
+    private sendSerial = async (data: string) => { throw new Error('Deprecated: sendSerial is now handled by the Wails Go backend natively.'); }
 
-    private updateBaudRate = async (baudRate: number) => await this.arduinoService.updateBaudRate(baudRate);
+    private updateBaudRate = async (baudRate: number) => { throw new Error('Deprecated: updateBaudRate is now handled by the Wails Go backend natively.'); }
 
-    private isSerialOpen = async () => await this.arduinoService.isSerialOpen();
+    private isSerialOpen = async () => { throw new Error('Deprecated: isSerialOpen is now handled by the Wails Go backend natively.'); }
 
     async stop(): Promise<void> {
         super.stop();

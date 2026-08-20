@@ -21,6 +21,10 @@ export function ArePlatformsUpgradable(): $CancellablePromise<boolean> {
     return $Call.ByID(68105208);
 }
 
+export function CloseSerial(): $CancellablePromise<void> {
+    return $Call.ByID(1850394597);
+}
+
 export function CompileCode(code: string, board: $models.Board): $CancellablePromise<string> {
     return $Call.ByID(2727706013, code, board);
 }
@@ -39,6 +43,10 @@ export function InstallLibrary(libraryId: string, version: string): $Cancellable
 
 export function InstallPlatform(platformID: string): $CancellablePromise<void> {
     return $Call.ByID(1227214993, platformID);
+}
+
+export function IsSerialOpen(): $CancellablePromise<boolean> {
+    return $Call.ByID(4271055711);
 }
 
 export function ListBoards(): $CancellablePromise<$models.BoardInfo[]> {
@@ -65,12 +73,24 @@ export function ListPlatforms(): $CancellablePromise<(commands$0.PlatformSummary
     });
 }
 
+export function OpenSerial(port: string, baudRate: number): $CancellablePromise<void> {
+    return $Call.ByID(437623035, port, baudRate);
+}
+
+export function SendSerial(data: string): $CancellablePromise<void> {
+    return $Call.ByID(1858690209, data);
+}
+
 export function UninstallLibrary(libraryId: string): $CancellablePromise<void> {
     return $Call.ByID(1990473546, libraryId);
 }
 
 export function UninstallPlatform(platformID: string): $CancellablePromise<void> {
     return $Call.ByID(1589962904, platformID);
+}
+
+export function UpdateBaudRate(baudRate: number): $CancellablePromise<void> {
+    return $Call.ByID(1904808152, baudRate);
 }
 
 export function UpgradeAllLibraries(): $CancellablePromise<void> {
