@@ -1,20 +1,39 @@
 import { Client, type Transport } from '@ardublocks/link/frontend/api';
 import { ExtensionApi } from '../api';
+import * as ExtensionService from '../bindings/ardublocks/packages/extensions/backend/extensionservice.js';
+
+export type ExtensionClientRuntime = 'web' | 'electron';
+
+export interface ExtensionClientOptions {
+    runtime?: ExtensionClientRuntime;
+}
 
 export class ExtensionClient extends Client<typeof ExtensionApi> {
-    constructor(transport: Transport) {
+    public readonly runtime: ExtensionClientRuntime;
+
+    constructor(transport: Transport, options?: ExtensionClientOptions) {
         super(ExtensionApi, transport);
+        this.runtime = options?.runtime ?? 'web';
     }
 
-    list() {
-        return this.call('list');
+    async list() {
+        if (this.runtime === 'electron') {
+            return await ExtensionService.List() as any;
+        }
+        return await this.call('list');
     }
 
-    reload() {
-        return this.call('reload');
+    async reload() {
+        if (this.runtime === 'electron') {
+            return await ExtensionService.Reload();
+        }
+        return await this.call('reload');
     }
 
     bundle(id: string) {
+        if (this.runtime === 'electron') {
+            throw new Error('bundle() is not supported in electron runtime. Use HTTP imports instead.');
+        }
         return this.call('bundle', { id });
     }
 

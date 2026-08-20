@@ -21,3 +21,6 @@ packages/
 .idea
 *.sublime-workspace
 .vscode/*
+
+# Agent Rules
+GEMINI.md

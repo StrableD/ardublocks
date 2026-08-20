@@ -50,17 +50,26 @@ export class ExtensionRuntime extends Runtime {
         const metadata = this.register.getExtensionMetadata(id);
         if (metadata === undefined) throw Error(`Extension with id '${id}' not found.`);
 
-        const extensionRaw = await this.client.bundle(id);
-        const extensionUrl = URL.createObjectURL(new Blob([extensionRaw], { type: 'text/javascript' }));
+        let extensionModule: any;
+        let extensionUrl: string | undefined;
+        if (this.client.runtime === 'electron') {
+            extensionModule = await import(/* @vite-ignore */ `http://wails.localhost/extensions/${id}/index.js`);
+        } else {
+            const extensionRaw = await this.client.bundle(id);
+            extensionUrl = URL.createObjectURL(new Blob([extensionRaw], { type: 'text/javascript' }));
+            extensionModule = await import(/* @vite-ignore */ extensionUrl);
+        }
+        
         try {
-            const extensionModule = await import(/* @vite-ignore */ /* webpackIgnore: true */ extensionUrl);
             const extension = unwrapExtensionModule(extensionModule);
             this.register.registerExtension({
                 ...extension,
                 ...metadata
             });
         } finally {
-            URL.revokeObjectURL(extensionUrl);
+            if (extensionUrl) {
+                URL.revokeObjectURL(extensionUrl);
+            }
         }
     }
 

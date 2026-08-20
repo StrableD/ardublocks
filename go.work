@@ -4,6 +4,7 @@ use (
 	./apps/wails
 	./packages/arduino-cli
 	./packages/devices
+	./packages/extensions
 	./packages/logging
 	./packages/ui
 )

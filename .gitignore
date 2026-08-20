@@ -91,3 +91,6 @@ src/web/dist/
 # Proto files and binaries
 bin/
 proto*/
+
+# Agent Rules
+GEMINI.md

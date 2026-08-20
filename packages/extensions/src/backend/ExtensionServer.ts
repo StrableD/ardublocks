@@ -19,8 +19,8 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
         super(ExtensionApi, handler);
         this.orchestrator = new ExtensionBackendOrchestrator();
         this.setupHandlers({
-            list: async () => await this.getLoadedExtensions(),
-            reload: async () => await this.reloadExtensions(),
+            list: async () => { throw new Error('Deprecated: list is now handled by the Wails Go backend natively.'); },
+            reload: async () => { throw new Error('Deprecated: reload is now handled by the Wails Go backend natively.'); },
             bundle: async ({ id }) => await this.getExtensionBundle(id),
             install: async (payload) => await this.install(payload),
             uninstall: async (payload) => await this.uninstall(payload)
