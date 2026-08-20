@@ -54,6 +54,245 @@ export class HelpResources {
     }
 }
 
+export class Library {
+    /**
+     * Library name (value of `name` field in library.properties).
+     */
+    "name"?: string;
+
+    /**
+     * Value of the `author` field in library.properties.
+     */
+    "author"?: string;
+
+    /**
+     * Value of the `maintainer` field in library.properties.
+     */
+    "maintainer"?: string;
+
+    /**
+     * Value of the `sentence` field in library.properties.
+     */
+    "sentence"?: string;
+
+    /**
+     * Value of the `paragraph` field in library.properties.
+     */
+    "paragraph"?: string;
+
+    /**
+     * Value of the `url` field in library.properties.
+     */
+    "website"?: string;
+
+    /**
+     * Value of the `category` field in library.properties.
+     */
+    "category"?: string;
+
+    /**
+     * Value of the `architectures` field in library.properties.
+     */
+    "architectures"?: string[];
+
+    /**
+     * The type categories of the library. Possible values: `Arduino`,
+     * `Partner`, `Recommended`, `Contributed`, `Retired`.
+     */
+    "types"?: string[];
+
+    /**
+     * The path of the library directory.
+     */
+    "install_dir"?: string;
+
+    /**
+     * The location of the library's source files.
+     */
+    "source_dir"?: string;
+
+    /**
+     * The location of the library's `utility` directory.
+     */
+    "utility_dir"?: string;
+
+    /**
+     * If `location` is `platform_builtin` or `referenced_platform_builtin`, the
+     * identifying string for the platform containing the library
+     * (e.g., `arduino:avr@1.8.2`).
+     */
+    "container_platform"?: string;
+
+    /**
+     * Value of the `dot_a_linkage` field in library.properties.
+     */
+    "dot_a_linkage"?: boolean;
+
+    /**
+     * Value of the `precompiled` field in library.properties.
+     */
+    "precompiled"?: boolean;
+
+    /**
+     * Value of the `ldflags` field in library.properties.
+     */
+    "ld_flags"?: string;
+
+    /**
+     * A library.properties file is not present in the library's root directory.
+     */
+    "is_legacy"?: boolean;
+
+    /**
+     * Value of the `version` field in library.properties.
+     */
+    "version"?: string;
+
+    /**
+     * Value of the `license` field in library.properties.
+     */
+    "license"?: string;
+
+    /**
+     * The data from the library's library.properties file, including unused
+     * fields.
+     */
+    "properties"?: { [_ in string]?: string };
+
+    /**
+     * The location type of the library installation.
+     */
+    "location"?: LibraryLocation;
+
+    /**
+     * The library format type.
+     */
+    "layout"?: LibraryLayout;
+
+    /**
+     * The example sketches provided by the library.
+     */
+    "examples"?: string[];
+
+    /**
+     * Value of the `includes` field in library.properties or, if missing, the
+     * list of include files available on the library source root directory.
+     */
+    "provides_includes"?: string[];
+
+    /**
+     * Map of FQBNs that specifies if library is compatible with this library.
+     */
+    "compatible_with"?: { [_ in string]?: boolean };
+
+    /**
+     * This value is set to true if the library is in development and should not
+     * be treated as read-only. This status is determined by the presence of a
+     * `.development` file in the library root directory.
+     */
+    "in_development"?: boolean;
+
+    /** Creates a new Library instance. */
+    constructor($$source: Partial<Library> = {}) {
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new Library instance from a string or object.
+     */
+    static createFrom($$source: any = {}): Library {
+        const $$createField7_0 = $$createType0;
+        const $$createField8_0 = $$createType0;
+        const $$createField19_0 = $$createType1;
+        const $$createField22_0 = $$createType0;
+        const $$createField23_0 = $$createType0;
+        const $$createField24_0 = $$createType2;
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("architectures" in $$parsedSource) {
+            $$parsedSource["architectures"] = $$createField7_0($$parsedSource["architectures"]);
+        }
+        if ("types" in $$parsedSource) {
+            $$parsedSource["types"] = $$createField8_0($$parsedSource["types"]);
+        }
+        if ("properties" in $$parsedSource) {
+            $$parsedSource["properties"] = $$createField19_0($$parsedSource["properties"]);
+        }
+        if ("examples" in $$parsedSource) {
+            $$parsedSource["examples"] = $$createField22_0($$parsedSource["examples"]);
+        }
+        if ("provides_includes" in $$parsedSource) {
+            $$parsedSource["provides_includes"] = $$createField23_0($$parsedSource["provides_includes"]);
+        }
+        if ("compatible_with" in $$parsedSource) {
+            $$parsedSource["compatible_with"] = $$createField24_0($$parsedSource["compatible_with"]);
+        }
+        return new Library($$parsedSource as Partial<Library>);
+    }
+}
+
+/**
+ * Represent the library layout.
+ */
+export enum LibraryLayout {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = 0,
+
+    /**
+     * Library is in the 1.0 Arduino library format.
+     */
+    LibraryLayout_LIBRARY_LAYOUT_FLAT = 0,
+
+    /**
+     * Library is in the 1.5 Arduino library format.
+     */
+    LibraryLayout_LIBRARY_LAYOUT_RECURSIVE = 1,
+};
+
+/**
+ * Represent the location of the library.
+ */
+export enum LibraryLocation {
+    /**
+     * The Go zero value for the underlying type of the enum.
+     */
+    $zero = 0,
+
+    /**
+     * In the configured 'builtin.libraries' directory.
+     */
+    LibraryLocation_LIBRARY_LOCATION_BUILTIN = 0,
+
+    /**
+     * In the `libraries` subdirectory of the user directory (sketchbook).
+     */
+    LibraryLocation_LIBRARY_LOCATION_USER = 1,
+
+    /**
+     * In the `libraries` subdirectory of a platform.
+     */
+    LibraryLocation_LIBRARY_LOCATION_PLATFORM_BUILTIN = 2,
+
+    /**
+     * When `LibraryLocation` is used in a context where a board is specified,
+     * this indicates the library is in the `libraries` subdirectory of a
+     * platform referenced by the board's platform.
+     */
+    LibraryLocation_LIBRARY_LOCATION_REFERENCED_PLATFORM_BUILTIN = 3,
+
+    /**
+     * Outside the `libraries` folders managed by the CLI.
+     */
+    LibraryLocation_LIBRARY_LOCATION_UNMANAGED = 4,
+
+    /**
+     * Library is part of the sketch profile.
+     */
+    LibraryLocation_LIBRARY_LOCATION_PROFILE = 5,
+};
+
 /**
  * PlatformMetadata contains generic information about a platform (not
  * correlated to a specific release).
@@ -181,8 +420,8 @@ export class PlatformRelease {
      */
     static createFrom($$source: any = {}): PlatformRelease {
         const $$createField2_0 = $$createType0;
-        const $$createField4_0 = $$createType3;
-        const $$createField5_0 = $$createType5;
+        const $$createField4_0 = $$createType5;
+        const $$createField5_0 = $$createType7;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("types" in $$parsedSource) {
             $$parsedSource["types"] = $$createField2_0($$parsedSource["types"]);
@@ -233,8 +472,8 @@ export class PlatformSummary {
      * Creates a new PlatformSummary instance from a string or object.
      */
     static createFrom($$source: any = {}): PlatformSummary {
-        const $$createField0_0 = $$createType7;
-        const $$createField1_0 = $$createType10;
+        const $$createField0_0 = $$createType9;
+        const $$createField1_0 = $$createType12;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("metadata" in $$parsedSource) {
             $$parsedSource["metadata"] = $$createField0_0($$parsedSource["metadata"]);
@@ -248,13 +487,15 @@ export class PlatformSummary {
 
 // Private type creation functions
 const $$createType0 = $Create.Array($Create.Any);
-const $$createType1 = Board.createFrom;
-const $$createType2 = $Create.Nullable($$createType1);
-const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = HelpResources.createFrom;
-const $$createType5 = $Create.Nullable($$createType4);
-const $$createType6 = PlatformMetadata.createFrom;
+const $$createType1 = $Create.Map($Create.Any, $Create.Any);
+const $$createType2 = $Create.Map($Create.Any, $Create.Any);
+const $$createType3 = Board.createFrom;
+const $$createType4 = $Create.Nullable($$createType3);
+const $$createType5 = $Create.Array($$createType4);
+const $$createType6 = HelpResources.createFrom;
 const $$createType7 = $Create.Nullable($$createType6);
-const $$createType8 = PlatformRelease.createFrom;
+const $$createType8 = PlatformMetadata.createFrom;
 const $$createType9 = $Create.Nullable($$createType8);
-const $$createType10 = $Create.Map($Create.Any, $$createType9);
+const $$createType10 = PlatformRelease.createFrom;
+const $$createType11 = $Create.Nullable($$createType10);
+const $$createType12 = $Create.Map($Create.Any, $$createType11);

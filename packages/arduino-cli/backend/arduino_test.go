@@ -96,3 +96,46 @@ func TestArduinoService_UninstallPlatform(t *testing.T) {
 	}
 }
 
+func TestArduinoService_ListLibraries(t *testing.T) {
+	service := NewArduinoService()
+	libs, err := service.ListLibraries()
+	if err != nil {
+		t.Fatalf("Expected no error from ListLibraries, got %v", err)
+	}
+	if libs == nil {
+		t.Fatalf("Expected libs to not be nil")
+	}
+}
+
+func TestArduinoService_InstallLibrary(t *testing.T) {
+	service := NewArduinoService()
+	err := service.InstallLibrary("Servo", "")
+	if err != nil {
+		t.Logf("InstallLibrary returned: %v", err)
+	}
+}
+
+func TestArduinoService_UninstallLibrary(t *testing.T) {
+	service := NewArduinoService()
+	err := service.UninstallLibrary("Servo")
+	if err != nil {
+		t.Logf("UninstallLibrary returned: %v", err)
+	}
+}
+
+func TestArduinoService_AreLibrariesUpgradable(t *testing.T) {
+	service := NewArduinoService()
+	_, err := service.AreLibrariesUpgradable()
+	if err != nil {
+		t.Fatalf("Expected no error from AreLibrariesUpgradable, got %v", err)
+	}
+}
+
+func TestArduinoService_UpgradeAllLibraries(t *testing.T) {
+	service := NewArduinoService()
+	err := service.UpgradeAllLibraries()
+	if err != nil {
+		t.Fatalf("Expected no error from UpgradeAllLibraries, got %v", err)
+	}
+}
+

@@ -112,22 +112,37 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     }
 
     async listLibraries() {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.ListLibraries() as any;
+        }
         return await this.call('listLibraries');
     }
 
     async installLibrary(libraryId: string, version?: string) {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.InstallLibrary(libraryId, version || '');
+        }
         return await this.call('installLibrary', { libraryId, version });
     }
 
     async uninstallLibrary(libraryId: string) {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.UninstallLibrary(libraryId);
+        }
         return await this.call('uninstallLibrary', { libraryId });
     }
 
     async areLibrariesUpgradable() {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.AreLibrariesUpgradable();
+        }
         return await this.call('areLibrariesUpgradable');
     }
 
     async upgradeAllLibraries() {
+        if (this.runtime === 'electron') {
+            return await ArduinoService.UpgradeAllLibraries();
+        }
         return await this.call('upgradeAllLibraries');
     }
 

@@ -87,15 +87,25 @@ export class ArduinoServer extends Server<typeof ArduinoApi> {
         throw new Error('Deprecated: ListInstalledDevices is now handled by the Wails Go backend natively.');
     };
 
-    private listLibraries = async () => await this.arduinoService.listLibraries();
+    private listLibraries = async () => {
+        throw new Error('Deprecated: ListLibraries is now handled by the Wails Go backend natively.');
+    };
 
-    private installLibrary = async (libraryId: string, version?: string) => await this.arduinoService.installLibrary(libraryId, version);
+    private installLibrary = async (libraryId: string, version?: string) => {
+        throw new Error('Deprecated: InstallLibrary is now handled by the Wails Go backend natively.');
+    };
 
-    private uninstallLibrary = async (libraryId: string) => await this.arduinoService.uninstallLibrary(libraryId);
+    private uninstallLibrary = async (libraryId: string) => {
+        throw new Error('Deprecated: UninstallLibrary is now handled by the Wails Go backend natively.');
+    };
 
-    private areLibrariesUpgradable = async () => await this.arduinoService.areLibrariesUpgradable();
+    private areLibrariesUpgradable = async () => {
+        throw new Error('Deprecated: AreLibrariesUpgradable is now handled by the Wails Go backend natively.');
+    };
 
-    private upgradeAllLibraries = async () => await this.arduinoService.upgradeAllLibraries();
+    private upgradeAllLibraries = async () => {
+        throw new Error('Deprecated: UpgradeAllLibraries is now handled by the Wails Go backend natively.');
+    };
 
     private serialOpen = async (onData: SerialDataCallback, options?: { serialPort?: string; baudRate?: number }) => await this.arduinoService.openSerial(onData, options);
 

@@ -13,6 +13,10 @@ import * as commands$0 from "../../../../github.com/arduino/arduino-cli/rpc/cc/a
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
+export function AreLibrariesUpgradable(): $CancellablePromise<boolean> {
+    return $Call.ByID(385889643);
+}
+
 export function ArePlatformsUpgradable(): $CancellablePromise<boolean> {
     return $Call.ByID(68105208);
 }
@@ -23,6 +27,10 @@ export function GetVersion(): $CancellablePromise<string> {
 
 export function Init(): $CancellablePromise<void> {
     return $Call.ByID(830402165);
+}
+
+export function InstallLibrary(libraryId: string, version: string): $CancellablePromise<void> {
+    return $Call.ByID(737299757, libraryId, version);
 }
 
 export function InstallPlatform(platformID: string): $CancellablePromise<void> {
@@ -41,14 +49,28 @@ export function ListInstalledDevices(): $CancellablePromise<$models.Board[]> {
     });
 }
 
-export function ListPlatforms(): $CancellablePromise<(commands$0.PlatformSummary | null)[]> {
-    return $Call.ByID(1831324941).then(($result: any) => {
+export function ListLibraries(): $CancellablePromise<(commands$0.Library | null)[]> {
+    return $Call.ByID(1170795022).then(($result: any) => {
         return $$createType6($result);
     });
 }
 
+export function ListPlatforms(): $CancellablePromise<(commands$0.PlatformSummary | null)[]> {
+    return $Call.ByID(1831324941).then(($result: any) => {
+        return $$createType9($result);
+    });
+}
+
+export function UninstallLibrary(libraryId: string): $CancellablePromise<void> {
+    return $Call.ByID(1990473546, libraryId);
+}
+
 export function UninstallPlatform(platformID: string): $CancellablePromise<void> {
     return $Call.ByID(1589962904, platformID);
+}
+
+export function UpgradeAllLibraries(): $CancellablePromise<void> {
+    return $Call.ByID(3334011971);
 }
 
 export function UpgradeAllPlatforms(): $CancellablePromise<void> {
@@ -60,6 +82,9 @@ const $$createType0 = $models.BoardInfo.createFrom;
 const $$createType1 = $Create.Array($$createType0);
 const $$createType2 = $models.Board.createFrom;
 const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = commands$0.PlatformSummary.createFrom;
+const $$createType4 = commands$0.Library.createFrom;
 const $$createType5 = $Create.Nullable($$createType4);
 const $$createType6 = $Create.Array($$createType5);
+const $$createType7 = commands$0.PlatformSummary.createFrom;
+const $$createType8 = $Create.Nullable($$createType7);
+const $$createType9 = $Create.Array($$createType8);

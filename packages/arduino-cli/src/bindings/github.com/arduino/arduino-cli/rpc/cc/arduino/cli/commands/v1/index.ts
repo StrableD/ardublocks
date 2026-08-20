@@ -4,6 +4,9 @@
 export {
     Board,
     HelpResources,
+    Library,
+    LibraryLayout,
+    LibraryLocation,
     PlatformMetadata,
     PlatformRelease,
     PlatformSummary
