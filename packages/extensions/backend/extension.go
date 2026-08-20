@@ -52,11 +52,13 @@ type ExtensionCatalogEntry struct {
 
 type ExtensionService struct {
 	catalog []CatalogExtension
+	bundles map[string][]byte
 }
 
 func NewExtensionService() *ExtensionService {
 	s := &ExtensionService{
 		catalog: make([]CatalogExtension, 0),
+		bundles: make(map[string][]byte),
 	}
 	s.Reload()
 	return s
@@ -75,9 +77,9 @@ func (s *ExtensionService) List() ([]ExtensionCatalogEntry, error) {
 
 func (s *ExtensionService) Reload() error {
 	s.catalog = make([]CatalogExtension, 0)
+	s.bundles = make(map[string][]byte)
 
 	// Discover builtin extensions
-	// In the real app, this path will be relative to executable or embedded
 	builtinPath := filepath.Join("dist", "extensions", "builtin")
 	s.discoverExtensions(builtinPath, "builtin")
 
@@ -94,6 +96,19 @@ func (s *ExtensionService) Reload() error {
 	if thirdPartyEnv != "" {
 		s.discoverExtensions(thirdPartyEnv, "third-party")
 	}
+
+	// Build & Validate all discovered extensions
+	validCatalog := make([]CatalogExtension, 0)
+	for _, ext := range s.catalog {
+		bundle, err := BuildAndValidateExtension(&ext)
+		if err != nil {
+			slog.Error("Failed to build/validate extension", "id", ext.Manifest.ID, "error", err)
+			continue
+		}
+		s.bundles[ext.Manifest.ID] = bundle
+		validCatalog = append(validCatalog, ext)
+	}
+	s.catalog = validCatalog
 
 	return nil
 }
@@ -150,4 +165,9 @@ func (s *ExtensionService) getExtension(id string) *CatalogExtension {
 		}
 	}
 	return nil
+}
+
+func (s *ExtensionService) GetBundle(id string) ([]byte, bool) {
+	bundle, ok := s.bundles[id]
+	return bundle, ok
 }

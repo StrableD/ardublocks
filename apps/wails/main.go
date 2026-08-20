@@ -2,6 +2,8 @@ package main
 
 import (
 	"log"
+	"net/http"
+	"strings"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -17,6 +19,8 @@ func init() {
 }
 
 func main() {
+	extService := extensions.NewExtensionService()
+
 	app := application.New(application.Options{
 		Name:        "ardublocks2",
 		Description: "Ardublocks Desktop App",
@@ -24,10 +28,26 @@ func main() {
 			application.NewService(logging.NewLoggingService()),
 			application.NewService(devices.NewDeviceCatalogService()),
 			application.NewService(arduino.NewArduinoService()),
-			application.NewService(extensions.NewExtensionService()),
+			application.NewService(extService),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(ui.Assets),
+			Middleware: func(next http.Handler) http.Handler {
+				return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					if strings.HasPrefix(r.URL.Path, "/extensions/") {
+						parts := strings.Split(r.URL.Path, "/")
+						if len(parts) >= 4 && parts[3] == "index.js" {
+							id := parts[2]
+							if bundle, ok := extService.GetBundle(id); ok {
+								w.Header().Set("Content-Type", "application/javascript")
+								w.Write(bundle)
+								return
+							}
+						}
+					}
+					next.ServeHTTP(w, r)
+				})
+			},
 		},
 		Mac: application.MacOptions{
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
