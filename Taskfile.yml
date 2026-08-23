@@ -1,0 +1,70 @@
+version: '3'
+
+tasks:
+  build:ui:
+    desc: "Build the frontend UI"
+    cmds:
+      - npm run build --workspace @ardublocks/ui
+
+  build:desktop:
+    desc: "Build the Desktop (Native) target"
+    deps: [build:ui]
+    cmds:
+      - cd apps/desktop && go build -o build/ardublocks-desktop .
+
+  build:web:
+    desc: "Build the Web (Server) target"
+    deps: [build:ui]
+    cmds:
+      - cd apps/web && go build -tags server -o build/ardublocks-web .
+
+  build:all:
+    desc: "Build all targets"
+    deps: [build:desktop, build:web]
+
+  run:desktop:
+    desc: "Run the Desktop target in dev mode"
+    cmds:
+      - cd apps/desktop && go run .
+
+  run:web:
+    desc: "Run the Web target in dev mode"
+    cmds:
+      - cd apps/web && go run -tags server .
+
+  test:unit:backend:
+    desc: "Run all Go backend tests"
+    ARGS:
+      ref: .CLI_ARGS
+    cmds:
+      - go test ardublocks/packages/... {{.ARGS}}
+
+  test:unit:
+    desc: "Run all unit tests (Frontend + Backend)"
+    cmds:
+      - npx vitest run --project=unit
+      - task: test:unit:backend
+
+  test:integration:
+    desc: "Run all integration tests"
+    cmds:
+      - npx vitest run --project=integration
+
+  test:e2e:
+    desc: "Run true cross-origin E2E tests"
+    cmds:
+      - echo "E2E Playwright tests not yet implemented (Phase 3)"
+
+  test:all:
+    desc: "Run all test suites"
+    cmds:
+      - npx vitest run
+      - go test work
+
+  test:ci:
+    desc: "Run tests optimized for CI"
+    cmds:
+      - npx vitest run --run --coverage
+      - task: test:unit:backend
+        vars:
+          ARGS: "-cover {{.CLI_ARGS}}"
