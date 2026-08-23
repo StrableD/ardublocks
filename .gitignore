@@ -94,3 +94,13 @@ proto*/
 
 # Agent Rules
 GEMINI.md
+
+# Agent Documents & Temporary Testing
+*.md
+!README.md
+!CHANGELOG.md
+!LICENSE.md
+.agents/
+test-results/
+playwright-report/
+playwright/.cache/
