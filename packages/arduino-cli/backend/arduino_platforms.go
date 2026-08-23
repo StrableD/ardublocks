@@ -10,10 +10,8 @@ import (
 // PlatformManagement adds platform management functions.
 
 func (s *ArduinoService) ListPlatforms() ([]*rpc.PlatformSummary, error) {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return nil, err
-		}
+	if err := s.ensureInit(); err != nil {
+		return nil, err
 	}
 
 	resp, err := s.srv.PlatformSearch(context.Background(), &rpc.PlatformSearchRequest{
@@ -33,10 +31,8 @@ func (dummyPlatformInstallServer) Send(*rpc.PlatformInstallResponse) error { ret
 func (dummyPlatformInstallServer) Context() context.Context { return context.Background() }
 
 func (s *ArduinoService) InstallPlatform(platformID string) error {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return err
-		}
+	if err := s.ensureInit(); err != nil {
+		return err
 	}
 	
 	parts := strings.Split(platformID, ":")
@@ -61,10 +57,8 @@ func (dummyPlatformUninstallServer) Send(*rpc.PlatformUninstallResponse) error {
 func (dummyPlatformUninstallServer) Context() context.Context { return context.Background() }
 
 func (s *ArduinoService) UninstallPlatform(platformID string) error {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return err
-		}
+	if err := s.ensureInit(); err != nil {
+		return err
 	}
 
 	parts := strings.Split(platformID, ":")
@@ -90,10 +84,8 @@ func (dummyPlatformUpgradeServer) Context() context.Context { return context.Bac
 
 
 func (s *ArduinoService) UpgradeAllPlatforms() error {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return err
-		}
+	if err := s.ensureInit(); err != nil {
+		return err
 	}
 
 	resp, err := s.srv.PlatformSearch(context.Background(), &rpc.PlatformSearchRequest{
@@ -125,10 +117,8 @@ func (s *ArduinoService) UpgradeAllPlatforms() error {
 }
 
 func (s *ArduinoService) ArePlatformsUpgradable() (bool, error) {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return false, err
-		}
+	if err := s.ensureInit(); err != nil {
+		return false, err
 	}
 
 	resp, err := s.srv.PlatformSearch(context.Background(), &rpc.PlatformSearchRequest{

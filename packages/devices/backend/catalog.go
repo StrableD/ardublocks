@@ -7,11 +7,13 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 )
 
 type DeviceCatalogService struct {
+	mu          sync.RWMutex
+	once        sync.Once
 	deviceCache map[string]Device
-	loaded      bool
 	roots       []string
 }
 
@@ -37,46 +39,47 @@ func NewDeviceCatalogService() *DeviceCatalogService {
 }
 
 func (s *DeviceCatalogService) load() {
-	if s.loaded {
-		return
-	}
-	s.loaded = true
+	s.once.Do(func() {
+		for _, root := range s.roots {
+			_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+				if err != nil {
+					return nil
+				}
+				if !d.IsDir() && filepath.Base(path) == "definition.json" {
+					data, readErr := os.ReadFile(path)
+					if readErr != nil {
+						return nil
+					}
+					var dev Device
+					if jsonErr := json.Unmarshal(data, &dev); jsonErr != nil {
+						slog.Warn("Malformed definition.json", "path", path, "error", jsonErr)
+						return nil
+					}
 
-	for _, root := range s.roots {
-		_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-			if err != nil {
+					parts := strings.Split(dev.Fqbn, ":")
+					expectedRelPath := filepath.Join(parts...)
+					expectedRelPath = filepath.Join(expectedRelPath, "definition.json")
+
+					rel, relErr := filepath.Rel(root, path)
+					if relErr != nil || rel != expectedRelPath {
+						slog.Warn("FQBN mismatch", "path", path, "fqbn", dev.Fqbn, "expectedRelPath", expectedRelPath, "rel", rel)
+						return nil
+					}
+
+					s.mu.Lock()
+					s.deviceCache[dev.Fqbn] = dev
+					s.mu.Unlock()
+				}
 				return nil
-			}
-			if !d.IsDir() && filepath.Base(path) == "definition.json" {
-				data, readErr := os.ReadFile(path)
-				if readErr != nil {
-					return nil
-				}
-				var dev Device
-				if jsonErr := json.Unmarshal(data, &dev); jsonErr != nil {
-					slog.Warn("Malformed definition.json", "path", path, "error", jsonErr)
-					return nil
-				}
-
-				parts := strings.Split(dev.Fqbn, ":")
-				expectedRelPath := filepath.Join(parts...)
-				expectedRelPath = filepath.Join(expectedRelPath, "definition.json")
-
-				rel, relErr := filepath.Rel(root, path)
-				if relErr != nil || rel != expectedRelPath {
-					slog.Warn("FQBN mismatch", "path", path, "fqbn", dev.Fqbn, "expectedRelPath", expectedRelPath, "rel", rel)
-					return nil
-				}
-
-				s.deviceCache[dev.Fqbn] = dev
-			}
-			return nil
-		})
-	}
+			})
+		}
+	})
 }
 
 func (s *DeviceCatalogService) ListAll() []Device {
 	s.load()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	devices := make([]Device, 0, len(s.deviceCache))
 	for _, dev := range s.deviceCache {
 		devices = append(devices, dev)
@@ -86,8 +89,11 @@ func (s *DeviceCatalogService) ListAll() []Device {
 
 func (s *DeviceCatalogService) GetDeviceByFqbn(fqbn string) *Device {
 	s.load()
+	s.mu.RLock()
+	defer s.mu.RUnlock()
 	if dev, ok := s.deviceCache[fqbn]; ok {
-		return &dev
+		devCopy := dev
+		return &devCopy
 	}
 	return nil
 }

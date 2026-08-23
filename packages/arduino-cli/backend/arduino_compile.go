@@ -2,9 +2,9 @@ package backend
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
-	"time"
 
 	rpc "github.com/arduino/arduino-cli/rpc/cc/arduino/cli/commands/v1"
 )
@@ -17,18 +17,16 @@ func (dummyCompileServer) Send(*rpc.CompileResponse) error { return nil }
 func (dummyCompileServer) Context() context.Context        { return context.Background() }
 
 func (s *ArduinoService) CompileCode(code string, board Board) (string, error) {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return "", err
-		}
-	}
-
-	tmpDir := filepath.Join(os.TempDir(), "ardublocks-sketch-"+time.Now().Format("20060102150405"))
-	if err := os.MkdirAll(tmpDir, 0755); err != nil {
+	if err := s.ensureInit(); err != nil {
 		return "", err
 	}
-	
-	sketchPath := filepath.Join(tmpDir, "sketch.ino")
+	tmpDir, err := os.MkdirTemp(os.TempDir(), "ardublocks-sketch-*")
+	if err != nil {
+		return "", err
+	}
+
+	sketchName := filepath.Base(tmpDir) + ".ino"
+	sketchPath := filepath.Join(tmpDir, sketchName)
 	if err := os.WriteFile(sketchPath, []byte(code), 0644); err != nil {
 		return "", err
 	}
@@ -39,7 +37,7 @@ func (s *ArduinoService) CompileCode(code string, board Board) (string, error) {
 	}
 
 	exportBinaries := true
-	err := s.srv.Compile(&rpc.CompileRequest{
+	err = s.srv.Compile(&rpc.CompileRequest{
 		Instance:       s.instance,
 		Fqbn:           board.Fqbn,
 		SketchPath:     tmpDir,
@@ -62,10 +60,16 @@ func (dummyUploadServer) Send(*rpc.UploadResponse) error { return nil }
 func (dummyUploadServer) Context() context.Context       { return context.Background() }
 
 func (s *ArduinoService) UploadCode(sketchPath string, board Board, port string) error {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return err
-		}
+	if err := s.ensureInit(); err != nil {
+		return err
+	}
+
+	if sketchPath == "" {
+		return errors.New("sketch path cannot be empty")
+	}
+
+	if port == "" {
+		return errors.New("port address cannot be empty")
 	}
 
 	return s.srv.Upload(&rpc.UploadRequest{

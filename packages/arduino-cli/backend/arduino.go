@@ -11,6 +11,7 @@ import (
 type ArduinoService struct {
 	srv      rpc.ArduinoCoreServiceServer
 	instance *rpc.Instance
+	initMu   sync.Mutex
 
 	monitorMu sync.Mutex
 	monitor   *monitorStream
@@ -41,6 +42,25 @@ func NewArduinoService() *ArduinoService {
 }
 
 func (s *ArduinoService) Init() error {
+	s.initMu.Lock()
+	defer s.initMu.Unlock()
+
+	ctx := context.Background()
+	resp, err := s.srv.Create(ctx, &rpc.CreateRequest{})
+	if err != nil {
+		return err
+	}
+	s.instance = resp.Instance
+	return nil
+}
+
+func (s *ArduinoService) ensureInit() error {
+	s.initMu.Lock()
+	defer s.initMu.Unlock()
+
+	if s.instance != nil {
+		return nil
+	}
 	ctx := context.Background()
 	resp, err := s.srv.Create(ctx, &rpc.CreateRequest{})
 	if err != nil {
@@ -59,10 +79,8 @@ func (s *ArduinoService) GetVersion() string {
 }
 
 func (s *ArduinoService) ListBoards() ([]BoardInfo, error) {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return nil, err
-		}
+	if err := s.ensureInit(); err != nil {
+		return nil, err
 	}
 
 	resp, err := s.srv.BoardList(context.Background(), &rpc.BoardListRequest{
@@ -104,10 +122,8 @@ func (s *ArduinoService) ListBoards() ([]BoardInfo, error) {
 }
 
 func (s *ArduinoService) ListInstalledDevices() ([]Board, error) {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return nil, err
-		}
+	if err := s.ensureInit(); err != nil {
+		return nil, err
 	}
 
 	resp, err := s.srv.BoardListAll(context.Background(), &rpc.BoardListAllRequest{

@@ -3,6 +3,17 @@ import { DeviceClient } from '../../src/frontend/DeviceClient.js';
 import { DeviceCatalogService } from '../../src/bindings/ardublocks/packages/devices/backend/devicecatalogservice.js';
 import { Device } from '../../src/types.js';
 
+vi.mock('@wailsio/runtime', () => ({
+    Call: {
+        ByID: vi.fn().mockResolvedValue([])
+    },
+    CancellablePromise: Promise,
+    Create: {
+        Nullable: (fn: any) => (val: any) => val ? fn(val) : null,
+        Array: (fn: any) => (val: any) => Array.isArray(val) ? val.map(fn) : []
+    }
+}));
+
 vi.mock('../../src/bindings/ardublocks/packages/devices/backend/devicecatalogservice.js', () => {
     return {
         DeviceCatalogService: {

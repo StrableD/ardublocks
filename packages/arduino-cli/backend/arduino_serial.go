@@ -57,10 +57,8 @@ func (m *monitorStream) Context() context.Context {
 }
 
 func (s *ArduinoService) OpenSerial(port string, baudRate int) error {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return err
-		}
+	if err := s.ensureInit(); err != nil {
+		return err
 	}
 
 	s.monitorMu.Lock()
@@ -84,6 +82,7 @@ func (s *ArduinoService) OpenSerial(port string, baudRate int) error {
 			s.monitor = nil
 		}
 		s.monitorMu.Unlock()
+		stream.cancel()
 	}()
 
 	// Send open request
@@ -116,24 +115,27 @@ func (s *ArduinoService) CloseSerial() error {
 		return errors.New("serial monitor is not open")
 	}
 
+	stream := s.monitor
+	s.monitor = nil
+	stream.cancel()
+
 	req := &rpc.MonitorRequest{
 		Message: &rpc.MonitorRequest_Close{
 			Close: true,
 		},
 	}
-	s.monitor.reqChan <- req
-	s.monitor.cancel()
-	close(s.monitor.reqChan)
-	s.monitor = nil
+	select {
+	case stream.reqChan <- req:
+	default:
+	}
 	return nil
 }
 
 func (s *ArduinoService) SendSerial(data string) error {
 	s.monitorMu.Lock()
-	monitor := s.monitor
-	s.monitorMu.Unlock()
+	defer s.monitorMu.Unlock()
 
-	if monitor == nil {
+	if s.monitor == nil {
 		return errors.New("serial monitor is not open")
 	}
 
@@ -142,8 +144,14 @@ func (s *ArduinoService) SendSerial(data string) error {
 			TxData: []byte(data),
 		},
 	}
-	monitor.reqChan <- req
-	return nil
+	select {
+	case <-s.monitor.ctx.Done():
+		return errors.New("serial monitor is closed")
+	case s.monitor.reqChan <- req:
+		return nil
+	default:
+		return errors.New("serial monitor buffer full")
+	}
 }
 
 func (s *ArduinoService) IsSerialOpen() bool {
@@ -154,10 +162,9 @@ func (s *ArduinoService) IsSerialOpen() bool {
 
 func (s *ArduinoService) UpdateBaudRate(baudRate int) error {
 	s.monitorMu.Lock()
-	monitor := s.monitor
-	s.monitorMu.Unlock()
+	defer s.monitorMu.Unlock()
 
-	if monitor == nil {
+	if s.monitor == nil {
 		return errors.New("serial monitor is not open")
 	}
 
@@ -170,6 +177,12 @@ func (s *ArduinoService) UpdateBaudRate(baudRate int) error {
 			},
 		},
 	}
-	monitor.reqChan <- req
-	return nil
+	select {
+	case <-s.monitor.ctx.Done():
+		return errors.New("serial monitor is closed")
+	case s.monitor.reqChan <- req:
+		return nil
+	default:
+		return errors.New("serial monitor buffer full")
+	}
 }

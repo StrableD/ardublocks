@@ -7,10 +7,8 @@ import (
 )
 
 func (s *ArduinoService) ListLibraries() ([]*rpc.Library, error) {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return nil, err
-		}
+	if err := s.ensureInit(); err != nil {
+		return nil, err
 	}
 
 	resp, err := s.srv.LibraryList(context.Background(), &rpc.LibraryListRequest{
@@ -37,10 +35,8 @@ func (dummyLibraryInstallServer) Send(*rpc.LibraryInstallResponse) error { retur
 func (dummyLibraryInstallServer) Context() context.Context             { return context.Background() }
 
 func (s *ArduinoService) InstallLibrary(libraryId string, version string) error {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return err
-		}
+	if err := s.ensureInit(); err != nil {
+		return err
 	}
 
 	return s.srv.LibraryInstall(&rpc.LibraryInstallRequest{
@@ -58,10 +54,8 @@ func (dummyLibraryUninstallServer) Send(*rpc.LibraryUninstallResponse) error { r
 func (dummyLibraryUninstallServer) Context() context.Context                 { return context.Background() }
 
 func (s *ArduinoService) UninstallLibrary(libraryId string) error {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return err
-		}
+	if err := s.ensureInit(); err != nil {
+		return err
 	}
 
 	return s.srv.LibraryUninstall(&rpc.LibraryUninstallRequest{
@@ -71,10 +65,8 @@ func (s *ArduinoService) UninstallLibrary(libraryId string) error {
 }
 
 func (s *ArduinoService) AreLibrariesUpgradable() (bool, error) {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return false, err
-		}
+	if err := s.ensureInit(); err != nil {
+		return false, err
 	}
 
 	resp, err := s.srv.LibraryList(context.Background(), &rpc.LibraryListRequest{
@@ -97,10 +89,8 @@ func (dummyLibraryUpgradeAllServer) Send(*rpc.LibraryUpgradeAllResponse) error {
 func (dummyLibraryUpgradeAllServer) Context() context.Context                  { return context.Background() }
 
 func (s *ArduinoService) UpgradeAllLibraries() error {
-	if s.instance == nil {
-		if err := s.Init(); err != nil {
-			return err
-		}
+	if err := s.ensureInit(); err != nil {
+		return err
 	}
 
 	return s.srv.LibraryUpgradeAll(&rpc.LibraryUpgradeAllRequest{

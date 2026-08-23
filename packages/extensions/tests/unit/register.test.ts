@@ -1,0 +1,258 @@
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { ExtensionRegister } from '../../src/frontend/register';
+import { ExtensionError, ExtensionErrorCode } from '../../src/errors';
+import type { CodeGenerator } from '../../src/generators';
+import type { FrontendExtension, FrontendExtensionMetadata } from '../../src/frontend/types';
+import * as Blockly from 'blockly/core';
+
+describe('ExtensionRegister Unit Tests', () => {
+    let mockGenerator: Partial<CodeGenerator>;
+    let register: ExtensionRegister;
+    let mockWorkspace: any;
+
+    const baseManifest = {
+        id: 'test-ext',
+        name: 'Test Extension',
+        version: '1.0.0',
+        description: 'Test Description',
+        libraries: {
+            arduino: [{ name: 'Servo', version: '1.0.0' }]
+        }
+    };
+
+    beforeEach(() => {
+        mockGenerator = {
+            registerBlockHandlers: vi.fn(),
+            clearBlockHandlers: vi.fn(),
+            workspaceToCode: vi.fn().mockReturnValue('// generated code\n')
+        };
+        register = new ExtensionRegister({
+            arduino: mockGenerator as CodeGenerator
+        });
+        mockWorkspace = {
+            updateToolbox: vi.fn()
+        };
+    });
+
+    describe('Metadata & Extension Registration', () => {
+        it('registers extension metadata and avoids duplicates', () => {
+            const meta: FrontendExtensionMetadata = {
+                origin: 'builtin',
+                manifest: baseManifest as any
+            };
+
+            register.registerExtensionMetadata(meta);
+            expect(register.listExtensionMetadata()).toHaveLength(1);
+            expect(register.getExtensionMetadata('test-ext')).toEqual(meta);
+
+            // Duplicate registration
+            register.registerExtensionMetadata(meta);
+            expect(register.listExtensionMetadata()).toHaveLength(1);
+        });
+
+        it('registers full extension and retrieves combined extension object', () => {
+            const ext: FrontendExtension = {
+                origin: 'first-party',
+                manifest: baseManifest as any,
+                contributes: {
+                    blocks: [],
+                    toolbox: { kind: 'category', name: 'Servo', contents: [] },
+                    generator: {
+                        arduino: {
+                            servo_write: () => '// servo write\n'
+                        }
+                    }
+                }
+            };
+
+            register.registerExtension(ext);
+            const retrieved = register.getExtension('test-ext');
+
+            expect(retrieved).toBeDefined();
+            expect(retrieved?.origin).toBe('first-party');
+            expect(retrieved?.contributes.toolbox.name).toBe('Servo');
+        });
+
+        it('unregisters extension and cleans up stored metadata and contributions', () => {
+            const ext: FrontendExtension = {
+                origin: 'first-party',
+                manifest: baseManifest as any,
+                contributes: {
+                    blocks: [],
+                    toolbox: { kind: 'category', name: 'Servo', contents: [] },
+                    generator: {}
+                }
+            };
+
+            register.registerExtension(ext);
+            expect(register.getExtension('test-ext')).toBeDefined();
+
+            register.unregisterExtension('test-ext');
+            expect(register.getExtension('test-ext')).toBeUndefined();
+            expect(register.getExtensionMetadata('test-ext')).toBeUndefined();
+        });
+    });
+
+    describe('Activation & Deactivation Lifecycle', () => {
+        it('activates and deactivates extensions properly tracking active state', async () => {
+            const activateFn = vi.fn();
+            const deactivateFn = vi.fn();
+
+            const ext: FrontendExtension = {
+                origin: 'builtin',
+                manifest: baseManifest as any,
+                activate: activateFn,
+                deactivate: deactivateFn,
+                contributes: {
+                    blocks: [],
+                    toolbox: { kind: 'category', name: 'Servo', contents: [] },
+                    generator: {}
+                }
+            };
+
+            register.registerExtension(ext);
+            expect(register.isExtensionActive('test-ext')).toBe(false);
+
+            const ctx = { workspace: mockWorkspace, Blockly: Blockly as any, services: {} as any };
+
+            // Activate
+            await register.activateExtension('test-ext', ctx);
+            expect(register.isExtensionActive('test-ext')).toBe(true);
+            expect(activateFn).toHaveBeenCalledWith(ctx);
+            expect(mockWorkspace.updateToolbox).toHaveBeenCalled();
+
+            // Deactivate
+            await register.deactivateExtension('test-ext', ctx);
+            expect(register.isExtensionActive('test-ext')).toBe(false);
+            expect(deactivateFn).toHaveBeenCalledWith(ctx);
+        });
+
+        it('throws error when activating non-existent extension', async () => {
+            const ctx = { workspace: mockWorkspace, Blockly: Blockly as any, services: {} as any };
+            await expect(register.activateExtension('unknown', ctx)).rejects.toThrow("Extension with id 'unknown' not found.");
+        });
+
+        it('is idempotent when activating already active extension or deactivating inactive extension', async () => {
+            const ext: FrontendExtension = {
+                origin: 'builtin',
+                manifest: baseManifest as any,
+                contributes: {
+                    blocks: [],
+                    toolbox: { kind: 'category', name: 'Servo', contents: [] },
+                    generator: {}
+                }
+            };
+
+            register.registerExtension(ext);
+            const ctx = { workspace: mockWorkspace, Blockly: Blockly as any, services: {} as any };
+
+            await register.activateExtension('test-ext', ctx);
+            // Second activation is a no-op returning true
+            const res = await register.activateExtension('test-ext', ctx);
+            expect(res).toBe(true);
+
+            await register.deactivateExtension('test-ext', ctx);
+            // Second deactivation is a no-op returning true
+            const res2 = await register.deactivateExtension('test-ext', ctx);
+            expect(res2).toBe(true);
+        });
+    });
+
+    describe('Library Queries', () => {
+        it('checks and gets library dependencies for language', () => {
+            const ext: FrontendExtension = {
+                origin: 'builtin',
+                manifest: baseManifest as any,
+                contributes: { blocks: [], toolbox: {} as any, generator: {} }
+            };
+
+            register.registerExtension(ext);
+
+            expect(register.hasLibraries('test-ext', 'arduino')).toBe(true);
+            expect(register.hasLibraries('test-ext', 'python')).toBe(false);
+            expect(register.getLibraries('test-ext', 'arduino')).toEqual([{ name: 'Servo', version: '1.0.0' }]);
+        });
+    });
+
+    describe('Language Updates & Duplicate Generator Key Validation', () => {
+        it('registers block handlers into generator when updateLanguage is called', async () => {
+            const ext: FrontendExtension = {
+                origin: 'builtin',
+                manifest: baseManifest as any,
+                contributes: {
+                    blocks: [],
+                    toolbox: {} as any,
+                    generator: {
+                        arduino: {
+                            servo_move: () => '// move\n'
+                        }
+                    }
+                }
+            };
+
+            register.registerExtension(ext);
+            const ctx = { workspace: mockWorkspace, Blockly: Blockly as any, services: {} as any };
+            await register.activateExtension('test-ext', ctx);
+
+            register.updateLanguage('arduino');
+            expect(mockGenerator.registerBlockHandlers).toHaveBeenCalledWith(expect.objectContaining({
+                servo_move: expect.any(Function)
+            }));
+        });
+
+        it('throws ExtensionError on duplicate generator keys across active extensions', async () => {
+            const ext1: FrontendExtension = {
+                origin: 'first-party',
+                manifest: { id: 'ext-1', name: 'Ext 1', version: '1.0.0' } as any,
+                contributes: {
+                    blocks: [],
+                    toolbox: {} as any,
+                    generator: {
+                        arduino: {
+                            duplicate_key: () => '// key 1\n'
+                        }
+                    }
+                }
+            };
+
+            const ext2: FrontendExtension = {
+                origin: 'first-party',
+                manifest: { id: 'ext-2', name: 'Ext 2', version: '1.0.0' } as any,
+                contributes: {
+                    blocks: [],
+                    toolbox: {} as any,
+                    generator: {
+                        arduino: {
+                            duplicate_key: () => '// key 2\n'
+                        }
+                    }
+                }
+            };
+
+            register.registerExtension(ext1);
+            register.registerExtension(ext2);
+
+            const ctx = { workspace: mockWorkspace, Blockly: Blockly as any, services: {} as any };
+            await register.activateExtension('ext-1', ctx);
+            await register.activateExtension('ext-2', ctx);
+
+            expect(() => register.updateLanguage('arduino')).toThrowError(ExtensionError);
+        });
+
+        it('throws error when updating language with missing generator', () => {
+            expect(() => register.updateLanguage('unsupported_lang')).toThrow('No generator found for language unsupported_lang');
+        });
+    });
+
+    describe('Code Generation', () => {
+        it('delegates code generation to language generator', () => {
+            const code = register.generateCode('arduino', mockWorkspace);
+            expect(code).toBe('// generated code\n');
+            expect(mockGenerator.workspaceToCode).toHaveBeenCalledWith(mockWorkspace);
+        });
+
+        it('throws error when generating code for unsupported language', () => {
+            expect(() => register.generateCode('ruby', mockWorkspace)).toThrow('No generator found for language ruby');
+        });
+    });
+});

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"path/filepath"
+	"time"
 
 	"github.com/dop251/goja"
 	"github.com/evanw/esbuild/pkg/api"
@@ -30,6 +31,12 @@ func BuildAndValidateExtension(ext *CatalogExtension) ([]byte, error) {
 
 	// 2. Sandbox evaluation via goja
 	vm := goja.New()
+
+	// Enforce a strict 2-second timeout to prevent infinite loops in JS
+	timer := time.AfterFunc(2*time.Second, func() {
+		vm.Interrupt("extension execution timeout exceeded")
+	})
+	defer timer.Stop()
 
 	// Provide a dummy module.exports for the CommonJS bundle to assign to
 	vm.Set("module", map[string]interface{}{
