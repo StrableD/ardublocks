@@ -6,3 +6,9 @@ import * as ArduinoService from "./arduinoservice.js";
 export {
     ArduinoService
 };
+
+export {
+    Board,
+    BoardInfo,
+    MatchingBoard
+} from "./models.js";

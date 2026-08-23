@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestEnvironment, type TestEnvironment } from '../../harness';
+import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 
 describe('Tier 4: Real-World Application Scenarios E2E', () => {
     let env: TestEnvironment;

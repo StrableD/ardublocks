@@ -36,7 +36,7 @@ export class DeviceController {
     async listAvailableDevices() {
         const loadedDevices = await this.listDevices();
         const installedBoards = await this.arduinoRuntime.listInstalledDevices();
-        const availableDevices = loadedDevices.filter(device => installedBoards.find(board => board.fqbn === device.getFQBN() || board.name === device.getName()));
+        const availableDevices = loadedDevices.filter(device => installedBoards.find((board: any) => board.fqbn === device.getFQBN() || board.name === device.getName()));
 
         return availableDevices;
     }
@@ -51,7 +51,7 @@ export class DeviceController {
         const loadedDevices = await this.listDevices();
         return loadedDevices
             .map(device => {
-                const board = connectedBoards.find(board => board.matching.some(m => m.fqbn === device.getFQBN() || m.name === device.getName()));
+                const board = connectedBoards.find((board: any) => board.matching.some((m: any) => m.fqbn === device.getFQBN() || m.name === device.getName()));
                 return board ? { device, board } : undefined;
             })
             .filter(c => c !== undefined);

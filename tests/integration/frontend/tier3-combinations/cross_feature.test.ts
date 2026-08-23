@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestEnvironment, type TestEnvironment } from '../../harness';
+import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 import { EventBus } from '../../../packages/ui/src/lib/controller/EventBus';
 import { ArduinoController } from '../../../packages/ui/src/lib/controller/ArduinoController';
 import { DeviceController } from '../../../packages/ui/src/lib/controller/DeviceController';

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestEnvironment, type TestEnvironment } from '../../harness';
+import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 import DeviceRegistry from '../../../packages/devices/src/frontend/DeviceRegistry';
 
 describe('Tier 2: Device Management Boundary & Corner Cases E2E', () => {

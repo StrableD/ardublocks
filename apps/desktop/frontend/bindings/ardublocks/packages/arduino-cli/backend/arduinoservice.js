@@ -6,6 +6,44 @@
 // @ts-ignore: Unused imports
 import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Create } from "@wailsio/runtime";
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as commands$0 from "../../../../github.com/arduino/arduino-cli/rpc/cc/arduino/cli/commands/v1/models.js";
+
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as $models from "./models.js";
+
+/**
+ * @returns {$CancellablePromise<boolean>}
+ */
+export function AreLibrariesUpgradable() {
+    return $Call.ByID(385889643);
+}
+
+/**
+ * @returns {$CancellablePromise<boolean>}
+ */
+export function ArePlatformsUpgradable() {
+    return $Call.ByID(68105208);
+}
+
+/**
+ * @returns {$CancellablePromise<void>}
+ */
+export function CloseSerial() {
+    return $Call.ByID(1850394597);
+}
+
+/**
+ * @param {string} code
+ * @param {$models.Board} board
+ * @returns {$CancellablePromise<string>}
+ */
+export function CompileCode(code, board) {
+    return $Call.ByID(2727706013, code, board);
+}
+
 /**
  * @returns {$CancellablePromise<string>}
  */
@@ -19,3 +57,140 @@ export function GetVersion() {
 export function Init() {
     return $Call.ByID(830402165);
 }
+
+/**
+ * @param {string} libraryId
+ * @param {string} version
+ * @returns {$CancellablePromise<void>}
+ */
+export function InstallLibrary(libraryId, version) {
+    return $Call.ByID(737299757, libraryId, version);
+}
+
+/**
+ * @param {string} platformID
+ * @returns {$CancellablePromise<void>}
+ */
+export function InstallPlatform(platformID) {
+    return $Call.ByID(1227214993, platformID);
+}
+
+/**
+ * @returns {$CancellablePromise<boolean>}
+ */
+export function IsSerialOpen() {
+    return $Call.ByID(4271055711);
+}
+
+/**
+ * @returns {$CancellablePromise<$models.BoardInfo[]>}
+ */
+export function ListBoards() {
+    return $Call.ByID(1863189134).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType1($result);
+    }));
+}
+
+/**
+ * @returns {$CancellablePromise<$models.Board[]>}
+ */
+export function ListInstalledDevices() {
+    return $Call.ByID(1854918974).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType3($result);
+    }));
+}
+
+/**
+ * @returns {$CancellablePromise<(commands$0.Library | null)[]>}
+ */
+export function ListLibraries() {
+    return $Call.ByID(1170795022).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType6($result);
+    }));
+}
+
+/**
+ * @returns {$CancellablePromise<(commands$0.PlatformSummary | null)[]>}
+ */
+export function ListPlatforms() {
+    return $Call.ByID(1831324941).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType9($result);
+    }));
+}
+
+/**
+ * @param {string} port
+ * @param {number} baudRate
+ * @returns {$CancellablePromise<void>}
+ */
+export function OpenSerial(port, baudRate) {
+    return $Call.ByID(437623035, port, baudRate);
+}
+
+/**
+ * @param {string} data
+ * @returns {$CancellablePromise<void>}
+ */
+export function SendSerial(data) {
+    return $Call.ByID(1858690209, data);
+}
+
+/**
+ * @param {string} libraryId
+ * @returns {$CancellablePromise<void>}
+ */
+export function UninstallLibrary(libraryId) {
+    return $Call.ByID(1990473546, libraryId);
+}
+
+/**
+ * @param {string} platformID
+ * @returns {$CancellablePromise<void>}
+ */
+export function UninstallPlatform(platformID) {
+    return $Call.ByID(1589962904, platformID);
+}
+
+/**
+ * @param {number} baudRate
+ * @returns {$CancellablePromise<void>}
+ */
+export function UpdateBaudRate(baudRate) {
+    return $Call.ByID(1904808152, baudRate);
+}
+
+/**
+ * @returns {$CancellablePromise<void>}
+ */
+export function UpgradeAllLibraries() {
+    return $Call.ByID(3334011971);
+}
+
+/**
+ * @returns {$CancellablePromise<void>}
+ */
+export function UpgradeAllPlatforms() {
+    return $Call.ByID(1648435888);
+}
+
+/**
+ * @param {string} sketchPath
+ * @param {$models.Board} board
+ * @param {string} port
+ * @returns {$CancellablePromise<void>}
+ */
+export function UploadCode(sketchPath, board, port) {
+    return $Call.ByID(2333595043, sketchPath, board, port);
+}
+
+// Private type creation functions
+const $$createType0 = $models.BoardInfo.createFrom;
+const $$createType1 = $Create.Array($$createType0);
+const $$createType2 = $models.Board.createFrom;
+const $$createType3 = $Create.Array($$createType2);
+const $$createType4 = commands$0.Library.createFrom;
+const $$createType5 = $Create.Nullable($$createType4);
+const $$createType6 = $Create.Array($$createType5);
+const $$createType7 = commands$0.PlatformSummary.createFrom;
+const $$createType8 = $Create.Nullable($$createType7);
+const $$createType9 = $Create.Array($$createType8);

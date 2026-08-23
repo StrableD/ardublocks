@@ -26,9 +26,6 @@ export class ArduinoRuntime extends Runtime {
         return await this.client.init(options);
     }
 
-    async isReady() {
-        return await this.client.isReady();
-    }
 
     async listBoards() {
         return await this.client.listBoards();

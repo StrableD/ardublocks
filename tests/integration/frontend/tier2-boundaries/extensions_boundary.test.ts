@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestEnvironment, type TestEnvironment } from '../../harness';
+import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 import { defineBlocks, defineExtension } from '@ardublocks/extensions/sdk';
 import { ExtensionError, ExtensionErrorCode } from '@ardublocks/extensions/errors';
 

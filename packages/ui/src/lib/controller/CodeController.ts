@@ -40,6 +40,7 @@ export class CodeController {
 	 * Generates new code from the current workspace state and emits a codeChanged event.
 	 */
 	private update() {
+		if (!this.workspace.current) return;
 		const code = this.runtime.generateCode(this.workspace.current);
 		this.eventBus.emit("codeChanged", code);
 	}

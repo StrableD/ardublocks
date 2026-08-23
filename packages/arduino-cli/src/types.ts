@@ -2,9 +2,12 @@
  * API Request/Response types for Arduino Service
  */
 
-import type { Board, Port } from './backend/types';
+import type { Board, BoardInfo } from './bindings/ardublocks/packages/arduino-cli/backend/models';
 
-export type { Board, Library, Platform, Port } from './backend/types';
+export type { Board, BoardInfo };
+export type Port = { address?: string; protocol?: string };
+export type Library = any;
+export type Platform = any;
 
 /**
  * Options for serial communication.
@@ -16,21 +19,7 @@ export interface SerialOptions {
     baudRate?: number;
 }
 
-/**
- * The information about a connected Arduino board.
- */
-export interface BoardInfo {
-    /** The port of the board. */
-    port: string | undefined;
-    /** The hardware ID of the board. */
-    hardware_id: string | undefined;
-    /** The protocol used by the board. */
-    protocol: string | undefined;
-    /** Additional properties of the board. */
-    properties: Record<string, string> | undefined;
-    /** An array of matching board definitions with their FQBNs. */
-    matching: { name: string; fqbn: string }[];
-}
+
 
 /**
  * Request types for the Init endpoint.

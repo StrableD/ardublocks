@@ -63,7 +63,7 @@ export class LoggingRuntime {
     }
 
     private log(level: LogLevel, message: string, meta?: Record<string, unknown>): void {
-        const isDev = typeof window !== 'undefined' && window.__ARDUBLOCKS_ENV__?.NODE_ENV === 'development';
+        const isDev = typeof (globalThis as any).window !== 'undefined' && (globalThis as any).window.__ARDUBLOCKS_ENV__?.NODE_ENV === 'development';
 
         if (isDev) {
             // eslint-disable-next-line no-console

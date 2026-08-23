@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestEnvironment, type TestEnvironment } from '../../harness';
+import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 import * as Blockly from 'blockly';
 
 describe('Tier 1: Extension Feature Coverage (Happy Path E2E)', () => {
