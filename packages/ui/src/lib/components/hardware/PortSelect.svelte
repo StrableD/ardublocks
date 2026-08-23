@@ -2,6 +2,8 @@
     import * as Select from '$lib/components/ui/select/index.js';
     import * as m from '$lib/paraglide/messages.js';
 
+    import { untrack } from 'svelte';
+
     /**
      * Props for the PortSelect component.
      */
@@ -13,9 +15,9 @@
         /** The ID of the initially selected port. */
         initialPort?: string;
     }
-    let { ports, initialPort, onPortChange}: PortSelectProps = $props();
+    let { ports, initialPort, onPortChange }: PortSelectProps = $props();
 
-    let selectedPort = $state<string | undefined>(initialPort);
+    let selectedPort = $state<string | undefined>(untrack(() => initialPort));
 
     function setPort(newPort: string) {
         selectedPort = newPort;
