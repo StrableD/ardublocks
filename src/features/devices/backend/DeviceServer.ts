@@ -58,10 +58,7 @@ export class DeviceServer extends Server<typeof DeviceApi> {
      * @returns A {@link Promise} that resolves to a {@link Array} of the FQBNs loaded in the device cache
      */
     private async getLoadedDevices(): Promise<Device[]> {
-        return await this.catalog
-            .listDeviceFqbns()
-            .then(fqbns => Promise.all(fqbns.map(fqbn => this.catalog.getDeviceByFqbn(fqbn))))
-            .then(devices => devices.filter((device): device is Device => device !== null));
+        return await this.catalog.listDevices();
     }
 
     /**

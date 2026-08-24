@@ -36,7 +36,15 @@ export class DeviceRuntime extends Runtime {
     }
 
     async getDeviceByFqbn(fqbn: string) {
-        return this.registry.getDevice(fqbn);
+        let device = this.registry.getDevice(fqbn);
+        if (!device) {
+            const data = await this.client.getByFqbn(fqbn);
+            if (data) {
+                this.registry.loadDevices([data]);
+                device = this.registry.getDevice(fqbn);
+            }
+        }
+        return device;
     }
 
     getCurrentDevice() {

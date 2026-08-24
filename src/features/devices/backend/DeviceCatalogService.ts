@@ -64,6 +64,14 @@ export class DeviceCatalogService {
         return this.deviceCache.get(fqbn) ?? null;
     }
 
+    /** Returns all loaded devices. */
+    async listDevices(): Promise<Device[]> {
+        if (this.loading) {
+            await this.loading;
+        }
+        return Array.from(this.deviceCache.values());
+    }
+
     private getDefaultRoots(): string[] {
         const featureName = 'devices';
         return getBuiltinRoots(featureName).concat(getFirstPartyRoots(featureName)).concat(getThirdPartyRoots(featureName));
@@ -78,19 +86,23 @@ export class DeviceCatalogService {
             }
             for await (const definitionFolder of walkFolder(root, 'definition.json')) {
                 try {
-                    const fqbn = definitionFolder
-                        .replace(RegExp('^' + resolve(root) + '/?'), '')
-                        .split(sep)
-                        .join(':');
                     const definitionPath = join(definitionFolder, 'definition.json');
                     const file = await open(definitionPath, 'r');
                     const content = await file.readFile('utf8');
                     await file.close();
 
-                    const device = Device.fromJson(JSON.parse(content));
-                    if (device.getFQBN() !== fqbn) {
-                        throw new Error(`FQBN mismatch: expected ${fqbn}, got ${device.getFQBN()}`);
+                    const data = JSON.parse(content);
+                    
+                    if (!data.fqbn || !data.name || !Array.isArray(data.pins)) {
+                        throw new Error('Malformed definition.json: missing required fields (fqbn, name, pins)');
                     }
+                    
+                    const expectedFolder = resolve(root, ...data.fqbn.split(':'));
+                    if (resolve(definitionFolder) !== expectedFolder) {
+                        throw new Error(`Path mismatch: expected folder ${expectedFolder}, got ${resolve(definitionFolder)}`);
+                    }
+
+                    const device = Device.fromJson(data);
                     this.deviceCache.set(device.getFQBN(), device);
                 } catch (error) {
                     logger.warn('Skipping invalid device definition', {

@@ -30,7 +30,20 @@
         { "vendorId": "9025", "productId": "1" },
         { "vendorId": "10755", "productId": "67" },
         { "vendorId": "9025", "productId": "579" },
-        { "vendorId": "9025", "productId": "106" }
+        { "vendorId": "9025", "productId": "106" },
+        { "vendorId": "6790", "productId": "29987" },
+        { "vendorId": "4292", "productId": "60000" },
+        { "vendorId": "1027", "productId": "24577" }
     ],
-    "capabilities": ["digitalRead", "digitalWrite", "pinMode", "analogRead", "analogWrite", "time_delay", "time_delay_microseconds", "time_millis", "time_micros"]
+    "capabilities": [
+        "digitalRead",
+        "digitalWrite",
+        "pinMode",
+        "analogRead",
+        "analogWrite",
+        "time_delay",
+        "time_delay_microseconds",
+        "time_millis",
+        "time_micros"
+    ]
 }

@@ -27,6 +27,22 @@
         { "pinId": "A6", "type": ["analog"], "label": "A6" },
         { "pinId": "A7", "type": ["analog"], "label": "A7" }
     ],
-    "vendors": [{ "vendorId": "9025", "productId": "6790" }, { "vendorId": "6790", "productId": "29987" }],
-    "capabilities": ["digitalRead", "digitalWrite", "pinMode", "analogRead", "analogWrite", "time_delay", "time_delay_microseconds", "time_millis", "time_micros"]
+    "vendors": [
+        { "vendorId": "1027", "productId": "24577" },
+        { "vendorId": "6790", "productId": "29987" },
+        { "vendorId": "6790", "productId": "21795" },
+        { "vendorId": "4292", "productId": "60000" },
+        { "vendorId": "1659", "productId": "8963" }
+    ],
+    "capabilities": [
+        "digitalRead",
+        "digitalWrite",
+        "pinMode",
+        "analogRead",
+        "analogWrite",
+        "time_delay",
+        "time_delay_microseconds",
+        "time_millis",
+        "time_micros"
+    ]
 }

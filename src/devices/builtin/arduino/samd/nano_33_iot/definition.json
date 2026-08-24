@@ -1,0 +1,49 @@
+{
+    "fqbn": "arduino:samd:nano_33_iot",
+    "name": "Arduino Nano 33 IoT",
+    "manufacturer": "Arduino",
+    "description": "The Arduino Nano 33 IoT is a small, robust and powerful board built around the SAMD21 microcontroller and u-blox NINA-W102 Wi-Fi/Bluetooth module with an ATECC608A crypto chip for IoT applications.",
+    "pins": [
+        { "pinId": 0, "type": ["digital", "special"], "label": "RX0" },
+        { "pinId": 1, "type": ["digital", "special"], "label": "TX1" },
+        { "pinId": 2, "type": ["digital", "pwm"], "label": "D2" },
+        { "pinId": 3, "type": ["digital", "pwm"], "label": "D3" },
+        { "pinId": 4, "type": ["digital"], "label": "D4" },
+        { "pinId": 5, "type": ["digital", "pwm"], "label": "D5" },
+        { "pinId": 6, "type": ["digital", "pwm"], "label": "D6" },
+        { "pinId": 7, "type": ["digital"], "label": "D7" },
+        { "pinId": 8, "type": ["digital"], "label": "D8" },
+        { "pinId": 9, "type": ["digital", "pwm"], "label": "D9" },
+        { "pinId": 10, "type": ["digital", "pwm"], "label": "D10" },
+        { "pinId": 11, "type": ["digital", "pwm"], "label": "D11" },
+        { "pinId": 12, "type": ["digital", "pwm"], "label": "D12" },
+        { "pinId": 13, "type": ["digital"], "label": "D13" },
+        { "pinId": "A0", "type": ["analog"], "label": "A0" },
+        { "pinId": "A1", "type": ["analog"], "label": "A1" },
+        { "pinId": "A2", "type": ["analog", "pwm"], "label": "A2" },
+        { "pinId": "A3", "type": ["analog", "pwm"], "label": "A3" },
+        { "pinId": "A4", "type": ["analog"], "label": "A4" },
+        { "pinId": "A5", "type": ["analog", "pwm"], "label": "A5" },
+        { "pinId": "A6", "type": ["analog"], "label": "A6" },
+        { "pinId": "A7", "type": ["analog"], "label": "A7" }
+    ],
+    "vendors": [
+        { "vendorId": "9025", "productId": "32855" },
+        { "vendorId": "9025", "productId": "87" },
+        { "vendorId": "10755", "productId": "32855" },
+        { "vendorId": "10755", "productId": "87" },
+        { "vendorId": "6790", "productId": "29987" },
+        { "vendorId": "4292", "productId": "60000" }
+    ],
+    "capabilities": [
+        "digitalRead",
+        "digitalWrite",
+        "pinMode",
+        "analogRead",
+        "analogWrite",
+        "time_delay",
+        "time_delay_microseconds",
+        "time_millis",
+        "time_micros"
+    ]
+}
