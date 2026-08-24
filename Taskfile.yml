@@ -6,15 +6,28 @@ tasks:
     cmds:
       - npm run build --workspace @ardublocks/ui
 
+  bundle:assets:
+    desc: "Bundle devices and extensions into dist folders"
+    sources:
+      - devices/**/*
+      - extensions/**/*
+    generates:
+      - apps/desktop/dist/devices/**/*
+      - apps/desktop/dist/extensions/**/*
+      - apps/web/dist/devices/**/*
+      - apps/web/dist/extensions/**/*
+    cmds:
+      - go run scripts/bundle.go
+
   build:desktop:
     desc: "Build the Desktop (Native) target"
-    deps: [build:ui]
+    deps: [build:ui, bundle:assets]
     cmds:
       - cd apps/desktop && go build -o build/ardublocks-desktop .
 
   build:web:
     desc: "Build the Web (Server) target"
-    deps: [build:ui]
+    deps: [build:ui, bundle:assets]
     cmds:
       - cd apps/web && go build -tags server -o build/ardublocks-web .
 
@@ -24,47 +37,58 @@ tasks:
 
   run:desktop:
     desc: "Run the Desktop target in dev mode"
+    deps: [build:ui, bundle:assets]
     cmds:
       - cd apps/desktop && go run .
 
   run:web:
     desc: "Run the Web target in dev mode"
+    deps: [build:ui, bundle:assets]
     cmds:
       - cd apps/web && go run -tags server .
 
+  test:unit:frontend:
+    desc: "Run all Frontend unit tests"
+    cmds:
+      - npm run test:unit
+
   test:unit:backend:
-    desc: "Run all Go backend tests"
+    desc: "Run all Go backend unit tests"
     ARGS:
       ref: .CLI_ARGS
     cmds:
-      - go test ardublocks/packages/... {{.ARGS}}
+      - go test ./packages/arduino-cli/... ./packages/core/... ./packages/devices/... ./packages/extensions/... ./packages/logging/... ./packages/ui/... -short {{.ARGS}}
 
   test:unit:
     desc: "Run all unit tests (Frontend + Backend)"
+    deps: [test:unit:frontend, test:unit:backend]
+
+  test:integration:frontend:
+    desc: "Run all Frontend integration tests"
     cmds:
-      - npx vitest run --project=unit
-      - task: test:unit:backend
+      - npm run test:integration
+
+  test:integration:backend:
+    desc: "Run all Go backend integration tests"
+    cmds:
+      - go test ./packages/arduino-cli/... ./packages/core/... ./packages/devices/... ./packages/extensions/... ./packages/logging/... ./packages/ui/...
 
   test:integration:
     desc: "Run all integration tests"
-    cmds:
-      - npx vitest run --project=integration
+    deps: [test:integration:frontend, test:integration:backend]
 
   test:e2e:
     desc: "Run true cross-origin E2E tests"
     cmds:
-      - echo "E2E Playwright tests not yet implemented (Phase 3)"
+      - npm run test:e2e
 
   test:all:
     desc: "Run all test suites"
-    cmds:
-      - npx vitest run
-      - go test work
+    deps: [test:unit, test:integration, test:e2e]
 
   test:ci:
     desc: "Run tests optimized for CI"
     cmds:
-      - npx vitest run --run --coverage
-      - task: test:unit:backend
-        vars:
-          ARGS: "-cover {{.CLI_ARGS}}"
+      - npm run test:unit
+      - npm run test:integration
+      - go test ./packages/arduino-cli/... ./packages/core/... ./packages/devices/... ./packages/extensions/... ./packages/logging/... ./packages/ui/... -cover

@@ -1,9 +1,9 @@
 {
     "compilerOptions": {
         "paths": { "@/*": ["./src/*"] },
-        "types": ["node", "jest", "w3c-web-serial", "w3c-web-usb"],
+        "types": ["node", "w3c-web-serial", "w3c-web-usb"],
         "lib": ["es2022", "dom"],
-        "target": "es2015",
+        "target": "ES2022",
         "outDir": "${configDir}/dist",
         "useDefineForClassFields": true,
         "module": "esnext",
@@ -12,7 +12,7 @@
         "resolveJsonModule": true,
         "allowJs": false,
         "strict": true,
-        "noUnusedLocals": false,
+        "noUnusedLocals": true,
         "noUnusedParameters": true,
         "noFallthroughCasesInSwitch": true
     },

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { describe, it, expect } from 'vitest';
 import DeviceSelect from './DeviceSelect.svelte';
 import { Device } from '../../../../../devices/src/types';
@@ -86,13 +86,18 @@ describe('DeviceSelect.svelte Component', () => {
 			}
 		});
 
-		const trigger = getByRole('combobox');
-		await trigger.click(); // Using standard DOM click for bits-ui triggers
+		const trigger = getByRole('button', { name: /Select device/i });
+		await fireEvent.keyDown(trigger, { key: 'Enter', code: 'Enter' });
 
 		// Bits-ui renders content in a portal or inline, usually as 'option'
-		const options = getAllByRole('option');
-		expect(options).toHaveLength(2);
-		expect(options[0].textContent).toContain('Arduino Uno');
-		expect(options[1].textContent).toContain('Arduino Mega 2560');
+		await waitFor(() => {
+			const options = screen.getAllByRole('option');
+			expect(options).toHaveLength(2);
+			expect(options[0].textContent).toContain('Arduino Uno');
+			expect(options[1].textContent).toContain('Arduino Mega 2560');
+		});
+
+		// Close dropdown to prevent lingering async body-scroll-lock cleanups
+		await fireEvent.keyDown(trigger, { key: 'Escape', code: 'Escape' });
 	});
 });

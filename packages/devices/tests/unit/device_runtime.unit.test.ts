@@ -8,7 +8,9 @@ vi.mock('@wailsio/runtime', () => ({
     CancellablePromise: Promise,
     Create: {
         Nullable: (fn: any) => (val: any) => val ? fn(val) : null,
-        Array: (fn: any) => (val: any) => Array.isArray(val) ? val.map(fn) : []
+        Array: (fn: any) => (val: any) => Array.isArray(val) ? val.map(fn) : [],
+        Map: (k: any, v: any) => (val: any) => val ? val : {},
+        Any: (val: any) => val
     }
 }));
 

@@ -35,7 +35,7 @@ describe('ExtensionRuntime Unit Tests', () => {
 
     it('throws errors if methods are called before init()', async () => {
         await expect(runtime.listExtensionMetadata()).rejects.toThrow('ExtensionRuntime not properly initialized yet!');
-        expect(() => runtime.getActiveLanguage()).toBe('arduino');
+        expect(runtime.getActiveLanguage()).toBe('arduino');
         expect(() => runtime.generateCode({} as any)).toThrow('ExtensionRuntime not properly initialized yet!');
     });
 

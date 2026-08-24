@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/svelte';
+import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
 import { describe, it, expect } from 'vitest';
 import PortSelect from './PortSelect.svelte';
 
@@ -73,15 +73,20 @@ describe('PortSelect.svelte Component', () => {
 			}
 		});
 
-		const trigger = getByRole('combobox');
-		await trigger.click();
+		const trigger = getByRole('button', { name: /Select port/i });
+		await fireEvent.keyDown(trigger, { key: 'Enter', code: 'Enter' });
 
-		const options = getAllByRole('option');
-		expect(options).toHaveLength(2);
+		await waitFor(() => {
+			const options = screen.getAllByRole('option');
+			expect(options).toHaveLength(2);
+			
+			// First option has board name
+			expect(options[0].textContent).toContain('Arduino Uno');
+			// Second option falls back to port path
+			expect(options[1].textContent).toContain('/dev/ttyUSB0');
+		});
 		
-		// First option has board name
-		expect(options[0].textContent).toContain('Arduino Uno');
-		// Second option falls back to port path
-		expect(options[1].textContent).toContain('/dev/ttyUSB0');
+		// Close dropdown to prevent lingering async body-scroll-lock cleanups
+		await fireEvent.keyDown(trigger, { key: 'Escape', code: 'Escape' });
 	});
 });

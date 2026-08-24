@@ -28,4 +28,10 @@ export default defineConfig({
     // but typically Wails E2E is easiest against the Web dev server for standard UI logic,
     // and using Playwright's electron launcher for the desktop binary if needed.
   ],
+  webServer: {
+    command: 'npm run build --workspace @ardublocks/ui && cd apps/web && go run -tags server .',
+    port: 8080,
+    reuseExistingServer: !process.env.CI,
+    timeout: 120 * 1000,
+  },
 });
