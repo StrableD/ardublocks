@@ -65,6 +65,10 @@ export class ArduinoRuntime extends Runtime {
         return await this.client.sendSerial(data);
     }
 
+    async isSerialSupported() {
+        return await this.client.isSerialSupported();
+    }
+
     async isSerialOpen() {
         return await this.client.isSerialOpen();
     }

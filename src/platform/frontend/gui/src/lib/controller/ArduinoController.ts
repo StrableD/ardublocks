@@ -22,6 +22,10 @@ export class ArduinoController {
         return this.runtime.isReady()
     }
 
+    isSerialSupported() {
+        return this.runtime.isSerialSupported()
+    }
+
     openSerial(onData: SerialDataCallback, options?: SerialOptions) {
         this.eventBus.on('serialDataReceived', onData);
         return this.runtime.openSerial(options)

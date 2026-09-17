@@ -155,6 +155,13 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
         return await this.call('sendSerial', { data });
     }
 
+    async isSerialSupported(): Promise<boolean> {
+        if (this.runtime === 'electron') {
+            return true;
+        }
+        return typeof navigator !== 'undefined' && 'serial' in navigator;
+    }
+
     async isSerialOpen() {
         if (this.runtime === 'web' && this.webClient !== undefined) {
             return await this.webClient.isSerialPortOpen();
