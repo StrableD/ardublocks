@@ -20,6 +20,7 @@ import {
     Platform
 } from './types';
 import { logger } from '@/features/logging/backend';
+import { SerialDataCallback } from '../types';
 
 /**
  * A gRPC client implementation of the ArduinoService for desktop platforms.
@@ -574,7 +575,7 @@ class CliArduinoGrpcClient extends ArduinoService {
      * @returns A {@link Promise} that resolves when the serial connection is successfully opened.
      * @override
      */
-    async openSerial(onData: (data: string) => void, options?: SerialOptions): Promise<void> {
+    async openSerial(onData: SerialDataCallback, options?: SerialOptions): Promise<void> {
         if (!this.client) throw new Error('Serial service not available');
         if (!this.instance) throw new Error('Instance not initialized');
         if (options?.serialPort) this.options.serialPort = options.serialPort;

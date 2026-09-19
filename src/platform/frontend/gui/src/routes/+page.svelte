@@ -30,8 +30,6 @@
     onMount(() => {
         let unsubscribe: (() => void) | undefined;
 
-        usbSupported = 'usb' in navigator;
-
         async function initializeBlockGui() {
             const { BlockGui } = await import('$lib/controller/BlockGui');
             gui = await BlockGui.init();
@@ -43,6 +41,8 @@
                     codeString = newCode;
                 });
             }
+
+            usbSupported = await gui.arduino.isSerialSupported();
         }
 
         void initializeBlockGui();

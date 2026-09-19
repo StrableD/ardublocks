@@ -1,6 +1,6 @@
 import type { ArduinoRuntime } from "@/features/arduino-cli/frontend";
 import type { EventBus } from "./EventBus";
-import type { Board, Port } from "@/features";
+import type { Board, Port, SerialDataCallback } from "@/features";
 import type { SerialOptions } from "@/contracts/types/ArduinoService";
 
 export class ArduinoController {
@@ -22,7 +22,11 @@ export class ArduinoController {
         return this.runtime.isReady()
     }
 
-    openSerial(onData: (data: string) => void, options?: SerialOptions) {
+    isSerialSupported() {
+        return this.runtime.isSerialSupported()
+    }
+
+    openSerial(onData: SerialDataCallback, options?: SerialOptions) {
         this.eventBus.on('serialDataReceived', onData);
         return this.runtime.openSerial(options)
     }

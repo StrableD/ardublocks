@@ -102,3 +102,6 @@ export interface SerialErrrorEvent {
 }
 
 export type BackendEvent = SerialDataEvent | SerialErrrorEvent;
+
+/** Callback function invoked when incoming serial data is received. */
+export type SerialDataCallback = (data: string) => void;
