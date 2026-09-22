@@ -121,6 +121,7 @@ sequenceDiagram
 
 ### 4.3 Extension Subsystem (`src/features/extensions`)
 - **Discovery**: Discovers extensions from built-in, first-party, and third-party directories.
+- **Management**: Supports dynamic installation and uninstallation of third-party extensions via local paths, ZIP archives, or Git repositories.
 - **Screening & Validation**: Validates `manifest.json` against [Manifest v1 Schema](extensions/schema.json) and inspects code exports.
 - **Bundling** (`loader.ts`): Uses `esbuild` to compile TypeScript/JavaScript extensions into isolated bundles suitable for browser and desktop execution.
 - **Lifecycle Engine** (`orchestrator.ts`): Manages the state machine (`NOT_LOADED` -> `LOADING` -> `LOADED` -> `ACTIVATING` -> `ACTIVATED`).

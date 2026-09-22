@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ExtensionTester, createExtensionTester } from '@/tests/shared/extension-tester';
+import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
 import eventsExtension from '@/extensions/builtin/events';
 import variablesExtension from '@/extensions/builtin/variables';
 import ioExtension from '@/extensions/first-party/io';
@@ -63,7 +63,7 @@ describe('Complex Workflow Integration Test', () => {
         // Loop: set variable "sensorValue" to analogRead(A0)
         // Note: For standard blockly variables we need a variable model created first
         const workspace = tester.workspace;
-        const sensorVar = workspace.createVariable('sensorValue', '', 'VAR_ID_1');
+        const sensorVar = workspace.getVariableMap().createVariable('sensorValue', '', 'VAR_ID_1');
 
         const varSetBlock = tester.createBlockWithFields(VariablesNames.SET, {
             VAR: sensorVar.getId()
@@ -89,11 +89,9 @@ describe('Complex Workflow Integration Test', () => {
         tester.connectValueInput(mathAddBlock, 'A', varGetBlock);
         tester.connectValueInput(mathAddBlock, 'B', numBlock);
         
-        // Loop: Serial.println(sensorValue + 10)
-        const serialPrintBlock = tester.createBlockWithFields(SerialNames.PRINT, {
-            NEW_LINE: 'TRUE'
-        });
-        tester.connectValueInput(serialPrintBlock, 'DATA', mathAddBlock);
+        // Loop: Serial.write(sensorValue + 10)
+        const serialPrintBlock = tester.createBlockWithFields(SerialNames.WRITE, {});
+        tester.connectValueInput(serialPrintBlock, 'VALUE', mathAddBlock);
         tester.connectNext(varSetBlock, serialPrintBlock);
 
         // Generate and verify code
@@ -109,6 +107,6 @@ describe('Complex Workflow Integration Test', () => {
         expect(code).toContain('void loop() {');
         expect(code).toContain('digitalWrite(2, HIGH);');
         expect(code).toContain('sensorValue = analogRead(A0);');
-        expect(code).toContain('Serial.println(sensorValue + 10);');
+        expect(code).toContain('Serial.write((sensorValue + 10));');
     });
 });

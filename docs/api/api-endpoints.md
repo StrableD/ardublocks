@@ -55,6 +55,8 @@ Endpoints for discovering, loading, and bundling visual block extensions and cus
 | `list` | `GET` | `void` | `ExtensionCatalogEntry[]` | Lists all discovered extensions with their provenance origin (`builtin`, `first-party`, `third-party`) and manifest metadata. |
 | `reload` | `POST` | `void` | `void` | Triggers a rescan of extension directories and updates the extension registry. |
 | `bundle` | `GET` | `{ id: string }` | `string` | Generates or retrieves the bundled standalone JavaScript code for the specified extension identifier. |
+| `install` | `POST` | `{ source: string, type: 'local' \| 'zip' \| 'git' }` | `void` | Installs a new extension from a local directory, ZIP file, or Git repository. |
+| `uninstall` | `POST` | `{ id: string }` | `void` | Uninstalls a third-party extension by its identifier. |
 
 ---
 
