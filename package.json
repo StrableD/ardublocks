@@ -12,7 +12,7 @@
     ],
     "scripts": {
         "postinstall": "tsx scripts/setup.ts",
-        "build": "npm run build:web && npm run build:electron",
+        "build": "npm run build:web && npm run build:desktop",
         "start": "echo \"Specify a target to start: npm run start:web or npm run start:electron\" && exit 1",
         "package": "tsx --tsconfig scripts/tsconfig.json scripts/packaging/package.ts",
         "build:types": "tsc -p tsconfig.build.json --emitDeclarationOnly",

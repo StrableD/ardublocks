@@ -30,11 +30,18 @@ export class ExtensionController {
                 }
             });
         });
+
+        eventBus.on('workspaceClosing', async () => {
+            const activeIds = this.runtime.listActiveExtensions();
+            for (const id of activeIds) {
+                await this.deactivate(id);
+            }
+        });
     }
 
     /**
      * Loads an extension into the runtime and optionally activates it.
-     * 
+     *
      * @param id - The ID of the extension to load.
      * @param options - Additional options (e.g., whether to auto-activate).
      */
@@ -50,7 +57,7 @@ export class ExtensionController {
 
     /**
      * Deactivates and unloads an extension from the runtime.
-     * 
+     *
      * @param id - The ID of the extension to unload.
      */
     async unload(id: string) {
@@ -61,7 +68,7 @@ export class ExtensionController {
 
     /**
      * Activates a loaded extension, resolving and installing its required libraries first.
-     * 
+     *
      * @param id - The ID of the extension to activate.
      */
     async activate(id: string) {
@@ -75,7 +82,7 @@ export class ExtensionController {
 
     /**
      * Deactivates an active extension.
-     * 
+     *
      * @param id - The ID of the extension to deactivate.
      */
     async deactivate(id: string) {
@@ -85,7 +92,7 @@ export class ExtensionController {
 
     /**
      * Checks if a given extension is currently active.
-     * 
+     *
      * @param id - The ID of the extension.
      * @returns True if the extension is active, false otherwise.
      */
@@ -95,7 +102,7 @@ export class ExtensionController {
 
     /**
      * Retrieves the list of required libraries for a specific extension.
-     * 
+     *
      * @param id - The ID of the extension.
      * @returns A promise resolving to an array of library requirements.
      */
@@ -109,7 +116,7 @@ export class ExtensionController {
 
     /**
      * Lists metadata for all available extensions.
-     * 
+     *
      * @returns A promise resolving to an array of extension metadata.
      */
     list() {
@@ -117,17 +124,41 @@ export class ExtensionController {
     }
 
     /**
-     * Internal setup method to load and potentially activate available extensions 
+     * Installs a new extension from a given source URL or path.
+     * @param source - The installation source.
+     */
+    async install(source: string) {
+        await this.client.install(source);
+        if (this.workspace.current) {
+            this.runtime.refreshToolbox(this.workspace.current);
+        }
+    }
+
+    /**
+     * Uninstalls an extension completely.
+     * @param id - The ID of the extension.
+     */
+    async uninstall(id: string) {
+        await this.client.uninstall(id);
+        if (this.workspace.current) {
+            this.runtime.refreshToolbox(this.workspace.current);
+        }
+    }
+
+    /**
+     * Internal setup method to load and potentially activate available extensions
      * based on their origin (e.g. builtin).
      */
     private async setup() {
         const extensions = await this.list();
-        await Promise.all(extensions.map(async extension => {
-            const options = { activate: false };
-            if (extension.origin === 'builtin') {
-                options.activate = true;
-            }
-            await this.load(extension.manifest.id, options);
-        }));
+        await Promise.all(
+            extensions.map(async extension => {
+                const options = { activate: false };
+                if (extension.origin === 'builtin') {
+                    options.activate = true;
+                }
+                await this.load(extension.manifest.id, options);
+            })
+        );
     }
 }

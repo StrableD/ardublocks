@@ -65,7 +65,7 @@ export class WorkspaceController {
     /**
      * Detaches and disposes of the current Blockly workspace, saving its state beforehand.
      */
-    detach() {
+    async detach() {
         if (this._workspace) {
             try {
                 this.savedState = this.getState()
