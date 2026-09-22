@@ -1,7 +1,7 @@
 import { Octokit } from '@octokit/core';
 import { restEndpointMethods } from '@octokit/plugin-rest-endpoint-methods';
-import path from 'path';
-import fs from 'fs';
+import path from 'node:path';
+import fs from 'node:fs';
 
 // For easy fetching from the GitHub API
 const MyOctokit = Octokit.plugin(restEndpointMethods);
@@ -69,12 +69,12 @@ const run = async () => {
     console.log(cliData.byteLength, 'bytes downloaded and saved to', outputPath);
 
     if (cliAsset.name.endsWith('.zip')) {
-        const zip = require('adm-zip');
+        const zip = (await import('adm-zip')).default;
         const zipFile = new zip(outputPath);
         zipFile.extractAllTo(destDir, true);
         console.log('Extracted CLI to', destDir);
     } else if (cliAsset.name.endsWith('.tar.gz')) {
-        const tar = require('tar');
+        const tar = await import('tar');
         await tar.x({
             file: outputPath,
             cwd: destDir
