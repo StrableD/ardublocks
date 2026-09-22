@@ -25,10 +25,10 @@ async function createServer(handler: Handler) {
 }
 
 /**
- * Factory function to create an instance of {@link HttpServer} using a provided {@link Handler} implementation.
- * @param baseUrl - The base URL for the HTTP server.
- * @returns A promise resolving to an instance of {@link HttpServer}. The created server will be initialized with the provided {@link Handler} and will be ready to start processing requests and emitting events once the {@link Handler} is started.
- * @remarks This function serves as a factory for creating an HTTP server instance that utilizes the provided {@link Handler} implementation to manage API routes and events. The created server will be ready to handle HTTP requests and emit events to connected clients once the {@link Handler} is started.
+ * Factory function to create an instance of the backend HTTP server with all service routes registered.
+ *
+ * @returns A promise resolving to an object containing the running server instances (`device`, `extension`, `arduino`).
+ * @remarks This function serves as a factory for creating an HTTP server instance that utilizes the {@link HttpServer} handler to manage API routes and events. The created server will be ready to handle HTTP requests and emit events to connected clients once started.
  */
 export async function createHttpServer() {
     const { HttpServer } = await import('./HttpServer');

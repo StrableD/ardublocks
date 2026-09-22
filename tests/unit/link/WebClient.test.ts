@@ -1,9 +1,9 @@
-jest.mock('@/features/logging/frontend', () => ({
+vi.mock('@/features/logging/frontend', () => ({
     logger: {
-        error: jest.fn(),
-        warn: jest.fn(),
-        info: jest.fn(),
-        debug: jest.fn()
+        error: vi.fn(),
+        warn: vi.fn(),
+        info: vi.fn(),
+        debug: vi.fn()
     }
 }));
 
@@ -14,30 +14,30 @@ describe('WebClient - updateBaudRate', () => {
 
     const createMockPort = (overrides?: Partial<SerialPort>): SerialPort => {
         const mockReadable = {
-            pipeTo: jest.fn().mockImplementation((_writableStream: WritableStream) => {
+            pipeTo: vi.fn().mockImplementation((_writableStream: WritableStream) => {
                 return Promise.resolve();
             }),
-            cancel: jest.fn().mockResolvedValue(undefined),
-            getReader: jest.fn(),
+            cancel: vi.fn().mockResolvedValue(undefined),
+            getReader: vi.fn(),
             locked: false
         };
 
         const mockWritable = {
-            getWriter: jest.fn().mockReturnValue({
-                write: jest.fn().mockResolvedValue(undefined),
-                close: jest.fn().mockResolvedValue(undefined),
-                releaseLock: jest.fn()
+            getWriter: vi.fn().mockReturnValue({
+                write: vi.fn().mockResolvedValue(undefined),
+                close: vi.fn().mockResolvedValue(undefined),
+                releaseLock: vi.fn()
             }),
             locked: false,
-            abort: jest.fn().mockResolvedValue(undefined)
+            abort: vi.fn().mockResolvedValue(undefined)
         };
 
         return {
-            open: jest.fn().mockResolvedValue(undefined),
-            close: jest.fn().mockResolvedValue(undefined),
+            open: vi.fn().mockResolvedValue(undefined),
+            close: vi.fn().mockResolvedValue(undefined),
             readable: mockReadable as unknown as ReadableStream<Uint8Array>,
             writable: mockWritable as unknown as WritableStream<Uint8Array>,
-            getInfo: jest.fn().mockReturnValue({ usbVendorId: 0x2341, usbProductId: 0x0043 }),
+            getInfo: vi.fn().mockReturnValue({ usbVendorId: 0x2341, usbProductId: 0x0043 }),
             ...overrides
         } as unknown as SerialPort;
     };
@@ -47,21 +47,21 @@ describe('WebClient - updateBaudRate', () => {
         Object.defineProperty(globalThis, 'navigator', {
             value: {
                 serial: {
-                    requestPort: jest.fn(),
-                    getPorts: jest.fn().mockResolvedValue([]),
-                    addEventListener: jest.fn(),
-                    removeEventListener: jest.fn(),
-                    dispatchEvent: jest.fn()
+                    requestPort: vi.fn(),
+                    getPorts: vi.fn().mockResolvedValue([]),
+                    addEventListener: vi.fn(),
+                    removeEventListener: vi.fn(),
+                    dispatchEvent: vi.fn()
                 },
                 usb: {
-                    requestDevice: jest.fn(),
-                    getDevices: jest.fn().mockResolvedValue([])
+                    requestDevice: vi.fn(),
+                    getDevices: vi.fn().mockResolvedValue([])
                 }
             },
             writable: true,
             configurable: true
         });
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     afterEach(() => {
@@ -92,7 +92,7 @@ describe('WebClient - updateBaudRate', () => {
     test('closes the port and reopens it with the new baud rate', async () => {
         const client = new WebClient({ baudRate: 9600 });
         const mockPort = createMockPort();
-        const callback = jest.fn();
+        const callback = vi.fn();
 
         await client.openSerialPort(mockPort, { baudRate: 9600 }, callback);
         expect(mockPort.open).toHaveBeenCalledTimes(1);
@@ -110,14 +110,14 @@ describe('WebClient - updateBaudRate', () => {
         const executionOrder: string[] = [];
 
         const mockPort = createMockPort({
-            open: jest.fn().mockImplementation(async (options: SerialOptions) => {
+            open: vi.fn().mockImplementation(async (options: SerialOptions) => {
                 executionOrder.push(`open:${options.baudRate}`);
             }),
-            close: jest.fn().mockImplementation(async () => {
+            close: vi.fn().mockImplementation(async () => {
                 executionOrder.push('close');
             })
         });
-        const callback = jest.fn();
+        const callback = vi.fn();
 
         await client.openSerialPort(mockPort, { baudRate: 9600 }, callback);
         expect(executionOrder).toEqual(['open:9600']);
@@ -128,20 +128,20 @@ describe('WebClient - updateBaudRate', () => {
 
     test('closes active writer stream before closing and reopening serial port', async () => {
         const client = new WebClient({ baudRate: 9600 });
-        const closeWriterMock = jest.fn().mockResolvedValue(undefined);
-        const writeWriterMock = jest.fn().mockResolvedValue(undefined);
+        const closeWriterMock = vi.fn().mockResolvedValue(undefined);
+        const writeWriterMock = vi.fn().mockResolvedValue(undefined);
         const mockWriter = {
             write: writeWriterMock,
             close: closeWriterMock,
-            releaseLock: jest.fn()
+            releaseLock: vi.fn()
         };
         const mockPort = createMockPort({
             writable: {
-                getWriter: jest.fn().mockReturnValue(mockWriter),
+                getWriter: vi.fn().mockReturnValue(mockWriter),
                 locked: false
             } as unknown as WritableStream<Uint8Array>
         });
-        const callback = jest.fn();
+        const callback = vi.fn();
 
         await client.openSerialPort(mockPort, { baudRate: 9600 }, callback);
         await client.sendSerialPortData('test payload');
@@ -158,7 +158,7 @@ describe('WebClient - updateBaudRate', () => {
         const client = new WebClient({ baudRate: 9600 });
         let latestWritableStream: WritableStream | undefined;
 
-        const pipeToMock = jest.fn().mockImplementation((writableStream: WritableStream) => {
+        const pipeToMock = vi.fn().mockImplementation((writableStream: WritableStream) => {
             latestWritableStream = writableStream;
             return Promise.resolve();
         });
@@ -168,7 +168,7 @@ describe('WebClient - updateBaudRate', () => {
                 pipeTo: pipeToMock
             } as unknown as ReadableStream<Uint8Array>
         });
-        const callback = jest.fn();
+        const callback = vi.fn();
 
         await client.openSerialPort(mockPort, { baudRate: 9600 }, callback);
         expect(pipeToMock).toHaveBeenCalledTimes(1);
@@ -185,9 +185,9 @@ describe('WebClient - updateBaudRate', () => {
 
     test('does not send SET_BAUD_RATE string data when updating baud rate', async () => {
         const client = new WebClient({ baudRate: 9600 });
-        const sendSpy = jest.spyOn(client, 'sendSerialPortData');
+        const sendSpy = vi.spyOn(client, 'sendSerialPortData');
         const mockPort = createMockPort();
-        const callback = jest.fn();
+        const callback = vi.fn();
 
         await client.openSerialPort(mockPort, { baudRate: 9600 }, callback);
         await client.updateBaudRate(115200);
@@ -211,7 +211,7 @@ describe('WebClient - updateBaudRate', () => {
         const { logger } = await import('@/features/logging/frontend');
         const client = new WebClient({ baudRate: 9600 });
         const mockPort = createMockPort({
-            close: jest.fn().mockRejectedValue(new Error('Close failed'))
+            close: vi.fn().mockRejectedValue(new Error('Close failed'))
         });
 
         await client.openSerialPort(mockPort, { baudRate: 9600 });

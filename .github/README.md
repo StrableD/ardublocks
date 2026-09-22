@@ -34,11 +34,18 @@ Download the latest installer from the releases page and run it. Follow the on-s
 
 Download the latest DMG file from the releases page, open it, and drag the ArduBlocks app to your Applications folder.
 
-#### Linux
+### Linux
 
-**Deb/RPM**: Download the latest DEB or RPM package from the releases page and install it using your package manager
+**Deb/RPM**: Download the latest DEB or RPM package from the releases page and install it using your package manager.
 
 **AppImage**: Download the latest AppImage from the releases page, make it executable, and run it.
+
+> **Note on Serial Port Access (Linux Desktop)**
+> To upload code to your Arduino, your user account must be in the `dialout` group. If he is not in the group for some reason, run the following command in your terminal and restart your computer (or log out and back in) to apply the permissions:
+>
+> ```bash
+> sudo usermod -aG dialout $USER
+> ```
 
 **Source**: Clone the repository, navigate to the project directory, and follow the build instructions in the documentation.
 

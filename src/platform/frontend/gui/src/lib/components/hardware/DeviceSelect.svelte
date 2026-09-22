@@ -4,16 +4,12 @@
     import { Device } from '@/contracts/types/Devices';
 
     /**
-     * Properties for the DeviceSelect component.
+     * Props for the DeviceSelect component.
      */
     interface DeviceSelectProps {
-        /**
-         * List of available devices to choose from.
-         */
+        /** The list of devices available for selection. */
         devices: Device[];
-        /**
-         * The index of the currently selected device, two-way bindable.
-         */
+        /** The index of the currently selected device, or -1 if none is selected. */
         selectedDevice?: number;
     }
     let { devices, selectedDevice = $bindable<number>(-1) }: DeviceSelectProps = $props();

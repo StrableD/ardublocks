@@ -18,6 +18,13 @@ abstract class ArduinoService extends EventEmitter {
      */
     protected options!: Required<SerialOptions>;
 
+    /**
+     * Emits a service error event with the specified operation and error details.
+     * @param operation - The name of the operation that failed.
+     * @param error - The error that occurred.
+     * @param requestId - Optional correlation ID for the request.
+     * @internal
+     */
     protected emitServiceError(operation: string, error: unknown, requestId?: string): void {
         const message = error instanceof Error ? error.message : String(error);
         const stack = error instanceof Error ? error.stack : undefined;
@@ -65,29 +72,29 @@ abstract class ArduinoService extends EventEmitter {
     abstract listBoards(): Promise<BoardInfo[]>;
 
     /**
-     * Lists all available platforms from the Arduino index.
-     * @returns A {@link Promise} resolving to an array of {@link Platform} objects.
+     * Lists the installed platforms.
+     * @returns A {@link Promise} that resolves to an array of {@link Platform} objects.
      * @virtual
      */
     abstract listPlatforms(): Promise<Platform[]>;
 
     /**
      * Upgrades all installed platforms to their latest versions.
-     * @returns A {@link Promise} that resolves when all platforms are upgraded.
+     * @returns A {@link Promise} that resolves when the upgrade is complete.
      * @virtual
      */
     abstract upgradeAllPlatforms(): Promise<void>;
 
     /**
-     * Checks if there are any upgradable platforms available.
-     * @returns A {@link Promise} resolving to true if any installed platforms can be upgraded.
+     * Checks if any of the installed platforms are upgradable.
+     * @returns A {@link Promise} that resolves to a boolean indicating if upgrades are available.
      * @virtual
      */
     abstract arePlatformsUpgradable(): Promise<boolean>;
 
     /**
-     * Uninstalls a specific platform.
-     * @param platform_id - The id of the platform to uninstall (e.g., arduino:avr).
+     * Uninstalls the specified platform.
+     * @param platform_id - The id of the platform to uninstall (e.g. arduino:avr).
      * @returns A {@link Promise} that resolves when the platform is uninstalled.
      * @virtual
      */
@@ -180,39 +187,39 @@ abstract class ArduinoService extends EventEmitter {
     abstract updateBaudRate(baudRate: number): Promise<void>;
 
     /**
-     * Lists all currently installed libraries.
-     * @returns A {@link Promise} resolving to an array of {@link Library} objects.
+     * Lists all installed libraries.
+     * @returns A {@link Promise} that resolves to an array of {@link Library} objects.
      * @virtual
      */
     abstract listLibraries(): Promise<Library[]>;
 
     /**
      * Upgrades all installed libraries to their latest versions.
-     * @returns A {@link Promise} that resolves when all libraries are upgraded.
+     * @returns A {@link Promise} that resolves when the upgrade is complete.
      * @virtual
      */
     abstract upgradeAllLibraries(): Promise<void>;
 
     /**
-     * Checks if any installed libraries have available upgrades.
-     * @returns A {@link Promise} resolving to true if any libraries can be upgraded.
+     * Checks if any installed libraries are upgradable.
+     * @returns A {@link Promise} that resolves to a boolean indicating if upgrades are available.
      * @virtual
      */
     abstract areLibrariesUpgradable(): Promise<boolean>;
 
     /**
      * Installs a specific library.
-     * @param libraryId - The name or ID of the library to install.
-     * @param version - The specific version to install (optional, defaults to latest).
-     * @returns A {@link Promise} that resolves when the library is installed.
+     * @param libraryId - The ID of the library to install.
+     * @param version - The version of the library to install (optional, defaults to latest).
+     * @returns A {@link Promise} that resolves when the installation is complete.
      * @virtual
      */
     abstract installLibrary(libraryId: string, version?: string): Promise<void>;
 
     /**
      * Uninstalls a specific library.
-     * @param libraryId - The name or ID of the library to uninstall.
-     * @returns A {@link Promise} that resolves when the library is uninstalled.
+     * @param libraryId - The ID of the library to uninstall.
+     * @returns A {@link Promise} that resolves when the uninstallation is complete.
      * @virtual
      */
     abstract uninstallLibrary(libraryId: string): Promise<void>;

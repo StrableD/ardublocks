@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: GitHub Discussions
+    url: https://github.com/StrableD/ardublocks/discussions
+    about: Ask questions, share ideas, and discuss with the ArduBlocks community.
+  - name: Documentation Hub
+    url: https://github.com/StrableD/ardublocks/tree/main/docs
+    about: Explore getting started guides, extension/device authoring docs, FAQ, and troubleshooting.

@@ -102,14 +102,13 @@
   - [ ] crowdin/... integration for easier translation process
 
 - *Installer (Desktop, Server?)*
-  - [ ] create installer for windows (ino setup or nsis)
-  - [ ] create installer for macos (dmg or pkg)
-  - [ ] create installer for linux (appimage, deb, rpm, ...)
-  - [ ] test installers on all platforms
+  - [x] create installer for windows (ino setup or nsis)
+  - [x] create installer for macos (dmg or pkg)
+  - [x] create installer for linux (appimage, deb, rpm, ...)
+  - [x] test installers on all platforms
+  - [ ] Code signing for macOS and Windows releases (for Beta/1.0 release)
 
 ## TO REMEMBER
-
-- Under linux: user has to be in dialout group to access serial ports!! (Maybe add to installer?)
 
 ## New Features
 

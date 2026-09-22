@@ -3,20 +3,14 @@
     import * as m from '$lib/paraglide/messages.js';
 
     /**
-     * Properties for the PortSelect component.
+     * Props for the PortSelect component.
      */
     interface PortSelectProps {
-        /**
-         * Map of available ports, where the key is the port identifier and the value is a descriptive name.
-         */
+        /** Map of port IDs to their display names. */
         ports: Map<string, string | undefined>;
-        /**
-         * Callback fired when the selected port changes.
-         */
+        /** Callback executed when a new port is selected. */
         onPortChange?: (newPort: string) => void;
-        /**
-         * The initially selected port identifier.
-         */
+        /** The ID of the initially selected port. */
         initialPort?: string;
     }
     let { ports, initialPort, onPortChange}: PortSelectProps = $props();

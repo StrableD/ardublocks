@@ -756,8 +756,9 @@ class CliArduinoGrpcClient extends ArduinoService {
     }
 
     /**
-     * Lists all currently installed libraries.
-     * @returns A {@link Promise} resolving to an array of {@link Library} objects.
+     * Lists all installed Arduino libraries using the gRPC client.
+     *
+     * @returns A promise resolving to an array of installed {@link Library} objects.
      * @override
      */
     async listLibraries(): Promise<Library[]> {
@@ -779,10 +780,11 @@ class CliArduinoGrpcClient extends ArduinoService {
     }
 
     /**
-     * Installs a specific library.
-     * @param libraryId - The name or ID of the library to install.
-     * @param version - The specific version to install (optional, defaults to latest).
-     * @returns A {@link Promise} that resolves when the library is installed.
+     * Installs an Arduino library by name and optional version using a gRPC stream.
+     *
+     * @param libraryId - Name of the library to install.
+     * @param version - Optional version string.
+     * @returns A promise that resolves when installation is complete.
      * @override
      */
     async installLibrary(libraryId: string, version?: string): Promise<void> {
@@ -802,9 +804,10 @@ class CliArduinoGrpcClient extends ArduinoService {
     }
 
     /**
-     * Uninstalls a specific library.
-     * @param libraryId - The name or ID of the library to uninstall.
-     * @returns A {@link Promise} that resolves when the library is uninstalled.
+     * Uninstalls an Arduino library by name using a gRPC stream.
+     *
+     * @param libraryId - Name of the library to uninstall.
+     * @returns A promise that resolves when uninstallation is complete.
      * @override
      */
     async uninstallLibrary(libraryId: string): Promise<void> {
@@ -824,8 +827,9 @@ class CliArduinoGrpcClient extends ArduinoService {
     }
 
     /**
-     * Checks if any installed libraries have available upgrades.
-     * @returns A {@link Promise} resolving to true if any libraries can be upgraded.
+     * Checks whether any installed Arduino libraries can be updated.
+     *
+     * @returns A promise resolving to `true` if upgradable libraries are found, `false` otherwise.
      * @override
      */
     async areLibrariesUpgradable(): Promise<boolean> {
@@ -840,8 +844,9 @@ class CliArduinoGrpcClient extends ArduinoService {
     }
 
     /**
-     * Upgrades all installed libraries to their latest versions.
-     * @returns A {@link Promise} that resolves when all libraries are upgraded.
+     * Upgrades all installed Arduino libraries via a gRPC stream.
+     *
+     * @returns A promise that resolves when library upgrade completes.
      * @override
      */
     async upgradeAllLibraries(): Promise<void> {
@@ -861,8 +866,9 @@ class CliArduinoGrpcClient extends ArduinoService {
     }
 
     /**
-     * Lists all available platforms from the Arduino index.
-     * @returns A {@link Promise} resolving to an array of {@link Platform} objects.
+     * Searches and lists Arduino core platforms available from index.
+     *
+     * @returns A promise resolving to an array of {@link Platform} search results.
      * @override
      */
     async listPlatforms(): Promise<Platform[]> {
@@ -884,9 +890,10 @@ class CliArduinoGrpcClient extends ArduinoService {
     }
 
     /**
-     * Uninstalls a specific platform.
-     * @param platformId - The id of the platform to uninstall.
-     * @returns A {@link Promise} that resolves when the platform is uninstalled.
+     * Uninstalls an Arduino core platform by platform ID.
+     *
+     * @param platformId - The identifier of the platform (e.g., 'arduino:avr').
+     * @returns A promise that resolves when platform uninstallation completes.
      * @override
      */
     async uninstallPlatform(platformId: string): Promise<void> {
@@ -906,8 +913,9 @@ class CliArduinoGrpcClient extends ArduinoService {
     }
 
     /**
-     * Checks if there are any upgradable platforms available.
-     * @returns A {@link Promise} resolving to true if any installed platforms can be upgraded.
+     * Checks whether any installed Arduino core platforms have newer versions available.
+     *
+     * @returns A promise resolving to `true` if upgradable platforms exist, `false` otherwise.
      * @override
      */
     async arePlatformsUpgradable(): Promise<boolean> {
@@ -923,8 +931,9 @@ class CliArduinoGrpcClient extends ArduinoService {
     }
 
     /**
-     * Upgrades all installed platforms to their latest versions.
-     * @returns A {@link Promise} that resolves when all platforms are upgraded.
+     * Upgrades all installed Arduino core platforms via a gRPC stream.
+     *
+     * @returns A promise that resolves when platform upgrade completes.
      * @override
      */
     async upgradeAllPlatforms(): Promise<void> {

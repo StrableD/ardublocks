@@ -1,3 +1,11 @@
+<!--
+  @component
+  Layout
+  
+  Root layout component for ArduBlocks GUI, initializing the BlockGui subsystem,
+  configuring global environment variables, syncing settings and language preferences,
+  and handling global file operations (save/load project).
+-->
 <script lang="ts">
 	import { getLocale, setLocale } from '$lib/paraglide/runtime';
 	import * as m from '$lib/paraglide/messages.js';
@@ -29,6 +37,9 @@
 	var isAppReady = $state(false);
 	let settingsOpen = $state(false);
 
+	/**
+	 * Bootstraps the BlockGui subsystem on client-side mount.
+	 */
 	onMount(async () => {
 		if (!browser) return;
 		const { BlockGui } = await import('$lib/controller/BlockGui');
@@ -39,9 +50,13 @@
 	settings.initSync();
 
 	if (browser) {
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		setLocale(settings.value.language as any, { reload: false });
 	}
 
+	/**
+	 * Synchronizes document language attribute with Paraglide locale.
+	 */
 	$effect(() => {
 		if (browser) {
 			document.documentElement.lang = getLocale();
@@ -50,6 +65,9 @@
 
 	let { children } = $props();
 
+	/**
+	 * Serializes current workspace state, target device FQBN, and language into a `.ab` JSON project file and downloads it.
+	 */
 	async function saveProject() {
 		const { BlockGui } = await import('$lib/controller/BlockGui');
 		const gui = await BlockGui.init();
@@ -71,6 +89,9 @@
 		URL.revokeObjectURL(url);
 	}
 
+	/**
+	 * Prompts user to select an `.ab` or `.json` project file and restores workspace blocks, device, and language.
+	 */
 	async function loadProject() {
 		const input = document.createElement('input');
 
@@ -104,6 +125,7 @@
 
 				if (projectData.language) {
 					$selectedLanguage = projectData.language;
+					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 					gui.code.changeLanguage(projectData.language as any);
 				}
 			} catch(err) {
@@ -115,6 +137,7 @@
 		input.click();
 	}
 </script>
+
 
 <ModeWatcher />
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>

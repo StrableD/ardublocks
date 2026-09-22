@@ -65,7 +65,7 @@ export default {
                 use: {
                     loader: 'babel-loader',
                     options: {
-                        presets: [['@babel/preset-env', { targets: 'defaults' }], ['@babel/preset-react', { runtime: 'automatic' }], '@babel/preset-typescript']
+                        presets: [['@babel/preset-env', { targets: 'defaults' }], [{ runtime: 'automatic' }], '@babel/preset-typescript']
                     }
                 }
             },

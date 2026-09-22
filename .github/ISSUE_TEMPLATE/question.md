@@ -1,20 +1,28 @@
 ---
 name: Question
-about: Ask a question about usage or behavior
-title: "[Question] "
-labels: [question]
+about: Ask a question about using or developing with ArduBlocks
+title: "[Question]: "
+labels: ["question"]
 assignees: []
 ---
 
+> **Note**: For general questions, discussions, and troubleshooting, consider asking in [GitHub Discussions](https://github.com/StrableD/ardublocks/discussions) for faster community responses!
+
 ## Question
 
-## What have you tried?
+What would you like to know?
+
+## What Have You Tried?
+
+Describe what you have tried so far (e.g., searching documentation, reviewing examples, testing specific configurations).
 
 ## Environment
 
-- OS (including version):
-- App version/commit:
-- Node.js version (if relevant):
-- Browser (if relevant):
+- **ArduBlocks Version**:
+- **Platform**: [Desktop / Web]
+- **OS**:
+- **Target Arduino Board**:
 
-## Additional context
+## Additional Context
+
+Add any other context, code snippets, or block screenshots here.

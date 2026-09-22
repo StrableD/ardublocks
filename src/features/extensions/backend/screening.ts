@@ -6,7 +6,10 @@ import { validateExtensionManifest } from './validation';
  */
 export class ExtensionScreeningService {
     /**
-     * Validates one discovered extension entry.
+     * Validates that a discovered extension has a syntactically and semantically valid manifest.
+     *
+     * @param extension - The discovered {@link CatalogExtension} to screen.
+     * @throws {@link ExtensionError} if the manifest is invalid or missing required properties.
      */
     screenEntry(extension: CatalogExtension): void {
         validateExtensionManifest(extension.manifest);

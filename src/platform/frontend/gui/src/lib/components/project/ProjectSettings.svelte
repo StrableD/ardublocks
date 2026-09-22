@@ -1,3 +1,9 @@
+<!--
+  @component
+  ProjectSettings
+  
+  Header toolbar item and modal dialog for configuring project settings: project name, target microcontroller board, and serial port.
+-->
 <script lang="ts">
     import * as InputGroup from '$lib/components/ui/input-group/index.js';
     import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
@@ -27,6 +33,9 @@
     let devices = $state<Device[]>([]);
     let selectedDeviceIndex = $state(-1);
 
+    /**
+     * Initializes component state from project stores and initializes the BlockGui controller.
+     */
     onMount(() => {
         projectName = get(projectTitle);
         language = get(selectedLanguage) ?? '';
@@ -41,6 +50,9 @@
         initializeBlockGui();
     });
 
+    /**
+     * Synchronizes the selected Device object when the device dropdown index changes.
+     */
     $effect(() => {
         if (selectedDeviceIndex >= 0 && selectedDeviceIndex < devices.length) {
             const selected = devices[selectedDeviceIndex];
@@ -52,6 +64,9 @@
         }
     });
 
+    /**
+     * Synchronizes the dropdown index when the active Device object changes.
+     */
     $effect(() => {
         if (device && devices.length > 0) {
             const index = devices.findIndex(d => d.getFQBN() === device?.getFQBN());
@@ -63,6 +78,9 @@
         }
     });
 
+    /**
+     * Persists updated project configuration into global Svelte stores and closes the modal.
+     */
     function handleSave() {
         projectTitle.set(projectName);
         selectedLanguage.set('arduino'); // For now, only Arduino is supported
@@ -74,9 +92,12 @@
         openProjectSettings = false;
     }
 
-    /** Returns a list of available serial ports
-     * In Web, serial devices dialog is opened
-     * In Electron, list is returned directly
+    /**
+     * Retrieves a list of available serial ports from connected boards.
+     * In Web, triggers the browser serial device chooser dialog.
+     * In Electron, returns the enumerated port list directly.
+     *
+     * @returns Map of port identifier to board/device display name.
      */
     async function getPorts(): Promise<Map<string, string | undefined>> {
         const availablePorts = (await gui?.device.listConnectedDevices()) || [];
@@ -86,11 +107,19 @@
         return new Map(portList.map(port => [port[0], port[1]?.getName()]));
     }
 
+    /**
+     * Updates port selection and auto-selects matching board device definition.
+     *
+     * @param newPort - The newly selected serial port identifier.
+     */
     function handlePortChange(newPort: string) {
         port = newPort;
         device = ports.get(newPort);
     }
 
+    /**
+     * Opens the project settings dialog and populates available devices.
+     */
     async function openSettings() {
         openProjectSettings = true;
         if (gui) {
@@ -98,6 +127,7 @@
         }
     }
 </script>
+
 
 <div class="flex flex-row w-90 h-9">
     <Input class="h-full" bind:value={projectName} name="serialInput" placeholder={m['project_settings.name_placeholder']()} disabled />

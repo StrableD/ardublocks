@@ -9,7 +9,6 @@
         "moduleResolution": "bundler",
         "esModuleInterop": true,
         "resolveJsonModule": true,
-        "jsx": "react-jsx",
         "allowJs": false,
         "strict": true,
         "noUnusedLocals": false,

@@ -1,51 +1,57 @@
 /**
- * Represents the structure for defining API endpoints.
- * @param prefix - The base path for the API endpoints.
- * @param routes - A record of {@link ApiRoute} objects, keyed by their specific route paths.
+ * Represents the schema structure for defining feature API endpoint maps.
  */
 export type ApiMap = Readonly<{
+    /** The base path prefix for all endpoints under this API (e.g. `'arduino'`, `'device'`). */
     prefix: Path;
+    /** A dictionary of {@link ApiRoute} descriptors, keyed by route name. */
     routes: Readonly<Record<string, ApiRoute<unknown, unknown>>>;
 }>;
 
 /**
- * Represents the structure of an API route, including the HTTP method, request, and response types.
- * @param method - The HTTP method for the API route (e.g., GET, POST).
- * @param req - The type of the request payload expected by the API route.
- * @param res - The type of the response payload returned by the API route.
+ * Represents the definition and contract of a single API route.
+ *
+ * @typeParam Req - The type of the request payload expected by the route.
+ * @typeParam Res - The type of the response payload returned by the route.
  */
 export type ApiRoute<Req, Res> = Readonly<{
+    /** The HTTP method used for the route (GET or POST). */
     method: Method;
 
+    /** Type phantom representing the request payload. */
     req: Req;
+    /** Type phantom representing the response payload. */
     res: Res;
 }>;
 
 /**
- * Represents a string path used for defining API endpoints and routes.
+ * String representing a path or route identifier.
  */
-type Path = string;
+export type Path = string;
 
 /**
- * Enumerates the supported HTTP methods for API routes, currently including GET and POST.
+ * Enumerates the supported HTTP transport methods for API routes.
  */
 export enum Method {
+    /** HTTP GET method (read operations). */
     GET = 'GET',
+    /** HTTP POST method (mutations and remote procedure calls). */
     POST = 'POST'
 }
 
 /**
- * Represents the structure of error information that can be used for logging and debugging purposes.
- * @param message - A descriptive message about the error.
- * @param stack - The stack trace or additional details about the error, which can be of any type.
- * @param correlationId - A unique identifier for correlating this error with specific requests or operations.
- * @param relatedRequestId - An identifier for the related request that may have caused this error, useful for tracing.
- * @param timestamp - The timestamp indicating when the error occurred, formatted as a string.
+ * Represents structured error metadata serialized and passed between processes or logged.
  */
 export type ErrorInfo = {
+    /** Human-readable error message. */
     message: string;
+    /** Captured error stack trace or error details. */
     stack: unknown;
+    /** Unique identifier for tracing the operation across async boundaries. */
     correlationId: string;
+    /** ID of the originating client request that triggered the error. */
     relatedRequestId: string;
+    /** ISO 8601 formatted timestamp string of when the error occurred. */
     timestamp: string;
 };
+

@@ -8,6 +8,10 @@ import { frontendLogger } from './logger';
  * Relays frontend logs to the centralized Winston logger.
  */
 export class LoggingServer extends Server<LoggingApi> {
+    /**
+     * Initializes a new instance of the LoggingServer.
+     * @param handler - The handler to process logging requests.
+     */
     constructor(handler: Handler) {
         super(LoggingApi, handler);
 

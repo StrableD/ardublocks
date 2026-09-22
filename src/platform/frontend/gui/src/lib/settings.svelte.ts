@@ -13,7 +13,7 @@ const defaultSettings = {
 };
 
 /**
- * A reactive store for managing and persisting application settings.
+ * A reactive store for managing application settings, persisted to localStorage.
  */
 class SettingsStore {
   /**
@@ -22,7 +22,7 @@ class SettingsStore {
   value = $state(defaultSettings);
 
   /**
-   * Initializes the settings store, attempting to load existing settings from local storage.
+   * Initializes the store by attempting to load persisted settings from localStorage.
    */
   constructor() {
     if (typeof window !== "undefined") {
@@ -38,8 +38,8 @@ class SettingsStore {
   }
 
   /**
-   * Sets up an effect to automatically synchronize settings changes to local storage.
-   * This should be called within a Svelte component component initialization.
+   * Sets up a reactive effect to automatically sync store changes back to localStorage.
+   * This should be called during component initialization where $effect is allowed.
    */
   initSync() {
     $effect(() => {
@@ -49,6 +49,6 @@ class SettingsStore {
 }
 
 /**
- * Singleton instance of the SettingsStore for use across the application.
+ * Singleton instance of the SettingsStore for global use.
  */
 export const settings = new SettingsStore();

@@ -1,10 +1,13 @@
 import type { ExtensionCatalogEntry } from '../manifest';
 import { Extension } from '../sdk';
 
-/** The type for a Blockly block definition. */
+/**
+ * Frontend representation of extension metadata retrieved from the catalog.
+ */
 export type FrontendExtensionMetadata = ExtensionCatalogEntry;
 
 /**
- * Built-in extension bundle loaded by the app.
+ * Fully instantiated frontend extension combining its catalog metadata and runtime code contributions.
  */
 export type FrontendExtension = FrontendExtensionMetadata & Extension;
+

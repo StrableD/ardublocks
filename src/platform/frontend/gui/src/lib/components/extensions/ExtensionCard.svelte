@@ -4,11 +4,19 @@
     import * as m from '$lib/paraglide/messages.js';
     import type { Extension } from './extension.ts';
 
+    /**
+     * Props for the ExtensionCard component.
+     */
     interface ExtensionProps {
+        /** The extension data to display. */
         extension: Extension;
+        /** Indicates whether the extension is currently active. */
         isActive: boolean;
+        /** Indicates whether the extension is a built-in extension (cannot be deactivated). */
         isBuiltin: boolean;
+        /** Callback executed when the activate button is clicked. */
         onActivate: (extensionId: string) => void;
+        /** Callback executed when the deactivate button is clicked. */
         onDeactivate: (extensionId: string) => void;
     }
     let data: ExtensionProps = $props();

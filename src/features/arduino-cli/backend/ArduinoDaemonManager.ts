@@ -2,18 +2,21 @@ import { spawn, ChildProcess } from 'child_process';
 import path from 'path';
 import net from 'net';
 
-type ArduinoDaemonOptions = {
-    /** The path to the arduino-cli binary (default: './bin/arduino-cli') */
+/**
+ * Configuration options for initializing {@link ArduinoDaemonManager}.
+ */
+export type ArduinoDaemonOptions = {
+    /** The path to the arduino-cli executable (default: './bin/arduino-cli'). */
     cliPath?: string;
-    /** The port for the gRPC server (default: 50051) */
+    /** The port for the gRPC daemon server (default: 50051). */
     port?: number;
-    /** The host for the gRPC server (default: '127.0.0.1') */
+    /** The host for the gRPC daemon server (default: '127.0.0.1'). */
     host?: string;
 };
 
 /**
  * Manages the Arduino CLI daemon process lifecycle.
- * Handles starting the daemon, checking port availability, and cleanup.
+ * Handles starting the daemon child process, verifying port readiness, and performing graceful termination.
  */
 export class ArduinoDaemonManager {
     private daemonProcess: ChildProcess | null = null;

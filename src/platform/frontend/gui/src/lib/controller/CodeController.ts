@@ -5,8 +5,8 @@ import type { CodingLanguage } from "@/features";
 import type { CodeListener } from "./types";
 
 /**
- * Controller responsible for managing code generation from the Blockly workspace
- * and handling coding language changes.
+ * Controller responsible for managing code generation from the workspace
+ * and handling language updates.
  */
 export class CodeController {
 	/**
@@ -33,7 +33,7 @@ export class CodeController {
 	}
 
 	/**
-	 * Generates the current code and emits it via the event bus.
+	 * Generates new code from the current workspace state and emits a codeChanged event.
 	 */
 	private update() {
 		const code = this.runtime.generateCode(this.workspace.current);
@@ -41,16 +41,18 @@ export class CodeController {
 	}
 
 	/**
-	 * Registers a listener that is called whenever the generated code changes.
-	 * @param listener - The callback to execute with the new code string.
+	 * Registers a listener for code change events.
+	 *
+	 * @param listener - Callback invoked when the generated code changes.
 	 */
 	onCodeChanged(listener: CodeListener) {
 		this.eventBus.on("codeChanged", listener);
 	}
 
 	/**
-	 * Requests a change to the current coding language.
-	 * @param language - The new coding language to use.
+	 * Changes the active coding language.
+	 *
+	 * @param language - The new language to switch to.
 	 */
 	changeLanguage(language: CodingLanguage) {
 		this.eventBus.emit("languageChanged", language);

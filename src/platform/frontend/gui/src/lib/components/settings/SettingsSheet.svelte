@@ -1,3 +1,9 @@
+<!--
+  @component
+  SettingsSheet
+  
+  Slide-out drawer panel enabling configuration of global application preferences like interface language and dark mode.
+-->
 <script lang="ts">
     import * as Sheet from '$lib/components/ui/sheet/index.js';
     import { Label } from '$lib/components/ui/label/index.js';
@@ -6,9 +12,17 @@
     import LanguageSelect from './LanguageSelect.svelte';
     import ThemeToggle from './ThemeToggle.svelte';
 
+    /**
+     * Properties accepted by the SettingsSheet component.
+     */
+    interface SettingsSheetProps {
+        /** Bindable boolean controlling the open state of the side drawer. */
+        open?: boolean;
+    }
 
-    let { open = $bindable<boolean>() } = $props();
+    let { open = $bindable<boolean>() }: SettingsSheetProps = $props();
 </script>
+
 
 <Sheet.Root bind:open={open}>
     <Sheet.Content side="right">

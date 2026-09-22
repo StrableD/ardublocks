@@ -3,8 +3,7 @@ import type { EventBus } from "./EventBus";
 import type { ArduinoRuntime } from "@/features/arduino-cli/frontend";
 
 /**
- * Controller responsible for managing supported hardware devices,
- * handling connected devices, and auto-installing required platforms.
+ * Controller for managing hardware devices and their corresponding Arduino boards.
  */
 export class DeviceController {
     /**
@@ -26,8 +25,9 @@ export class DeviceController {
     }
 
     /**
-     * Lists devices that are supported by the application and currently have their
-     * required platforms installed in the Arduino runtime.
+     * Lists devices that have their corresponding platforms installed.
+     * 
+     * @returns A promise resolving to an array of available devices.
      */
     async listAvailableDevices() {
         const loadedDevices = await this.listDevices();
@@ -38,7 +38,9 @@ export class DeviceController {
     }
 
     /**
-     * Lists devices currently physically connected via USB/Serial that match supported application devices.
+     * Lists devices that are currently connected to the system.
+     * 
+     * @returns A promise resolving to an array of connected devices along with their board info.
      */
     async listConnectedDevices() {
         const connectedBoards = await this.arduinoRuntime.listBoards();
@@ -52,14 +54,19 @@ export class DeviceController {
     }
 
     /**
-     * Lists all hardware devices natively supported by the application.
+     * Lists all loaded devices from the runtime.
+     * 
+     * @returns A promise resolving to an array of all devices.
      */
     listDevices() {
         return this.runtime.listDevices();
     }
 
     /**
-     * Retrieves a specific device configuration using its Fully Qualified Board Name (FQBN).
+     * Retrieves a specific device by its Fully Qualified Board Name (FQBN).
+     * 
+     * @param fqbn - The FQBN of the device to retrieve.
+     * @returns A promise resolving to the requested device, or undefined if not found.
      */
     getDevice(fqbn: string) {
         return this.runtime.getDeviceByFqbn(fqbn);

@@ -20,6 +20,8 @@ export interface Handler {
      * The handler function will be called whenever a request matching the specified API prefix, route, and method is received. 
      * The handler function should return a promise that resolves to the response data.
      * 
+     * @typeParam API - The {@link ApiMap} contract definition.
+     * @typeParam RouteKey - The specific route key within the API.
      * @param req - An object containing the API prefix, route, and method, along with an optional request body.
      * @param handler - A function that processes the request and returns a promise that resolves to the response.
      */
@@ -34,11 +36,15 @@ export interface Handler {
 
     /**
      * Starts the transport mechanism for the handler, allowing it to begin processing incoming requests and emitting events.
+     *
+     * @returns A promise that resolves when the handler has started listening.
      */
     start(): Promise<void>;
 
     /**
      * Stops the transport mechanism for the handler, preventing it from processing further requests and emitting events.
+     *
+     * @returns A promise that resolves when the handler has stopped and released resources.
      */
     stop(): Promise<void>;
 }

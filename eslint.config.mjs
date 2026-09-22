@@ -2,7 +2,6 @@ import js from "@eslint/js";
 import globals from "globals";
 import tseslint from "typescript-eslint";
 import tsdoc from "eslint-plugin-tsdoc";
-import reactPlugin from "eslint-plugin-react";
 import prettierConfig from "eslint-config-prettier";
 import { defineConfig } from "eslint/config";
 
@@ -13,11 +12,6 @@ export default defineConfig(
     },
     js.configs.recommended,
     ...tseslint.configs.strict,
-    // React flat configs; normalize to array then spread
-    ...(Array.isArray(reactPlugin.configs?.flat?.recommended)
-        ? reactPlugin.configs.flat.recommended
-        : [reactPlugin.configs?.flat?.recommended ?? reactPlugin.configs.recommended]),
-    ...(reactPlugin.configs?.flat?.jsxRuntime ? [reactPlugin.configs.flat.jsxRuntime] : []),
     // Prettier config disables formatting rules; normalize to array
     ...(Array.isArray(prettierConfig) ? prettierConfig : [prettierConfig]),
     {
@@ -27,9 +21,6 @@ export default defineConfig(
         },
         languageOptions: {
             globals: { ...globals.browser, ...globals.node },
-        },
-        settings: {
-            react: { version: "detect" },
         },
         rules: {
             curly: ["error", "multi-line"],

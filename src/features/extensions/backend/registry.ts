@@ -1,18 +1,22 @@
 import { CatalogExtension } from '../manifest';
 import { Extension } from '../sdk';
 
-type RegisteredExtension = Extension & CatalogExtension
+/**
+ * Combined extension type holding both runtime implementation and catalog metadata.
+ */
+export type RegisteredExtension = Extension & CatalogExtension;
 
 /**
- * Registry for loaded extensions.
+ * In-memory registry storing validated, loaded extensions.
  */
 export class ExtensionRegistry {
     private extensions = new Map<string, RegisteredExtension>();
 
     /**
-     * Registers an extension into the catalog.
-     * @param extension - The extension to register.
-     * @throws {Error} If an extension with the same ID is already registered.
+     * Registers an extension in the registry.
+     *
+     * @param extension - The {@link RegisteredExtension} to store.
+     * @throws Error if an extension with the same ID is already registered.
      */
     register(extension: RegisteredExtension): void {
         if (this.extensions.has(extension.manifest.id)) {
@@ -22,9 +26,10 @@ export class ExtensionRegistry {
     }
 
     /**
-     * Checks if an extension with the given ID is registered.
-     * @param id - The ID to check.
-     * @returns True if the extension is registered, false otherwise.
+     * Checks if an extension with the specified ID exists in the registry.
+     *
+     * @param id - Extension identifier string.
+     * @returns `true` if the ID is registered, `false` otherwise.
      */
     hasId(id: string): boolean {
         return this.extensions.has(id);
@@ -32,21 +37,26 @@ export class ExtensionRegistry {
 
     /**
      * Retrieves a registered extension by its ID.
-     * @param id - The ID of the extension.
-     * @returns The registered extension if found, or undefined otherwise.
+     *
+     * @param id - Extension identifier string.
+     * @returns The {@link RegisteredExtension} or `undefined` if not present.
      */
-    getById(id: string) {
+    getById(id: string): RegisteredExtension | undefined {
         return this.extensions.get(id);
     }
 
     /**
      * Lists all registered extensions.
-     * @returns An array of all registered extensions.
+     *
+     * @returns An array containing all registered {@link RegisteredExtension} items.
      */
-    list() {
+    list(): RegisteredExtension[] {
         return Array.from(this.extensions.values());
     }
 
+    /**
+     * Clears all registered extensions from the registry.
+     */
     /**
      * Clears all registered extensions from the registry.
      */

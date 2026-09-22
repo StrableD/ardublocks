@@ -1,3 +1,8 @@
+/**
+ * Standalone HTTP and WebSocket backend server entry point.
+ * Starts all backend services (Arduino CLI, Devices, Extensions) over HTTP/WS and handles process termination signals.
+ */
+
 import { createHttpServer } from '@/features/link/backend';
 import { logger } from '@/features/logging/backend';
 
