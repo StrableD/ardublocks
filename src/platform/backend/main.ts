@@ -45,9 +45,11 @@ process.on('unhandledRejection', (reason) => {
 });
 
 /**
- * Creates the main application window for electron and initializes the backend IPC server.
+ * Creates the main application window for Electron and initializes the backend IPC server.
+ * Loads either the development URL or the bundled renderer output based on the environment.
+ * @returns A promise that resolves when the window is created.
  */
-async function createWindow() {
+async function createWindow(): Promise<void> {
 
     mainWindow = new BrowserWindow({
         width: 1200,

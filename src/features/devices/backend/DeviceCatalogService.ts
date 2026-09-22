@@ -18,13 +18,20 @@ export class DeviceCatalogService {
         }
     }
 
-    /** Loads all configured device roots. */
+    /**
+     * Loads all configured device roots.
+     * @returns A promise that resolves when all devices have been loaded.
+     */
     async loadAll(): Promise<void> {
         this.loading = this.loadInternal();
         await this.loading;
     }
 
-    /** Adds another root directory and reloads the cache. */
+    /**
+     * Adds another root directory and reloads the cache.
+     * @param path - The absolute or relative path to the device definitions root directory.
+     * @returns A promise that resolves when the cache has been reloaded.
+     */
     async addRoot(path: string): Promise<void> {
         const resolvedPath = resolve(path);
         if (this.loadedRoots.has(resolvedPath)) {
@@ -34,7 +41,10 @@ export class DeviceCatalogService {
         await this.loadAll();
     }
 
-    /** Returns all loaded device fqbn keys. */
+    /**
+     * Returns all loaded device FQBN keys.
+     * @returns A promise that resolves to an array of loaded device FQBN strings.
+     */
     async listDeviceFqbns(): Promise<string[]> {
         if (this.loading) {
             await this.loading;
@@ -42,12 +52,24 @@ export class DeviceCatalogService {
         return Array.from(this.deviceCache.keys());
     }
 
-    /** Returns one loaded device by fqbn. */
+    /**
+     * Returns one loaded device by FQBN.
+     * @param fqbn - The Fully Qualified Board Name of the device.
+     * @returns A promise that resolves to the {@link Device} object if found, or null otherwise.
+     */
     async getDeviceByFqbn(fqbn: string): Promise<Device | null> {
         if (this.loading) {
             await this.loading;
         }
         return this.deviceCache.get(fqbn) ?? null;
+    }
+
+    /** Returns all loaded devices. */
+    async listDevices(): Promise<Device[]> {
+        if (this.loading) {
+            await this.loading;
+        }
+        return Array.from(this.deviceCache.values());
     }
 
     private getDefaultRoots(): string[] {
@@ -64,19 +86,23 @@ export class DeviceCatalogService {
             }
             for await (const definitionFolder of walkFolder(root, 'definition.json')) {
                 try {
-                    const fqbn = definitionFolder
-                        .replace(RegExp('^' + resolve(root) + '/?'), '')
-                        .split(sep)
-                        .join(':');
                     const definitionPath = join(definitionFolder, 'definition.json');
                     const file = await open(definitionPath, 'r');
                     const content = await file.readFile('utf8');
                     await file.close();
 
-                    const device = Device.fromJson(JSON.parse(content));
-                    if (device.getFQBN() !== fqbn) {
-                        throw new Error(`FQBN mismatch: expected ${fqbn}, got ${device.getFQBN()}`);
+                    const data = JSON.parse(content);
+                    
+                    if (!data.fqbn || !data.name || !Array.isArray(data.pins)) {
+                        throw new Error('Malformed definition.json: missing required fields (fqbn, name, pins)');
                     }
+                    
+                    const expectedFolder = resolve(root, ...data.fqbn.split(':'));
+                    if (resolve(definitionFolder) !== expectedFolder) {
+                        throw new Error(`Path mismatch: expected folder ${expectedFolder}, got ${resolve(definitionFolder)}`);
+                    }
+
+                    const device = Device.fromJson(data);
                     this.deviceCache.set(device.getFQBN(), device);
                 } catch (error) {
                     logger.warn('Skipping invalid device definition', {

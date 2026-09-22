@@ -6,6 +6,8 @@ export const ExtensionApi = {
     routes: {
         list: { method: Method.GET } as ApiRoute<void, ExtensionCatalogEntry[]>,
         reload: { method: Method.POST } as ApiRoute<void, void>,
-        bundle: { method: Method.GET } as ApiRoute<{ id: string }, string>
+        bundle: { method: Method.GET } as ApiRoute<{ id: string }, string>,
+        install: { method: Method.POST } as ApiRoute<{ source: string, type: 'local' | 'zip' | 'git' }, void>,
+        uninstall: { method: Method.POST } as ApiRoute<{ id: string }, void>
     }
 } satisfies ApiMap;

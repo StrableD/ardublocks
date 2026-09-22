@@ -98,6 +98,7 @@
 
 					if (device) {
 						$selectedDevice = device;
+						gui.device.setCurrentDevice(device.getFQBN());
 					}
 				}
 

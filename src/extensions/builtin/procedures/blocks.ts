@@ -5,10 +5,15 @@ import type { default as Blockly } from 'blockly';
 
 function registerShareableProcedures(ctx: ExtensionContext) {
     const Blockly = ctx.Blockly;
-    const procedureBlocksAlreadyRegistered = Boolean(Blockly.Blocks[ProcedureNames.PROCEDURE_DEFINITION] || Blockly.Blocks[ProcedureNames.PROCEDURE_CALL]);
+    const procedureBlocksAlreadyRegistered = Boolean(Blockly.registry.hasItem(Blockly.registry.Type.BLOCK, ProcedureNames.PROCEDURE_DEFINITION));
 
     if (!procedureBlocksAlreadyRegistered) {
         unregisterProcedureBlocks();
+        for (const blockName in blocks) {
+            if (Blockly.registry.hasItem(Blockly.registry.Type.BLOCK, blockName)) {
+                Blockly.registry.unregister(Blockly.registry.Type.BLOCK, blockName);
+            }
+        }
         Blockly.common.defineBlocks(blocks);
     }
 }
@@ -583,9 +588,12 @@ function registerCallerGetMixin(ctx: ExtensionContext) {
             },
 
             getVarModels: function (this: ProcedureCall) {
-                return this.getProcedureModel()
+                const model = this.getProcedureModel();
+                if (!model) return [];
+                return model
                     .getParameters()
-                    .map(param => (param as ObservableParameterModel).getVariableModel());
+                    .map(param => (param as ObservableParameterModel).getVariableModel())
+                    .filter(v => v !== null) as Blockly.VariableModel[];
             }
         };
 
@@ -787,7 +795,9 @@ function registerCallerUpdateShapeMixin(ctx: ExtensionContext) {
             if (this.getProcedureModel().getParameters().length) {
                 if (!this.getField('WITH')) {
                     topRow.appendField('with', 'WITH');
-                    topRow.init();
+                    if (this.workspace.rendered) {
+                        topRow.init();
+                    }
                 }
             } else if (this.getField('WITH')) {
                 topRow.removeField('WITH');
@@ -852,7 +862,7 @@ function registerCallerOnChangeMixin(ctx: ExtensionContext) {
             let def = Blockly.Procedures.getDefinition(name, this.workspace);
             if (!this._defMatches(def)) def = null;
             if (!def) {
-                Blockly.Events.setGroup(event.group);
+                Blockly.Events.setGroup(event.group || true);
                 this._model = this._createDef(this.getFieldValue('NAME'), this._paramsFromSerializedState);
                 Blockly.Events.setGroup(false);
             }
@@ -940,12 +950,19 @@ function registerProcedureCaller(ctx: ExtensionContext) {
     registerCallerContextMenuMixin(ctx);
 }
 
+/**
+ * Activates and registers all procedure-related blocks and extensions.
+ * @param ctx - The extension context.
+ */
 export function activateBlocks(ctx: ExtensionContext) {
     registerShareableProcedures(ctx);
     registerProcedureDef(ctx);
     registerProcedureCaller(ctx);
 }
 
+/**
+ * The defined procedure blocks.
+ */
 export const procedures = defineBlocks([
     {
         type: ProcedureNames.PROCEDURE_DEFINITION,

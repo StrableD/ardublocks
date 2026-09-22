@@ -4,8 +4,15 @@
     import { mode } from 'mode-watcher';
     import { Puzzle } from '@lucide/svelte';
     import * as m from '$lib/paraglide/messages.js';
+    import ExtensionsModal from '$lib/components/extensions/ExtensionsModal.svelte';
 
+    /**
+     * Props for the BlocklyWorkspace component.
+     */
     interface WorkspaceProps {
+        /**
+         * Optional reference to the underlying HTMLDivElement hosting the Blockly workspace.
+         */
         blocklyDiv?: HTMLDivElement; 
     }
     
@@ -13,6 +20,7 @@
 
     let resizeObserver: ResizeObserver | undefined;
     let mounted = false;
+    let extensionsOpen = $state(false);
 
     onMount(() => {
         if (!blocklyDiv) return;
@@ -52,15 +60,17 @@
 
 <div class="workspace-shell relative h-full w-full min-h-[420px] overflow-hidden bg-background">
     <div class="workspace-host h-full w-full" bind:this={blocklyDiv}></div>
-    <a
-        href="/extensions"
+    <button
+        onclick={() => (extensionsOpen = true)}
         title={m['extension.title']()}
-        class="absolute bottom-3 left-3 z-30 flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground transition-opacity hover:opacity-80"
+        class="absolute bottom-3 left-3 z-30 flex items-center gap-2 rounded-lg border border-border bg-background px-3 py-2 text-sm font-medium text-foreground transition-opacity hover:opacity-80 cursor-pointer"
     >
         <Puzzle class="h-5 w-5 shrink-0" />
         <span class="truncate">{m['extension.title']()}</span>
-    </a>
+    </button>
 </div>
+
+<ExtensionsModal bind:open={extensionsOpen} />
 
 <style>
     :global(.workspace-host svg[display="none"]),

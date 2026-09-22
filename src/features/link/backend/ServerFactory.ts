@@ -1,6 +1,7 @@
 import { DeviceServer } from '@/features/devices/backend';
 import { ExtensionServer } from '@/features/extensions/backend';
 import { ArduinoServer } from '@/features/arduino-cli/backend';
+import { LoggingServer } from '@/features/logging/backend/LoggingServer';
 import { Handler } from './Handler';
 import { getDefaultBackendApiUrl } from '..';
 
@@ -16,7 +17,8 @@ async function createServer(handler: Handler) {
     const servers = {
         device: new DeviceServer(handler),
         extension: new ExtensionServer(handler),
-        arduino: new ArduinoServer(handler)
+        arduino: new ArduinoServer(handler),
+        logging: new LoggingServer(handler)
     };
     await handler.start();
     return servers;

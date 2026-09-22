@@ -49,7 +49,7 @@
 
         return () => {
             unsubscribe?.();
-            gui?.workspace.detach();
+            void gui?.workspace.detach();
         };
     });
 

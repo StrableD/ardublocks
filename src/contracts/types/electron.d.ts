@@ -13,9 +13,16 @@ interface ElectronAPI {
     };
 }
 
+/**
+ * Defines the runtime environment configuration.
+ * This includes optional properties like the backend API URL, the node environment, and the port.
+ */
 interface RuntimeEnvironment {
+    /** The URL of the backend API, if defined. */
     BACKEND_API_URL?: string;
+    /** The node environment, e.g., 'development' or 'production'. */
     NODE_ENV?: string;
+    /** The port on which the server is running. */
     PORT?: string;
 }
 

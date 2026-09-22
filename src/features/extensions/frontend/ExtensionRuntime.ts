@@ -54,7 +54,7 @@ export class ExtensionRuntime extends Runtime {
         const extensionRaw = await this.client.bundle(id);
         const extensionUrl = URL.createObjectURL(new Blob([extensionRaw], { type: 'text/javascript' }));
         try {
-            const extensionModule = await import(/* @vite-ignore */ extensionUrl);
+            const extensionModule = await import(/* @vite-ignore */ /* webpackIgnore: true */ extensionUrl);
             const extension = unwrapExtensionModule(extensionModule);
             this.register.registerExtension({
                 ...extension,
@@ -95,8 +95,16 @@ export class ExtensionRuntime extends Runtime {
         return this.register.getLibraries(id, this.activeLanguage) || [];
     }
 
+    isExtensionLoaded(id: string): boolean {
+        return this.register?.isExtensionLoaded(id) ?? false;
+    }
+
     isExtensionActive(id: string): boolean {
         return this.register?.isExtensionActive(id) ?? false;
+    }
+
+    listActiveExtensions(): string[] {
+        return this.register?.listActiveExtensions() ?? [];
     }
 
     async activateExtension(id: string, workspace?: Blockly.WorkspaceSvg) {

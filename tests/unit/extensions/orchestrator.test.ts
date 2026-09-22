@@ -8,9 +8,17 @@ import { join } from 'path';
 import { ExtensionBackendOrchestrator } from '@/features/extensions/backend/orchestrator';
 import { ExtensionRegistry } from '@/features/extensions/backend/registry';
 
+vi.mock('@/features/extensions/backend/discovery', () => {
+    return {
+        ExtensionDiscoveryService: vi.fn().mockImplementation(function(this: any) {
+            this.discoverAll = mockDiscoverAll;
+        })
+    };
+});
+
 describe('extension orchestrator', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
         resetOrchestratorMocks();
     });
 
@@ -53,7 +61,7 @@ describe('extension orchestrator', () => {
             });
         });
 
-        const registerSpy = jest.spyOn(ExtensionRegistry.prototype, 'register');
+        const registerSpy = vi.spyOn(ExtensionRegistry.prototype, 'register');
         const orchestrator = createOrchestratorWithoutAutoInit();
         await orchestrator.init();
 
@@ -70,7 +78,7 @@ describe('extension orchestrator', () => {
         mockDiscoverAll.mockResolvedValue([]);
 
         const orchestrator = createOrchestratorWithoutAutoInit();
-        const processSpy = jest.spyOn((ExtensionBackendOrchestrator.prototype as any), 'processExtensions').mockImplementation(async () => {
+        const processSpy = vi.spyOn((ExtensionBackendOrchestrator.prototype as any), 'processExtensions').mockImplementation(async () => {
             // noop
         });
         // call init multiple times sequentially
@@ -92,7 +100,7 @@ describe('extension orchestrator', () => {
             registry.register({ ...extension, activate: () => undefined, deactivate: undefined, contributes: {} });
         });
 
-        const registerSpy = jest.spyOn(ExtensionRegistry.prototype, 'register');
+        const registerSpy = vi.spyOn(ExtensionRegistry.prototype, 'register');
         const orchestrator = createOrchestratorWithoutAutoInit();
         await orchestrator.init();
 
@@ -109,7 +117,7 @@ describe('extension orchestrator', () => {
         const { mockReadFile } = await import('@tests/mocks/fsPromises');
         mockReadFile.mockRejectedValue(new Error('manifest read error'));
 
-        const registerSpy = jest.spyOn(ExtensionRegistry.prototype, 'register');
+        const registerSpy = vi.spyOn(ExtensionRegistry.prototype, 'register');
         const orchestrator = createOrchestratorWithoutAutoInit();
         await orchestrator.init();
 

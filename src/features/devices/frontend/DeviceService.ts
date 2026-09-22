@@ -10,4 +10,5 @@ export interface DeviceService extends Service {
     listDevices(): Promise<Device[]>;
     getDeviceByFQBN(fqbn: string): Promise<Device | undefined>;
     getCurrentDevice(): Device | undefined;
+    setCurrentDevice(fqbn: string): void;
 }

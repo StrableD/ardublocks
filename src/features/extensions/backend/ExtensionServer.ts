@@ -13,7 +13,9 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
         this.setupHandlers({
             list: async () => await this.getLoadedExtensions(),
             reload: async () => await this.reloadExtensions(),
-            bundle: async ({ id }) => await this.getExtensionBundle(id)
+            bundle: async ({ id }) => await this.getExtensionBundle(id),
+            install: async (payload) => await this.install(payload),
+            uninstall: async (payload) => await this.uninstall(payload)
         });
     }
 
@@ -58,5 +60,21 @@ export class ExtensionServer extends Server<typeof ExtensionApi> {
             throw new Error(`Extension not found: ${id}`);
         }
         return extensionBundle;
+    }
+
+    /**
+     * Installs an extension from a specified source payload.
+     * @param payload - Object containing the source string and type of the extension source.
+     */
+    public async install(payload: { source: string; type: 'local' | 'zip' | 'git' }) {
+        await this.orchestrator.installExtension(payload);
+    }
+
+    /**
+     * Uninstalls an extension based on the provided payload containing its ID.
+     * @param payload - Object containing the ID of the extension to uninstall.
+     */
+    public async uninstall(payload: { id: string }) {
+        await this.orchestrator.uninstallExtension(payload.id);
     }
 }

@@ -1,15 +1,15 @@
-const mockCreateLogger = jest.fn();
-const mockConsoleTransport = jest.fn();
-const mockFileTransport = jest.fn();
-const mockCombine = jest.fn();
-const mockTimestamp = jest.fn();
-const mockErrors = jest.fn();
-const mockJson = jest.fn();
-const mockColorize = jest.fn();
-const mockCli = jest.fn();
-const mockPrintf = jest.fn();
+const mockCreateLogger = vi.fn();
+const mockConsoleTransport = vi.fn();
+const mockFileTransport = vi.fn();
+const mockCombine = vi.fn();
+const mockTimestamp = vi.fn();
+const mockErrors = vi.fn();
+const mockJson = vi.fn();
+const mockColorize = vi.fn();
+const mockCli = vi.fn();
+const mockPrintf = vi.fn();
 
-jest.mock('winston', () => {
+vi.mock('winston', () => {
     const winstonMock = {
         createLogger: mockCreateLogger,
         format: {
@@ -37,8 +37,8 @@ describe('logger configuration', () => {
     const originalNodeEnv = process.env.NODE_ENV;
 
     beforeEach(() => {
-        jest.resetModules();
-        jest.clearAllMocks();
+        vi.resetModules();
+        vi.clearAllMocks();
 
         mockCombine.mockImplementation((...args: unknown[]) => args);
         mockTimestamp.mockImplementation((opts: unknown) => opts);
@@ -47,10 +47,10 @@ describe('logger configuration', () => {
         mockColorize.mockImplementation(() => 'colorized');
         mockCli.mockImplementation(() => 'cli-format');
         mockPrintf.mockImplementation((formatter: unknown) => formatter);
-        mockConsoleTransport.mockImplementation((opts: unknown) => ({ type: 'console', opts }));
-        mockFileTransport.mockImplementation((opts: unknown) => ({ type: 'file', opts }));
+        mockConsoleTransport.mockImplementation(function(this: any, opts: unknown) { this.type = 'console'; this.opts = opts; return this; });
+        mockFileTransport.mockImplementation(function(this: any, opts: unknown) { this.type = 'file'; this.opts = opts; return this; });
         mockCreateLogger.mockReturnValue({
-            child: jest.fn().mockReturnThis()
+            child: vi.fn().mockReturnThis()
         });
     });
 

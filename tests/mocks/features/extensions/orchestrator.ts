@@ -1,6 +1,6 @@
-export const mockDiscoverAll = jest.fn();
-export const mockScreenEntry = jest.fn();
-export const mockLoadExtension = jest.fn();
+export const mockDiscoverAll = vi.fn();
+export const mockScreenEntry = vi.fn();
+export const mockLoadExtension = vi.fn();
 
 export function resetOrchestratorMocks(): void {
     mockDiscoverAll.mockReset();
@@ -8,18 +8,18 @@ export function resetOrchestratorMocks(): void {
     mockLoadExtension.mockReset();
 }
 
-jest.mock('@src/features/extensions/backend/discovery', () => ({
-    ExtensionDiscoveryService: jest.fn().mockImplementation(() => ({
-        discoverAll: mockDiscoverAll
-    }))
+vi.mock('@src/features/extensions/backend/discovery', () => ({
+    ExtensionDiscoveryService: vi.fn().mockImplementation(function(this: any) {
+        this.discoverAll = mockDiscoverAll;
+    })
 }));
 
-jest.mock('@src/features/extensions/backend/screening', () => ({
-    ExtensionScreeningService: jest.fn().mockImplementation(() => ({
-        screenEntry: mockScreenEntry
-    }))
+vi.mock('@src/features/extensions/backend/screening', () => ({
+    ExtensionScreeningService: vi.fn().mockImplementation(function(this: any) {
+        this.screenEntry = mockScreenEntry;
+    })
 }));
 
-jest.mock('@src/features/extensions/backend/loader', () => ({
+vi.mock('@src/features/extensions/backend/loader', () => ({
     loadExtension: (...args: any[]) => mockLoadExtension(...args)
 }));

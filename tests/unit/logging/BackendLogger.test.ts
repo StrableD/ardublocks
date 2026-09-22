@@ -2,7 +2,7 @@ import { logger } from '@/features/logging/backend';
 
 describe('Backend Logger Unit Tests', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should have all required logging levels', () => {
@@ -13,8 +13,8 @@ describe('Backend Logger Unit Tests', () => {
     });
 
     it('should handle logging calls with and without metadata', () => {
-        const infoSpy = jest.spyOn(logger, 'info');
-        const errorSpy = jest.spyOn(logger, 'error');
+        const infoSpy = vi.spyOn(logger, 'info');
+        const errorSpy = vi.spyOn(logger, 'error');
 
         // Test basic string logging
         logger.info('Test info message');

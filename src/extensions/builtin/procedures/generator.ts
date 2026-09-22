@@ -1,4 +1,4 @@
-import type {Block} from 'blockly'
+import type { Block } from 'blockly';
 import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
 import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { ProcedureNames } from './names';
@@ -34,7 +34,7 @@ function prepareProcedureBlock(block: Block, generator: ArduinoGenerator) {
         returnValue = generator.valueToCode(block, 'RETURN', Order.NONE);
         if (returnBlock?.getVarModels().length) {
             const variable = returnBlock?.getVarModels().find(v => v.getName() === returnValue);
-            if (variable && variable.getType()) returnType = variable.getType();
+            if (variable && (variable as any).getType?.()) returnType = (variable as any).getType?.();
         } else if (returnValue) {
             returnType = guessTypeFromValue(returnValue);
         }
@@ -49,9 +49,16 @@ function prepareProcedureBlock(block: Block, generator: ArduinoGenerator) {
     }
 
     const args = [];
-    const variables = block.getVars(); //DISCUSSION: Should we try to implement local/dev variables for the function?
+    const variables = block.getVarModels(); //DISCUSSION: Should we try to implement local/dev variables for the function?
     for (let i = 0; i < variables.length; i++) {
-        args[i] = generator.getVariableName(variables[i]);
+        const varModel = variables[i];
+        let varType = 'int';
+        if ((varModel as any).arduinoType) {
+            varType = (varModel as any).arduinoType;
+        } else if ((varModel as any).getType?.()) {
+            varType = (varModel as any).getType();
+        }
+        args[i] = varType + ' ' + generator.getVariableName(varModel.getId());
     }
 
     return {
@@ -79,7 +86,7 @@ const proceduresDef = function (block: Block, generator: ArduinoGenerator) {
 const proceduresCall = function (block: Block, generator: ArduinoGenerator): [string, Order] {
     const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
     const args = [];
-    const variables = block.getVars();
+    const variables = block.getVarModels();
     for (let i = 0; i < variables.length; i++) {
         args[i] = generator.valueToCode(block, 'ARG' + i, Order.NONE);
     }

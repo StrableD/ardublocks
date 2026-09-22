@@ -1,4 +1,4 @@
-import * as Blockly from 'blockly/core';
+import * as Blockly from 'blockly';
 import { CodeGenerator, ForBlock } from '../types';
 import { logger } from '@/features/logging/frontend';
 
@@ -109,12 +109,32 @@ class ArduinoGenerator extends CodeGenerator {
         // }
 
         const variables = Blockly.Variables.allUsedVarModels(workspace);
+        
+        // Find variables that are bound to local scopes (procedures or loops)
+        const localVariables = new Set<string>();
+        const allBlocks = workspace.getAllBlocks(false);
+        for (const block of allBlocks) {
+            if (block.type === 'procedures_defnoreturn' || block.type === 'procedures_defreturn') {
+                for (const v of block.getVarModels()) {
+                    localVariables.add(v.getId());
+                }
+            } else if (block.type === 'controls_for' || block.type === 'controls_forEach') {
+                localVariables.add(block.getFieldValue('VAR'));
+            }
+        }
+
         for (let i = 0; i < variables.length; i++) {
-            if (variables[i].getType() == 'list') {
+            // Skip declaring local variables in the global scope
+            if (localVariables.has(variables[i].getId())) {
+                continue;
+            }
+
+            const varType = (variables[i] as any).arduinoType || variables[i].getType() || 'int';
+            if (variables[i].getType() == 'Array') {
                 // TODO: support list variable (maybe own type of variable with own VariableModel subclass?) with types
                 defvars.push(`${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}[]`);
             } else {
-                defvars.push(`${variables[i].getType()} ${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}`);
+                defvars.push(`${varType} ${this.nameDB_.getName(variables[i].getId(), Blockly.Names.NameType.VARIABLE)}`);
             }
         }
         if (defvars.length > 0) {
@@ -133,12 +153,23 @@ class ArduinoGenerator extends CodeGenerator {
         }
 
         const definitions = [];
+        // Combine our custom _definitions and Blockly's definitions_ (where provideFunction_ stores code)
         for (const name in this._definitions) {
             definitions.push(this._definitions[name]);
+        }
+        for (const name in this.definitions_) {
+            definitions.push(this.definitions_[name]);
         }
 
         if (!this._customFunctions['setup']) {
             this._customFunctions['setup'] = 'void setup() {\n' + this.prefixLines('//automatically generated empty setup because its needed\n', this.INDENT) + '}\n';
+        }
+
+        if (code) {
+            logger.warn('Code generation had code outside of a function!', { code });
+            // Inject orphaned code into setup
+            const setupCode = this._customFunctions['setup'];
+            this._customFunctions['setup'] = setupCode.replace('}\n', this.prefixLines(code, this.INDENT) + '}\n');
         }
 
         if (!this._customFunctions['loop']) {
@@ -182,18 +213,10 @@ class ArduinoGenerator extends CodeGenerator {
     }
 
     quote(string: string) {
-        string = string.replace(/\\/g, '\\\\').replace(/\n/g, '\\n');
-
-        const singleQuote = "'";
-        const doubleQuote = '"';
-        if (string.includes(singleQuote)) {
-            if (!string.includes(doubleQuote)) {
-                return doubleQuote + string + doubleQuote;
-            } else {
-                string = string.replace(/'/g, "\\'");
-            }
-        }
-        return singleQuote + string + singleQuote;
+        string = string.replace(/\\/g, '\\\\')
+                       .replace(/\n/g, '\\n')
+                       .replace(/"/g, '\\"');
+        return '"' + string + '"';
     }
 
     // Needs to be called for all top-level blocks to handle comments. Calls itself recursively to handle comments on nested blocks.

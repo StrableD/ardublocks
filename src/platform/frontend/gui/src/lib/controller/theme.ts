@@ -1,4 +1,4 @@
-import { Theme, Themes } from 'blockly/core';
+import { Theme, Themes } from 'blockly';
 
 const blockStyles: { [key: string]: Partial<Theme.BlockStyle> } = {
     event_blocks: {

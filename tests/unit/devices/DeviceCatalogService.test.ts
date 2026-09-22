@@ -1,14 +1,14 @@
 import '@tests/mocks/features/backendUtilsRoots';
 import { DeviceCatalogService } from '@src/features/devices/backend/DeviceCatalogService';
-import { resolve } from 'path';
 import { logger } from '@src/features';
+import { resolve } from 'path';
 import { getBuiltinRoots } from '@src/features/backendUtils';
 
-jest.requireMock('@src/features/backendUtils');
+// backendUtils is mocked by backendUtilsRoots
 
 describe('DeviceCatalogService', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     it('should load devices from all roots', async () => {
@@ -62,7 +62,7 @@ describe('DeviceCatalogService', () => {
 
     it('should handle invalid device definitions gracefully', async () => {
         const service = new DeviceCatalogService();
-        const spiedLogger = jest.spyOn(logger, 'warn');
+        const spiedLogger = vi.spyOn(logger, 'warn');
         const invalidRoot = resolve(__dirname, 'test-invalid-root');
         await service.addRoot(invalidRoot);
 
@@ -77,7 +77,7 @@ describe('DeviceCatalogService', () => {
 
     it('should throw error on mismatching fqbn to device path', async () => {
         const service = new DeviceCatalogService();
-        const spiedLogger = jest.spyOn(logger, 'warn');
+        const spiedLogger = vi.spyOn(logger, 'warn');
         const mismatchingRoot = resolve(__dirname, 'test-missmatching-root');
         await service.addRoot(mismatchingRoot);
 
@@ -93,7 +93,7 @@ describe('DeviceCatalogService', () => {
     it('should not reload if addRoot is called with an already loaded root', async () => {
         const service = new DeviceCatalogService();
         await service.loadAll();
-        const spyLoadAll = jest.spyOn(service, 'loadAll');
+        const spyLoadAll = vi.spyOn(service, 'loadAll');
 
         const existingRoot = getBuiltinRoots('devices')[0];
         await service.addRoot(existingRoot);

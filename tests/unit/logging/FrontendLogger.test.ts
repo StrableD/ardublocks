@@ -1,32 +1,34 @@
 /**
  * @jest-environment jsdom
  */
-jest.mock('@src/features/logging/frontend/LoggingClient');
+vi.mock('@src/features/logging/frontend/LoggingClient');
 
 import { LoggingClient } from '@/features/logging/frontend/LoggingClient';
-const clientInfo = jest.fn().mockImplementation(async () => {
+const clientInfo = vi.fn().mockImplementation(async () => {
     setTimeout(() => {}, 400);
 });
-jest.mocked(LoggingClient).mockImplementation(_ => {
-    return {
-        info: clientInfo,
-        setupGlobalHandlers: jest.fn()
-    } as unknown as jest.MockedObject<LoggingClient>;
-});
+vi.mocked(LoggingClient).mockImplementation(function(this: any) {
+    this.info = clientInfo;
+    this.setupGlobalHandlers = vi.fn();
+    return this;
+} as unknown as typeof LoggingClient);
 import { logger } from '@src/features/logging/frontend';
 
 describe('Frontend Logger Unit Tests', () => {
     const originalEnv = window.__ARDUBLOCKS_ENV__?.NODE_ENV;
 
     beforeEach(() => {
-        jest.resetModules();
-        jest.clearAllMocks();
+        vi.resetModules();
+        vi.clearAllMocks();
+        (logger as any).client = { info: clientInfo, setupGlobalHandlers: vi.fn() };
     });
 
     afterEach(() => {
         if (window.__ARDUBLOCKS_ENV__) {
             window.__ARDUBLOCKS_ENV__.NODE_ENV = originalEnv;
         }
+        (logger as any).buffer = [];
+        (logger as any).client = undefined;
     });
 
     it('should have all required logging levels', () => {
@@ -37,7 +39,7 @@ describe('Frontend Logger Unit Tests', () => {
         expect(functions).toContain('error');
     });
     it('should handle logging calls with and without metadata', () => {
-        const infoSpy = jest.spyOn(logger, 'info');
+        const infoSpy = vi.spyOn(logger, 'info');
         logger.info('Test');
         expect(infoSpy).toHaveBeenCalledWith('Test');
         logger.info('Test', { with: 'metadata' });
@@ -48,14 +50,14 @@ describe('Frontend Logger Unit Tests', () => {
     });
     it('should also log to console in dev mode', async () => {
         window.__ARDUBLOCKS_ENV__ = { NODE_ENV: 'development' };
-        const consoleSpy = jest.spyOn(console, 'info');
+        const consoleSpy = vi.spyOn(console, 'info');
         logger.info('Test');
         expect(consoleSpy).toHaveBeenCalledWith('[Logging] Test', undefined);
         expect(clientInfo).toHaveBeenCalled();
     });
     it('should only log to backend in prod mode', () => {
         window.__ARDUBLOCKS_ENV__ = { NODE_ENV: 'production' };
-        const consoleSpy = jest.spyOn(console, 'info');
+        const consoleSpy = vi.spyOn(console, 'info');
         logger.info('Test');
         expect(consoleSpy).not.toHaveBeenCalled();
         expect(clientInfo).toHaveBeenCalled();
@@ -63,7 +65,7 @@ describe('Frontend Logger Unit Tests', () => {
     it('should buffer messages when client not ready (not completely initialized)', () => {
         window.__ARDUBLOCKS_ENV__ = { NODE_ENV: 'production' };
         (logger as unknown as { client: LoggingClient | undefined }).client = undefined;
-        const bufferSpy = jest.spyOn((logger as unknown as { buffer: unknown[] }).buffer, 'push');
+        const bufferSpy = vi.spyOn((logger as unknown as { buffer: unknown[] }).buffer, 'push');
         logger.info('Buffered Test');
         expect(clientInfo).not.toHaveBeenCalled();
         expect((logger as unknown as { buffer: unknown[] }).buffer.length).toBe(1);

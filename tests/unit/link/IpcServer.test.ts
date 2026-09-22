@@ -1,27 +1,16 @@
 import { Method } from '@src/features/link/types';
 
-const mockHandle = jest.fn();
-const mockRemoveHandler = jest.fn();
-const mockSend = jest.fn();
-const mockGetFocusedWindow = jest.fn();
+const mockHandle = vi.hoisted(() => vi.fn());
+const mockRemoveHandler = vi.hoisted(() => vi.fn());
+const mockSend = vi.fn();
+const mockGetFocusedWindow = vi.fn();
 
-jest.mock('electron', () => {
-    class BrowserWindow {
-        webContents = { send: mockSend };
-        isDestroyed(): boolean {
-            return false;
-        }
-    }
-
+vi.mock('electron', () => {
     return {
         ipcMain: {
             handle: mockHandle,
             removeHandler: mockRemoveHandler
-        },
-        BaseWindow: {
-            getFocusedWindow: mockGetFocusedWindow
-        },
-        BrowserWindow
+        }
     };
 });
 
@@ -29,7 +18,7 @@ import { IpcServer } from '@src/features/link/backend/IpcServer';
 
 describe('IpcServer', () => {
     beforeEach(() => {
-        jest.clearAllMocks();
+        vi.clearAllMocks();
     });
 
     test('registers channel handlers with api prefix and forwards payload', async () => {

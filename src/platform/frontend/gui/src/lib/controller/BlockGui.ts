@@ -10,14 +10,29 @@ import type { DeviceService } from "@/features/devices/frontend";
 import type { ArduinoService } from "@/features/arduino-cli/frontend";
 import { arduinoGenerator } from "@/features/extensions/generators/builtin/arduino";
 
+/**
+ * Main application controller and entry point for the Blockly-based GUI.
+ * Acts as a facade to orchestrate various sub-controllers.
+ */
 export class BlockGui {
 	private static instance?: BlockGui;
+
+	/** Manages the Blockly workspace state and lifecycle. */
 	readonly workspace: WorkspaceController;
+	/** Manages custom block extensions and their integration. */
 	readonly extensions: ExtensionController;
+	/** Manages hardware device selection and properties. */
 	readonly device: DeviceController;
+	/** Manages interactions with the Arduino CLI backend. */
 	readonly arduino: ArduinoController;
+	/** Manages code generation based on the current workspace. */
 	readonly code: CodeController;
 
+	/**
+	 * Private constructor to enforce singleton pattern via init().
+	 * @param runtimes - Backend runtime connections.
+	 * @param options - Configuration options for the GUI.
+	 */
 	private constructor(runtimes: Runtimes, options?: BlockGuiOptions) {
 		const eventBus = new EventBus();
 		this.workspace = new WorkspaceController(eventBus, options);
@@ -47,6 +62,11 @@ export class BlockGui {
 	}
 
 	public static init(): Promise<BlockGui>;
+	/**
+	 * Initializes the GUI singleton, setting up all required backend runtimes and services.
+	 * @param options - Optional configuration for Blockly and extensions.
+	 * @returns A promise that resolves to the singleton BlockGui instance.
+	 */
 	public static async init(options?: BlockGuiOptions): Promise<BlockGui> {
 		if (!BlockGui.instance) {
 			const runtimes = await createRuntimes();
@@ -66,6 +86,9 @@ export class BlockGui {
 				getDeviceByFQBN: runtimes.device.getDeviceByFqbn.bind(runtimes.device),
 				listDevices: runtimes.device.listDevices.bind(runtimes.device),
 				getCurrentDevice: runtimes.device.getCurrentDevice.bind(
+					runtimes.device,
+				),
+				setCurrentDevice: runtimes.device.setCurrentDevice.bind(
 					runtimes.device,
 				),
 			};

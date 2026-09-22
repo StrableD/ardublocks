@@ -8,11 +8,33 @@
     import * as m from '$lib/paraglide/messages.js';
     import type { SerialDataCallback } from '@/features';
 
+    /**
+     * Properties for the SerialConsole component.
+     */
     interface SerialConsoleProps {
+        /**
+         * Indicates whether the serial connection is currently open and available.
+         */
         isSerialAvailable?: boolean;
+
+        /**
+         * Callback function to execute when the user submits data to be sent.
+         */
         sendSerialData: SerialDataCallback;
+
+        /**
+         * Callback function to execute when the user selects a new baud rate.
+         */
         onUpdateBaudRate: (baudRate: number) => void;
+
+        /**
+         * An array of string logs representing the serial output history.
+         */
         log?: string[];
+
+        /**
+         * Additional CSS classes to apply to the component container.
+         */
         class?: string;
     }
 
@@ -40,6 +62,11 @@
         stickToBottom = isNearBottom();
     }
 
+    /**
+     * Appends new text to the serial log output.
+     * Automatically scrolls to the bottom if the user was already near the bottom.
+     * @param text - The string to append.
+     */
     export async function append(text: string) {
         const shouldAutoScroll = isNearBottom();
         if (text) {
@@ -49,6 +76,9 @@
         await maybeScrollToBottom(shouldAutoScroll);
     }
 
+    /**
+     * Clears all log entries from the serial console.
+     */
     export async function clear() {
         log = [];
         stickToBottom = true;

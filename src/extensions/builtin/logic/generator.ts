@@ -13,7 +13,7 @@ const controlsIf = function (block: Block, generator: CodeGenerator) {
         code += generator.injectId(generator.STATEMENT_PREFIX, block);
     }
     do {
-        conditionCode = generator.valueToCode(block, 'IF' + n, Order.NONE);
+        conditionCode = generator.valueToCode(block, 'IF' + n, Order.NONE) || 'false';
         branchCode = generator.statementToCode(block, 'DO' + n);
         if (generator.STATEMENT_SUFFIX) {
             branchCode = generator.prefixLines(generator.injectId(generator.STATEMENT_SUFFIX, block), generator.INDENT) + branchCode;
@@ -50,8 +50,8 @@ const logicCompare = function (block: Block, generator: CodeGenerator): BlockWit
         GTE: '>='
     };
     const operator: string = OPERATORS[block.getFieldValue('OP')];
-    const argument0 = generator.valueToCode(block, 'A', Order.RELATIONAL);
-    const argument1 = generator.valueToCode(block, 'B', Order.RELATIONAL);
+    const argument0 = generator.valueToCode(block, 'A', Order.RELATIONAL) || '0';
+    const argument1 = generator.valueToCode(block, 'B', Order.RELATIONAL) || '0';
     const code = `${argument0} ${operator} ${argument1}`;
     return [code, Order.RELATIONAL];
 };
@@ -63,14 +63,14 @@ const logicOperations = function (block: Block, generator: CodeGenerator): Block
     };
     const operator: string = OPERATORS[block.getFieldValue('OP')];
     const order = operator === '&&' ? Order.LOGICAL_AND : Order.LOGICAL_OR;
-    const argument0 = generator.valueToCode(block, 'A', order);
-    const argument1 = generator.valueToCode(block, 'B', order);
+    const argument0 = generator.valueToCode(block, 'A', order) || 'false';
+    const argument1 = generator.valueToCode(block, 'B', order) || 'false';
     const code = `${argument0} ${operator} ${argument1}`;
     return [code, order];
 };
 
 const logicNegate = function (block: Block, generator: CodeGenerator): BlockWithReturn {
-    const argument = generator.valueToCode(block, 'BOOL', Order.UNARY_PREFIX);
+    const argument = generator.valueToCode(block, 'BOOL', Order.UNARY_PREFIX) || 'false';
     const code = `!${argument}`;
     return [code, Order.UNARY_PREFIX];
 };
@@ -81,9 +81,9 @@ const logicNull = function (_block: Block, _generator: CodeGenerator): BlockWith
 };
 
 const logicTernary = function (block: Block, generator: CodeGenerator): BlockWithReturn {
-    const condition = generator.valueToCode(block, 'IF', Order.CONDITIONAL);
-    const valueIf = generator.valueToCode(block, 'THEN', Order.CONDITIONAL);
-    const valueElse = generator.valueToCode(block, 'ELSE', Order.CONDITIONAL);
+    const condition = generator.valueToCode(block, 'IF', Order.CONDITIONAL) || 'false';
+    const valueIf = generator.valueToCode(block, 'THEN', Order.CONDITIONAL) || 'false';
+    const valueElse = generator.valueToCode(block, 'ELSE', Order.CONDITIONAL) || 'false';
     const code = `${condition} ? ${valueIf} : ${valueElse}`;
     return [code, Order.CONDITIONAL];
 };

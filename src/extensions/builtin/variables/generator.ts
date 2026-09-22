@@ -3,7 +3,7 @@ import type { ArduinoGenerator } from '@/features/extensions/generators/builtin/
 import { Order } from '@/features/extensions/generators/builtin/arduino';
 import { VariablesNames } from './names';
 import { BlockWithReturn } from '@/features';
-import { defineBlocks } from '@/features/extensions/sdk';
+import { inferVariableTypes } from './typeInference';
 
 /**
  * Generates code for getting the value of a variable.
@@ -47,13 +47,21 @@ const variablesSet = function (block: Block, generator: ArduinoGenerator) {
     const variableId = block.getFieldValue('VAR');
     const variable = generator.getVariableName(variableId);
     const value = generator.valueToCode(block, 'VALUE', Order.NONE);
-    const type = guessTypeFromValue(value); //FIXME: Better type system
-    const variableModel = block.getVarModels().find(v => v.getId() === variableId);
-    if (variableModel && !variableModel.getType() && value !== '') {
-        variableModel.setType(type);
-    } else if (variableModel && variableModel.getType() !== type && value !== '') {
-        console.warn(`Type mismatch for variable ${variable}: existing type ${variableModel.getType()}, new type ${type}`);
-    } else if (!variableModel) {
+    
+    const inferences = inferVariableTypes(block.workspace);
+    const inference = inferences.get(variableId);
+    
+    // If not uninitialized and not conflict, use the inferred type.
+    // Otherwise fallback to guessing from value code (or default 'int' if empty/unrecognized).
+    let type = 'int';
+    if (inference && !inference.uninitialized && !inference.conflict) {
+        type = inference.type;
+    } else {
+        type = guessTypeFromValue(value); // fallback
+    }
+
+    const variableModel = block.workspace.getVariableMap().getVariableById(variableId);
+    if (!variableModel) {
         console.warn(`Variable model not found for variable ${variable}`);
     }
     const code = `${variable} = ${value};\n`;
@@ -65,7 +73,7 @@ const variablesSet = function (block: Block, generator: ArduinoGenerator) {
  * This is used by the {@link Generators.Arduino} instance to generate code for variable blocks.
  * The keys are the block names defined in {@link Names.Common.Variables}, and the values are the code generation functions defined above.
  */
-export const variables = defineBlocks({
+export const variables = {
     [VariablesNames.GET]: variablesGet,
     [VariablesNames.SET]: variablesSet
-});
+};
