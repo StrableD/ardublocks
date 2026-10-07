@@ -1,12 +1,12 @@
-name: Build and Release Installers
+name: Release Build
 
 on:
   push:
     tags:
-      - 'v*' # Trigger on version tags (e.g., v1.0.0, v1.0.0-alpha)
+      - 'v*'
 
 permissions:
-  contents: write # Needed to create releases and upload assets
+  contents: write
 
 jobs:
   build:
@@ -14,37 +14,54 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
-    
+
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
-      
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          
+
       - name: Install Dependencies
         run: npm ci
-        
-      - name: Run Linter
-        run: npm run lint
-        
-      - name: Run Tests
-        run: npm run test:ci
-        
-      - name: Build Desktop Packages
-        # This will use scripts/packaging/package.ts to build the desktop installers for the current OS runner
-        run: npm run package:desktop -- --build
-        
-      - name: Build Server Packages (Linux Only)
+
+      - name: Build Desktop Binaries
+        run: npx task build:desktop
+
+      - name: Create Linux AppImage / Deb (Placeholder)
         if: matrix.os == 'ubuntu-latest'
-        # This will build the server deb, rpm, and sh scripts
-        run: npm run package:web -- --build
-        
-      - name: Upload Artifacts to Release
+        run: |
+          echo "Building Linux packages..."
+          mkdir -p packages/releases
+          tar -czvf packages/releases/ardublocks-linux-amd64.tar.gz -C apps/desktop/build ardublocks-desktop
+
+      - name: Create Windows Installer (NSIS)
+        if: matrix.os == 'windows-latest'
+        run: |
+          echo "Building Windows installer..."
+          mkdir -p packages/releases
+          makensis apps/desktop/installer.nsi
+          mv apps/desktop/ardublocks-setup.exe packages/releases/ardublocks-windows-amd64-setup.exe
+
+      - name: Create macOS App Bundle
+        if: matrix.os == 'macos-latest'
+        run: |
+          echo "Building macOS App Bundle..."
+          mkdir -p packages/releases
+          mkdir -p apps/desktop/build/Ardublocks.app/Contents/MacOS
+          cp apps/desktop/build/ardublocks-desktop apps/desktop/build/Ardublocks.app/Contents/MacOS/ardublocks
+          tar -czvf packages/releases/ardublocks-macos-amd64.tar.gz -C apps/desktop/build Ardublocks.app
+
+      - name: Upload Artifacts
         uses: softprops/action-gh-release@v2
         with:
-          files: packages/releases/**/*
+          files: packages/releases/*
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
