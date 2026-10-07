@@ -19,7 +19,7 @@
 	import type { BlockGui } from "$lib/controller/BlockGui";
 	import { selectedDevice, selectedPort } from "$lib/stores/projectStore.js";
 	import * as Card from "$lib/components/ui/card/index.js";
-	import type { Board, Port } from "@/features/arduino-cli/types";
+	import type { Board, Port } from "@ardublocks/arduino-cli";
 	import * as m from "$lib/paraglide/messages.js";
 	import { mode } from "mode-watcher";
 
