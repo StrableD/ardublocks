@@ -1,5 +1,5 @@
 import { logger } from '@ardublocks/logging/frontend';
-import * as Blockly from 'blockly/core';
+import * as Blockly from 'blockly';
 import { CodeGenerator, type ForBlock } from '../types';
 
 const RESERVED_WORDS =

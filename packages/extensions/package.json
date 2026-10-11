@@ -6,7 +6,6 @@
     "exports": {
         ".": "./src/index.ts",
         "./frontend": "./src/frontend/index.ts",
-        "./backend": "./src/backend/index.ts",
         "./sdk": "./src/sdk.ts",
         "./generators": "./src/generators/index.ts",
         "./generators/builtin": "./src/generators/builtin/index.ts"

@@ -21,11 +21,13 @@ export class DeviceController {
         private arduinoRuntime: ArduinoRuntime,
         private eventBus: EventBus
     ) {
-        runtime.listDevices().then(devices => devices.forEach(
-            device => {
-                arduinoRuntime.installPlatform(device.getFQBN().split(":").slice(0, 2).join(":"))
-            }
-        ))
+        runtime.listDevices()
+            .then(devices =>
+                devices.forEach(device => {
+                    arduinoRuntime.installPlatform(device.getFQBN().split(':').slice(0, 2).join(':')).catch(e => console.warn("Could not auto-install platform:", e));
+                })
+            )
+            .catch(e => console.warn("Could not list devices:", e));
     }
 
     /**
@@ -35,7 +37,12 @@ export class DeviceController {
      */
     async listAvailableDevices() {
         const loadedDevices = await this.listDevices();
-        const installedBoards = await this.arduinoRuntime.listInstalledDevices();
+        let installedBoards: any[] = [];
+        try {
+            installedBoards = await this.arduinoRuntime.listInstalledDevices();
+        } catch (e) {
+            console.warn("Could not list installed devices:", e);
+        }
         const availableDevices = loadedDevices.filter(device => installedBoards.find((board: any) => board.fqbn === device.getFQBN() || board.name === device.getName()));
 
         return availableDevices;
@@ -47,7 +54,12 @@ export class DeviceController {
      * @returns A promise resolving to an array of connected devices along with their board info.
      */
     async listConnectedDevices() {
-        const connectedBoards = await this.arduinoRuntime.listBoards();
+        let connectedBoards: any[] = [];
+        try {
+            connectedBoards = await this.arduinoRuntime.listBoards();
+        } catch (e) {
+            console.warn("Could not list connected boards:", e);
+        }
         const loadedDevices = await this.listDevices();
         return loadedDevices
             .map(device => {

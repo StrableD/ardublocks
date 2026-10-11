@@ -1,10 +1,15 @@
 package backend
 
 import (
+	"archive/zip"
 	"encoding/json"
+	"fmt"
+	"io"
 	"log/slog"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 )
 
@@ -192,9 +197,174 @@ func (s *ExtensionService) getExtension(id string) *CatalogExtension {
 	return nil
 }
 
-func (s *ExtensionService) GetBundle(id string) ([]byte, bool) {
+func (s *ExtensionService) GetBundle(id string) (string, bool) {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	bundle, ok := s.bundles[id]
-	return bundle, ok
+	return string(bundle), ok
+}
+
+func getThirdPartyExtensionsDir() (string, error) {
+	if env := os.Getenv("ARDUBLOCKS_THIRD_PARTY_EXTENSIONS_DIR"); env != "" {
+		return env, nil
+	}
+	homeDir, err := os.UserHomeDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(homeDir, ".ardublocks", "extensions"), nil
+}
+
+func (s *ExtensionService) Install(source string, installType string) error {
+	destDir, err := getThirdPartyExtensionsDir()
+	if err != nil {
+		return fmt.Errorf("failed to get extensions directory: %w", err)
+	}
+	if err := os.MkdirAll(destDir, 0755); err != nil {
+		return fmt.Errorf("failed to create extensions directory: %w", err)
+	}
+
+	tempDir, err := os.MkdirTemp("", "ardublocks-ext-*")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(tempDir)
+
+	var extractedDir string
+	switch strings.ToLower(installType) {
+	case "git":
+		cmd := exec.Command("git", "clone", "--depth", "1", source, tempDir)
+		if output, err := cmd.CombinedOutput(); err != nil {
+			return fmt.Errorf("git clone failed: %s (%w)", string(output), err)
+		}
+		extractedDir = tempDir
+	case "zip":
+		if err := unzip(source, tempDir); err != nil {
+			return fmt.Errorf("unzip failed: %w", err)
+		}
+		extractedDir = tempDir
+	case "local", "":
+		extractedDir = source
+	default:
+		return fmt.Errorf("unsupported install type: %s", installType)
+	}
+
+	// Find manifest.json to get the extension ID
+	manifestPath := filepath.Join(extractedDir, "manifest.json")
+	if _, err := os.Stat(manifestPath); err != nil {
+		// If inside a single subfolder (common in zip downloads like repo-main/)
+		entries, _ := os.ReadDir(extractedDir)
+		if len(entries) == 1 && entries[0].IsDir() {
+			subPath := filepath.Join(extractedDir, entries[0].Name(), "manifest.json")
+			if _, err := os.Stat(subPath); err == nil {
+				extractedDir = filepath.Join(extractedDir, entries[0].Name())
+				manifestPath = subPath
+			}
+		}
+	}
+
+	manifestBytes, err := os.ReadFile(manifestPath)
+	if err != nil {
+		return fmt.Errorf("manifest.json not found in extension source: %w", err)
+	}
+
+	var manifest ExtensionManifestV1
+	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
+		return fmt.Errorf("invalid manifest.json: %w", err)
+	}
+
+	if manifest.ID == "" {
+		return fmt.Errorf("extension manifest missing 'id'")
+	}
+
+	targetDir := filepath.Join(destDir, manifest.ID)
+	// Remove existing if reinstalling
+	_ = os.RemoveAll(targetDir)
+
+	if err := copyDir(extractedDir, targetDir); err != nil {
+		return fmt.Errorf("failed to copy extension: %w", err)
+	}
+
+	slog.Info("Successfully installed extension", "id", manifest.ID, "target", targetDir)
+	return s.Reload()
+}
+
+func (s *ExtensionService) Uninstall(id string) error {
+	destDir, err := getThirdPartyExtensionsDir()
+	if err != nil {
+		return fmt.Errorf("failed to get extensions directory: %w", err)
+	}
+
+	targetDir := filepath.Join(destDir, id)
+	if _, err := os.Stat(targetDir); os.IsNotExist(err) {
+		return fmt.Errorf("extension %q is not installed in %s", id, destDir)
+	}
+
+	if err := os.RemoveAll(targetDir); err != nil {
+		return fmt.Errorf("failed to remove extension directory: %w", err)
+	}
+
+	slog.Info("Successfully uninstalled extension", "id", id)
+	return s.Reload()
+}
+
+func copyDir(src, dst string) error {
+	return filepath.Walk(src, func(path string, info os.FileInfo, err error) error {
+		if err != nil {
+			return err
+		}
+		relPath, err := filepath.Rel(src, path)
+		if err != nil {
+			return err
+		}
+		targetPath := filepath.Join(dst, relPath)
+		if info.IsDir() {
+			return os.MkdirAll(targetPath, info.Mode())
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(targetPath, data, info.Mode())
+	})
+}
+
+func unzip(src, dst string) error {
+	r, err := zip.OpenReader(src)
+	if err != nil {
+		return err
+	}
+	defer r.Close()
+
+	for _, f := range r.File {
+		fpath := filepath.Join(dst, f.Name)
+		if !strings.HasPrefix(filepath.Clean(fpath), filepath.Clean(dst)+string(os.PathSeparator)) && filepath.Clean(fpath) != filepath.Clean(dst) {
+			return fmt.Errorf("illegal file path in zip: %s", fpath)
+		}
+		if f.FileInfo().IsDir() {
+			if err := os.MkdirAll(fpath, os.ModePerm); err != nil {
+				return err
+			}
+			continue
+		}
+		if err := os.MkdirAll(filepath.Dir(fpath), os.ModePerm); err != nil {
+			return err
+		}
+		outFile, err := os.OpenFile(fpath, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, f.Mode())
+		if err != nil {
+			return err
+		}
+		rc, err := f.Open()
+		if err != nil {
+			outFile.Close()
+			return err
+		}
+		_, err = io.Copy(outFile, rc)
+		outFile.Close()
+		rc.Close()
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }

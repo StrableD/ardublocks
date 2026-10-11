@@ -50,7 +50,8 @@ describe('DeviceRuntime Unit Tests', () => {
         vi.clearAllMocks();
         runtime = new DeviceRuntime();
         (runtime as any).client = {
-            list: vi.fn().mockResolvedValue(mockDevices)
+            list: vi.fn().mockResolvedValue(mockDevices),
+            getByFqbn: vi.fn().mockResolvedValue(null)
         };
     });
 

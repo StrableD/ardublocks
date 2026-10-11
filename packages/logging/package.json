@@ -4,8 +4,7 @@
     "description": "Logging related features for the Ardublocks environment",
     "exports": {
         ".": "./src/index.ts",
-        "./frontend": "./src/frontend/index.ts",
-        "./backend": "./src/backend/index.ts"
+        "./frontend": "./src/frontend/index.ts"
     },
     "license": "MIT",
     "contributors": [

@@ -2,7 +2,7 @@
  * @fileoverview Main facade and singleton entry point for the ArduBlocks GUI controller architecture, orchestrating workspace, extension, device, Arduino, and code generation subsystems.
  */
 
-import { createRuntimes, type Runtimes } from "@ardublocks/link/frontend";
+import { createDefaultRuntimeRegistry, type Runtimes } from "./RuntimeRegistry";
 import { EventBus } from "./EventBus";
 import type { BlockGuiOptions } from "./types";
 import { WorkspaceController } from "./WorkspaceController";
@@ -74,7 +74,8 @@ export class BlockGui {
 	 */
 	public static async init(options?: BlockGuiOptions): Promise<BlockGui> {
 		if (!BlockGui.instance) {
-			const runtimes = await createRuntimes();
+			const registry = createDefaultRuntimeRegistry();
+			const runtimes = await registry.initAll();
 			await runtimes.arduino.init({});
 			await runtimes.device.init({});
 			const arduinoService: ArduinoService = {

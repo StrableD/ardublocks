@@ -15,8 +15,16 @@ export function List(): $CancellablePromise<$models.ExtensionCatalogEntry[]> {
     });
 }
 
+export function Install(source: string, installType: string): $CancellablePromise<void> {
+    return $Call.ByID(973943374, source, installType);
+}
+
 export function Reload(): $CancellablePromise<void> {
     return $Call.ByID(1397107374);
+}
+
+export function Uninstall(id: string): $CancellablePromise<void> {
+    return $Call.ByID(541778603, id);
 }
 
 // Private type creation functions

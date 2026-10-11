@@ -26,6 +26,22 @@ type mockArduinoCoreServer struct {
 	platformInstallFunc func(req *rpc.PlatformInstallRequest, srv rpc.ArduinoCoreService_PlatformInstallServer) error
 	platformUninstallFunc func(req *rpc.PlatformUninstallRequest, srv rpc.ArduinoCoreService_PlatformUninstallServer) error
 	platformUpgradeFunc func(req *rpc.PlatformUpgradeRequest, srv rpc.ArduinoCoreService_PlatformUpgradeServer) error
+	updateIndexFunc     func(req *rpc.UpdateIndexRequest, srv rpc.ArduinoCoreService_UpdateIndexServer) error
+	initFunc            func(req *rpc.InitRequest, srv rpc.ArduinoCoreService_InitServer) error
+}
+
+func (m *mockArduinoCoreServer) Init(req *rpc.InitRequest, srv rpc.ArduinoCoreService_InitServer) error {
+	if m.initFunc != nil {
+		return m.initFunc(req, srv)
+	}
+	return nil
+}
+
+func (m *mockArduinoCoreServer) UpdateIndex(req *rpc.UpdateIndexRequest, srv rpc.ArduinoCoreService_UpdateIndexServer) error {
+	if m.updateIndexFunc != nil {
+		return m.updateIndexFunc(req, srv)
+	}
+	return nil
 }
 
 func (m *mockArduinoCoreServer) Create(ctx context.Context, req *rpc.CreateRequest) (*rpc.CreateResponse, error) {

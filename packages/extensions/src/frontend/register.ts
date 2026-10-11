@@ -1,4 +1,4 @@
-import * as Blockly from 'blockly/core';
+import * as Blockly from 'blockly';
 import { ExtensionError, ExtensionErrorCode } from '../errors';
 import type { CodeGenerator } from '../generators';
 import type { BlockContribution, Extension, ExtensionContext } from '../sdk';
@@ -153,6 +153,15 @@ export class ExtensionRegister {
         const blockMap = Array.isArray(resolvedBlocks) ? Blockly.common.createBlockDefinitionsFromJsonArray(resolvedBlocks) : resolvedBlocks;
 
         Blockly.common.defineBlocks(blockMap);
+        if (ctx.Blockly && (ctx.Blockly as any) !== Blockly && (ctx.Blockly as any).common) {
+            (ctx.Blockly as any).common.defineBlocks(blockMap);
+        }
+        if (Blockly.Blocks) {
+            Object.assign(Blockly.Blocks, blockMap);
+        }
+        if ((ctx.Blockly as any)?.Blocks) {
+            Object.assign((ctx.Blockly as any).Blocks, blockMap);
+        }
     }
 
     /**

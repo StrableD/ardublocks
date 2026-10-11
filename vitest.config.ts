@@ -45,12 +45,13 @@ export default defineConfig({
                     setupFiles: ['packages/ui/vitest-integration-setup.ts'],
                     server: {
                         deps: {
-                            inline: [/svelte/, /paneforge/, /bits-ui/, /mode-watcher/, /@lucide/, /runed/]
+                            inline: [/svelte/, /paneforge/, /bits-ui/, /mode-watcher/, /@lucide/, /runed/, /blockly/]
                         }
                     }
                 },
                 resolve: {
                     alias: [
+                        { find: 'blockly', replacement: resolve(import.meta.dirname, 'node_modules/blockly') },
                         { find: /^\.\.\/\.\.\/\.\.\/packages\/(.*)/, replacement: resolve(import.meta.dirname, 'packages/$1') }
                     ]
                 },

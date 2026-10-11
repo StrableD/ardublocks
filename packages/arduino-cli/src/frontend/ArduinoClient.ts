@@ -26,9 +26,10 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
 
     private serialDataCallbacks : (SerialDataCallback)[] = []
 
-    constructor(transport: Transport, options?: ArduinoClientOptions) {
-        super(ArduinoApi, transport);
-        this.runtime = options?.runtime ?? 'web';
+    constructor(transport?: Transport, options?: ArduinoClientOptions) {
+        super(ArduinoApi, transport as Transport);
+        const isDesktop = typeof window !== 'undefined' && ((window as any).wails !== undefined || (window as any).Electron !== undefined);
+        this.runtime = options?.runtime ?? (isDesktop ? 'electron' : 'web');
     }
 
     async init(options?: SerialOptions) {
@@ -52,6 +53,9 @@ export class ArduinoClient extends Client<typeof ArduinoApi> {
     }
 
     async isReady() {
+        if (this.runtime === 'electron') {
+            return true;
+        }
         return await this.call('isReady');
     }
 

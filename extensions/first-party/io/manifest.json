@@ -6,7 +6,7 @@
     "description": "First-party IO blocks (digital/analog pin operations).",
     "authors": [{ "name": "David Raichle", "url": "https://github.com/StrableD" }],
     "license": "MIT",
-    "entry": "./",
+    "entry": "./index.ts",
     "contributions": {
         "blocks": true,
         "toolbox": true,

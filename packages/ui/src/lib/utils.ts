@@ -1,14 +1,9 @@
-<<<<<<< HEAD:src/platform/frontend/gui/src/lib/utils.ts
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-=======
 /**
  * @fileoverview Utility functions and type helpers for UI component styling and composition.
  */
 
 import { type ClassValue, clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
->>>>>>> 99d4abf (Refactor tests and configurations for improved clarity and organization):packages/ui/src/lib/utils.ts
 
 /**
  * Merges Tailwind CSS classes efficiently, handling conflicts and conditional classes.
@@ -16,13 +11,8 @@ import { twMerge } from 'tailwind-merge';
  * @param inputs - CSS class names or conditional class objects.
  * @returns The merged class string.
  */
-<<<<<<< HEAD:src/platform/frontend/gui/src/lib/utils.ts
-export function cn(...inputs: ClassValue[]) {
-	return twMerge(clsx(inputs));
-=======
 export function cn(...inputs: ClassValue[]): string {
     return twMerge(clsx(inputs));
->>>>>>> 99d4abf (Refactor tests and configurations for improved clarity and organization):packages/ui/src/lib/utils.ts
 }
 
 /**

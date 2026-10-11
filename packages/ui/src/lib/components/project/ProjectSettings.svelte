@@ -32,6 +32,7 @@
     let ports = $state<Map<string, Device | undefined>>(new Map());
     let devices = $state<Device[]>([]);
     let selectedDeviceIndex = $state(-1);
+    let isLoadingDevices = $state(false);
 
     /**
      * Initializes component state from project stores and initializes the BlockGui controller.
@@ -123,7 +124,12 @@
     async function openSettings() {
         openProjectSettings = true;
         if (gui) {
-            devices = await gui.device.listAvailableDevices();
+            isLoadingDevices = true;
+            try {
+                devices = await gui.device.listAvailableDevices();
+            } finally {
+                isLoadingDevices = false;
+            }
         }
     }
 </script>
@@ -163,8 +169,10 @@
                 </Field.Field>
                 <Field.Field>
                     <Field.Label>{m['hardware.devices_label']()}</Field.Label>
-                    {#if devices.length === 0}
+                    {#if isLoadingDevices}
                         <p>{m['project_settings.loading_devices']()}</p>
+                    {:else if devices.length === 0}
+                        <p>No devices available</p>
                     {:else}
                         <DeviceSelect {devices} bind:selectedDevice={selectedDeviceIndex} />
                     {/if}

@@ -29,8 +29,8 @@ describe('arduinoGenerator Unit Tests', () => {
     });
 
     describe('Quote & String Escaping', () => {
-        it('quotes simple strings with single quotes', () => {
-            expect(arduinoGenerator.quote('Hello World')).toBe("'Hello World'");
+        it('quotes simple strings with double quotes', () => {
+            expect(arduinoGenerator.quote('Hello World')).toBe('"Hello World"');
         });
 
         it('quotes strings with single quotes using double quotes', () => {
@@ -38,8 +38,8 @@ describe('arduinoGenerator Unit Tests', () => {
         });
 
         it('escapes newlines and backslashes properly', () => {
-            expect(arduinoGenerator.quote('Line 1\nLine 2')).toBe("'Line 1\\nLine 2'");
-            expect(arduinoGenerator.quote('Path\\To\\File')).toBe("'Path\\\\To\\\\File'");
+            expect(arduinoGenerator.quote('Line 1\nLine 2')).toBe('"Line 1\\nLine 2"');
+            expect(arduinoGenerator.quote('Path\\To\\File')).toBe('"Path\\\\To\\\\File"');
         });
     });
 

@@ -22,6 +22,7 @@ vi.mock('@ardublocks/devices/frontend', () => {
         listDevices = vi.fn().mockResolvedValue([]);
         getDeviceByFqbn = vi.fn().mockResolvedValue(undefined);
         getCurrentDevice = vi.fn().mockReturnValue(undefined);
+        setCurrentDevice = vi.fn();
     }
     return { DeviceRuntime: MockDeviceRuntime };
 });

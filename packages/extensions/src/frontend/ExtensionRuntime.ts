@@ -19,13 +19,13 @@ function unwrapExtensionModule(module: unknown): Extension {
 }
 
 export class ExtensionRuntime extends Runtime {
-    protected client: ExtensionClient;
+    public readonly client: ExtensionClient;
     private register?: ExtensionRegister;
     private activeLanguage: string = 'arduino';
 
     private options?: ExtensionRuntimeOptions;
 
-    constructor(transport: Transport) {
+    constructor(transport?: Transport) {
         super();
         this.client = new ExtensionClient(transport);
     }
@@ -36,7 +36,7 @@ export class ExtensionRuntime extends Runtime {
         await this.loadExtensionMetadata();
     }
 
-    private async loadExtensionMetadata() {
+    public async loadExtensionMetadata() {
         if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
         const register = this.register;
 
@@ -51,15 +51,23 @@ export class ExtensionRuntime extends Runtime {
         if (metadata === undefined) throw Error(`Extension with id '${id}' not found.`);
 
         let extensionModule: any;
+        // @ts-ignore
+        const isWails = typeof window !== 'undefined' && window.wails !== undefined;
         let extensionUrl: string | undefined;
-        if (this.client.runtime === 'electron') {
-            extensionModule = await import(/* @vite-ignore */ `http://wails.localhost/extensions/${id}/index.js`);
-        } else {
-            const extensionRaw = await this.client.bundle(id);
-            extensionUrl = URL.createObjectURL(new Blob([extensionRaw], { type: 'text/javascript' }));
+
+        if (isWails) {
+            const [bundleString, ok] = await this.client.getBundle(id);
+            if (!ok || !bundleString) {
+                throw new Error(`Extension bundle for '${id}' not found.`);
+            }
+            const blob = new Blob([bundleString], { type: 'application/javascript' });
+            extensionUrl = URL.createObjectURL(blob);
             extensionModule = await import(/* @vite-ignore */ extensionUrl);
+        } else {
+            const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
+            extensionModule = await import(/* @vite-ignore */ `${baseUrl}/extensions/${id}/index.js`);
         }
-        
+
         try {
             const extension = unwrapExtensionModule(extensionModule);
             this.register.registerExtension({

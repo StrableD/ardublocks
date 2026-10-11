@@ -31,10 +31,27 @@ export function List() {
 }
 
 /**
+ * @param {string} source
+ * @param {string} installType
+ * @returns {$CancellablePromise<void>}
+ */
+export function Install(source, installType) {
+    return $Call.ByID(973943374, source, installType);
+}
+
+/**
  * @returns {$CancellablePromise<void>}
  */
 export function Reload() {
     return $Call.ByID(1397107374);
+}
+
+/**
+ * @param {string} id
+ * @returns {$CancellablePromise<void>}
+ */
+export function Uninstall(id) {
+    return $Call.ByID(541778603, id);
 }
 
 // Private type creation functions

@@ -19,7 +19,8 @@ export default defineConfig({
             ]
         }),
         tailwindcss(),
-        sveltekit(), wails("./bindings")
+        sveltekit(),
+        wails('../../apps/ardublocks/frontend/bindings')
     ],
     optimizeDeps: {
         exclude: ['svelte-codemirror-editor', 'codemirror', '@codemirror/lang-cpp']

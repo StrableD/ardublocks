@@ -43,20 +43,31 @@ export function setupTestEnvironment() {
         }
     }
 
+    if (typeof window !== 'undefined' && window.Range) {
+        if (!window.Range.prototype.getClientRects) {
+            window.Range.prototype.getClientRects = () => [] as any;
+        }
+        if (!window.Range.prototype.getBoundingClientRect) {
+            window.Range.prototype.getBoundingClientRect = () => ({
+                bottom: 0, height: 0, left: 0, right: 0, top: 0, width: 0, x: 0, y: 0, toJSON: () => {}
+            }) as any;
+        }
+    }
+
     // Mock fetch for relative media URLs in JSDOM
     const originalFetch = globalThis.fetch;
     globalThis.fetch = vi.fn().mockImplementation((input: any, init?: any) => {
         if (typeof input === 'string' && (input.includes('.mp3') || input.includes('media/'))) {
-            return Promise.resolve(new Response(new Blob(), { status: 200 }));
+            return Promise.resolve(new Response("", { status: 200 }));
         }
         if (originalFetch) {
             try {
                 return originalFetch(input, init);
             } catch {
-                return Promise.resolve(new Response(new Blob(), { status: 200 }));
+                return Promise.resolve(new Response("", { status: 200 }));
             }
         }
-        return Promise.resolve(new Response(new Blob(), { status: 200 }));
+        return Promise.resolve(new Response("", { status: 200 }));
     });
 
 

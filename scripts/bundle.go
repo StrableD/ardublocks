@@ -8,16 +8,10 @@ import (
 )
 
 func main() {
-	if err := copyDir("devices", "apps/desktop/dist/devices"); err != nil {
+	if err := copyDir("devices", "apps/ardublocks/dist/devices"); err != nil {
 		panic(err)
 	}
-	if err := copyDir("extensions", "apps/desktop/dist/extensions"); err != nil {
-		panic(err)
-	}
-	if err := copyDir("devices", "apps/web/dist/devices"); err != nil {
-		panic(err)
-	}
-	if err := copyDir("extensions", "apps/web/dist/extensions"); err != nil {
+	if err := copyDir("extensions", "apps/ardublocks/dist/extensions"); err != nil {
 		panic(err)
 	}
 	fmt.Println("Assets bundled successfully.")

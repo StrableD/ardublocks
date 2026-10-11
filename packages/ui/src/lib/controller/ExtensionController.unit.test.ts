@@ -58,6 +58,7 @@ describe('ExtensionController Unit Tests', () => {
             unloadExtension: vi.fn().mockResolvedValue(undefined),
             activateExtension: vi.fn().mockResolvedValue(undefined),
             deactivateExtension: vi.fn().mockResolvedValue(undefined),
+            isExtensionLoaded: vi.fn().mockReturnValue(false),
             isExtensionActive: vi.fn().mockReturnValue(false),
             listExtensionMetadata: vi.fn().mockResolvedValue([builtinExt, firstPartyExt, thirdPartyExt]),
             getExtensionMetadata: vi.fn().mockImplementation((id: string) => {

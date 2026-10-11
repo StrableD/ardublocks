@@ -1,5 +1,5 @@
 import { Device, DeviceData } from '../types.js';
-import { DeviceCatalogService } from '../bindings/ardublocks/packages/devices/backend/devicecatalogservice.js';
+import * as DeviceCatalogService from '../bindings/ardublocks/packages/devices/backend/devicecatalogservice.js';
 
 export class DeviceClient {
     constructor() {}

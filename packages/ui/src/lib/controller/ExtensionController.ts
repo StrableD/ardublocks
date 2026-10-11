@@ -24,7 +24,7 @@ export class ExtensionController {
         private arduinoRuntime: ArduinoRuntime,
         private workspace: WorkspaceController,
         private eventBus: EventBus,
-        private client: ExtensionClient
+        private client?: ExtensionClient
     ) {
         eventBus.on('workspaceOpened', () => {
             this.setup().then(() => {
@@ -77,7 +77,11 @@ export class ExtensionController {
     async activate(id: string) {
         const libraries = await this.getLibraries(id);
         for (const library of libraries) {
-            await this.arduinoRuntime.installLibrary(library.name, library.version);
+            try {
+                await this.arduinoRuntime.installLibrary(library.name, library.version);
+            } catch (e) {
+                console.warn(`Failed to install library ${library.name} for extension ${id}:`, e);
+            }
         }
         await this.runtime.activateExtension(id, this.workspace.current);
         this.eventBus.emit('extensionActivated', id);
@@ -126,12 +130,18 @@ export class ExtensionController {
         return this.runtime.listExtensionMetadata();
     }
 
+    private getClient(): ExtensionClient {
+        return this.client ?? this.runtime.client;
+    }
+
     /**
      * Installs a new extension from a given source URL or path.
      * @param source - The installation source.
+     * @param type - The install type ('local', 'zip', 'git').
      */
-    async install(source: string) {
-        await this.client.install(source);
+    async install(source: string, type: 'local' | 'zip' | 'git' = 'local') {
+        await this.getClient().install(source, type);
+        await this.runtime.loadExtensionMetadata();
         if (this.workspace.current) {
             this.runtime.refreshToolbox(this.workspace.current);
         }
@@ -142,7 +152,8 @@ export class ExtensionController {
      * @param id - The ID of the extension.
      */
     async uninstall(id: string) {
-        await this.client.uninstall(id);
+        await this.getClient().uninstall(id);
+        await this.runtime.loadExtensionMetadata();
         if (this.workspace.current) {
             this.runtime.refreshToolbox(this.workspace.current);
         }
@@ -156,11 +167,17 @@ export class ExtensionController {
         const extensions = await this.list();
         await Promise.all(
             extensions.map(async extension => {
-                const options = { activate: false };
-                if (extension.origin === 'builtin') {
-                    options.activate = true;
+                try {
+                    const options = { activate: false };
+                    if (extension.origin === 'builtin') {
+                        options.activate = true;
+                    }
+                    if (extension.origin !== 'third-party') {
+                        await this.load(extension.manifest.id, options);
+                    }
+                } catch (e) {
+                    console.warn(`Failed to load/activate extension ${extension.manifest.id}:`, e);
                 }
-                await this.load(extension.manifest.id, options);
             })
         );
     }

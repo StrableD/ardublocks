@@ -57,7 +57,7 @@ describe('WorkspaceController Unit Tests', () => {
         eventBus.on('workspaceSaved', savedSpy);
         eventBus.on('workspaceClosed', closedSpy);
 
-        controller.detach();
+        await controller.detach();
 
         expect(controller.current).toBeUndefined();
         expect(savedSpy).toHaveBeenCalledTimes(1);

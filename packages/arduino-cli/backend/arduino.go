@@ -2,6 +2,7 @@ package backend
 
 import (
 	"context"
+	"log/slog"
 	"sync"
 
 	"github.com/arduino/arduino-cli/commands"
@@ -41,6 +42,13 @@ func NewArduinoService() *ArduinoService {
 	}
 }
 
+type dummyInitServer struct {
+	rpc.ArduinoCoreService_InitServer
+}
+
+func (dummyInitServer) Send(*rpc.InitResponse) error { return nil }
+func (dummyInitServer) Context() context.Context            { return context.Background() }
+
 func (s *ArduinoService) Init() error {
 	s.initMu.Lock()
 	defer s.initMu.Unlock()
@@ -51,8 +59,23 @@ func (s *ArduinoService) Init() error {
 		return err
 	}
 	s.instance = resp.Instance
+
+	if err := s.srv.Init(&rpc.InitRequest{Instance: s.instance}, dummyInitServer{}); err != nil {
+		return err
+	}
+
+	if err := s.srv.UpdateIndex(&rpc.UpdateIndexRequest{Instance: s.instance}, dummyUpdateIndexServer{}) ; err != nil {
+		slog.Warn("Failed to update Arduino package index from network; proceeding offline with local packages", "error", err)
+	}
 	return nil
 }
+
+type dummyUpdateIndexServer struct {
+	rpc.ArduinoCoreService_UpdateIndexServer
+}
+
+func (dummyUpdateIndexServer) Send(*rpc.UpdateIndexResponse) error { return nil }
+func (dummyUpdateIndexServer) Context() context.Context            { return context.Background() }
 
 func (s *ArduinoService) ensureInit() error {
 	s.initMu.Lock()
@@ -67,6 +90,14 @@ func (s *ArduinoService) ensureInit() error {
 		return err
 	}
 	s.instance = resp.Instance
+
+	if err := s.srv.Init(&rpc.InitRequest{Instance: s.instance}, dummyInitServer{}); err != nil {
+		return err
+	}
+
+	if err := s.srv.UpdateIndex(&rpc.UpdateIndexRequest{Instance: s.instance}, dummyUpdateIndexServer{}); err != nil {
+		slog.Warn("Failed to update Arduino package index from network; proceeding offline with local packages", "error", err)
+	}
 	return nil
 }
 

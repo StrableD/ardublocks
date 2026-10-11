@@ -15,7 +15,8 @@ const mockGui = {
     arduino: {
         compile: vi.fn().mockResolvedValue('/tmp/build/output.hex'),
         upload: vi.fn().mockResolvedValue(undefined),
-        sendSerial: vi.fn()
+        sendSerial: vi.fn(),
+        isSerialSupported: vi.fn().mockResolvedValue(true)
     }
 };
 

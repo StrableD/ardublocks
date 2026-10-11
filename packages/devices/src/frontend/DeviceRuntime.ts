@@ -14,9 +14,9 @@ export class DeviceRuntime extends Runtime {
     private registry: DeviceRegistry;
     private options?: DeviceRuntimeOptions;
 
-    constructor(transport: Transport) {
+    constructor(transport?: Transport) {
         super();
-        this.client = new DeviceClient(transport);
+        this.client = new DeviceClient();
         this.registry = new DeviceRegistry();
     }
 

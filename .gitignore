@@ -8,7 +8,6 @@ yarn-error.log*
 dist/
 build/
 out/
-packages/
 
 # Environment variables
 .env
@@ -104,3 +103,8 @@ GEMINI.md
 test-results/
 playwright-report/
 playwright/.cache/
+
+# Task cache
+.task/
+**/.task/
+

@@ -15,7 +15,7 @@ export class ArduinoRuntime extends Runtime {
     protected client: ArduinoClient;
     private options?: ArduinoRuntimeOptions;
 
-    constructor(transport: Transport, options?: ArduinoClientOptions) {
+    constructor(transport?: Transport, options?: ArduinoClientOptions) {
         super();
         this.client = new ArduinoClient(transport, options);
     }

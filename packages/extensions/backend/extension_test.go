@@ -157,14 +157,14 @@ func TestExtensionService_GetExtension_And_GetBundle(t *testing.T) {
 	if !ok {
 		t.Fatalf("Expected bundle to be found")
 	}
-	if string(bundle) != string(dummyBundle) {
-		t.Errorf("Expected bundle content '%s', got '%s'", string(dummyBundle), string(bundle))
+	if bundle != string(dummyBundle) {
+		t.Errorf("Expected bundle content '%s', got '%s'", string(dummyBundle), bundle)
 	}
 
 	// 4. GetBundle non-existent
 	missingBundle, ok := service.GetBundle("unknown-ext")
-	if ok || missingBundle != nil {
-		t.Errorf("Expected false and nil for missing bundle, got %v, %v", ok, missingBundle)
+	if ok || missingBundle != "" {
+		t.Errorf("Expected false and empty string for missing bundle, got %v, %v", ok, missingBundle)
 	}
 }
 

@@ -1,5 +1,5 @@
 import { type ApiMap, type ApiRoute, Method } from '@ardublocks/link';
-import type { Library, Platform } from './backend/types';
+import type { Library, Platform } from './types';
 import type {
     Board,
     CloseSerialResponse,
