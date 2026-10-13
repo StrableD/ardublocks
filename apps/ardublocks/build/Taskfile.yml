@@ -70,7 +70,7 @@ tasks:
     # other's bundler is reading it, failing intermittently with
     # 'Could not resolve "./bindings/<pkg>"' (#4637).
     run: once
-    dir: ../../..
+    dir: ../..
     deps:
       - task: generate:bindings
         vars:
@@ -94,7 +94,7 @@ tasks:
       SCRIPT: "{{.SCRIPT}}"
 
   frontend:run:npm:
-    dir: ../../..
+    dir: ../..
     cmds:
       - npm run build --workspace @ardublocks/ui
       - go run scripts/bundle.go

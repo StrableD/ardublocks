@@ -1,5 +1,10 @@
 version: '3'
 
+includes:
+  app:
+    taskfile: ./apps/ardublocks/Taskfile.yml
+    dir: ./apps/ardublocks
+
 tasks:
   build:ui:
      cmds:
@@ -18,16 +23,14 @@ tasks:
   build:desktop:
     desc: "Build the Desktop (Native) target"
     deps: [bundle:assets]
-    dir: apps/ardublocks
     cmds:
-      - task build
+      - task: app:build
 
   build:web:
     desc: "Build the Web (Server) target"
     deps: [bundle:assets]
-    dir: apps/ardublocks
     cmds:
-      - task build:server
+      - task: app:build:server
 
   build:all:
     desc: "Build all targets"
@@ -36,23 +39,22 @@ tasks:
   dev:desktop:
     desc: "Run the Desktop application in live development mode (Hot Reload)"
     deps: [bundle:assets]
-    dir: apps/ardublocks
     cmds:
-      - wails3 dev
+      - task: app:dev
 
   dev:web:
     desc: "Run the Web server in live development mode (Hot Reload)"
     deps: [bundle:assets]
-    dir: apps/ardublocks
     cmds:
-      - wails3 task run:server DEV=true
+      - task: app:run:server
+        vars:
+          DEV: "true"
 
   package:desktop:
     desc: "Build and package the Desktop application (Generates Installers/AppImages)"
     deps: [bundle:assets]
-    dir: apps/ardublocks
     cmds:
-      - wails3 task package
+      - task: app:package
 
   package:web:
     desc: "Package the Web (Server) target"
@@ -63,16 +65,14 @@ tasks:
   run:desktop:
     desc: "Run the statically compiled Desktop target (No live reload)"
     deps: [bundle:assets]
-    dir: apps/ardublocks
     cmds:
-      - wails3 task run
+      - task: app:run
 
   run:web:
     desc: "Run the statically compiled Web target (No live reload)"
     deps: [bundle:assets]
-    dir: apps/ardublocks
     cmds:
-      - wails3 task run:server
+      - task: app:run:server
 
   test:unit:frontend:
     desc: "Run all Frontend unit tests"
