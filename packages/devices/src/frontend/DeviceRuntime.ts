@@ -1,21 +1,19 @@
-import { Runtime, type RuntimeOptions, type Transport } from '@ardublocks/link/frontend/api';
 import { DeviceClient } from './DeviceClient';
 import DeviceRegistry from './DeviceRegistry';
 
 /** The options for the {@link DeviceRuntime} constructor */
-export type DeviceRuntimeOptions = RuntimeOptions;
+export type DeviceRuntimeOptions = Record<string, unknown>;
 
 /**
  * The `DeviceRuntime` class serves as the main interface for the frontend to interact with the device management functionalities.
  * It encapsulates the {@link DeviceClient} and provides methods to initialize the runtime, manage connected devices, and interact with the device registry.
  */
-export class DeviceRuntime extends Runtime {
+export class DeviceRuntime {
     protected client: DeviceClient;
     private registry: DeviceRegistry;
     private options?: DeviceRuntimeOptions;
 
-    constructor(transport?: Transport) {
-        super();
+    constructor() {
         this.client = new DeviceClient();
         this.registry = new DeviceRegistry();
     }

@@ -1,9 +1,9 @@
-import { createRuntimes } from '@/features/link/frontend/';
-import { arduinoGenerator } from '@/features/extensions/generators/builtin/arduino';
+import { createRuntimes } from '@ardublocks/link/frontend';
+import { arduinoGenerator } from '@ardublocks/extensions/generators/builtin';
 import type * as Blockly from 'blockly';
 import { Events } from 'blockly';
-import type { ArduinoService } from '@/features/arduino-cli/frontend';
-import type { DeviceService } from '@/features/devices/frontend';
+import type { ArduinoService } from '@ardublocks/arduino-cli/frontend';
+import type { DeviceService } from '@ardublocks/devices/frontend';
 
 const { extension, arduino } = await createRuntimes();
 let currentWorkspace: Blockly.WorkspaceSvg | undefined;

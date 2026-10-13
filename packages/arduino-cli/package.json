@@ -19,16 +19,11 @@
     ],
     "private": true,
     "dependencies": {
-        "@ardublocks/link": "",
-        "@ardublocks/logging": "",
-        "@grpc/grpc-js": "^1.14.3",
-        "@grpc/proto-loader": "^0.8.0"
+        "@ardublocks/logging": ""
     },
     "devDependencies": {
-        "@types/node": "^25.5.2",
         "@types/w3c-web-serial": "^1.0.8",
-        "@types/w3c-web-usb": "^1.0.14",
-        "vitest": "^4.1.11"
+        "@types/w3c-web-usb": "^1.0.14"
     },
     "scripts": {
         "test": "vitest run"

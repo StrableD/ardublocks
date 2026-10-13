@@ -20,14 +20,9 @@
     ],
     "private": true,
     "dependencies": {
-        "@ardublocks/link": "",
         "@ardublocks/logging": ""
     },
-    "devDependencies": {
-        "@types/node": "^25.5.2",
-        "vitest": "^2.0.0",
-        "jsdom": "^24.1.1"
-    },
+    "devDependencies": {},
     "scripts": {
         "test": "vitest run"
     },

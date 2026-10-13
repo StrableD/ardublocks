@@ -1,3 +1,3 @@
-export type * from './api';
 export type * from './types';
-export { PinType } from './types';
+export { Device, PinType } from './types';
+

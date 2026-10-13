@@ -14,6 +14,10 @@
         "format": "prettier --write ."
     },
     "dependencies": {
+        "@ardublocks/arduino-cli": "",
+        "@ardublocks/devices": "",
+        "@ardublocks/extensions": "",
+        "@ardublocks/link": "",
         "blockly": "^13.1.1"
     },
     "devDependencies": {

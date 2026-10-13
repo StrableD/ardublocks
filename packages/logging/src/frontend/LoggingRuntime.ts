@@ -1,8 +1,7 @@
-import type { RuntimeOptions } from '@ardublocks/link/frontend/api';
 import { LogLevel } from '../api';
 import { LoggingClient } from './LoggingClient';
 
-export type LoggingRuntimeOptions = RuntimeOptions;
+export type LoggingRuntimeOptions = Record<string, unknown>;
 interface BufferedLog {
     level: LogLevel;
     message: string;

@@ -1,9 +1,0 @@
-{
-    "extends": "../../tsconfig.base.json",
-    "compilerOptions": {
-        "rootDir": ".",
-        "types": ["node", "global"],
-        "typeRoots": ["node_modules/@types", "../../types"],
-        "lib": ["ES2022"]
-    }
-}

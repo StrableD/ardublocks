@@ -1,53 +1,69 @@
-# API Documentation
+# Wails Service Bindings & Backend API
 
-The Ardublocks API architecture provides a unified, transport-agnostic remote procedure call (RPC) layer implemented via the `features/link` module. It allows the frontend to communicate transparently with the backend regardless of whether the application runs inside **Electron** (desktop) or in a **standard web browser** (web).
+ArduBlocks uses **Wails v3** native service bindings for communication between the Svelte frontend and the Go backend. Unlike the deprecated Link/Electron IPC layer, Wails generates type-safe TypeScript bindings directly from Go service definitions.
 
-## Architecture Overview
+---
 
-API contracts are statically defined in TypeScript by creating schema objects that satisfy the `ApiMap` type.
+## 🏛️ Architecture Overview
 
-```ts
-export type ApiMap = Readonly<{
-    prefix: string;
-    routes: Readonly<Record<string, ApiRoute<unknown, unknown>>>;
-}>;
-```
+Backend capabilities are implemented as Go services registered with `application.NewService()` in `packages/core/backend/app.go`:
 
-Each route defines its HTTP method (`GET` or `POST`), request payload type, and response type:
+1. **Service Registration (Go)**:
+   ```go
+   app := application.New(application.Options{
+       Services: []application.Service{
+           application.NewService(logging.NewLoggingService()),
+           application.NewService(devices.NewDeviceCatalogService()),
+           application.NewService(arduino.NewArduinoService()),
+           application.NewService(extensionService),
+       },
+       // ...
+   })
+   ```
+2. **Auto-Generated TypeScript Bindings**:
+   Wails analyzes registered services during `task dev:desktop` or `wails3 generate` and outputs TypeScript modules into:
+   `apps/ardublocks/frontend/bindings/ardublocks/packages/...`
+3. **Frontend Invocations**:
+   Frontend controllers import the typed bindings directly without manual HTTP or IPC plumbing:
+   ```ts
+   import * as ArduinoService from '@/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js';
 
-```ts
-export type ApiRoute<Req, Res> = Readonly<{
-    method: Method;
-    req: Req;
-    res: Res;
-}>;
-```
+   const version = await ArduinoService.GetVersion();
+   ```
 
-### Transport Routing Conventions
+---
 
-The `link` module translates these route definitions into transport-specific addressing schemes:
+## 🔌 Core Backend Services
 
-- **Web (HTTP/REST)**: `<base-url>/api/<prefix>/<route_key>`
-  - Example: `http://localhost:8080/api/arduino/compileCode`
-- **Desktop (Electron IPC)**: `api:<prefix>:<route_key>`
-  - Example: `api:arduino:compileCode`
+### 1. ArduinoService (`packages/arduino-cli/backend`)
+Handles compilation, uploading, board discovery, platform management, and serial communication.
+- `Init() error`: Verifies or initializes the local `arduino-cli` binary.
+- `GetVersion() (string, error)`: Returns `arduino-cli` version.
+- `ListBoards() ([]Board, error)`: Detects attached development boards via serial/USB.
+- `ListInstalledDevices() ([]Device, error)`: Lists all board definitions available in installed platforms.
+- `InstallPlatform(platform string) error`: Downloads and installs platform toolchains (e.g., `arduino:avr`).
+- `CompileCode(code string, board Board) (string, error)`: Compiles C++/Arduino code to binary in a temporary sketch.
+- `UploadCode(sketchPath string, board Board, port string) error`: Flashes compiled binary to attached microcontroller.
+- `OpenSerial(port string, baudRate int) error`: Opens bidirectional serial monitor.
+- `CloseSerial() error`: Closes serial connection.
+- `SendSerial(data string) error`: Sends text data over serial port.
 
-Real-time streaming (such as serial monitor data and logging) utilizes WebSocket connections in web mode and Electron IPC event channels in desktop mode.
+### 2. DeviceCatalogService (`packages/devices/backend`)
+Serves built-in hardware definitions for AVR, ESP32, and ESP8266 architectures.
+- `ListAll() []Device`: Returns all loaded device definitions from `devices/builtin/`.
+- `GetDeviceByFqbn(fqbn string) *Device`: Finds board metadata and pinout by FQBN string.
 
-## Client-Server Pattern
+### 3. ExtensionService (`packages/extensions/backend`)
+Manages extension discovery and dynamically compiles TypeScript extension bundles on demand.
+- `List() []ExtensionCatalogEntry`: Returns discovered extensions from `extensions/builtin/` and `extensions/first-party/`.
+- `GetBundle(id string) (string, bool)`: Returns compiled JavaScript bundle for an extension.
+- `Reload() error`: Re-indexes extensions directory.
 
-Every feature encapsulates its link endpoints by providing:
-1. **API Definition** (`api.ts`): The declarative `ApiMap` specifying route paths, HTTP methods, and payload contracts.
-2. **Server Handler** (`backend/`): Extends the base `Server` class, binding business logic to API route invocations.
-3. **Client Wrapper** (`frontend/`): Extends the base `Client` class, exposing typed asynchronous methods that invoke routes over the active transport layer.
+### 4. LoggingService (`packages/logging/backend`)
+Streams structured application events from the frontend to the backend logger.
+- `Log(entry LogEntry) error`: Writes frontend log entry (with level, timestamp, correlation metadata) to backend log outputs.
 
-## Implemented APIs
+---
 
-The following APIs are currently implemented and exposed by the backend:
-
-- **[Arduino API](./api-endpoints.md#arduino-api-routes)** (`ArduinoApi`, prefix: `arduino`): Manages the `arduino-cli` daemon lifecycle, sketch compilation, board uploading, platform/core management, library management, and serial communication.
-- **[Device API](./api-endpoints.md#device-api-routes)** (`DeviceApi`, prefix: `device`): Manages device catalog discovery, board definitions, pin mapping, and FQBN queries.
-- **[Extension API](./api-endpoints.md#extension-api-routes)** (`ExtensionApi`, prefix: `extension`): Manages extension discovery, manifest validation, JS bundling, and hot reloading.
-- **[Logging API](./api-endpoints.md#logging-api-routes)** (`LoggingApi`, prefix: `logging`): Streams structured client-side logs to the backend Winston logging infrastructure.
-
-For full endpoint signatures, request payloads, and response structures, see the [API Endpoints Reference](./api-endpoints.md).
+> [!NOTE]
+> The previous `features/link` and `packages/link` REST/IPC layer is deprecated and replaced by these native Wails v3 service bindings.

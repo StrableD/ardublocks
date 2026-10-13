@@ -51,11 +51,10 @@
         "@ardublocks/arduino-cli": "",
         "@ardublocks/devices": "",
         "@ardublocks/extensions": "",
-        "@ardublocks/link": "",
         "@ardublocks/logging": "",
         "@codemirror/lang-cpp": "^6.0.3",
         "@codemirror/theme-one-dark": "^6.1.2",
-        "@wailsio/runtime": "^3.0.0-alpha.95",
+        "@wailsio/runtime": "^3.0.0-beta.28",
         "codemirror": "^6.0.2",
         "mode-watcher": "^1.1.0",
         "svelte-codemirror-editor": "^2.1.0"
