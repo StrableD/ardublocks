@@ -118,6 +118,9 @@ tasks:
     cmds:
       - cp "{{.APP_BINARY}}" "{{.APP_NAME}}"
       - cp ../../appicon.png "{{.APP_NAME}}.png"
+      - mkdir -p build/{{.APP_NAME}}-x86_64.AppDir/usr/share/ardublocks
+      - cp -r ../../../dist/devices build/{{.APP_NAME}}-x86_64.AppDir/usr/share/ardublocks/ 2>/dev/null || true
+      - cp -r ../../../dist/extensions build/{{.APP_NAME}}-x86_64.AppDir/usr/share/ardublocks/ 2>/dev/null || true
       - wails3 generate appimage -binary "{{.APP_NAME}}" -icon {{.ICON}} -desktopfile {{.DESKTOP_FILE}} -outputdir {{.OUTPUT_DIR}} -builddir build
     vars:
       APP_NAME: '{{.APP_NAME}}'

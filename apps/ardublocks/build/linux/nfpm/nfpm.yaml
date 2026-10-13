@@ -23,6 +23,10 @@ contents:
     dst: "/usr/share/icons/hicolor/128x128/apps/ardublocks.png"
   - src: "./build/linux/ardublocks.desktop"
     dst: "/usr/share/applications/ardublocks.desktop"
+  - src: "./dist/devices"
+    dst: "/usr/share/ardublocks/devices"
+  - src: "./dist/extensions"
+    dst: "/usr/share/ardublocks/extensions"
 
 # Default dependencies for the GTK4 + WebKitGTK 6.0 stack (Ubuntu 24.04+ / Debian 13+)
 depends:

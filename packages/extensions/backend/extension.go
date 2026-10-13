@@ -84,14 +84,57 @@ func (s *ExtensionService) List() ([]ExtensionCatalogEntry, error) {
 	return entries, nil
 }
 
+func resolveExtensionDir(subDir string) string {
+	candidates := []string{
+		filepath.Join("dist", "extensions", subDir),
+		filepath.Join("apps", "ardublocks", "dist", "extensions", subDir),
+		filepath.Join("extensions", subDir),
+	}
+
+	if env := os.Getenv("ARDUBLOCKS_EXTENSIONS_DIR"); env != "" {
+		candidates = append([]string{filepath.Join(env, subDir), env}, candidates...)
+	}
+
+	if exe, err := os.Executable(); err == nil {
+		exeDir := filepath.Dir(exe)
+		candidates = append(candidates,
+			filepath.Join(exeDir, "dist", "extensions", subDir),
+			filepath.Join(exeDir, "..", "dist", "extensions", subDir),
+			filepath.Join(exeDir, "..", "share", "ardublocks", "extensions", subDir),
+			filepath.Join(exeDir, "..", "..", "extensions", subDir),
+		)
+	}
+
+	if appDir := os.Getenv("APPDIR"); appDir != "" {
+		candidates = append(candidates,
+			filepath.Join(appDir, "dist", "extensions", subDir),
+			filepath.Join(appDir, "usr", "share", "ardublocks", "extensions", subDir),
+			filepath.Join(appDir, "extensions", subDir),
+		)
+	}
+
+	candidates = append(candidates,
+		filepath.Join("/usr", "share", "ardublocks", "extensions", subDir),
+		filepath.Join("/usr", "local", "share", "ardublocks", "extensions", subDir),
+	)
+
+	for _, cand := range candidates {
+		if fi, err := os.Stat(cand); err == nil && fi.IsDir() {
+			return cand
+		}
+	}
+
+	return filepath.Join("dist", "extensions", subDir)
+}
+
 func (s *ExtensionService) Reload() error {
 	var discovered []CatalogExtension
 
 	// Discover builtin extensions
-	builtinPath := filepath.Join("dist", "extensions", "builtin")
+	builtinPath := resolveExtensionDir("builtin")
 	discovered = append(discovered, discoverExtensionsInDir(builtinPath, "builtin")...)
 
-	firstPartyPath := filepath.Join("dist", "extensions", "first-party")
+	firstPartyPath := resolveExtensionDir("first-party")
 	discovered = append(discovered, discoverExtensionsInDir(firstPartyPath, "first-party")...)
 
 	homeDir, err := os.UserHomeDir()
@@ -127,6 +170,8 @@ func (s *ExtensionService) Reload() error {
 	s.catalog = validCatalog
 	s.bundles = newBundles
 	s.mu.Unlock()
+
+	slog.Info("Extensions reloaded", "count", len(validCatalog), "builtinDir", builtinPath, "firstPartyDir", firstPartyPath)
 
 	return nil
 }

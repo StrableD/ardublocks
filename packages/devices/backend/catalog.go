@@ -17,25 +17,88 @@ type DeviceCatalogService struct {
 	roots       []string
 }
 
-func NewDeviceCatalogService() *DeviceCatalogService {
-	s := &DeviceCatalogService{
-		deviceCache: make(map[string]Device),
-	}
-
-	s.roots = []string{
+func resolveDeviceRoots() []string {
+	roots := []string{
 		"dist/devices/builtin",
 		"dist/devices/first-party",
 	}
 
+	seen := make(map[string]bool)
+	for _, r := range roots {
+		seen[r] = true
+	}
+
+	addRoot := func(p string) {
+		clean := filepath.Clean(p)
+		if clean == "" || clean == "." || seen[clean] {
+			return
+		}
+		if fi, err := os.Stat(clean); err == nil && fi.IsDir() {
+			seen[clean] = true
+			roots = append(roots, clean)
+		}
+	}
+
+	if devDir := os.Getenv("ARDUBLOCKS_DEVICES_DIR"); devDir != "" {
+		addRoot(filepath.Join(devDir, "builtin"))
+		addRoot(filepath.Join(devDir, "first-party"))
+		addRoot(devDir)
+	}
+
+	addRoot("apps/ardublocks/dist/devices/builtin")
+	addRoot("apps/ardublocks/dist/devices/first-party")
+	addRoot("devices/builtin")
+	addRoot("devices/first-party")
+
+	if exe, err := os.Executable(); err == nil {
+		exeDir := filepath.Dir(exe)
+		addRoot(filepath.Join(exeDir, "dist", "devices", "builtin"))
+		addRoot(filepath.Join(exeDir, "dist", "devices", "first-party"))
+		addRoot(filepath.Join(exeDir, "..", "dist", "devices", "builtin"))
+		addRoot(filepath.Join(exeDir, "..", "dist", "devices", "first-party"))
+		addRoot(filepath.Join(exeDir, "..", "share", "ardublocks", "devices", "builtin"))
+		addRoot(filepath.Join(exeDir, "..", "share", "ardublocks", "devices", "first-party"))
+		addRoot(filepath.Join(exeDir, "..", "..", "devices", "builtin"))
+		addRoot(filepath.Join(exeDir, "..", "..", "devices", "first-party"))
+	}
+
+	if appDir := os.Getenv("APPDIR"); appDir != "" {
+		addRoot(filepath.Join(appDir, "dist", "devices", "builtin"))
+		addRoot(filepath.Join(appDir, "dist", "devices", "first-party"))
+		addRoot(filepath.Join(appDir, "usr", "share", "ardublocks", "devices", "builtin"))
+		addRoot(filepath.Join(appDir, "usr", "share", "ardublocks", "devices", "first-party"))
+		addRoot(filepath.Join(appDir, "devices", "builtin"))
+		addRoot(filepath.Join(appDir, "devices", "first-party"))
+	}
+
+	addRoot("/usr/share/ardublocks/devices/builtin")
+	addRoot("/usr/share/ardublocks/devices/first-party")
+	addRoot("/usr/local/share/ardublocks/devices/builtin")
+	addRoot("/usr/local/share/ardublocks/devices/first-party")
+
 	if home, err := os.UserHomeDir(); err == nil {
-		s.roots = append(s.roots, filepath.Join(home, ".ardublocks", "devices"))
+		userPath := filepath.Join(home, ".ardublocks", "devices")
+		if !seen[userPath] {
+			seen[userPath] = true
+			roots = append(roots, userPath)
+		}
 	}
 
 	if envRoot := os.Getenv("ARDUBLOCKS_THIRD_PARTY_DEVICES_DIR"); envRoot != "" {
-		s.roots = append(s.roots, envRoot)
+		if !seen[envRoot] {
+			seen[envRoot] = true
+			roots = append(roots, envRoot)
+		}
 	}
 
-	return s
+	return roots
+}
+
+func NewDeviceCatalogService() *DeviceCatalogService {
+	return &DeviceCatalogService{
+		deviceCache: make(map[string]Device),
+		roots:       resolveDeviceRoots(),
+	}
 }
 
 func (s *DeviceCatalogService) load() {
@@ -73,6 +136,10 @@ func (s *DeviceCatalogService) load() {
 				return nil
 			})
 		}
+		s.mu.RLock()
+		count := len(s.deviceCache)
+		s.mu.RUnlock()
+		slog.Info("Device catalog initialized", "count", count, "roots", len(s.roots))
 	})
 }
 
