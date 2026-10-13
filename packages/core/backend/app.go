@@ -23,7 +23,7 @@ func CreateApp() *application.App {
 	extService := extensions.NewExtensionService()
 
 	app := application.New(application.Options{
-		Name:        "ardublocks2",
+		Name:        "ardublocks",
 		Description: "Ardublocks",
 		Services: []application.Service{
 			application.NewService(logging.NewLoggingService()),

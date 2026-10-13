@@ -1,9 +1,9 @@
 !include "MUI2.nsh"
+!include "wails_tools.nsh"
 
 Name "Ardublocks"
-OutFile "ardublocks-setup.exe"
-InstallDir "$PROGRAMFILES\Ardublocks"
-RequestExecutionLevel admin
+OutFile "..\..\..\bin\ardublocks-setup.exe"
+InstallDir "$PROGRAMFILES64\Ardublocks"
 
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
@@ -18,18 +18,24 @@ RequestExecutionLevel admin
 !insertmacro MUI_LANGUAGE "English"
 
 Section "Install"
+  !insertmacro wails.checkArchitecture
+  !insertmacro wails.setShellContext
+  !insertmacro wails.webview2runtime
+
   SetOutPath "$INSTDIR"
-  File "ardublocks-desktop.exe"
+  !insertmacro wails.files
   
-  WriteUninstaller "$INSTDIR\uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\Ardublocks.lnk" "$INSTDIR\ardublocks-desktop.exe"
-  CreateShortcut "$DESKTOP\Ardublocks.lnk" "$INSTDIR\ardublocks-desktop.exe"
+  !insertmacro wails.writeUninstaller
+  CreateShortcut "$SMPROGRAMS\Ardublocks.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
+  CreateShortcut "$DESKTOP\Ardublocks.lnk" "$INSTDIR\${PRODUCT_EXECUTABLE}"
 SectionEnd
 
 Section "Uninstall"
-  Delete "$INSTDIR\ardublocks-desktop.exe"
-  Delete "$INSTDIR\uninstall.exe"
+  !insertmacro wails.setShellContext
+  Delete "$INSTDIR\${PRODUCT_EXECUTABLE}"
+  !insertmacro wails.deleteUninstaller
   Delete "$SMPROGRAMS\Ardublocks.lnk"
   Delete "$DESKTOP\Ardublocks.lnk"
   RMDir "$INSTDIR"
 SectionEnd
+

@@ -4,12 +4,12 @@
 	},
 	"info": {
 		"0000": {
-			"ProductVersion": "0.1.0",
-			"CompanyName": "My Company",
-			"FileDescription": "A temp application",
-			"LegalCopyright": "© 2026, My Company",
-			"ProductName": "My Product",
-			"Comments": "This is a comment"
+			"ProductVersion": "0.1.0-alpha",
+			"CompanyName": "Ardublocks",
+			"FileDescription": "Visual block-based programming environment for Arduino",
+			"LegalCopyright": "© 2026, Ardublocks",
+			"ProductName": "Ardublocks",
+			"Comments": "Alpha release"
 		}
 	}
 }

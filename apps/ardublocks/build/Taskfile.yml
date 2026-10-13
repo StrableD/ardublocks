@@ -70,14 +70,8 @@ tasks:
     # other's bundler is reading it, failing intermittently with
     # 'Could not resolve "./bindings/<pkg>"' (#4637).
     run: once
-    dir: frontend
-    sources:
-      - "**/*"
-      - exclude: node_modules/**/*
-    generates:
-      - dist/**/*
+    dir: ../../..
     deps:
-      - task: install:frontend:deps
       - task: generate:bindings
         vars:
           BUILD_FLAGS:
@@ -85,9 +79,8 @@ tasks:
           OBFUSCATED:
             ref: .OBFUSCATED
     cmds:
-      - task: frontend:run
-        vars:
-          SCRIPT: '{{if eq .DEV "true"}}build:dev{{else}}build{{end}}'
+      - npm run build --workspace @ardublocks/ui
+      - go run scripts/bundle.go
     env:
       PRODUCTION: '{{if eq .DEV "true"}}false{{else}}true{{end}}'
 
@@ -101,9 +94,10 @@ tasks:
       SCRIPT: "{{.SCRIPT}}"
 
   frontend:run:npm:
-    dir: ../..
+    dir: ../../..
     cmds:
       - npm run build --workspace @ardublocks/ui
+      - go run scripts/bundle.go
     vars:
       SCRIPT: "{{.SCRIPT}}"
 

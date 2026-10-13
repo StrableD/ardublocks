@@ -114,11 +114,12 @@ tasks:
       - rm -f "{{.BIN_DIR}}/{{.APP_NAME}}-amd64" "{{.BIN_DIR}}/{{.APP_NAME}}-arm64"
 
   package:
-    summary: Packages the application into a `.app` bundle
+    summary: Packages the application into a `.app` bundle and `.dmg`
     deps:
       - task: build
     cmds:
       - task: create:app:bundle
+      - task: create:dmg
 
   package:universal:
     summary: Packages darwin universal binary (arm64 + amd64)
