@@ -3,8 +3,8 @@ import serialExtension from '@/extensions/first-party/serial';
 import { SerialNames } from '@/extensions/first-party/serial/names';
 import eventsExtension from '@/extensions/builtin/events';
 import { EventNames } from '@/extensions/builtin/events/names';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
-import { defineBlocks } from '@/features/extensions/sdk';
+import { Order } from '@ardublocks/extensions/generators/builtin';
+import { defineBlocks } from '@ardublocks/extensions/sdk';
 
 describe('Serial Extension', () => {
     let tester: ExtensionTester;

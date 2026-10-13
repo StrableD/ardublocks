@@ -1,7 +1,7 @@
 import type { Block } from 'blockly';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
+import type { BlockWithReturn, CodeGenerator } from '@ardublocks/extensions/generators';
+import { Order } from '@ardublocks/extensions/generators/builtin';
 import { SPINames } from './names';
-import { BlockWithReturn, CodeGenerator } from '@/features';
 
 const spiBegin = function (_block: Block, generator: CodeGenerator): string {
     generator._includes['spi'] = '#include <SPI.h>';

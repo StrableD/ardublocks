@@ -1,8 +1,8 @@
 import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
 import timeExtension from '@/extensions/first-party/time';
 import { TimeNames } from '@/extensions/first-party/time/names';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
-import { defineBlocks } from '@/features/extensions/sdk';
+import { Order } from '@ardublocks/extensions/generators/builtin';
+import { defineBlocks } from '@ardublocks/extensions/sdk';
 
 describe('Time Extension', () => {
     let tester: ExtensionTester;

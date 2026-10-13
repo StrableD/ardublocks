@@ -1,6 +1,3 @@
-import type { ArduinoService } from '@ardublocks/arduino-cli/frontend';
-import type { DeviceService } from '@ardublocks/devices/frontend';
-import { Runtime, type RuntimeOptions, type Transport } from '@ardublocks/link/frontend/api';
 import * as Blockly from 'blockly';
 import type { CodeGenerator } from '../generators';
 import type { CodingLanguage } from '../manifest';
@@ -18,16 +15,15 @@ function unwrapExtensionModule(module: unknown): Extension {
     return candidate as unknown as Extension;
 }
 
-export class ExtensionRuntime extends Runtime {
+export class ExtensionRuntime {
     public readonly client: ExtensionClient;
     private register?: ExtensionRegister;
     private activeLanguage: string = 'arduino';
 
     private options?: ExtensionRuntimeOptions;
 
-    constructor(transport?: Transport) {
-        super();
-        this.client = new ExtensionClient(transport);
+    constructor(_transport?: unknown) {
+        this.client = new ExtensionClient();
     }
 
     async init(options: ExtensionRuntimeOptions) {
@@ -51,19 +47,20 @@ export class ExtensionRuntime extends Runtime {
         if (metadata === undefined) throw Error(`Extension with id '${id}' not found.`);
 
         let extensionModule: any;
-        // @ts-ignore
-        const isWails = typeof window !== 'undefined' && window.wails !== undefined;
         let extensionUrl: string | undefined;
 
-        if (isWails) {
+        try {
             const [bundleString, ok] = await this.client.getBundle(id);
-            if (!ok || !bundleString) {
-                throw new Error(`Extension bundle for '${id}' not found.`);
+            if (ok && bundleString) {
+                const blob = new Blob([bundleString], { type: 'application/javascript' });
+                extensionUrl = URL.createObjectURL(blob);
+                extensionModule = await import(/* @vite-ignore */ extensionUrl);
             }
-            const blob = new Blob([bundleString], { type: 'application/javascript' });
-            extensionUrl = URL.createObjectURL(blob);
-            extensionModule = await import(/* @vite-ignore */ extensionUrl);
-        } else {
+        } catch {
+            // Fallback to HTTP if getBundle binding fails or is unavailable
+        }
+
+        if (!extensionModule) {
             const baseUrl = typeof window !== 'undefined' ? window.location.origin : '';
             extensionModule = await import(/* @vite-ignore */ `${baseUrl}/extensions/${id}/index.js`);
         }
@@ -181,10 +178,11 @@ export class ExtensionRuntime extends Runtime {
     }
 }
 
-export interface ExtensionRuntimeOptions extends RuntimeOptions {
+export interface ExtensionRuntimeOptions {
     generators: Record<CodingLanguage, CodeGenerator>;
     services: {
-        arduino: ArduinoService;
-        device: DeviceService;
+        arduino: unknown;
+        device: unknown;
     };
 }
+

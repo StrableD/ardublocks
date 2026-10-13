@@ -1,7 +1,7 @@
 import type { Block } from 'blockly';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
+import type { BlockWithReturn, CodeGenerator } from '@ardublocks/extensions/generators';
+import { Order } from '@ardublocks/extensions/generators/builtin';
 import { SerialNames } from './names';
-import { BlockWithReturn, CodeGenerator } from '@/features';
 
 const serialBegin = function (block: Block, generator: CodeGenerator) {
     const baudRate = generator.valueToCode(block, 'BAUD_RATE', Order.UNARY_POSTFIX) || '9600';

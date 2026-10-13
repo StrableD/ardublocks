@@ -1,10 +1,10 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createExtensionTester, ExtensionTester } from '../../../shared/extension-tester';
-import textExtension from '../../../../src/extensions/builtin/text';
-import mathExtension from '../../../../src/extensions/builtin/math';
-import variablesExtension from '../../../../src/extensions/builtin/variables';
-import { TextNames } from '../../../../src/extensions/builtin/text/names';
-import { MathNames } from '../../../../src/extensions/builtin/math/names';
+import textExtension from '@/extensions/builtin/text';
+import mathExtension from '@/extensions/builtin/math';
+import variablesExtension from '@/extensions/builtin/variables';
+import { TextNames } from '@/extensions/builtin/text/names';
+import { MathNames } from '@/extensions/builtin/math/names';
 
 describe('Text Extension', () => {
     let tester: ExtensionTester;

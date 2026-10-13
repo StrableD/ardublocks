@@ -2,7 +2,7 @@ import { createExtensionTester, ExtensionTester } from '@tests/shared/extension-
 import listsExtension from '@/extensions/builtin/lists';
 import { ListsNames } from '@/extensions/builtin/lists/names';
 import * as Blockly from 'blockly';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
+import { Order } from '@ardublocks/extensions/generators/builtin';
 
 describe('Lists Extension', () => {
     let tester: ExtensionTester;

@@ -1,5 +1,4 @@
-import { DevicePin, PinType } from '@/contracts/types/Devices';
-import { defineBlocks, ExtensionContext } from '@/features/extensions/sdk';
+import { defineBlocks, type ExtensionContext, type DevicePin, PinType } from '@ardublocks/extensions/sdk';
 import type { default as Blockly } from 'blockly';
 import { StepperNames } from './names';
 

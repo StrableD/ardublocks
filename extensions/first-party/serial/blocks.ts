@@ -1,4 +1,4 @@
-import { defineBlocks, ExtensionContext } from '@/features/extensions/sdk';
+import { defineBlocks, type ExtensionContext } from '@ardublocks/extensions/sdk';
 import { SerialNames } from './names';
 import type * as Blockly from 'blockly';
 

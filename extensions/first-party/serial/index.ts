@@ -1,4 +1,4 @@
-import { defineExtension, ExtensionContext } from '@/features/extensions/sdk';
+import { defineExtension, type ExtensionContext } from '@ardublocks/extensions/sdk';
 import { serial as blocks, activate as blockActivate } from './blocks';
 import { serialToolbox as toolbox } from './toolbox';
 import { serial as generator } from './generator';

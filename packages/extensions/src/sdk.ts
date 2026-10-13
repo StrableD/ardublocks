@@ -3,6 +3,8 @@ import type { DeviceService } from '@ardublocks/devices/frontend';
 import type { default as Blockly } from 'blockly';
 import type { ForBlock } from './generators';
 
+export { PinType, type DevicePin } from '@ardublocks/devices';
+
 /**
  * Execution context provided to an extension upon activation.
  * Gives access to the Blockly core library, active SVG workspace, and client services.

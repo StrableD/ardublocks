@@ -1,4 +1,4 @@
-import { defineBlocks, ExtensionContext } from '@/features/extensions/sdk';
+import { defineBlocks, type ExtensionContext } from '@ardublocks/extensions/sdk';
 import { SPINames } from './names';
 
 const beginBlock = {

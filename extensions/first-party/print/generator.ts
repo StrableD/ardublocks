@@ -1,7 +1,7 @@
 import type { Block } from 'blockly';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
+import type { CodeGenerator } from '@ardublocks/extensions/generators';
+import { Order } from '@ardublocks/extensions/generators/builtin';
 import { PrintNames } from './names';
-import { CodeGenerator } from '@/features';
 
 const printPrint = function (block: Block, generator: CodeGenerator): string {
     const target = block.getFieldValue('TARGET') || 'Serial';

@@ -1,10 +1,10 @@
 import { createExtensionTester, ExtensionTester } from '../../../shared/extension-tester';
-import variablesExtension from '../../../../src/extensions/builtin/variables';
-import mathExtension from '../../../../src/extensions/builtin/math';
-import textExtension from '../../../../src/extensions/builtin/text';
-import { VariablesNames } from '../../../../src/extensions/builtin/variables/names';
+import variablesExtension from '@/extensions/builtin/variables';
+import mathExtension from '@/extensions/builtin/math';
+import textExtension from '@/extensions/builtin/text';
+import { VariablesNames } from '@/extensions/builtin/variables/names';
 
-import { inferVariableTypes } from '../../../../src/extensions/builtin/variables/typeInference';
+import { inferVariableTypes } from '@/extensions/builtin/variables/typeInference';
 
 describe('Variables Extension', () => {
     let tester: ExtensionTester;

@@ -23,6 +23,14 @@ func resolveEntryPoint(rootPath, entry string) (string, error) {
 		return target, nil
 	}
 
+	extProbes := []string{".ts", ".js", ".mjs", ".cjs", ".tsx", ".jsx"}
+	for _, ext := range extProbes {
+		candPath := target + ext
+		if s, err := os.Stat(candPath); err == nil && !s.IsDir() {
+			return candPath, nil
+		}
+	}
+
 	dir := target
 	if err != nil || !fi.IsDir() {
 		dir = filepath.Dir(target)
@@ -41,6 +49,12 @@ func resolveEntryPoint(rootPath, entry string) (string, error) {
 					candPath := filepath.Join(dir, candidate)
 					if s, err := os.Stat(candPath); err == nil && !s.IsDir() {
 						return candPath, nil
+					}
+					for _, ext := range extProbes {
+						probePath := candPath + ext
+						if s, err := os.Stat(probePath); err == nil && !s.IsDir() {
+							return probePath, nil
+						}
 					}
 				}
 			}
@@ -72,39 +86,83 @@ func resolveEntryPoint(rootPath, entry string) (string, error) {
 	return "", fmt.Errorf("unable to resolve entry point in %s with entry %q", rootPath, entry)
 }
 
-func BuildAndValidateExtension(ext *CatalogExtension) ([]byte, error) {
-	entryPoint, err := resolveEntryPoint(ext.RootPath, ext.Manifest.Entry)
-	if err != nil {
-		return nil, fmt.Errorf("failed to resolve entry point for %s: %w", ext.Manifest.ID, err)
+// resolveNodePaths discovers directory paths containing node_modules (e.g. with @ardublocks packages)
+// so that third-party extensions in isolated directories can resolve canonical @ardublocks/* packages.
+func resolveNodePaths(rootPath string) []string {
+	var paths []string
+	seen := make(map[string]bool)
+
+	addPath := func(dir string) {
+		if dir == "" || seen[dir] {
+			return
+		}
+		if fi, err := os.Stat(dir); err == nil && fi.IsDir() {
+			seen[dir] = true
+			paths = append(paths, dir)
+		}
 	}
-	
-	// 1. Build CJS for backend validation
-	cjsResult := api.Build(api.BuildOptions{
+
+	if env := os.Getenv("ARDUBLOCKS_NODE_PATH"); env != "" {
+		addPath(env)
+	}
+
+	checkDirUpwards := func(start string) {
+		for dir := start; dir != "" && dir != filepath.Dir(dir); dir = filepath.Dir(dir) {
+			cand := filepath.Join(dir, "node_modules")
+			if _, err := os.Stat(filepath.Join(cand, "@ardublocks")); err == nil {
+				addPath(cand)
+				break
+			}
+		}
+	}
+
+	if rootPath != "" {
+		checkDirUpwards(rootPath)
+	}
+
+	if wd, err := os.Getwd(); err == nil {
+		checkDirUpwards(wd)
+	}
+
+	if exe, err := os.Executable(); err == nil {
+		checkDirUpwards(filepath.Dir(exe))
+	}
+
+	return paths
+}
+
+// buildCJSBundle builds an IIFE bundle suitable for sandboxed validation in Goja.
+func buildCJSBundle(entryPoint string, nodePaths []string) ([]byte, error) {
+	opts := api.BuildOptions{
 		EntryPoints: []string{entryPoint},
 		Bundle:      true,
 		Platform:    api.PlatformBrowser,
 		Format:      api.FormatIIFE,
 		GlobalName:  "extensionBundle",
-		Write:       false,
-		External:    []string{"@ardublocks/contracts/*", "@ardublocks/contracts"},
-	})
-
-	if len(cjsResult.Errors) > 0 {
-		return nil, fmt.Errorf("failed to build CJS bundle: %v", cjsResult.Errors)
+		NodePaths:   nodePaths,
 	}
 
-	cjsBundle := cjsResult.OutputFiles[0].Contents
+	result := api.Build(opts)
+	if len(result.Errors) > 0 {
+		return nil, fmt.Errorf("failed to build CJS bundle: %v", result.Errors)
+	}
+	if len(result.OutputFiles) == 0 {
+		return nil, errors.New("CJS build produced no output files")
+	}
 
-	// 2. Sandbox evaluation via goja
+	return result.OutputFiles[0].Contents, nil
+}
+
+// validateExtensionInGoja evaluates the compiled extension bundle inside a sandboxed Goja runtime
+// with a timeout and verifies that required exports (e.g. contributes, activate) are valid.
+func validateExtensionInGoja(bundle []byte, ext *CatalogExtension) error {
 	vm := goja.New()
 
-	// Enforce a strict 2-second timeout to prevent infinite loops in JS
 	timer := time.AfterFunc(2*time.Second, func() {
 		vm.Interrupt("extension execution timeout exceeded")
 	})
 	defer timer.Stop()
 
-	// Provide a robust Javascript Proxy-based mock for require and the extension context
 	mockScript := `
 	var makeProxy = function(name) {
 		return new Proxy(function(){}, {
@@ -122,21 +180,57 @@ func BuildAndValidateExtension(ext *CatalogExtension) ([]byte, error) {
 	var console = makeProxy('console');
 	var require = function(mod) { return makeProxy('require(' + mod + ')'); };
 	var mockCtx = makeProxy('ctx');
+	var window = this;
+	var self = this;
+	var global = this;
+	var globalThis = this;
+	var Intl = new Proxy({
+		Collator: function() {
+			return {
+				compare: function(a, b) {
+					var sa = String(a), sb = String(b);
+					return sa < sb ? -1 : (sa > sb ? 1 : 0);
+				},
+				resolvedOptions: function() { return { locale: 'en' }; }
+			};
+		},
+		DateTimeFormat: function() {
+			return {
+				format: function() { return ''; },
+				resolvedOptions: function() { return { locale: 'en' }; }
+			};
+		},
+		NumberFormat: function() {
+			return {
+				format: function(n) { return String(n); },
+				resolvedOptions: function() { return { locale: 'en' }; }
+			};
+		},
+		PluralRules: function() {
+			return {
+				select: function() { return 'other'; },
+				resolvedOptions: function() { return { locale: 'en' }; }
+			};
+		}
+	}, {
+		get: function(target, prop) {
+			if (prop in target) return target[prop];
+			return makeProxy('Intl.' + String(prop));
+		}
+	});
 	`
 	if _, err := vm.RunString(mockScript); err != nil {
-		return nil, fmt.Errorf("failed to setup mock environment: %v", err)
-	}
-	
-	_, err = vm.RunString(string(cjsBundle))
-	if err != nil {
-		slog.Error("Extension failed backend validation (runtime error)", "id", ext.Manifest.ID, "error", err)
-		return nil, fmt.Errorf("extension validation failed: %v", err)
+		return fmt.Errorf("failed to setup mock environment: %w", err)
 	}
 
-	// Extract the exports from IIFE global
+	if _, err := vm.RunString(string(bundle)); err != nil {
+		slog.Error("Extension failed backend validation (runtime error)", "id", ext.Manifest.ID, "error", err)
+		return fmt.Errorf("extension validation failed: %w", err)
+	}
+
 	moduleVal := vm.Get("extensionBundle")
 	if moduleVal == nil || goja.IsUndefined(moduleVal) {
-		return nil, errors.New("extensionBundle not found after evaluation")
+		return errors.New("extensionBundle not found after evaluation")
 	}
 
 	exportsObj := moduleVal.ToObject(vm)
@@ -153,41 +247,66 @@ func BuildAndValidateExtension(ext *CatalogExtension) ([]byte, error) {
 	if activateVal != nil && !goja.IsUndefined(activateVal) {
 		activateFn, ok := goja.AssertFunction(activateVal)
 		if ok {
-			// Call activate(ctx)
 			_, err := activateFn(goja.Undefined(), mockCtx)
 			if err != nil {
 				slog.Error("Extension activate() threw an error", "id", ext.Manifest.ID, "error", err)
-				return nil, fmt.Errorf("extension activate() failed: %v", err)
+				return fmt.Errorf("extension activate() failed: %w", err)
 			}
 		}
 	}
-	
+
 	contributesVal := extModule.Get("contributes")
 	if contributesVal == nil || goja.IsUndefined(contributesVal) {
-		return nil, errors.New("extension missing 'contributes' export")
+		return errors.New("extension missing 'contributes' export")
 	}
 
-	// Validation passed! 
 	slog.Info("Extension passed validation", "id", ext.Manifest.ID)
+	return nil
+}
 
-	// 3. Build ESM for the frontend Asset Server
-	esmResult := api.Build(api.BuildOptions{
-		EntryPoints: []string{entryPoint},
-		Bundle:      true,
-		Platform:    api.PlatformBrowser,
-		Format:      api.FormatESModule,
-		Write:       false,
+// buildESMBundle builds a minified ES module bundle for consumption by the frontend Asset Server.
+func buildESMBundle(entryPoint string, nodePaths []string) ([]byte, error) {
+	opts := api.BuildOptions{
+		EntryPoints:       []string{entryPoint},
+		Bundle:            true,
+		Platform:          api.PlatformBrowser,
+		Format:            api.FormatESModule,
+		Write:             false,
 		MinifyWhitespace:  true,
 		MinifyIdentifiers: true,
 		MinifySyntax:      true,
-		External:          []string{"@ardublocks/contracts/*", "@ardublocks/contracts"},
-	})
-
-	if len(esmResult.Errors) > 0 {
-		return nil, fmt.Errorf("failed to build ESM bundle: %v", esmResult.Errors)
+		NodePaths:         nodePaths,
 	}
-	
-	// Add a hack to ensure default export is available natively if needed, but ESModule format usually handles it well.
-	
-	return esmResult.OutputFiles[0].Contents, nil
+
+	result := api.Build(opts)
+	if len(result.Errors) > 0 {
+		return nil, fmt.Errorf("failed to build ESM bundle: %v", result.Errors)
+	}
+	if len(result.OutputFiles) == 0 {
+		return nil, errors.New("ESM build produced no output files")
+	}
+
+	return result.OutputFiles[0].Contents, nil
+}
+
+// BuildAndValidateExtension resolves the extension entry point, builds a CJS bundle,
+// validates it in a sandboxed Goja VM, and builds an ESM bundle for frontend delivery.
+func BuildAndValidateExtension(ext *CatalogExtension) ([]byte, error) {
+	entryPoint, err := resolveEntryPoint(ext.RootPath, ext.Manifest.Entry)
+	if err != nil {
+		return nil, fmt.Errorf("failed to resolve entry point for %s: %w", ext.Manifest.ID, err)
+	}
+
+	nodePaths := resolveNodePaths(ext.RootPath)
+
+	cjsBundle, err := buildCJSBundle(entryPoint, nodePaths)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := validateExtensionInGoja(cjsBundle, ext); err != nil {
+		return nil, err
+	}
+
+	return buildESMBundle(entryPoint, nodePaths)
 }

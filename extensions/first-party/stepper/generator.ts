@@ -1,7 +1,7 @@
 import type { Block } from 'blockly';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
+import type { CodeGenerator } from '@ardublocks/extensions/generators';
+import { Order } from '@ardublocks/extensions/generators/builtin';
 import { StepperNames } from './names';
-import { CodeGenerator } from '@/features';
 
 const stepperInit = function (block: Block, generator: CodeGenerator): string {
     generator._includes['stepper'] = '#include <Stepper.h>';

@@ -1,4 +1,4 @@
-import { defineExtension, ExtensionContext } from '@/features/extensions/sdk';
+import { defineExtension, type ExtensionContext } from '@ardublocks/extensions/sdk';
 import { spi as blocks, activate as blockActivate } from './blocks';
 import { spiToolbox as toolbox } from './toolbox';
 import { spi as generator } from './generator';

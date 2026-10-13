@@ -1,7 +1,7 @@
 import type { Block } from 'blockly';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
+import type { BlockWithReturn, CodeGenerator } from '@ardublocks/extensions/generators';
+import { Order } from '@ardublocks/extensions/generators/builtin';
 import { StreamNames } from './names';
-import { BlockWithReturn, CodeGenerator } from '@/features';
 
 const streamSetTimeout = function (block: Block, generator: CodeGenerator): string {
     const stream = block.getFieldValue('STREAM') || 'Serial';

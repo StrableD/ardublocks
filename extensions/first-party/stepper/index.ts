@@ -1,4 +1,4 @@
-import { defineExtension, ExtensionContext } from '@/features/extensions/sdk';
+import { defineExtension, type ExtensionContext } from '@ardublocks/extensions/sdk';
 import { stepper as blocks, activate as blockActivate } from './blocks';
 import { stepperToolbox as toolbox } from './toolbox';
 import { stepper as generator } from './generator';

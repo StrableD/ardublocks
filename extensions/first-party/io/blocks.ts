@@ -1,5 +1,4 @@
-import { type DevicePin, PinType } from '@ardublocks/contracts/types/Devices';
-import { defineBlocks, type ExtensionContext } from '@ardublocks/extensions/sdk';
+import { defineBlocks, type ExtensionContext, type DevicePin, PinType } from '@ardublocks/extensions/sdk';
 import type { default as Blockly } from 'blockly';
 import { IONames } from './names';
 
