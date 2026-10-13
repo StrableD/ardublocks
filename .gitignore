@@ -10,6 +10,7 @@ out/
 /build/
 
 build/linux/appimage/build
+**/build/linux/appimage/build
 build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
 build/ios/xcode/overlay.json
 build/ios/xcode/gen/

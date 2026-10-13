@@ -1,9 +1,13 @@
 package core
 
 import (
+	"fmt"
 	"io"
+	"log/slog"
 	"net/http"
+	"os"
 	"runtime"
+	"strconv"
 	"strings"
 	"time"
 
@@ -22,9 +26,32 @@ func init() {
 func CreateApp() *application.App {
 	extService := extensions.NewExtensionService()
 
+	host := os.Getenv("HOST")
+	if host == "" {
+		host = os.Getenv("WAILS_SERVER_HOST")
+	}
+	if host == "" {
+		host = "0.0.0.0"
+	}
+
+	port := 8080
+	portStr := os.Getenv("PORT")
+	if portStr == "" {
+		portStr = os.Getenv("WAILS_SERVER_PORT")
+	}
+	if portStr != "" {
+		if p, err := strconv.Atoi(portStr); err == nil && p > 0 {
+			port = p
+		}
+	}
+
 	app := application.New(application.Options{
 		Name:        "ardublocks",
 		Description: "Ardublocks",
+		Server: application.ServerOptions{
+			Host: host,
+			Port: port,
+		},
 		Services: []application.Service{
 			application.NewService(logging.NewLoggingService()),
 			application.NewService(devices.NewDeviceCatalogService()),
@@ -66,26 +93,30 @@ func CreateApp() *application.App {
 		},
 	})
 
-	menu := app.NewMenu()
-	if runtime.GOOS == "darwin" {
-		menu.AddRole(application.AppMenu)
+	if isServer {
+		slog.Info("Ardublocks web server listening", "host", host, "port", port, "url", fmt.Sprintf("http://%s:%d", host, port))
+	} else {
+		menu := app.NewMenu()
+		if runtime.GOOS == "darwin" {
+			menu.AddRole(application.AppMenu)
+		}
+		menu.AddRole(application.FileMenu)
+		menu.AddRole(application.EditMenu)
+		menu.AddRole(application.ViewMenu)
+		menu.AddRole(application.WindowMenu)
+		menu.AddRole(application.HelpMenu)
+
+		app.Menu.Set(menu)
+
+		app.Window.NewWithOptions(application.WebviewWindowOptions{
+			Title: "Ardublocks",
+			Width:  1000,
+			Height: 618,
+			BackgroundColour: application.NewRGB(6, 7, 15),
+			URL:              "/",
+			UseApplicationMenu: true,
+		})
 	}
-	menu.AddRole(application.FileMenu)
-	menu.AddRole(application.EditMenu)
-	menu.AddRole(application.ViewMenu)
-	menu.AddRole(application.WindowMenu)
-	menu.AddRole(application.HelpMenu)
-
-	app.Menu.Set(menu)
-
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title: "Ardublocks",
-		Width:  1000,
-		Height: 618,
-		BackgroundColour: application.NewRGB(6, 7, 15),
-		URL:              "/",
-		UseApplicationMenu: true,
-	})
 
 	go func() {
 		for {

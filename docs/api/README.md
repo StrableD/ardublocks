@@ -65,5 +65,47 @@ Streams structured application events from the frontend to the backend logger.
 
 ---
 
+## 🌐 Server Mode (Headless / Web Deployment)
+
+ArduBlocks can be built and deployed as a headless web application via Wails v3 Server Build mode (`-tags server`).
+
+### Building and Running
+```bash
+# Build the standalone server binary
+task build:web
+# Binary output: apps/ardublocks/bin/ardublocks-server
+
+# Run the server in development mode
+task dev:web
+
+# Run via Docker
+task run:docker PORT=8080
+```
+
+### Host and Port Configuration
+The server binds using `application.ServerOptions` configured in `packages/core/backend/app.go`:
+- **Default Host**: `0.0.0.0` (accessible across network and container boundaries)
+- **Default Port**: `8080`
+
+Override with environment variables:
+| Environment Variable | Fallback Variable | Default | Description |
+|---|---|---|---|
+| `HOST` | `WAILS_SERVER_HOST` | `0.0.0.0` | IP interface / hostname to bind |
+| `PORT` | `WAILS_SERVER_PORT` | `8080` | TCP port to listen on |
+
+```bash
+# Example: bind to localhost only on custom port 3000
+PORT=3000 HOST=127.0.0.1 ./apps/ardublocks/bin/ardublocks-server
+```
+
+### Runtime Behavior & Endpoints
+1. **Startup Banner**: Prints structured log `Ardublocks web server listening host=... port=... url=http://...:port`.
+2. **Headless Execution**: Bypasses OS window and desktop menu creation, allowing execution on headless servers and minimal Docker containers without X11 or Wayland display servers.
+3. **Asset Serving**: Serves the embedded Svelte 5 single-page application at `/`.
+4. **Extension Middleware**: Serves compiled extension JavaScript bundles on-demand at `/extensions/:id/index.js`.
+5. **RPC & Events**: Exposes backend services and event streaming to web browser clients via Wails v3 HTTP/WebSocket protocol.
+
+---
+
 > [!NOTE]
 > The previous `features/link` and `packages/link` REST/IPC layer is deprecated and replaced by these native Wails v3 service bindings.
