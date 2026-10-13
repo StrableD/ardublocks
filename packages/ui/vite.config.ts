@@ -20,9 +20,40 @@ export default defineConfig({
         }),
         tailwindcss(),
         sveltekit(),
-        wails('../../apps/ardublocks/frontend/bindings')
+        wails('../../apps/ardublocks/frontend/bindings'),
+        {
+            name: 'wails-custom-js-fallback',
+            configureServer(server) {
+                server.middlewares.use((req, res, next) => {
+                    if (req.url && (req.url === '/custom.js' || req.url.endsWith('/custom.js'))) {
+                        res.setHeader('Content-Type', 'application/javascript');
+                        res.end('// custom.js placeholder\n');
+                        return;
+                    }
+                    next();
+                });
+            }
+        }
     ],
+    resolve: {
+        dedupe: [
+            'codemirror',
+            '@codemirror/state',
+            '@codemirror/view',
+            '@codemirror/language',
+            '@codemirror/theme-one-dark',
+            '@codemirror/lang-cpp'
+        ]
+    },
     optimizeDeps: {
-        exclude: ['svelte-codemirror-editor', 'codemirror', '@codemirror/lang-cpp']
+        include: [
+            'svelte-codemirror-editor',
+            'codemirror',
+            '@codemirror/state',
+            '@codemirror/view',
+            '@codemirror/language',
+            '@codemirror/theme-one-dark',
+            '@codemirror/lang-cpp'
+        ]
     }
 });

@@ -1,22 +1,20 @@
-import { Runtime, type RuntimeOptions, type Transport } from '@ardublocks/link/frontend/api';
 import type { Board, Port, SerialOptions, SerialDataCallback } from '../types';
 import { ArduinoClient, type ArduinoClientOptions } from './ArduinoClient';
 
 /** The options for the {@link ArduinoRuntime} constructor.*/
-export interface ArduinoRuntimeOptions extends RuntimeOptions, ArduinoClientOptions {
+export interface ArduinoRuntimeOptions extends ArduinoClientOptions {
     serialOptions?: SerialOptions;
 }
 
 /**
  * The `ArduinoRuntime` class serves as the main interface for the frontend to interact with the Arduino CLI functionalities.
- * It encapsulates the {@link  ArduinoClient} and provides methods to initialize the runtime, manage serial communication, compile and upload code, and interact with connected devices.
+ * It encapsulates the {@link ArduinoClient} and provides methods to initialize the runtime, manage serial communication, compile and upload code, and interact with connected devices.
  */
-export class ArduinoRuntime extends Runtime {
+export class ArduinoRuntime {
     protected client: ArduinoClient;
     private options?: ArduinoRuntimeOptions;
 
-    constructor(transport?: Transport, options?: ArduinoClientOptions) {
-        super();
+    constructor(transport?: unknown, options?: ArduinoClientOptions) {
         this.client = new ArduinoClient(transport, options);
     }
 

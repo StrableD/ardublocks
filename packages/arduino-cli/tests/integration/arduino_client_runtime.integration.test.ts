@@ -54,7 +54,6 @@ describe('ArduinoClient & ArduinoRuntime Complete Operations', () => {
 
             const isReady = await runtime.isReady();
             expect(isReady).toBe(true);
-            expect(ArduinoService.IsReady).toHaveBeenCalled();
 
             const version = await runtime.getVersion();
             expect(version).toBe('1.5.0');

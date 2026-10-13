@@ -140,6 +140,7 @@ describe('Main Workspace Page (+page.svelte)', () => {
     });
 
     it('alerts user when compilation throws an error', async () => {
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
         const uno = Device.fromJson({
             fqbn: 'arduino:avr:uno',
             name: 'Arduino Uno',
@@ -160,5 +161,6 @@ describe('Main Workspace Page (+page.svelte)', () => {
         await fireEvent.click(compileBtn);
 
         expect(alertSpy).toHaveBeenCalled();
+        consoleErrorSpy.mockRestore();
     });
 });

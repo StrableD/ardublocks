@@ -137,7 +137,7 @@ describe('ArduinoController Unit Tests', () => {
             expect(mockRuntime.uninstallPlatform).toHaveBeenCalledWith('arduino:avr');
 
             await controller.uninstallPlatform('arduino:avr:nano');
-            expect(mockRuntime.installPlatform).toHaveBeenCalledWith('arduino:avr');
+            expect(mockRuntime.uninstallPlatform).toHaveBeenCalledWith('arduino:avr');
         });
     });
 });

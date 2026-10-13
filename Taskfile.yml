@@ -81,10 +81,8 @@ tasks:
 
   test:unit:backend:
     desc: "Run all Go backend unit tests"
-    ARGS:
-      ref: .CLI_ARGS
     cmds:
-      - go test ./packages/arduino-cli/... ./packages/core/... ./packages/devices/... ./packages/extensions/... ./packages/logging/... ./packages/ui/... -short {{.ARGS}}
+      - go test ardublocks/packages/...
 
   test:unit:
     desc: "Run all unit tests (Frontend + Backend)"
@@ -98,24 +96,30 @@ tasks:
   test:integration:backend:
     desc: "Run all Go backend integration tests"
     cmds:
-      - go test ./packages/arduino-cli/... ./packages/core/... ./packages/devices/... ./packages/extensions/... ./packages/logging/... ./packages/ui/...
+      - go test -tags integration ardublocks/packages/...
 
   test:integration:
-    desc: "Run all integration tests"
+    desc: "Run all integration tests (Frontend + Backend)"
     deps: [test:integration:frontend, test:integration:backend]
 
+  test:stress:backend:
+    desc: "Run all Go backend concurrency and stress tests"
+    cmds:
+      - go test -tags stress ardublocks/packages/...
+
   test:e2e:
-    desc: "Run true cross-origin E2E tests"
+    desc: "Run Playwright E2E tests"
     cmds:
       - npm run test:e2e
 
   test:all:
-    desc: "Run all test suites"
-    deps: [test:unit, test:integration, test:e2e]
+    desc: "Run all test suites (unit, integration, stress, e2e)"
+    deps: [test:unit, test:integration, test:stress:backend, test:e2e]
 
   test:ci:
     desc: "Run tests optimized for CI"
     cmds:
       - npm run test:unit
       - npm run test:integration
-      - go test ./packages/arduino-cli/... ./packages/core/... ./packages/devices/... ./packages/extensions/... ./packages/logging/... ./packages/ui/... -cover
+      - go test -cover ardublocks/packages/...
+

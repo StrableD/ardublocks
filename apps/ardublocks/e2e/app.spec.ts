@@ -16,12 +16,16 @@ test.describe('Ardublocks Web Target E2E', () => {
   });
 
   test('Web Parity: should display the unsupported browser warning on the Web target when USB is missing', async ({ page }) => {
-    // Completely remove the usb property from Navigator prototype so 'usb' in navigator is false
     await page.addInitScript(() => {
-      // @ts-ignore
-      delete Navigator.prototype.usb;
-      // @ts-ignore
-      delete navigator.usb;
+      localStorage.clear();
+      Object.defineProperty(navigator, 'usb', {
+        get: () => undefined,
+        configurable: true
+      });
+      Object.defineProperty(navigator, 'serial', {
+        get: () => undefined,
+        configurable: true
+      });
     });
     await page.goto('/');
 
@@ -61,20 +65,17 @@ test.describe('Ardublocks Web Target E2E', () => {
   });
 
   test('fails compilation gracefully when no device is selected', async ({ page }) => {
-    // Click Compile
-    const compileBtn = page.locator('button', { hasText: 'Compile' });
-    await compileBtn.click();
-    
     // Expect the alert "Select a Device first." (handled as native alert in Playwright)
-    // Actually, Playwright auto-dismisses alerts, so we need a dialog handler:
     let dialogFired = false;
     page.once('dialog', dialog => {
       dialogFired = true;
       expect(dialog.message()).toMatch(/device/i);
       dialog.dismiss();
     });
-    
+
+    const compileBtn = page.locator('button', { hasText: 'Compile' });
     await compileBtn.click();
+    
     // Yield briefly to let the dialog event process
     await page.waitForTimeout(500);
     expect(dialogFired).toBe(true);

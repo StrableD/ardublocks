@@ -75,6 +75,10 @@ export class ExtensionController {
      * @param id - The ID of the extension to activate.
      */
     async activate(id: string) {
+        if (!this.runtime.isExtensionLoaded(id)) {
+            await this.runtime.loadExtension(id);
+            this.eventBus.emit('extensionLoaded', id);
+        }
         const libraries = await this.getLibraries(id);
         for (const library of libraries) {
             try {

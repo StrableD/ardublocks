@@ -6,6 +6,15 @@ afterEach(async () => {
     await new Promise(r => setTimeout(r, 100));
 });
 
+// Suppress repetitive Blockly block overwrite warnings during test extension activation
+const originalWarn = console.warn;
+console.warn = (...args: any[]) => {
+    if (typeof args[0] === 'string' && args[0].includes('overwrites previous definition')) {
+        return;
+    }
+    originalWarn(...args);
+};
+
 vi.mock('@wailsio/runtime', () => ({
     Call: {
         ByID: vi.fn().mockResolvedValue([])

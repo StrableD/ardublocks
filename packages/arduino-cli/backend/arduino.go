@@ -2,7 +2,10 @@ package backend
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
+	"os"
+	"strings"
 	"sync"
 
 	"github.com/arduino/arduino-cli/commands"
@@ -36,6 +39,38 @@ type Board struct {
 	Fqbn string `json:"fqbn"`
 }
 
+func configureAdditionalUrls(srv rpc.ArduinoCoreServiceServer) {
+	defaultUrls := []string{
+		"https://arduino.esp8266.com/stable/package_esp8266com_index.json",
+		"https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json",
+	}
+	existing := os.Getenv("ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS")
+	for _, u := range defaultUrls {
+		if !strings.Contains(existing, u) {
+			if existing != "" {
+				existing += "," + u
+			} else {
+				existing = u
+			}
+		}
+	}
+	_ = os.Setenv("ARDUINO_BOARD_MANAGER_ADDITIONAL_URLS", existing)
+
+	if srv != nil {
+		urlsJSON, err := json.Marshal(defaultUrls)
+		if err == nil {
+			_, err = srv.SettingsSetValue(context.Background(), &rpc.SettingsSetValueRequest{
+				Key:          "board_manager.additional_urls",
+				EncodedValue: string(urlsJSON),
+				ValueFormat:  "json",
+			})
+			if err != nil {
+				slog.Warn("Failed to set board_manager.additional_urls via SettingsSetValue", "error", err)
+			}
+		}
+	}
+}
+
 func NewArduinoService() *ArduinoService {
 	return &ArduinoService{
 		srv: commands.NewArduinoCoreServer(),
@@ -52,6 +87,8 @@ func (dummyInitServer) Context() context.Context            { return context.Bac
 func (s *ArduinoService) Init() error {
 	s.initMu.Lock()
 	defer s.initMu.Unlock()
+
+	configureAdditionalUrls(s.srv)
 
 	ctx := context.Background()
 	resp, err := s.srv.Create(ctx, &rpc.CreateRequest{})
@@ -84,6 +121,7 @@ func (s *ArduinoService) ensureInit() error {
 	if s.instance != nil {
 		return nil
 	}
+	configureAdditionalUrls(s.srv)
 	ctx := context.Background()
 	resp, err := s.srv.Create(ctx, &rpc.CreateRequest{})
 	if err != nil {

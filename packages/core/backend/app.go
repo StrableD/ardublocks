@@ -35,6 +35,12 @@ func CreateApp() *application.App {
 			Handler: application.AssetFileServerFS(ui.Assets),
 			Middleware: func(next http.Handler) http.Handler {
 				return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+					if r.URL.Path == "/wails/custom.js" || strings.HasSuffix(r.URL.Path, "/custom.js") {
+						w.Header().Set("Content-Type", "application/javascript")
+						w.WriteHeader(http.StatusOK)
+						io.WriteString(w, "// custom.js placeholder\n")
+						return
+					}
 					if strings.HasPrefix(r.URL.Path, "/extensions/") {
 						parts := strings.Split(r.URL.Path, "/")
 						if len(parts) >= 4 && parts[3] == "index.js" {

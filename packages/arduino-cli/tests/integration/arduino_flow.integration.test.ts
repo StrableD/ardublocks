@@ -8,13 +8,6 @@ vi.mock('../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservi
     GetVersion: vi.fn()
 }));
 
-// Mock the parent Client class call method
-vi.mock('@ardublocks/link/frontend/api', () => ({
-    Client: class {
-        call = vi.fn();
-    }
-}));
-
 describe('ArduinoClient Integration (Electron Wails Flow)', () => {
     let client: ArduinoClient;
 

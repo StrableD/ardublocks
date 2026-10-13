@@ -47,6 +47,15 @@ func (s *ArduinoService) InstallPlatform(platformID string) error {
 		PlatformPackage: pkg,
 		Architecture:    arch,
 	}, dummyPlatformInstallServer{})
+	if err != nil && strings.Contains(err.Error(), "not found") {
+		if updateErr := s.srv.UpdateIndex(&rpc.UpdateIndexRequest{Instance: s.instance}, dummyUpdateIndexServer{}); updateErr == nil {
+			err = s.srv.PlatformInstall(&rpc.PlatformInstallRequest{
+				Instance:        s.instance,
+				PlatformPackage: pkg,
+				Architecture:    arch,
+			}, dummyPlatformInstallServer{})
+		}
+	}
 	return err
 }
 

@@ -1,9 +1,14 @@
-import { render, screen } from '@testing-library/svelte';
-import { describe, it, expect } from 'vitest';
+import { render, screen, cleanup } from '@testing-library/svelte';
+import { describe, it, expect, afterEach } from 'vitest';
 import SettingsSheet from './SettingsSheet.svelte';
 
 describe('SettingsSheet.svelte Component', () => {
-    it('renders settings panel when open is true', async () => {
+    afterEach(async () => {
+        cleanup();
+        await new Promise((r) => setTimeout(r, 100));
+    });
+
+    it('renders settings panel when open is true', () => {
         render(SettingsSheet, {
             props: {
                 open: true
@@ -13,8 +18,5 @@ describe('SettingsSheet.svelte Component', () => {
         expect(screen.getByText('Settings')).toBeTruthy();
         expect(screen.getByText('Language')).toBeTruthy();
         expect(screen.getByText('Dark Theme')).toBeTruthy();
-
-        // Allow bits-ui internal timeouts (e.g. body-scroll-lock) to resolve before jsdom teardown
-        await new Promise(r => setTimeout(r, 10));
     });
 });

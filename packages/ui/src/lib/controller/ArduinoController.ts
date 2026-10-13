@@ -178,7 +178,7 @@ export class ArduinoController {
 	uninstallPlatform(platformOrFqbn: string) {
 		if (platformOrFqbn.indexOf(":") !== platformOrFqbn.lastIndexOf(":")) {
 			const [platformName, architecture] = platformOrFqbn.split(":");
-			return this.runtime.installPlatform(`${platformName}:${architecture}`);
+			return this.runtime.uninstallPlatform(`${platformName}:${architecture}`);
 		}
 		return this.runtime.uninstallPlatform(platformOrFqbn);
 	}
