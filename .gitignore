@@ -6,8 +6,17 @@ yarn-error.log*
 
 # Build outputs
 dist/
-build/
 out/
+build/linux/appimage/build
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+build/ios/xcode/overlay.json
+build/ios/xcode/gen/
+build/android/overlay.json
+build/android/gen/
+apps/ardublocks/build/ardublocks-desktop
+apps/ardublocks/build/ardublocks-web
+apps/ardublocks/build/linux/appimage/ardublocks
+
 
 # Environment variables
 .env
