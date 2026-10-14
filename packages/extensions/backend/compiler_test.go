@@ -33,6 +33,46 @@ func createTestExtensionOnDisk(t *testing.T, root string, id string, manifest Ex
 	return extDir
 }
 
+// TestBuildAndValidateExtension_PrecompiledBundle tests that an extension with a pre-compiled bundle.js
+// is loaded directly without invoking esbuild.
+func TestBuildAndValidateExtension_PrecompiledBundle(t *testing.T) {
+	tempDir := t.TempDir()
+
+	manifest := ExtensionManifestV1{
+		ManifestVersion: 1,
+		ID:              "precompiled-ext",
+		Name:            "Precompiled Extension",
+		Version:         "1.0.0",
+		Entry:           "index.ts",
+		Contributions: ExtensionContribution{
+			Blocks:  true,
+			Toolbox: true,
+		},
+	}
+
+	extDir := createTestExtensionOnDisk(t, tempDir, "precompiled-ext", manifest, "throw new Error('should not compile source');")
+	expectedBundle := []byte("export default { contributes: { blocks: true } };")
+	if err := os.WriteFile(filepath.Join(extDir, "bundle.js"), expectedBundle, 0644); err != nil {
+		t.Fatalf("failed to write bundle.js: %v", err)
+	}
+
+	catExt := &CatalogExtension{
+		Origin:       "builtin",
+		RootPath:     extDir,
+		ManifestPath: filepath.Join(extDir, "manifest.json"),
+		Manifest:     manifest,
+	}
+
+	bundle, err := BuildAndValidateExtension(catExt)
+	if err != nil {
+		t.Fatalf("Expected precompiled bundle to load without error, got: %v", err)
+	}
+
+	if string(bundle) != string(expectedBundle) {
+		t.Fatalf("Expected bundle %q, got %q", string(expectedBundle), string(bundle))
+	}
+}
+
 // TestBuildAndValidateExtension_ValidTS tests compilation and sandboxed validation of a valid TypeScript extension.
 func TestBuildAndValidateExtension_ValidTS(t *testing.T) {
 	tempDir := t.TempDir()

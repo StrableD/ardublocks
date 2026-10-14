@@ -140,6 +140,7 @@ func buildCJSBundle(entryPoint string, nodePaths []string) ([]byte, error) {
 		Format:      api.FormatIIFE,
 		GlobalName:  "extensionBundle",
 		NodePaths:   nodePaths,
+		Alias:       getExtensionAliases(),
 	}
 
 	result := api.Build(opts)
@@ -264,6 +265,28 @@ func validateExtensionInGoja(bundle []byte, ext *CatalogExtension) error {
 	return nil
 }
 
+func getExtensionAliases() map[string]string {
+	aliases := make(map[string]string)
+	candidates := []string{".", "..", "../..", "../../.."}
+	if wd, err := os.Getwd(); err == nil {
+		candidates = append(candidates, wd)
+	}
+	if exe, err := os.Executable(); err == nil {
+		exeDir := filepath.Dir(exe)
+		candidates = append(candidates, exeDir, filepath.Join(exeDir, ".."), filepath.Join(exeDir, "..", ".."))
+	}
+	for _, base := range candidates {
+		sdk := filepath.Join(base, "packages", "extensions", "src", "sdk.ts")
+		gen := filepath.Join(base, "packages", "extensions", "src", "generators", "builtin", "index.ts")
+		if _, err := os.Stat(sdk); err == nil {
+			aliases["@ardublocks/extensions/sdk"] = sdk
+			aliases["@ardublocks/extensions/generators/builtin"] = gen
+			break
+		}
+	}
+	return aliases
+}
+
 // buildESMBundle builds a minified ES module bundle for consumption by the frontend Asset Server.
 func buildESMBundle(entryPoint string, nodePaths []string) ([]byte, error) {
 	opts := api.BuildOptions{
@@ -276,6 +299,7 @@ func buildESMBundle(entryPoint string, nodePaths []string) ([]byte, error) {
 		MinifyIdentifiers: true,
 		MinifySyntax:      true,
 		NodePaths:         nodePaths,
+		Alias:             getExtensionAliases(),
 	}
 
 	result := api.Build(opts)
@@ -292,6 +316,14 @@ func buildESMBundle(entryPoint string, nodePaths []string) ([]byte, error) {
 // BuildAndValidateExtension resolves the extension entry point, builds a CJS bundle,
 // validates it in a sandboxed Goja VM, and builds an ESM bundle for frontend delivery.
 func BuildAndValidateExtension(ext *CatalogExtension) ([]byte, error) {
+	// If a pre-bundled ESM file exists (e.g. created by bundle:assets), load it directly
+	for _, cand := range []string{"bundle.js", "bundle.esm.js"} {
+		bundlePath := filepath.Join(ext.RootPath, cand)
+		if data, err := os.ReadFile(bundlePath); err == nil && len(data) > 0 {
+			return data, nil
+		}
+	}
+
 	entryPoint, err := resolveEntryPoint(ext.RootPath, ext.Manifest.Entry)
 	if err != nil {
 		return nil, fmt.Errorf("failed to resolve entry point for %s: %w", ext.Manifest.ID, err)

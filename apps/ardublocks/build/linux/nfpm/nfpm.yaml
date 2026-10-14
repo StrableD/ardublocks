@@ -18,7 +18,7 @@ release: "1"
 
 contents:
   - src: "./bin/ardublocks"
-    dst: "/usr/local/bin/ardublocks"
+    dst: "/usr/bin/ardublocks"
   - src: "./build/appicon.png"
     dst: "/usr/share/icons/hicolor/128x128/apps/ardublocks.png"
   - src: "./build/linux/ardublocks.desktop"
