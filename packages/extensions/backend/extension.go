@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"io/fs"
 	"log/slog"
 	"os"
 	"os/exec"
@@ -113,6 +114,13 @@ func resolveExtensionDir(subDir string) string {
 		)
 	}
 
+	if owd := os.Getenv("OWD"); owd != "" {
+		candidates = append(candidates,
+			filepath.Join(owd, "apps", "ardublocks", "dist", "extensions", subDir),
+			filepath.Join(owd, "extensions", subDir),
+		)
+	}
+
 	candidates = append(candidates,
 		filepath.Join("/usr", "share", "ardublocks", "extensions", subDir),
 		filepath.Join("/usr", "local", "share", "ardublocks", "extensions", subDir),
@@ -125,6 +133,36 @@ func resolveExtensionDir(subDir string) string {
 	}
 
 	return filepath.Join("dist", "extensions", subDir)
+}
+
+func extractEmbeddedExtensions(targetDir string) error {
+	return fs.WalkDir(embeddedExtensions, ".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel := path
+		const prefix = "embedded/extensions"
+		if strings.HasPrefix(rel, prefix) {
+			rel = strings.TrimPrefix(rel, prefix)
+			rel = strings.TrimPrefix(rel, string(filepath.Separator))
+			rel = strings.TrimPrefix(rel, "/")
+		}
+		if rel == "" || rel == "." {
+			return nil
+		}
+		targetPath := filepath.Join(targetDir, rel)
+		if d.IsDir() {
+			return os.MkdirAll(targetPath, 0755)
+		}
+		data, err := embeddedExtensions.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if err := os.MkdirAll(filepath.Dir(targetPath), 0755); err != nil {
+			return err
+		}
+		return os.WriteFile(targetPath, data, 0644)
+	})
 }
 
 func (s *ExtensionService) Reload() error {
@@ -146,6 +184,18 @@ func (s *ExtensionService) Reload() error {
 	thirdPartyEnv := os.Getenv("ARDUBLOCKS_THIRD_PARTY_EXTENSIONS_DIR")
 	if thirdPartyEnv != "" {
 		discovered = append(discovered, discoverExtensionsInDir(thirdPartyEnv, "third-party")...)
+	}
+
+	// If no extensions discovered from disk, unpack and load embedded extensions
+	if len(discovered) == 0 {
+		cacheDir := filepath.Join(os.TempDir(), "ardublocks-embedded-extensions")
+		if err := extractEmbeddedExtensions(cacheDir); err == nil {
+			discovered = append(discovered, discoverExtensionsInDir(filepath.Join(cacheDir, "builtin"), "builtin")...)
+			discovered = append(discovered, discoverExtensionsInDir(filepath.Join(cacheDir, "first-party"), "first-party")...)
+			slog.Info("Loaded embedded extensions into cache", "cacheDir", cacheDir, "count", len(discovered))
+		} else {
+			slog.Warn("Failed to extract embedded extensions", "error", err)
+		}
 	}
 
 	// Build & Validate all discovered extensions

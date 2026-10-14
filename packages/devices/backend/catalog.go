@@ -71,6 +71,13 @@ func resolveDeviceRoots() []string {
 		addRoot(filepath.Join(appDir, "devices", "first-party"))
 	}
 
+	if owd := os.Getenv("OWD"); owd != "" {
+		addRoot(filepath.Join(owd, "apps", "ardublocks", "dist", "devices", "builtin"))
+		addRoot(filepath.Join(owd, "apps", "ardublocks", "dist", "devices", "first-party"))
+		addRoot(filepath.Join(owd, "devices", "builtin"))
+		addRoot(filepath.Join(owd, "devices", "first-party"))
+	}
+
 	addRoot("/usr/share/ardublocks/devices/builtin")
 	addRoot("/usr/share/ardublocks/devices/first-party")
 	addRoot("/usr/local/share/ardublocks/devices/builtin")
@@ -136,6 +143,30 @@ func (s *DeviceCatalogService) load() {
 				return nil
 			})
 		}
+
+		// Fallback / supplement from embedded devices
+		_ = fs.WalkDir(embeddedDevices, ".", func(path string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
+			}
+			if !d.IsDir() && filepath.Base(path) == "definition.json" {
+				data, readErr := embeddedDevices.ReadFile(path)
+				if readErr != nil {
+					return nil
+				}
+				var dev Device
+				if jsonErr := json.Unmarshal(data, &dev); jsonErr != nil {
+					return nil
+				}
+				s.mu.Lock()
+				if _, exists := s.deviceCache[dev.Fqbn]; !exists {
+					s.deviceCache[dev.Fqbn] = dev
+				}
+				s.mu.Unlock()
+			}
+			return nil
+		})
+
 		s.mu.RLock()
 		count := len(s.deviceCache)
 		s.mu.RUnlock()

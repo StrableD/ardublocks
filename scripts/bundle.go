@@ -14,6 +14,12 @@ func main() {
 	if err := copyDir("extensions", "apps/ardublocks/dist/extensions"); err != nil {
 		panic(err)
 	}
+	if err := copyDir("devices", "packages/devices/backend/embedded/devices"); err != nil {
+		panic(err)
+	}
+	if err := copyDir("extensions", "packages/extensions/backend/embedded/extensions"); err != nil {
+		panic(err)
+	}
 	fmt.Println("Assets bundled successfully.")
 }
 

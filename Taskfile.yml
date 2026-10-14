@@ -17,6 +17,8 @@ tasks:
     generates:
       - apps/ardublocks/dist/devices/**/*
       - apps/ardublocks/dist/extensions/**/*
+      - packages/devices/backend/embedded/devices/**/*
+      - packages/extensions/backend/embedded/extensions/**/*
     cmds:
       - go run scripts/bundle.go
 
