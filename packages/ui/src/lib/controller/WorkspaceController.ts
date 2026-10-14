@@ -135,7 +135,10 @@ export class WorkspaceController {
 	 * @returns The serialized workspace state object.
 	 */
 	getState(): WorkspaceState {
-		return serialization.workspaces.save(this.workspace);
+		if (!this._workspace) {
+			return this.savedState || ({} as WorkspaceState);
+		}
+		return serialization.workspaces.save(this._workspace);
 	}
 
 	/**
@@ -144,10 +147,14 @@ export class WorkspaceController {
 	 * @param state - The serialized workspace JSON object to load.
 	 */
 	loadState(state: WorkspaceState) {
+		this.savedState = state;
+		if (!this._workspace) {
+			return;
+		}
 		Events.disable();
 		try {
-			this.workspace.clear();
-			serialization.workspaces.load(state, this.workspace, undefined);
+			this._workspace.clear();
+			serialization.workspaces.load(state, this._workspace, undefined);
 		} finally {
 			Events.enable();
 		}

@@ -51,9 +51,9 @@
         <DropdownMenu.Group>
             <DropdownMenu.Label>{m['file_menu.project_label']()}</DropdownMenu.Label>
             <DropdownMenu.Separator />
-            <!-- <DropdownMenu.Item onSelect={handleNewProject}>Create New Project</DropdownMenu.Item> -->
-            <DropdownMenu.Item onSelect={data.onSaveProject}>{m['file_menu.save']()}</DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={data.onLoadProject}>{m['file_menu.load']()}</DropdownMenu.Item>
+            <!-- <DropdownMenu.Item onSelect={handleNewProject} onclick={handleNewProject}>Create New Project</DropdownMenu.Item> -->
+            <DropdownMenu.Item onSelect={data.onSaveProject} onclick={data.onSaveProject}>{m['file_menu.save']()}</DropdownMenu.Item>
+            <DropdownMenu.Item onSelect={data.onLoadProject} onclick={data.onLoadProject}>{m['file_menu.load']()}</DropdownMenu.Item>
         </DropdownMenu.Group>
     </DropdownMenu.Content>
 </DropdownMenu.Root>

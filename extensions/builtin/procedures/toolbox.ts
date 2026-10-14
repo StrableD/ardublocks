@@ -28,5 +28,11 @@ const procedureFlyoutCallback = (workspace: WorkspaceSvg) => {
 };
 
 export const registerProcedureToolbox = (workspace: WorkspaceSvg) => {
-    workspace.registerToolboxCategoryCallback('PROCEDURE_FLYOUT', procedureFlyoutCallback);
+    try {
+        if (!workspace.getToolboxCategoryCallback || !workspace.getToolboxCategoryCallback('PROCEDURE_FLYOUT')) {
+            workspace.registerToolboxCategoryCallback('PROCEDURE_FLYOUT', procedureFlyoutCallback);
+        }
+    } catch {
+        // Ignore if already registered
+    }
 };
