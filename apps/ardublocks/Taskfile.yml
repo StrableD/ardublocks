@@ -6,6 +6,10 @@ vars:
   PACKAGE_MANAGER: '{{.PACKAGE_MANAGER | default "npm"}}'
   VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'
   GOOS: '{{.GOOS | default OS}}'
+  GOARCH: '{{.GOARCH | default ARCH}}'
+  OS_NAME: '{{if eq .GOOS "darwin"}}macos{{else if eq .GOOS "windows"}}windows{{else}}linux{{end}}'
+  ARCH_NAME: '{{if eq .GOARCH "amd64"}}x86_64{{else if eq .GOARCH "386"}}x86{{else}}{{.GOARCH}}{{end}}'
+  TARGET_SUFFIX: '{{.OS_NAME}}-{{.ARCH_NAME}}'
 
 includes:
   common: ./build/Taskfile.yml

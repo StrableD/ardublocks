@@ -52,11 +52,13 @@ tasks:
         vars:
           ARCH: '{{.ARCH}}'
       - '{{if eq .OBFUSCATED "true"}}garble {{.GARBLE_ARGS}} build{{else}}go build{{end}} {{.BUILD_FLAGS}} -o "{{.BIN_DIR}}/{{.APP_NAME}}.exe"'
+      - cp "{{.BIN_DIR}}/{{.APP_NAME}}.exe" "{{.BIN_DIR}}/{{.APP_NAME}}-windows-{{.ARCH_NAME}}.exe" 2>/dev/null || true
       - cmd: powershell Remove-item *.syso
         platforms: [windows]
       - cmd: rm -f *.syso
         platforms: [linux, darwin]
     vars:
+      ARCH_NAME: '{{if eq (.ARCH | default ARCH) "amd64"}}x86_64{{else if eq (.ARCH | default ARCH) "386"}}x86{{else}}{{.ARCH | default ARCH}}{{end}}'
       BUILD_FLAGS: '{{if eq .DEV "true"}}{{if or .EXTRA_TAGS (eq .OBFUSCATED "true")}}-tags {{if eq .OBFUSCATED "true"}}wails_obfuscated{{if .EXTRA_TAGS}},{{end}}{{end}}{{.EXTRA_TAGS}} {{end}}-buildvcs=false -gcflags=all="-l"{{else}}-tags production{{if eq .OBFUSCATED "true"}},wails_obfuscated{{end}}{{if .EXTRA_TAGS}},{{.EXTRA_TAGS}}{{end}} -trimpath -buildvcs=false -ldflags="-w -s -H windowsgui"{{end}}'
     env:
       GOOS: windows
@@ -129,8 +131,10 @@ tasks:
         {{else}}
         makensis {{if eq .INSTALL_SCOPE "user"}}-DWAILS_INSTALL_SCOPE=user -DREQUEST_EXECUTION_LEVEL=user {{end}}-DARG_WAILS_{{.ARG_FLAG}}_BINARY="{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}.exe" project.nsi
         {{end}}
+      - cp "{{.ROOT_DIR}}/{{.BIN_DIR}}/ardublocks-setup.exe" "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-windows-{{.ARCH_NAME}}-setup.exe" 2>/dev/null || true
     vars:
       ARCH: '{{.ARCH | default ARCH}}'
+      ARCH_NAME: '{{if eq (.ARCH | default ARCH) "amd64"}}x86_64{{else if eq (.ARCH | default ARCH) "386"}}x86{{else}}{{.ARCH | default ARCH}}{{end}}'
       ARG_FLAG: '{{if eq .ARCH "amd64"}}AMD64{{else}}ARM64{{end}}'
       INSTALL_SCOPE: '{{.INSTALL_SCOPE | default "machine"}}'
 
