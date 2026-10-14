@@ -44,11 +44,17 @@
         language = get(selectedLanguage) ?? '';
         device = get(selectedDevice);
         port = get(selectedPort);
+        if (port) {
+            portsMap.set(port, port);
+        }
 
         async function initializeBlockGui() {
             const { BlockGui } = await import('$lib/controller/BlockGui');
             gui = await BlockGui.init();
-            await loadPorts();
+            await Promise.all([
+                loadDevices(),
+                loadPorts()
+            ]);
         }
 
         initializeBlockGui();
@@ -97,6 +103,24 @@
     }
 
     /**
+     * Loads available platform devices from Arduino runtime.
+     */
+    async function loadDevices() {
+        if (!gui) {
+            const { BlockGui } = await import('$lib/controller/BlockGui');
+            gui = await BlockGui.init();
+        }
+        isLoadingDevices = true;
+        try {
+            devices = await gui.device.listAvailableDevices();
+        } catch (err) {
+            console.warn("Could not load devices:", err);
+        } finally {
+            isLoadingDevices = false;
+        }
+    }
+
+    /**
      * Retrieves a list of available serial ports from connected boards.
      */
     async function loadPorts() {
@@ -112,10 +136,14 @@
                 .map((item): [string, Device | undefined] => [item.board.port!, item.device]);
             ports = new Map<string, Device | undefined>(portList);
 
-            portsMap = new Map(portList.map(p => [
+            const newMap = new Map(portList.map(p => [
                 p[0],
                 p[1]?.getName() || p[0]
             ]));
+            if (port && !newMap.has(port)) {
+                newMap.set(port, port);
+            }
+            portsMap = newMap;
         } catch (err) {
             console.warn("Could not load ports:", err);
         } finally {
@@ -137,23 +165,22 @@
     }
 
     /**
-     * Opens the project settings dialog and populates available devices and ports.
+     * Opens the project settings dialog and populates available devices and ports in background if needed.
      */
     async function openSettings() {
         openProjectSettings = true;
-        if (!gui) {
-            const { BlockGui } = await import('$lib/controller/BlockGui');
-            gui = await BlockGui.init();
+        projectName = get(projectTitle);
+        device = get(selectedDevice);
+        port = get(selectedPort);
+        if (port && !portsMap.has(port)) {
+            portsMap.set(port, port);
         }
-        isLoadingDevices = true;
-        try {
-            const [availDevices] = await Promise.all([
-                gui.device.listAvailableDevices(),
-                loadPorts()
-            ]);
-            devices = availDevices;
-        } finally {
-            isLoadingDevices = false;
+
+        if (devices.length === 0) {
+            void loadDevices();
+        }
+        if (portsMap.size === 0) {
+            void loadPorts();
         }
     }
 </script>
@@ -186,22 +213,18 @@
                 <Field.Field>
                     <div class="flex items-center justify-between">
                         <Field.Label>{m['project_settings.board_label']()}</Field.Label>
-                        <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={loadPorts}>
-                            Refresh
+                        <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={loadPorts} disabled={isLoadingPorts}>
+                            {isLoadingPorts ? "Refreshing..." : "Refresh"}
                         </Button>
                     </div>
-                    {#if isLoadingPorts}
-                        <p class="text-xs text-muted-foreground">{m['project_settings.loading_ports']()}</p>
-                    {:else}
-                        <PortSelect ports={portsMap} initialPort={port} onPortChange={handlePortChange} />
-                    {/if}
+                    <PortSelect ports={portsMap} initialPort={port} onPortChange={handlePortChange} />
                 </Field.Field>
                 <Field.Field>
                     <Field.Label>{m['hardware.devices_label']()}</Field.Label>
-                    {#if isLoadingDevices}
-                        <p>{m['project_settings.loading_devices']()}</p>
+                    {#if devices.length === 0 && isLoadingDevices}
+                        <p class="text-xs text-muted-foreground">{m['project_settings.loading_devices']()}</p>
                     {:else if devices.length === 0}
-                        <p>No devices available</p>
+                        <p class="text-xs text-muted-foreground">No devices available</p>
                     {:else}
                         <DeviceSelect {devices} bind:selectedDevice={selectedDeviceIndex} />
                     {/if}

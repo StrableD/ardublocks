@@ -269,4 +269,26 @@ func TestArduinoService_UploadCode(t *testing.T) {
 			t.Errorf("Expected 'sketch path cannot be empty', got '%v'", err)
 		}
 	})
+
+	t.Run("Upload stderr details appended to returned error", func(t *testing.T) {
+		mockSrv := &mockArduinoCoreServer{
+			uploadFunc: func(req *rpc.UploadRequest, srv rpc.ArduinoCoreService_UploadServer) error {
+				_ = srv.Send(&rpc.UploadResponse{
+					Message: &rpc.UploadResponse_ErrStream{
+						ErrStream: []byte("avrdude: ser_open(): can't open device '/dev/ttyACM0': Permission denied\n"),
+					},
+				})
+				return errors.New("uploading error: exit status 1")
+			},
+		}
+
+		service := &ArduinoService{srv: mockSrv, instance: &rpc.Instance{Id: 1}}
+		err := service.UploadCode("/tmp/sketch", Board{Fqbn: "arduino:avr:uno"}, "/dev/ttyACM0")
+		if err == nil {
+			t.Fatalf("Expected error, got nil")
+		}
+		if !strings.Contains(err.Error(), "Permission denied") {
+			t.Errorf("Expected error to contain 'Permission denied', got '%v'", err)
+		}
+	})
 }
