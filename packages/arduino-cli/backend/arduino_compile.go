@@ -72,10 +72,17 @@ func (s *ArduinoService) UploadCode(sketchPath string, board Board, port string)
 		return errors.New("port address cannot be empty")
 	}
 
+	importDir := sketchPath
+	buildDir := filepath.Join(sketchPath, "build")
+	if fi, err := os.Stat(buildDir); err == nil && fi.IsDir() {
+		importDir = buildDir
+	}
+
 	return s.srv.Upload(&rpc.UploadRequest{
 		Instance:   s.instance,
 		Fqbn:       board.Fqbn,
 		SketchPath: sketchPath,
+		ImportDir:  importDir,
 		Port: &rpc.Port{
 			Address: port,
 		},

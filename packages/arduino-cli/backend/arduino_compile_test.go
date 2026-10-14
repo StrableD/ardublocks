@@ -189,6 +189,9 @@ func TestArduinoService_UploadCode(t *testing.T) {
 		if receivedReq.Port == nil || receivedReq.Port.Address != port {
 			t.Errorf("Expected Port address '%s', got '%v'", port, receivedReq.Port)
 		}
+		if receivedReq.ImportDir == "" {
+			t.Errorf("Expected non-empty ImportDir in UploadRequest, got empty")
+		}
 	})
 
 	t.Run("Upload failure from hardware uploader (avrdude error)", func(t *testing.T) {
