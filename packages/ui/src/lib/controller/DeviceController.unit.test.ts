@@ -129,4 +129,37 @@ describe('DeviceController Unit Tests', () => {
         const nonExistent = await controller.getDevice('non:existent:fqbn');
         expect(nonExistent).toBeUndefined();
     });
+
+    it('returns unmatched connected boards when includeUnmatched is true', async () => {
+        vi.mocked(mockArduinoRuntime.listBoards!).mockResolvedValueOnce([
+            {
+                port: '/dev/ttyUSB0',
+                matching: []
+            }
+        ]);
+
+        const controller = new DeviceController(
+            mockDeviceRuntime as DeviceRuntime,
+            mockArduinoRuntime as ArduinoRuntime,
+            eventBus
+        );
+
+        const connected = await controller.listConnectedDevices(true);
+        expect(connected).toHaveLength(1);
+        expect(connected[0]?.board.port).toBe('/dev/ttyUSB0');
+        expect(connected[0]?.device).toBeUndefined();
+    });
+
+    it('handles null listBoards response gracefully without throwing', async () => {
+        vi.mocked(mockArduinoRuntime.listBoards!).mockResolvedValueOnce(null as any);
+
+        const controller = new DeviceController(
+            mockDeviceRuntime as DeviceRuntime,
+            mockArduinoRuntime as ArduinoRuntime,
+            eventBus
+        );
+
+        const connected = await controller.listConnectedDevices(true);
+        expect(connected).toEqual([]);
+    });
 });

@@ -170,16 +170,19 @@ func TestArduinoService_ListBoards(t *testing.T) {
 		}
 	})
 
-	t.Run("Mock ListBoards gRPC error", func(t *testing.T) {
+	t.Run("Mock ListBoards gRPC error falls back to system serial ports", func(t *testing.T) {
 		mockSrv := &mockArduinoCoreServer{
 			boardListFunc: func(ctx context.Context, req *rpc.BoardListRequest) (*rpc.BoardListResponse, error) {
 				return nil, errors.New("discovery daemon crashed")
 			},
 		}
 		service := &ArduinoService{srv: mockSrv, instance: &rpc.Instance{Id: 1}}
-		_, err := service.ListBoards()
-		if err == nil {
-			t.Fatalf("Expected error from failing BoardList, got nil")
+		boards, err := service.ListBoards()
+		if err != nil {
+			t.Fatalf("Expected graceful fallback to system ports without error, got %v", err)
+		}
+		if boards == nil {
+			t.Fatalf("Expected non-nil boards slice")
 		}
 	})
 }

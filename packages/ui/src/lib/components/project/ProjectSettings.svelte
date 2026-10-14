@@ -30,9 +30,11 @@
     let openProjectSettings = $state(false);
 
     let ports = $state<Map<string, Device | undefined>>(new Map());
+    let portsMap = $state<Map<string, string | undefined>>(new Map());
     let devices = $state<Device[]>([]);
     let selectedDeviceIndex = $state(-1);
     let isLoadingDevices = $state(false);
+    let isLoadingPorts = $state(false);
 
     /**
      * Initializes component state from project stores and initializes the BlockGui controller.
@@ -46,6 +48,7 @@
         async function initializeBlockGui() {
             const { BlockGui } = await import('$lib/controller/BlockGui');
             gui = await BlockGui.init();
+            await loadPorts();
         }
 
         initializeBlockGui();
@@ -95,22 +98,29 @@
 
     /**
      * Retrieves a list of available serial ports from connected boards.
-     * In Web, triggers the browser serial device chooser dialog.
-     * In Electron, returns the enumerated port list directly.
-     *
-     * @returns Map of port identifier to board/device display name.
      */
-    async function getPorts(): Promise<Map<string, string | undefined>> {
-        const availablePorts = (await gui?.device.listConnectedDevices(true)) || [];
-        const portList = availablePorts
-            .filter(item => item.board?.port !== undefined)
-            .map((item): [string, Device | undefined] => [item.board.port!, item.device]);
-        ports = new Map<string, Device | undefined>(portList);
+    async function loadPorts() {
+        if (!gui) {
+            const { BlockGui } = await import('$lib/controller/BlockGui');
+            gui = await BlockGui.init();
+        }
+        isLoadingPorts = true;
+        try {
+            const availablePorts = (await gui?.device.listConnectedDevices(true)) || [];
+            const portList = availablePorts
+                .filter(item => item.board?.port != null)
+                .map((item): [string, Device | undefined] => [item.board.port!, item.device]);
+            ports = new Map<string, Device | undefined>(portList);
 
-        return new Map(portList.map(port => [
-            port[0],
-            port[1]?.getName() || port[0]
-        ]));
+            portsMap = new Map(portList.map(p => [
+                p[0],
+                p[1]?.getName() || p[0]
+            ]));
+        } catch (err) {
+            console.warn("Could not load ports:", err);
+        } finally {
+            isLoadingPorts = false;
+        }
     }
 
     /**
@@ -127,17 +137,23 @@
     }
 
     /**
-     * Opens the project settings dialog and populates available devices.
+     * Opens the project settings dialog and populates available devices and ports.
      */
     async function openSettings() {
         openProjectSettings = true;
-        if (gui) {
-            isLoadingDevices = true;
-            try {
-                devices = await gui.device.listAvailableDevices();
-            } finally {
-                isLoadingDevices = false;
-            }
+        if (!gui) {
+            const { BlockGui } = await import('$lib/controller/BlockGui');
+            gui = await BlockGui.init();
+        }
+        isLoadingDevices = true;
+        try {
+            const [availDevices] = await Promise.all([
+                gui.device.listAvailableDevices(),
+                loadPorts()
+            ]);
+            devices = availDevices;
+        } finally {
+            isLoadingDevices = false;
         }
     }
 </script>
@@ -168,12 +184,17 @@
                     <Input id="filename" name="filename" placeholder={m['project_settings.name_placeholder']()} bind:value={projectName} />
                 </Field.Field>
                 <Field.Field>
-                    <Field.Label>{m['project_settings.board_label']()}</Field.Label>
-                    {#await getPorts()}
-                        <p>{m['project_settings.loading_ports']()}</p>
-                    {:then ports}
-                        <PortSelect {ports} initialPort={port} onPortChange={handlePortChange} />
-                    {/await}
+                    <div class="flex items-center justify-between">
+                        <Field.Label>{m['project_settings.board_label']()}</Field.Label>
+                        <Button variant="ghost" size="sm" class="h-6 px-2 text-xs" onclick={loadPorts}>
+                            Refresh
+                        </Button>
+                    </div>
+                    {#if isLoadingPorts}
+                        <p class="text-xs text-muted-foreground">{m['project_settings.loading_ports']()}</p>
+                    {:else}
+                        <PortSelect ports={portsMap} initialPort={port} onPortChange={handlePortChange} />
+                    {/if}
                 </Field.Field>
                 <Field.Field>
                     <Field.Label>{m['hardware.devices_label']()}</Field.Label>

@@ -48,7 +48,6 @@
                         <span class="font-medium leading-none">{device[1] ?? m['hardware.unknown_device']()}</span>
                         <span class="text-xs text-muted-foreground">{m['hardware.port_name']({ port: device[0] })}</span>
                     </div>
-                    {device[1] ?? m['hardware.unknown_device']()}
                 </Select.Item>
             {/each}
         </Select.Group>

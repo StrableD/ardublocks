@@ -152,41 +152,72 @@ func (s *ArduinoService) ListBoards() ([]BoardInfo, error) {
 		return nil, err
 	}
 
+	boards := make([]BoardInfo, 0)
+	seenPorts := make(map[string]int)
+
 	resp, err := s.srv.BoardList(context.Background(), &rpc.BoardListRequest{
 		Instance:                      s.instance,
 		Timeout:                       5000,
 		SkipCloudApiForBoardDetection: true,
 	})
 	if err != nil {
-		return nil, err
-	}
-
-	boards := make([]BoardInfo, 0)
-	for _, port := range resp.Ports {
-		info := BoardInfo{
-			Properties: make(map[string]string),
-			Matching:   make([]MatchingBoard, 0),
-		}
-
-		if port.Port != nil {
-			info.Port = &port.Port.Address
-			info.HardwareId = &port.Port.HardwareId
-			info.Protocol = &port.Port.Protocol
-			if port.Port.Properties != nil {
-				info.Properties = port.Port.Properties
+		slog.Warn("BoardList gRPC call failed, continuing with system serial ports", "error", err)
+	} else if resp != nil {
+		for _, port := range resp.Ports {
+			info := BoardInfo{
+				Properties: make(map[string]string),
+				Matching:   make([]MatchingBoard, 0),
 			}
-		}
 
-		for _, match := range port.MatchingBoards {
-			info.Matching = append(info.Matching, MatchingBoard{
-				Name: match.Name,
-				Fqbn: match.Fqbn,
-			})
-		}
+			if port.Port != nil {
+				info.Port = &port.Port.Address
+				info.HardwareId = &port.Port.HardwareId
+				info.Protocol = &port.Port.Protocol
+				if port.Port.Properties != nil {
+					info.Properties = port.Port.Properties
+				}
+				if port.Port.Address != "" {
+					seenPorts[port.Port.Address] = len(boards)
+				}
+			}
 
-		boards = append(boards, info)
+			for _, match := range port.MatchingBoards {
+				info.Matching = append(info.Matching, MatchingBoard{
+					Name: match.Name,
+					Fqbn: match.Fqbn,
+				})
+			}
+
+			boards = append(boards, info)
+		}
 	}
 
+	// Merge native OS system serial ports
+	systemPorts := scanSystemSerialPorts()
+	for _, sysBoard := range systemPorts {
+		if sysBoard.Port == nil || *sysBoard.Port == "" {
+			continue
+		}
+		addr := *sysBoard.Port
+		if idx, found := seenPorts[addr]; found {
+			if boards[idx].HardwareId == nil && sysBoard.HardwareId != nil {
+				boards[idx].HardwareId = sysBoard.HardwareId
+			}
+			for k, v := range sysBoard.Properties {
+				if _, ok := boards[idx].Properties[k]; !ok {
+					boards[idx].Properties[k] = v
+				}
+			}
+			if len(boards[idx].Matching) == 0 && len(sysBoard.Matching) > 0 {
+				boards[idx].Matching = append(boards[idx].Matching, sysBoard.Matching...)
+			}
+		} else {
+			seenPorts[addr] = len(boards)
+			boards = append(boards, sysBoard)
+		}
+	}
+
+	slog.Info("Discovered boards and serial ports", "count", len(boards))
 	return boards, nil
 }
 

@@ -57,15 +57,18 @@ export class DeviceController {
     async listConnectedDevices(includeUnmatched: boolean = false) {
         let connectedBoards: any[] = [];
         try {
-            connectedBoards = await this.arduinoRuntime.listBoards();
+            connectedBoards = (await this.arduinoRuntime.listBoards()) || [];
         } catch (e) {
             console.warn("Could not list connected boards:", e);
+        }
+        if (!Array.isArray(connectedBoards)) {
+            connectedBoards = [];
         }
         const loadedDevices = await this.listDevices();
         if (includeUnmatched) {
             return connectedBoards.map(board => {
-                const matchingFqbn = board.matching?.map((m: any) => m.fqbn) ?? [];
-                const matchingNames = board.matching?.map((m: any) => m.name) ?? [];
+                const matchingFqbn = board?.matching?.map((m: any) => m?.fqbn) ?? [];
+                const matchingNames = board?.matching?.map((m: any) => m?.name) ?? [];
                 const device = loadedDevices.find(dev =>
                     matchingFqbn.includes(dev.getFQBN()) || matchingNames.includes(dev.getName())
                 );
@@ -74,7 +77,7 @@ export class DeviceController {
         }
         return loadedDevices
             .map(device => {
-                const board = connectedBoards.find((board: any) => board.matching?.some((m: any) => m.fqbn === device.getFQBN() || m.name === device.getName()));
+                const board = connectedBoards.find((board: any) => board?.matching?.some((m: any) => m?.fqbn === device.getFQBN() || m?.name === device.getName()));
                 return board ? { device, board } : undefined;
             })
             .filter(c => c !== undefined);
