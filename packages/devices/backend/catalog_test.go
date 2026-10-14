@@ -139,6 +139,7 @@ func TestDeviceCatalogService_Success(t *testing.T) {
 
 	service := NewDeviceCatalogService()
 	service.roots = []string{tempDir}
+	service.skipEmbedded = true
 
 	devices := service.ListAll()
 	if len(devices) != 2 {
@@ -209,6 +210,7 @@ func TestDeviceCatalogService_MalformedJson(t *testing.T) {
 
 	service := NewDeviceCatalogService()
 	service.roots = []string{tempDir}
+	service.skipEmbedded = true
 
 	devices := service.ListAll()
 	if len(devices) != 1 {
@@ -240,6 +242,7 @@ func TestDeviceCatalogService_FqbnMismatch(t *testing.T) {
 
 	service := NewDeviceCatalogService()
 	service.roots = []string{tempDir}
+	service.skipEmbedded = true
 
 	devices := service.ListAll()
 	if len(devices) != 0 {
@@ -272,6 +275,7 @@ func TestDeviceCatalogService_MissingAndEmptyDirectories(t *testing.T) {
 
 	service := NewDeviceCatalogService()
 	service.roots = []string{emptyDir, nonExistentDir, otherFilesDir}
+	service.skipEmbedded = true
 
 	devices := service.ListAll()
 	if len(devices) != 0 {
@@ -310,6 +314,7 @@ func TestDeviceCatalogService_MultipleRoots_AggregationAndOverride(t *testing.T)
 
 	service := NewDeviceCatalogService()
 	service.roots = []string{root1, root2}
+	service.skipEmbedded = true
 
 	devices := service.ListAll()
 	if len(devices) != 2 {
@@ -345,6 +350,7 @@ func TestDeviceCatalogService_Idempotency(t *testing.T) {
 
 	service := NewDeviceCatalogService()
 	service.roots = []string{tempDir}
+	service.skipEmbedded = true
 
 	res1 := service.ListAll()
 	if len(res1) != 1 {
@@ -377,6 +383,7 @@ func TestDeviceCatalogService_ConcurrentReads(t *testing.T) {
 
 	service := NewDeviceCatalogService()
 	service.roots = []string{tempDir}
+	service.skipEmbedded = true
 
 	// Pre-load catalog so cache is populated
 	initialDevs := service.ListAll()

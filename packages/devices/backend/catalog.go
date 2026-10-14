@@ -11,10 +11,11 @@ import (
 )
 
 type DeviceCatalogService struct {
-	mu          sync.RWMutex
-	once        sync.Once
-	deviceCache map[string]Device
-	roots       []string
+	mu           sync.RWMutex
+	once         sync.Once
+	deviceCache  map[string]Device
+	roots        []string
+	skipEmbedded bool
 }
 
 func resolveDeviceRoots() []string {
@@ -145,27 +146,29 @@ func (s *DeviceCatalogService) load() {
 		}
 
 		// Fallback / supplement from embedded devices
-		_ = fs.WalkDir(embeddedDevices, ".", func(path string, d fs.DirEntry, err error) error {
-			if err != nil {
+		if !s.skipEmbedded {
+			_ = fs.WalkDir(embeddedDevices, ".", func(path string, d fs.DirEntry, err error) error {
+				if err != nil {
+					return nil
+				}
+				if !d.IsDir() && filepath.Base(path) == "definition.json" {
+					data, readErr := embeddedDevices.ReadFile(path)
+					if readErr != nil {
+						return nil
+					}
+					var dev Device
+					if jsonErr := json.Unmarshal(data, &dev); jsonErr != nil {
+						return nil
+					}
+					s.mu.Lock()
+					if _, exists := s.deviceCache[dev.Fqbn]; !exists {
+						s.deviceCache[dev.Fqbn] = dev
+					}
+					s.mu.Unlock()
+				}
 				return nil
-			}
-			if !d.IsDir() && filepath.Base(path) == "definition.json" {
-				data, readErr := embeddedDevices.ReadFile(path)
-				if readErr != nil {
-					return nil
-				}
-				var dev Device
-				if jsonErr := json.Unmarshal(data, &dev); jsonErr != nil {
-					return nil
-				}
-				s.mu.Lock()
-				if _, exists := s.deviceCache[dev.Fqbn]; !exists {
-					s.deviceCache[dev.Fqbn] = dev
-				}
-				s.mu.Unlock()
-			}
-			return nil
-		})
+			})
+		}
 
 		s.mu.RLock()
 		count := len(s.deviceCache)

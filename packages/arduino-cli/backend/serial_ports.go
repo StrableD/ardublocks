@@ -54,7 +54,7 @@ func scanSystemSerialPorts() []BoardInfo {
 
 	sort.Strings(portPaths)
 
-	var boards []BoardInfo
+	boards := make([]BoardInfo, 0)
 	for _, p := range portPaths {
 		portAddr := p
 		proto := "serial"

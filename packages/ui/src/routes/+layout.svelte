@@ -118,34 +118,21 @@
 			};
 			const jsonString = JSON.stringify(projectData, null, 2);
 
-			// 1. Desktop native save dialog via Wails runtime
+			// 1. Desktop native save via backend endpoint (invokes OS native SaveFileDialog)
 			try {
-				const runtime = await import("@wailsio/runtime");
-				if (runtime?.Dialogs && typeof runtime.Dialogs.SaveFile === "function") {
-					const filePath = await runtime.Dialogs.SaveFile({
-						Filename: "project.ab",
-						Filters: [
-							{ DisplayName: "Ardublocks Project (*.ab)", Pattern: "*.ab" },
-							{ DisplayName: "JSON (*.json)", Pattern: "*.json" },
-						],
-					});
-					if (filePath) {
-						const res = await fetch("/api/project/save", {
-							method: "POST",
-							headers: { "Content-Type": "application/json" },
-							body: JSON.stringify({ path: filePath, content: jsonString }),
-						});
-						if (!res.ok) {
-							throw new Error(`Save failed: ${await res.text()}`);
-						}
-						return;
-					} else {
-						// User cancelled dialog
+				const res = await fetch("/api/project/save", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ content: jsonString }),
+				});
+				if (res.ok) {
+					const data = await res.json();
+					if (data.cancelled || data.success) {
 						return;
 					}
 				}
 			} catch (err) {
-				console.warn("Desktop SaveFile dialog failed, trying web fallback:", err);
+				console.warn("Backend save failed, trying browser fallback:", err);
 			}
 
 			// 2. Web fallback: File System Access API
@@ -193,50 +180,42 @@
 	 */
 	async function loadProject() {
 		try {
-			// 1. Desktop native open dialog via Wails runtime
+			// 1. Desktop native open via backend endpoint (invokes OS native OpenFileDialog)
 			try {
-				const runtime = await import("@wailsio/runtime");
-				if (runtime?.Dialogs && typeof runtime.Dialogs.OpenFile === "function") {
-					const filePath = await runtime.Dialogs.OpenFile({
-						Filters: [
-							{ DisplayName: "Ardublocks Project (*.ab, *.json)", Pattern: "*.ab;*.json" },
-						],
-					});
-					if (filePath && typeof filePath === "string") {
-						const res = await fetch("/api/project/read", {
-							method: "POST",
-							headers: { "Content-Type": "application/json" },
-							body: JSON.stringify({ path: filePath }),
-						});
-						if (res.ok) {
-							const { content } = await res.json();
-							await applyProjectData(JSON.parse(content));
-							return;
-						} else {
-							throw new Error(await res.text());
-						}
-					} else if (!filePath) {
-						// User cancelled
+				const res = await fetch("/api/project/read", {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({}),
+				});
+				if (res.ok) {
+					const data = await res.json();
+					if (data.cancelled) return;
+					if (data.content) {
+						await applyProjectData(JSON.parse(data.content));
 						return;
 					}
 				}
 			} catch (err) {
-				console.warn("Desktop OpenFile dialog failed, trying web fallback:", err);
+				console.warn("Backend read failed, trying browser fallback:", err);
 			}
 
 			// 2. Browser fallback: <input type="file">
 			const input = document.createElement("input");
 			input.type = "file";
 			input.accept = ".ab,.json";
+			input.style.display = "none";
+			document.body.appendChild(input);
 			input.onchange = async (e) => {
-				const file = (e.target as HTMLInputElement).files?.[0];
-				if (!file) return;
 				try {
+					const file = (e.target as HTMLInputElement).files?.[0];
+					if (!file) return;
 					const text = await file.text();
 					await applyProjectData(JSON.parse(text));
 				} catch (err) {
 					console.error("Failed to load project", err);
 					alert(m["app.failed_to_load_project"]());
+				} finally {
+					document.body.removeChild(input);
 				}
 			};
 			input.click();
