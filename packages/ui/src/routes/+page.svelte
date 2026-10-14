@@ -150,6 +150,7 @@
 
 			const boardWithPort: Board & Port = {
 				fqbn: $selectedDevice.getFQBN(),
+				address: $selectedPort,
 				port: $selectedPort,
 			} as Board & Port;
 

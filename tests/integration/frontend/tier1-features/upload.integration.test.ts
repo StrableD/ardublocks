@@ -82,4 +82,19 @@ describe('Tier 1: Code Upload Feature Coverage (Happy Path E2E)', () => {
         await expect(uploadPromise).resolves.toBeUndefined();
         expect(env.arduinoCLI.getUploadCount()).toBe(1);
     });
+
+    it('TC1.17: should support port field fallback when address is omitted', async () => {
+        const arduino = await env.createArduinoRuntime();
+        const buildPath = '/tmp/ardublocks-sketch-port-field';
+
+        await arduino.uploadCode(buildPath, {
+            fqbn: 'arduino:avr:uno',
+            name: 'Arduino Uno',
+            port: '/dev/ttyUSB0'
+        } as any);
+
+        const uploadCalls = env.bridge.getCallsForMethod(2333595043); // UploadCode
+        const lastCall = uploadCalls[uploadCalls.length - 1];
+        expect(lastCall.args[2]).toBe('/dev/ttyUSB0');
+    });
 });

@@ -99,7 +99,8 @@ export class ArduinoClient {
         if (this.webClient !== undefined) {
             return await this.webClient.uploadCode(sketchPath, board);
         }
-        return await ArduinoService.UploadCode(sketchPath, board, board.address || '');
+        const portAddress = board.address || board.port || '';
+        return await ArduinoService.UploadCode(sketchPath, board, portAddress);
     }
 
     onSerialDataRecieved(callback: SerialDataCallback) {

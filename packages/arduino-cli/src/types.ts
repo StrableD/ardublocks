@@ -5,7 +5,7 @@
 import type { Board, BoardInfo } from './bindings/ardublocks/packages/arduino-cli/backend/models';
 
 export type { Board, BoardInfo };
-export type Port = { address?: string; protocol?: string };
+export type Port = { address?: string; port?: string; protocol?: string };
 export type Library = any;
 export type Platform = any;
 
