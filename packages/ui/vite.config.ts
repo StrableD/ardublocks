@@ -36,7 +36,11 @@ export default defineConfig({
         }
     ],
     resolve: {
+        alias: {
+            blockly: resolve(rootDir, 'node_modules', 'blockly')
+        },
         dedupe: [
+            'blockly',
             'codemirror',
             '@codemirror/state',
             '@codemirror/view',
@@ -47,6 +51,7 @@ export default defineConfig({
     },
     optimizeDeps: {
         include: [
+            'blockly',
             'svelte-codemirror-editor',
             'codemirror',
             '@codemirror/state',

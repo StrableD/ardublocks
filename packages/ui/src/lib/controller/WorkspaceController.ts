@@ -2,6 +2,7 @@
  * @fileoverview Controller managing the Blockly SVG workspace lifecycle, DOM injection, theme configuration, change tracking, and JSON serialization.
  */
 
+import * as Blockly from "blockly";
 import {
 	dialog,
 	Events,
@@ -56,6 +57,9 @@ export class WorkspaceController {
 		activeTheme: Theme,
 		promptCallback?: Callbacks["promptCallback"],
 	) {
+		if (typeof globalThis !== "undefined") {
+			(globalThis as any).Blockly = Blockly;
+		}
 		if (promptCallback) {
 			dialog.setPrompt(promptCallback);
 		}

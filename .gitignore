@@ -120,3 +120,7 @@ playwright/.cache/
 .task/
 **/.task/
 
+# Embedded assets (generated during bundle:assets)
+packages/devices/backend/embedded/devices/
+packages/extensions/backend/embedded/extensions/
+

@@ -18,7 +18,7 @@
         "@ardublocks/devices": "",
         "@ardublocks/extensions": "",
         "@ardublocks/link": "",
-        "blockly": "^13.1.1"
+        "blockly": "^13.3.0"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",

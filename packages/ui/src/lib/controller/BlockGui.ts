@@ -13,6 +13,7 @@ import { CodeController } from "./CodeController";
 import type { DeviceService } from "@ardublocks/devices/frontend";
 import type { ArduinoService } from "@ardublocks/arduino-cli/frontend";
 import { arduinoGenerator } from "@ardublocks/extensions/generators/builtin";
+import * as Blockly from "blockly";
 
 /**
  * Main application facade that initializes and holds references to all sub-controllers.
@@ -106,6 +107,7 @@ export class BlockGui {
 				generators: {
 					arduino: arduinoGenerator,
 				},
+				blockly: Blockly,
 			});
 			BlockGui.instance = new BlockGui(runtimes, options);
 		}

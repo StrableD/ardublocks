@@ -15,10 +15,7 @@ import * as $models from "./models.js";
  * @returns {$CancellablePromise<[string, boolean]>}
  */
 export function GetBundle(id) {
-    return $Call.ByID(110744889, id).then(/** @type {($result: any) => any} */(($result) => {
-        $result[0] = $Create.ByteSlice($result[0]);
-        return $result;
-    }));
+    return $Call.ByID(110744889, id);
 }
 
 /**

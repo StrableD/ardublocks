@@ -52,9 +52,14 @@ export class ExtensionRuntime {
         try {
             const [bundleString, ok] = await this.client.getBundle(id);
             if (ok && bundleString) {
-                const blob = new Blob([bundleString], { type: 'application/javascript' });
-                extensionUrl = URL.createObjectURL(blob);
-                extensionModule = await import(/* @vite-ignore */ extensionUrl);
+                try {
+                    const blob = new Blob([bundleString], { type: 'text/javascript' });
+                    extensionUrl = URL.createObjectURL(blob);
+                    extensionModule = await import(/* @vite-ignore */ extensionUrl);
+                } catch {
+                    const dataUri = `data:text/javascript;base64,${btoa(unescape(encodeURIComponent(bundleString)))}`;
+                    extensionModule = await import(/* @vite-ignore */ dataUri);
+                }
             }
         } catch {
             // Fallback to HTTP if getBundle binding fails or is unavailable
@@ -124,9 +129,10 @@ export class ExtensionRuntime {
         if (this.register === undefined || this.options === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         try {
+            const effectiveBlockly = this.options.blockly || (typeof globalThis !== 'undefined' && (globalThis as any).Blockly) || Blockly;
             await this.register.activateExtension(id, {
                 workspace: workspace as Blockly.WorkspaceSvg,
-                Blockly: Blockly,
+                Blockly: effectiveBlockly,
                 services: this.options.services
             });
             this.register.updateLanguage(this.activeLanguage);
@@ -139,9 +145,10 @@ export class ExtensionRuntime {
         if (this.register === undefined || this.options === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
 
         try {
+            const effectiveBlockly = this.options.blockly || (typeof globalThis !== 'undefined' && (globalThis as any).Blockly) || Blockly;
             await this.register.deactivateExtension(id, {
                 workspace: workspace as Blockly.WorkspaceSvg,
-                Blockly: Blockly,
+                Blockly: effectiveBlockly,
                 services: this.options.services
             });
             this.register.updateLanguage(this.activeLanguage);
@@ -180,6 +187,7 @@ export class ExtensionRuntime {
 
 export interface ExtensionRuntimeOptions {
     generators: Record<CodingLanguage, CodeGenerator>;
+    blockly?: typeof Blockly;
     services: {
         arduino: unknown;
         device: unknown;

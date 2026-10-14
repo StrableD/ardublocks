@@ -9,6 +9,10 @@ import { Call as $Call, CancellablePromise as $CancellablePromise, Create as $Cr
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
+export function GetBundle(id: string): $CancellablePromise<[string, boolean]> {
+    return $Call.ByID(110744889, id);
+}
+
 export function List(): $CancellablePromise<$models.ExtensionCatalogEntry[]> {
     return $Call.ByID(2003776415).then(($result: any) => {
         return $$createType1($result);

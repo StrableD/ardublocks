@@ -150,17 +150,22 @@ export class ExtensionRegister {
      */
     private registerBlocks(blocks: BlockContribution, ctx: ExtensionContext): void {
         const resolvedBlocks = typeof blocks === 'function' ? blocks(ctx) : blocks;
-        const blockMap = Array.isArray(resolvedBlocks) ? Blockly.common.createBlockDefinitionsFromJsonArray(resolvedBlocks) : resolvedBlocks;
+        const instances = [
+            Blockly,
+            ctx.Blockly as any,
+            typeof globalThis !== 'undefined' ? (globalThis as any).Blockly : undefined
+        ].filter(Boolean);
 
-        Blockly.common.defineBlocks(blockMap);
-        if (ctx.Blockly && (ctx.Blockly as any) !== Blockly && (ctx.Blockly as any).common) {
-            (ctx.Blockly as any).common.defineBlocks(blockMap);
-        }
-        if (Blockly.Blocks) {
-            Object.assign(Blockly.Blocks, blockMap);
-        }
-        if ((ctx.Blockly as any)?.Blocks) {
-            Object.assign((ctx.Blockly as any).Blocks, blockMap);
+        for (const b of instances) {
+            const blockMap = Array.isArray(resolvedBlocks)
+                ? b.common?.createBlockDefinitionsFromJsonArray?.(resolvedBlocks) || Blockly.common.createBlockDefinitionsFromJsonArray(resolvedBlocks)
+                : resolvedBlocks;
+            if (b.common?.defineBlocks) {
+                b.common.defineBlocks(blockMap);
+            }
+            if (b.Blocks) {
+                Object.assign(b.Blocks, blockMap);
+            }
         }
     }
 
