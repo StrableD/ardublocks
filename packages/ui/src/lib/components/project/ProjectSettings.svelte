@@ -101,11 +101,16 @@
      * @returns Map of port identifier to board/device display name.
      */
     async function getPorts(): Promise<Map<string, string | undefined>> {
-        const availablePorts = (await gui?.device.listConnectedDevices()) || [];
-        const portList = availablePorts.filter(port => port.board.port !== undefined).map((port): [string, Device | undefined] => [port.board.port!, port.device]);
+        const availablePorts = (await gui?.device.listConnectedDevices(true)) || [];
+        const portList = availablePorts
+            .filter(item => item.board?.port !== undefined)
+            .map((item): [string, Device | undefined] => [item.board.port!, item.device]);
         ports = new Map<string, Device | undefined>(portList);
 
-        return new Map(portList.map(port => [port[0], port[1]?.getName()]));
+        return new Map(portList.map(port => [
+            port[0],
+            port[1]?.getName() || port[0]
+        ]));
     }
 
     /**
@@ -115,7 +120,10 @@
      */
     function handlePortChange(newPort: string) {
         port = newPort;
-        device = ports.get(newPort);
+        const matched = ports.get(newPort);
+        if (matched) {
+            device = matched;
+        }
     }
 
     /**

@@ -66,6 +66,24 @@ export class WorkspaceController {
 		if (this._workspace) {
 			await this.detach();
 		}
+		if (typeof window !== "undefined" && typeof window.AudioContext !== "undefined") {
+			const proto = window.AudioContext.prototype as any;
+			if (!proto._safeDecodePatched) {
+				proto._safeDecodePatched = true;
+				const origDecode = proto.decodeAudioData;
+				proto.decodeAudioData = function (this: AudioContext, audioData: ArrayBuffer, success?: any, failure?: any) {
+					return origDecode.call(this, audioData, success, failure).catch((err: any) => {
+						console.warn("Audio decoding unavailable (system lacks audio codecs):", err?.message || err);
+						failure?.(err);
+						try {
+							return this.createBuffer(1, 1, 22050);
+						} catch {
+							return Promise.reject(err);
+						}
+					});
+				};
+			}
+		}
 		this._workspace = inject(workspaceElement, {
 			toolbox: {
 				kind: "categoryToolbox",

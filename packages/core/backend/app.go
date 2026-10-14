@@ -1,11 +1,13 @@
 package core
 
 import (
+	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"os"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -83,6 +85,43 @@ func CreateApp() *application.App {
 								return
 							}
 						}
+					}
+					if r.URL.Path == "/api/project/save" && r.Method == "POST" {
+						var req struct {
+							Path    string `json:"path"`
+							Content string `json:"content"`
+						}
+						if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Path == "" {
+							http.Error(w, "invalid request", http.StatusBadRequest)
+							return
+						}
+						if err := os.MkdirAll(filepath.Dir(req.Path), 0755); err != nil {
+							http.Error(w, err.Error(), http.StatusInternalServerError)
+							return
+						}
+						if err := os.WriteFile(req.Path, []byte(req.Content), 0644); err != nil {
+							http.Error(w, err.Error(), http.StatusInternalServerError)
+							return
+						}
+						w.WriteHeader(http.StatusOK)
+						return
+					}
+					if r.URL.Path == "/api/project/read" && r.Method == "POST" {
+						var req struct {
+							Path string `json:"path"`
+						}
+						if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req.Path == "" {
+							http.Error(w, "invalid request", http.StatusBadRequest)
+							return
+						}
+						content, err := os.ReadFile(req.Path)
+						if err != nil {
+							http.Error(w, err.Error(), http.StatusInternalServerError)
+							return
+						}
+						w.Header().Set("Content-Type", "application/json")
+						json.NewEncoder(w).Encode(map[string]string{"content": string(content)})
+						return
 					}
 					next.ServeHTTP(w, r)
 				})

@@ -153,9 +153,9 @@ func (s *ArduinoService) ListBoards() ([]BoardInfo, error) {
 	}
 
 	resp, err := s.srv.BoardList(context.Background(), &rpc.BoardListRequest{
-		Instance:                       s.instance,
-		Timeout:                        200,
-		SkipCloudApiForBoardDetection:  true,
+		Instance:                      s.instance,
+		Timeout:                       5000,
+		SkipCloudApiForBoardDetection: true,
 	})
 	if err != nil {
 		return nil, err

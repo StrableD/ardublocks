@@ -19,6 +19,12 @@
 
     let selectedPort = $state<string | undefined>(untrack(() => initialPort));
 
+    $effect(() => {
+        if (initialPort !== undefined && initialPort !== selectedPort) {
+            selectedPort = initialPort;
+        }
+    });
+
     function setPort(newPort: string) {
         selectedPort = newPort;
         onPortChange?.(newPort);

@@ -51,9 +51,10 @@ export class DeviceController {
     /**
      * Lists devices that are currently connected to the system.
      * 
+     * @param includeUnmatched - Whether to include detected ports that do not match a catalog device.
      * @returns A promise resolving to an array of connected devices along with their board info.
      */
-    async listConnectedDevices() {
+    async listConnectedDevices(includeUnmatched: boolean = false) {
         let connectedBoards: any[] = [];
         try {
             connectedBoards = await this.arduinoRuntime.listBoards();
@@ -61,9 +62,19 @@ export class DeviceController {
             console.warn("Could not list connected boards:", e);
         }
         const loadedDevices = await this.listDevices();
+        if (includeUnmatched) {
+            return connectedBoards.map(board => {
+                const matchingFqbn = board.matching?.map((m: any) => m.fqbn) ?? [];
+                const matchingNames = board.matching?.map((m: any) => m.name) ?? [];
+                const device = loadedDevices.find(dev =>
+                    matchingFqbn.includes(dev.getFQBN()) || matchingNames.includes(dev.getName())
+                );
+                return { device, board };
+            });
+        }
         return loadedDevices
             .map(device => {
-                const board = connectedBoards.find((board: any) => board.matching.some((m: any) => m.fqbn === device.getFQBN() || m.name === device.getName()));
+                const board = connectedBoards.find((board: any) => board.matching?.some((m: any) => m.fqbn === device.getFQBN() || m.name === device.getName()));
                 return board ? { device, board } : undefined;
             })
             .filter(c => c !== undefined);

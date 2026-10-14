@@ -72,8 +72,33 @@
 
 	let { children } = $props();
 
+	async function applyProjectData(projectData: any) {
+		const { BlockGui } = await import("$lib/controller/BlockGui");
+		const gui = await BlockGui.init();
+
+		if (projectData.workspace) {
+			gui.workspace.loadState(projectData.workspace);
+		}
+
+		if (projectData.fqbn) {
+			const device = await gui.device.getDevice(projectData.fqbn);
+
+			if (device) {
+				$selectedDevice = device;
+				gui.device.setCurrentDevice(device.getFQBN());
+			}
+		}
+
+		if (projectData.language) {
+			$selectedLanguage = projectData.language;
+			// eslint-disable-next-line @typescript-eslint/no-explicit-any
+			gui.code.changeLanguage(projectData.language as any);
+		}
+	}
+
 	/**
-	 * Serializes current workspace state, target device FQBN, and language into a `.ab` JSON project file and downloads it.
+	 * Serializes current workspace state, target device FQBN, and language into a `.ab` JSON project file.
+	 * Uses native Wails SaveFile dialog on desktop, or browser file download fallback in Web mode.
 	 */
 	async function saveProject() {
 		const { BlockGui } = await import("$lib/controller/BlockGui");
@@ -85,64 +110,122 @@
 			fqbn: $selectedDevice ? $selectedDevice.getFQBN() : null,
 			language: $selectedLanguage || "arduino",
 		};
+		const jsonString = JSON.stringify(projectData, null, 2);
 
-		const blob = new Blob([JSON.stringify(projectData, null, 2)], {
-			type: "application/json",
-		});
+		// 1. Desktop native save dialog via Wails runtime
+		try {
+			const runtime = await import("@wailsio/runtime");
+			if (runtime?.Dialogs && typeof runtime.Dialogs.SaveFile === "function") {
+				const filePath = await runtime.Dialogs.SaveFile({
+					Filename: "project.ab",
+					Filters: [
+						{ DisplayName: "Ardublocks Project (*.ab)", Pattern: "*.ab" },
+						{ DisplayName: "JSON (*.json)", Pattern: "*.json" },
+					],
+				});
+				if (filePath) {
+					const res = await fetch("/api/project/save", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ path: filePath, content: jsonString }),
+					});
+					if (!res.ok) {
+						throw new Error(`Save failed: ${await res.text()}`);
+					}
+					return;
+				} else {
+					// User cancelled dialog
+					return;
+				}
+			}
+		} catch (err) {
+			console.warn("Desktop SaveFile dialog failed, trying web fallback:", err);
+		}
+
+		// 2. Web fallback: File System Access API
+		if (typeof window !== "undefined" && "showSaveFilePicker" in window) {
+			try {
+				const handle = await (window as any).showSaveFilePicker({
+					suggestedName: "project.ab",
+					types: [
+						{
+							description: "Ardublocks Project",
+							accept: { "application/json": [".ab", ".json"] },
+						},
+					],
+				});
+				const writable = await handle.createWritable();
+				await writable.write(jsonString);
+				await writable.close();
+				return;
+			} catch (err: any) {
+				if (err.name === "AbortError") return;
+			}
+		}
+
+		// 3. Fallback: DOM anchor download attached to body
+		const blob = new Blob([jsonString], { type: "application/json" });
 		const url = URL.createObjectURL(blob);
 		const a = document.createElement("a");
-
 		a.href = url;
 		a.download = "project.ab";
+		a.style.display = "none";
+		document.body.appendChild(a);
 		a.click();
-		URL.revokeObjectURL(url);
+		setTimeout(() => {
+			document.body.removeChild(a);
+			URL.revokeObjectURL(url);
+		}, 1000);
 	}
 
 	/**
 	 * Prompts user to select an `.ab` or `.json` project file and restores workspace blocks, device, and language.
 	 */
 	async function loadProject() {
-		const input = document.createElement("input");
+		// 1. Desktop native open dialog via Wails runtime
+		try {
+			const runtime = await import("@wailsio/runtime");
+			if (runtime?.Dialogs && typeof runtime.Dialogs.OpenFile === "function") {
+				const filePath = await runtime.Dialogs.OpenFile({
+					Filters: [
+						{ DisplayName: "Ardublocks Project (*.ab, *.json)", Pattern: "*.ab;*.json" },
+					],
+				});
+				if (filePath && typeof filePath === "string") {
+					const res = await fetch("/api/project/read", {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({ path: filePath }),
+					});
+					if (res.ok) {
+						const { content } = await res.json();
+						await applyProjectData(JSON.parse(content));
+						return;
+					}
+				} else if (!filePath) {
+					// User cancelled
+					return;
+				}
+			}
+		} catch (err) {
+			console.warn("Desktop OpenFile dialog failed, trying web fallback:", err);
+		}
 
+		// 2. Browser fallback: <input type="file">
+		const input = document.createElement("input");
 		input.type = "file";
 		input.accept = ".ab,.json";
-
 		input.onchange = async (e) => {
 			const file = (e.target as HTMLInputElement).files?.[0];
-
 			if (!file) return;
-
 			const text = await file.text();
-
 			try {
-				const projectData = JSON.parse(text);
-				const { BlockGui } = await import("$lib/controller/BlockGui");
-				const gui = await BlockGui.init();
-
-				if (projectData.workspace) {
-					gui.workspace.loadState(projectData.workspace);
-				}
-
-				if (projectData.fqbn) {
-					const device = await gui.device.getDevice(projectData.fqbn);
-
-					if (device) {
-						$selectedDevice = device;
-						gui.device.setCurrentDevice(device.getFQBN());
-					}
-				}
-
-				if (projectData.language) {
-					$selectedLanguage = projectData.language;
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					gui.code.changeLanguage(projectData.language as any);
-				}
+				await applyProjectData(JSON.parse(text));
 			} catch (err) {
 				console.error("Failed to load project", err);
 				alert(m["app.failed_to_load_project"]());
 			}
 		};
-
 		input.click();
 	}
 </script>
