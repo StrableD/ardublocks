@@ -98,7 +98,7 @@
 
 	/**
 	 * Serializes current workspace state, target device FQBN, and language into a `.ab` JSON project file.
-	 * Uses native Wails SaveFile dialog on desktop, or browser file download fallback in Web mode.
+	 * Uses native Wails SaveFile dialog on desktop, or browser File System Access / download fallback in Web mode.
 	 */
 	async function saveProject() {
 		try {
@@ -118,21 +118,27 @@
 			};
 			const jsonString = JSON.stringify(projectData, null, 2);
 
-			// 1. Desktop native save via backend endpoint (invokes OS native SaveFileDialog)
+			// 1. Desktop native save via Wails RPC (invokes OS native SaveFileDialog with .ab enforcement)
 			try {
-				const res = await fetch("/api/project/save", {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({ content: jsonString }),
-				});
-				if (res.ok) {
-					const data = await res.json();
-					if (data.cancelled || data.success) {
-						return;
-					}
+				const { Call, Dialogs } = await import("@wailsio/runtime");
+				const res = await Call.ByName("ardublocks/packages/core/backend.ProjectService.SaveProject", jsonString);
+				if (res?.cancelled) {
+					return;
 				}
-			} catch (err) {
-				console.warn("Backend save failed, trying browser fallback:", err);
+				if (res?.success) {
+					try {
+						await Dialogs.Info({ Title: "Ardublocks", Message: m["app.project_saved"]() });
+					} catch {
+						alert(m["app.project_saved"]());
+					}
+					return;
+				}
+			} catch (err: any) {
+				if (err?.message && !err.message.includes("ReferenceError") && !err.message.includes("not available")) {
+					alert(m["app.failed_to_save_project"]({ error: err.message }));
+					return;
+				}
+				console.warn("Desktop native save failed or unavailable, trying browser fallback:", err);
 			}
 
 			// 2. Web fallback: File System Access API
@@ -142,14 +148,15 @@
 						suggestedName: "project.ab",
 						types: [
 							{
-								description: "Ardublocks Project",
-								accept: { "application/json": [".ab", ".json"] },
+								description: "Ardublocks Project (*.ab)",
+								accept: { "application/vnd.ardublocks+json": [".ab"], "application/json": [".ab"] },
 							},
 						],
 					});
 					const writable = await handle.createWritable();
 					await writable.write(jsonString);
 					await writable.close();
+					alert(m["app.project_saved"]());
 					return;
 				} catch (err: any) {
 					if (err.name === "AbortError") return;
@@ -169,53 +176,98 @@
 				document.body.removeChild(a);
 				URL.revokeObjectURL(url);
 			}, 1000);
-		} catch (err) {
+			alert(m["app.project_saved"]());
+		} catch (err: any) {
 			console.error("Save project failed:", err);
-			alert(`Failed to save project: ${err}`);
+			alert(m["app.failed_to_save_project"]({ error: err?.message || String(err) }));
 		}
 	}
 
 	/**
-	 * Prompts user to select an `.ab` or `.json` project file and restores workspace blocks, device, and language.
+	 * Prompts user to select a valid `.ab` project file and restores workspace blocks, device, and language.
+	 * Uses native Wails OpenFile dialog on desktop, or browser file picker fallback in Web mode.
 	 */
 	async function loadProject() {
 		try {
-			// 1. Desktop native open via backend endpoint (invokes OS native OpenFileDialog)
+			// 1. Desktop native open via Wails RPC (invokes OS native OpenFileDialog with .ab filter and validation)
 			try {
-				const res = await fetch("/api/project/read", {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({}),
-				});
-				if (res.ok) {
-					const data = await res.json();
-					if (data.cancelled) return;
-					if (data.content) {
-						await applyProjectData(JSON.parse(data.content));
+				const { Call, Dialogs } = await import("@wailsio/runtime");
+				const res = await Call.ByName("ardublocks/packages/core/backend.ProjectService.LoadProject");
+				if (res?.cancelled) {
+					return;
+				}
+				if (res?.success && res.content) {
+					let data: any;
+					try {
+						data = JSON.parse(res.content);
+					} catch {
+						alert(m["app.invalid_project_file"]());
 						return;
 					}
+					if (!data || typeof data !== "object" || !data.workspace) {
+						alert(m["app.invalid_project_file"]());
+						return;
+					}
+					await applyProjectData(data);
+					try {
+						await Dialogs.Info({ Title: "Ardublocks", Message: m["app.project_loaded"]() });
+					} catch {
+						alert(m["app.project_loaded"]());
+					}
+					return;
 				}
-			} catch (err) {
-				console.warn("Backend read failed, trying browser fallback:", err);
+			} catch (err: any) {
+				if (err?.message && !err.message.includes("ReferenceError") && !err.message.includes("not available")) {
+					alert(err.message || m["app.failed_to_load_project"]());
+					return;
+				}
+				console.warn("Desktop native read failed or unavailable, trying browser fallback:", err);
 			}
 
-			// 2. Browser fallback: <input type="file">
+			// 2. Browser fallback: <input type="file" accept=".ab">
 			const input = document.createElement("input");
 			input.type = "file";
-			input.accept = ".ab,.json";
+			input.accept = ".ab";
 			input.style.display = "none";
 			document.body.appendChild(input);
+			input.oncancel = () => {
+				if (input.parentNode) document.body.removeChild(input);
+			};
 			input.onchange = async (e) => {
 				try {
 					const file = (e.target as HTMLInputElement).files?.[0];
 					if (!file) return;
+
+					// Validate file extension
+					if (!file.name.toLowerCase().endsWith(".ab")) {
+						alert(m["app.invalid_project_file"]());
+						return;
+					}
+
 					const text = await file.text();
-					await applyProjectData(JSON.parse(text));
+					let data: any;
+					try {
+						data = JSON.parse(text);
+					} catch {
+						alert(m["app.invalid_project_file"]());
+						return;
+					}
+
+					// Validate workspace definition
+					if (!data || typeof data !== "object" || !data.workspace) {
+						alert(m["app.invalid_project_file"]());
+						return;
+					}
+
+					await applyProjectData(data);
+					alert(m["app.project_loaded"]());
 				} catch (err) {
 					console.error("Failed to load project", err);
 					alert(m["app.failed_to_load_project"]());
 				} finally {
-					document.body.removeChild(input);
+					if (input.parentNode) {
+						document.body.removeChild(input);
+					}
 				}
 			};
 			input.click();

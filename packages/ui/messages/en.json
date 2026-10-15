@@ -3,7 +3,11 @@
 	"hello_world": "Hello, {name} from en!",
 	"app": {
 		"loading": "Loading...",
-		"failed_to_load_project": "Failed to load project"
+		"failed_to_load_project": "Failed to load project",
+		"project_saved": "Project saved successfully",
+		"project_loaded": "Project loaded successfully",
+		"invalid_project_file": "Invalid project file: only .ab files are supported",
+		"failed_to_save_project": "Failed to save project: {error}"
 	},
 	"file_menu": {
 		"trigger": "File",

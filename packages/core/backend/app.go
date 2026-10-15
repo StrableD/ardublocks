@@ -1,17 +1,14 @@
 package core
 
 import (
-	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
 	"net/http"
 	"os"
-	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
@@ -49,7 +46,6 @@ func CreateApp() *application.App {
 	}
 
 	var app *application.App
-	var dialogMu sync.Mutex
 
 	app = application.New(application.Options{
 		Name:        "ardublocks",
@@ -63,6 +59,7 @@ func CreateApp() *application.App {
 			application.NewService(devices.NewDeviceCatalogService()),
 			application.NewService(arduino.NewArduinoService()),
 			application.NewService(extService),
+			application.NewService(NewProjectService()),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(ui.Assets),
@@ -89,88 +86,6 @@ func CreateApp() *application.App {
 								return
 							}
 						}
-					}
-					if r.URL.Path == "/api/project/save" && r.Method == "POST" {
-						var req struct {
-							Path    string `json:"path"`
-							Content string `json:"content"`
-						}
-						if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-							http.Error(w, "invalid request", http.StatusBadRequest)
-							return
-						}
-						targetPath := req.Path
-						if targetPath == "" && !isServer && app != nil && app.Dialog != nil {
-							dialogMu.Lock()
-							sf := app.Dialog.SaveFile()
-							sf.SetFilename("project.ab")
-							sf.AddFilter("Ardublocks Project (*.ab)", "*.ab")
-							sf.AddFilter("JSON (*.json)", "*.json")
-							chosen, err := sf.PromptForSingleSelection()
-							dialogMu.Unlock()
-							if err != nil {
-								http.Error(w, err.Error(), http.StatusInternalServerError)
-								return
-							}
-							if chosen == "" {
-								w.Header().Set("Content-Type", "application/json")
-								json.NewEncoder(w).Encode(map[string]any{"cancelled": true})
-								return
-							}
-							targetPath = chosen
-						}
-						if targetPath == "" {
-							http.Error(w, "no file path provided", http.StatusBadRequest)
-							return
-						}
-						if err := os.MkdirAll(filepath.Dir(targetPath), 0755); err != nil {
-							http.Error(w, err.Error(), http.StatusInternalServerError)
-							return
-						}
-						if err := os.WriteFile(targetPath, []byte(req.Content), 0644); err != nil {
-							http.Error(w, err.Error(), http.StatusInternalServerError)
-							return
-						}
-						w.Header().Set("Content-Type", "application/json")
-						json.NewEncoder(w).Encode(map[string]any{"success": true, "path": targetPath})
-						return
-					}
-					if r.URL.Path == "/api/project/read" && r.Method == "POST" {
-						var req struct {
-							Path string `json:"path"`
-						}
-						_ = json.NewDecoder(r.Body).Decode(&req)
-						targetPath := req.Path
-						if targetPath == "" && !isServer && app != nil && app.Dialog != nil {
-							dialogMu.Lock()
-							of := app.Dialog.OpenFile()
-							of.AddFilter("Ardublocks Project (*.ab, *.json)", "*.ab;*.json")
-							of.AddFilter("All Files (*.*)", "*.*")
-							chosen, err := of.PromptForSingleSelection()
-							dialogMu.Unlock()
-							if err != nil {
-								http.Error(w, err.Error(), http.StatusInternalServerError)
-								return
-							}
-							if chosen == "" {
-								w.Header().Set("Content-Type", "application/json")
-								json.NewEncoder(w).Encode(map[string]any{"cancelled": true})
-								return
-							}
-							targetPath = chosen
-						}
-						if targetPath == "" {
-							http.Error(w, "no file path provided", http.StatusBadRequest)
-							return
-						}
-						content, err := os.ReadFile(targetPath)
-						if err != nil {
-							http.Error(w, err.Error(), http.StatusInternalServerError)
-							return
-						}
-						w.Header().Set("Content-Type", "application/json")
-						json.NewEncoder(w).Encode(map[string]any{"content": string(content), "path": targetPath})
-						return
 					}
 					next.ServeHTTP(w, r)
 				})
