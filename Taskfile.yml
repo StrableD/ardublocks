@@ -125,3 +125,8 @@ tasks:
       - npm run test:integration
       - go test -cover ardublocks/packages/...
 
+  clean:
+    desc: "Remove all build outputs, temporary caches, and packaging artifacts"
+    cmds:
+      - rm -rf apps/ardublocks/bin apps/ardublocks/dist packages/ui/build packages/ui/.svelte-kit apps/ardublocks/build/linux/appimage/build .task apps/ardublocks/.task packages/devices/backend/embedded/devices packages/extensions/backend/embedded/extensions
+
