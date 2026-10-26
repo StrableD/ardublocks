@@ -1,0 +1,73 @@
+name: Build Server
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install Wails v3 CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@latest
+
+      - name: Bundle Assets
+        run: go run scripts/bundle.go
+
+      - name: Build Server Binaries
+        shell: bash
+        run: |
+          mkdir -p dist-server
+
+          # Linux AMD64
+          (cd apps/ardublocks && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 wails3 task build:server)
+          mv apps/ardublocks/bin/ardublocks-server dist-server/ardublocks-server-linux-amd64
+
+          # Linux ARM64
+          (cd apps/ardublocks && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 wails3 task build:server)
+          mv apps/ardublocks/bin/ardublocks-server dist-server/ardublocks-server-linux-arm64
+
+          # Linux ARM (v7)
+          (cd apps/ardublocks && CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 wails3 task build:server)
+          mv apps/ardublocks/bin/ardublocks-server dist-server/ardublocks-server-linux-armv7
+
+          # Linux 386
+          (cd apps/ardublocks && CGO_ENABLED=0 GOOS=linux GOARCH=386 wails3 task build:server)
+          mv apps/ardublocks/bin/ardublocks-server dist-server/ardublocks-server-linux-386
+
+          # Windows AMD64
+          (cd apps/ardublocks && CGO_ENABLED=0 GOOS=windows GOARCH=amd64 wails3 task build:server)
+          mv apps/ardublocks/bin/ardublocks-server.exe dist-server/ardublocks-server-windows-amd64.exe
+
+          # macOS AMD64
+          (cd apps/ardublocks && CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 wails3 task build:server)
+          mv apps/ardublocks/bin/ardublocks-server dist-server/ardublocks-server-darwin-amd64
+
+          # macOS ARM64
+          (cd apps/ardublocks && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 wails3 task build:server)
+          mv apps/ardublocks/bin/ardublocks-server dist-server/ardublocks-server-darwin-arm64
+
+      - name: Upload Server Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-artifacts
+          path: dist-server/*
+          if-no-files-found: error
+          retention-days: 1

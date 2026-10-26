@@ -1,0 +1,91 @@
+name: Build Desktop
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install System Dependencies (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev nsis nsis-pluginapi
+
+      - name: Add NSIS to PATH (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          if [ -d "/c/Program Files (x86)/NSIS" ]; then
+            echo "/c/Program Files (x86)/NSIS" >> $GITHUB_PATH
+          fi
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Install Wails v3 CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@latest
+
+      - name: Bundle Assets
+        run: go run scripts/bundle.go
+
+      - name: Build and Package Desktop Application
+        shell: bash
+        run: |
+          cd apps/ardublocks
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            export CGO_ENABLED=0
+          else
+            export CGO_ENABLED=1
+          fi
+          wails3 task package
+
+      - name: Prepare Desktop Artifacts
+        shell: bash
+        run: |
+          mkdir -p dist-artifacts
+          find apps/ardublocks/bin -maxdepth 1 -type f \( \
+            -name "ardublocks-*" -o \
+            -name "*.exe" -o \
+            -name "*.dmg" -o \
+            -name "*.AppImage" -o \
+            -name "*.deb" -o \
+            -name "*.rpm" -o \
+            -name "*.tar.zst" -o \
+            -name "*.tar.gz" -o \
+            -name "*.pkg" \
+          \) -exec cp {} dist-artifacts/ \; 2>/dev/null || true
+
+          find apps/ardublocks/build/windows/nsis -maxdepth 1 -type f -name "*.exe" -exec cp {} dist-artifacts/ \; 2>/dev/null || true
+
+          if [ "${{ runner.os }}" = "macOS" ] && [ -d "apps/ardublocks/bin/ardublocks.app" ]; then
+            (cd apps/ardublocks/bin && zip -r ../../../dist-artifacts/ardublocks-macos-app.zip ardublocks.app) || true
+          fi
+
+      - name: Upload Desktop Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-artifacts-${{ matrix.os }}
+          path: dist-artifacts/*
+          if-no-files-found: error
+          retention-days: 1
