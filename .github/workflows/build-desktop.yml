@@ -67,19 +67,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist-artifacts
-          find apps/ardublocks/bin -maxdepth 1 -type f \( \
-            -name "ardublocks-*" -o \
-            -name "*.exe" -o \
-            -name "*.dmg" -o \
-            -name "*.AppImage" -o \
-            -name "*.deb" -o \
-            -name "*.rpm" -o \
-            -name "*.tar.zst" -o \
-            -name "*.tar.gz" -o \
-            -name "*.pkg" \
-          \) -exec cp {} dist-artifacts/ \; 2>/dev/null || true
-
-          find apps/ardublocks/build/windows/nsis -maxdepth 1 -type f -name "*.exe" -exec cp {} dist-artifacts/ \; 2>/dev/null || true
+          find apps/ardublocks/bin -maxdepth 1 -type f -name "ardublocks-*" -exec cp {} dist-artifacts/ \; 2>/dev/null || true
 
           if [ "${{ runner.os }}" = "macOS" ] && [ -d "apps/ardublocks/bin/ardublocks.app" ]; then
             (cd apps/ardublocks/bin && zip -r ../../../dist-artifacts/ardublocks-macos-app.zip ardublocks.app) || true
