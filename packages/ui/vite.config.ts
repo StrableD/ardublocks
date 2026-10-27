@@ -1,7 +1,7 @@
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import { join, resolve } from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, normalizePath } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
 import wails from '@wailsio/runtime/plugins/vite';
 
@@ -12,7 +12,7 @@ export default defineConfig({
         viteStaticCopy({
             targets: [
                 {
-                    src: join(rootDir, 'node_modules', 'blockly', 'media', '*'),
+                    src: normalizePath(join(rootDir, 'node_modules', 'blockly', 'media', '*')),
                     dest: 'media',
                     rename: { stripBase: true }
                 }
