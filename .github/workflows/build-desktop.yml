@@ -32,13 +32,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev nsis nsis-pluginapi
 
-      - name: Add NSIS to PATH (Windows)
+      - name: Install NSIS (Windows)
         if: runner.os == 'Windows'
-        shell: bash
-        run: |
-          if [ -d "/c/Program Files (x86)/NSIS" ]; then
-            echo "/c/Program Files (x86)/NSIS" >> $GITHUB_PATH
-          fi
+        run: choco install nsis -y
 
       - name: Install Dependencies
         run: npm ci

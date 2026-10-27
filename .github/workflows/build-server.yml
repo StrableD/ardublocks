@@ -43,31 +43,28 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist-server
-          SERVER_LDFLAGS="-w -s"
-          SERVER_FLAGS="-tags server,production -trimpath -buildvcs=false -ldflags=$SERVER_LDFLAGS"
-
           cd apps/ardublocks
 
           # Linux AMD64
-          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build $SERVER_FLAGS -o ../../dist-server/ardublocks-server-linux-amd64
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-linux-amd64
 
           # Linux ARM64
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build $SERVER_FLAGS -o ../../dist-server/ardublocks-server-linux-arm64
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-linux-arm64
 
           # Linux ARM (v7)
-          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build $SERVER_FLAGS -o ../../dist-server/ardublocks-server-linux-armv7
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-linux-armv7
 
           # Linux 386
-          CGO_ENABLED=0 GOOS=linux GOARCH=386 go build $SERVER_FLAGS -o ../../dist-server/ardublocks-server-linux-386
+          CGO_ENABLED=0 GOOS=linux GOARCH=386 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-linux-386
 
           # Windows AMD64
-          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build $SERVER_FLAGS -o ../../dist-server/ardublocks-server-windows-amd64.exe
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-windows-amd64.exe
 
           # macOS AMD64
-          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build $SERVER_FLAGS -o ../../dist-server/ardublocks-server-darwin-amd64
+          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-darwin-amd64
 
           # macOS ARM64
-          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build $SERVER_FLAGS -o ../../dist-server/ardublocks-server-darwin-arm64
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-darwin-arm64
 
       - name: Upload Server Artifacts
         uses: actions/upload-artifact@v4
