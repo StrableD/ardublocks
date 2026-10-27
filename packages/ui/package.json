@@ -5,6 +5,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite dev",
+        "prebuild": "paraglide-js compile --project ./project.inlang",
         "build": "vite build",
         "test": "vitest run",
         "preview": "vite preview",
