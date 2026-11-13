@@ -1,0 +1,32 @@
+{
+    "name": "@ardublocks/arduino-cli",
+    "version": "1.0.0",
+    "description": "Arduino CLI integration for Ardublocks",
+    "exports": {
+        ".": "./src/index.ts",
+        "./frontend": "./src/frontend/index.ts"
+    },
+    "license": "MIT",
+    "contributors": [
+        {
+            "name": "StrableD",
+            "url": "https://github.com/StrableD"
+        },
+        {
+            "name": "Ronjar",
+            "url": "https://github.com/Ronjar"
+        }
+    ],
+    "private": true,
+    "dependencies": {
+        "@ardublocks/logging": ""
+    },
+    "devDependencies": {
+        "@types/w3c-web-serial": "^1.0.8",
+        "@types/w3c-web-usb": "^1.0.14"
+    },
+    "scripts": {
+        "test": "vitest run"
+    },
+    "type": "module"
+}

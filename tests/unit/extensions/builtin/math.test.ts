@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { createExtensionTester, ExtensionTester } from '../../../shared/extension-tester';
-import mathExtension from '../../../../src/extensions/builtin/math';
-import variablesExtension from '../../../../src/extensions/builtin/variables';
-import { MathNames } from '../../../../src/extensions/builtin/math/names';
-import { VariablesNames } from '../../../../src/extensions/builtin/variables/names';
+import mathExtension from '@/extensions/builtin/math';
+import variablesExtension from '@/extensions/builtin/variables';
+import { MathNames } from '@/extensions/builtin/math/names';
+import { VariablesNames } from '@/extensions/builtin/variables/names';
 
 describe('Math Extension', () => {
     let tester: ExtensionTester;

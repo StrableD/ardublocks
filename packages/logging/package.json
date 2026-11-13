@@ -1,0 +1,30 @@
+{
+    "name": "@ardublocks/logging",
+    "version": "1.0.0",
+    "description": "Logging related features for the Ardublocks environment",
+    "exports": {
+        ".": "./src/index.ts",
+        "./frontend": "./src/frontend/index.ts"
+    },
+    "license": "MIT",
+    "contributors": [
+        {
+            "name": "StrableD",
+            "url": "https://github.com/StrableD"
+        },
+        {
+            "name": "Ronjar",
+            "url": "https://github.com/Ronjar"
+        }
+    ],
+    "private": true,
+    "dependencies": {},
+    "devDependencies": {
+        "@testing-library/dom": "^10.4.1",
+        "@testing-library/svelte": "^5.4.2"
+    },
+    "scripts": {
+        "test": "vitest run"
+    },
+    "type": "module"
+}

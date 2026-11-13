@@ -1,0 +1,79 @@
+import { render, screen, fireEvent } from '@testing-library/svelte';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import ExtensionsPage from './+page.svelte';
+
+const mockExtensionsList = [
+    {
+        origin: 'builtin',
+        manifest: {
+            id: 'ext-builtin-core',
+            name: 'Core Builtin Blocks',
+            description: 'Essential Arduino blocks',
+            authors: ['Ardublocks Core'],
+            version: '1.0.0'
+        }
+    },
+    {
+        origin: 'first-party',
+        manifest: {
+            id: 'ext-oled-display',
+            name: 'OLED Display',
+            description: 'SSD1306 OLED display library',
+            authors: ['Ardublocks Team'],
+            version: '2.1.0',
+            repository: 'https://github.com/ardublocks/ext-oled'
+        }
+    }
+];
+
+const mockGui = {
+    extensions: {
+        list: vi.fn().mockResolvedValue(mockExtensionsList),
+        isActive: vi.fn().mockImplementation((id: string) => id === 'ext-builtin-core'),
+        activate: vi.fn().mockResolvedValue(undefined),
+        deactivate: vi.fn().mockResolvedValue(undefined)
+    }
+};
+
+vi.mock('$lib/controller/BlockGui', () => ({
+    BlockGui: {
+        init: vi.fn().mockResolvedValue(mockGui)
+    }
+}));
+
+describe('Extensions Gallery Page (+page.svelte)', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    });
+
+    it('renders header, title, and back link to workspace', async () => {
+        render(ExtensionsPage);
+
+        expect(screen.getByText('Extensions')).toBeTruthy();
+        const backLink = screen.getByRole('link', { name: /Back to workspace/i }) as HTMLAnchorElement;
+        expect(backLink).toBeTruthy();
+        expect(backLink.getAttribute('href')).toBe('/');
+    });
+
+    it('loads and displays extension cards from BlockGui', async () => {
+        render(ExtensionsPage);
+
+        await vi.waitFor(() => {
+            expect(screen.getByText('Core Builtin Blocks')).toBeTruthy();
+            expect(screen.getByText('OLED Display')).toBeTruthy();
+        });
+    });
+
+    it('triggers activation when Activate button is clicked on inactive extension', async () => {
+        render(ExtensionsPage);
+
+        await vi.waitFor(() => {
+            expect(screen.getByText('OLED Display')).toBeTruthy();
+        });
+
+        const activateBtn = screen.getByRole('button', { name: /Activate/i });
+        await fireEvent.click(activateBtn);
+
+        expect(mockGui.extensions.activate).toHaveBeenCalledWith('ext-oled-display');
+    });
+});

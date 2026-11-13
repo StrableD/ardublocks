@@ -1,0 +1,132 @@
+version: '3'
+
+includes:
+  app:
+    taskfile: ./apps/ardublocks/Taskfile.yml
+    dir: ./apps/ardublocks
+
+tasks:
+  build:ui:
+     cmds:
+      - npm run build --workspace @ardublocks/ui
+
+  bundle:assets:
+    sources:
+      - devices/**/*
+      - extensions/**/*
+    generates:
+      - apps/ardublocks/dist/devices/**/*
+      - apps/ardublocks/dist/extensions/**/*
+      - packages/devices/backend/embedded/devices/**/*
+      - packages/extensions/backend/embedded/extensions/**/*
+    cmds:
+      - go run scripts/bundle.go
+
+  build:desktop:
+    desc: "Build the Desktop (Native) target"
+    deps: [bundle:assets]
+    cmds:
+      - task: app:build
+
+  build:web:
+    desc: "Build the Web (Server) target"
+    deps: [bundle:assets]
+    cmds:
+      - task: app:build:server
+
+  build:all:
+    desc: "Build all targets"
+    deps: [build:desktop, build:web]
+
+  dev:desktop:
+    desc: "Run the Desktop application in live development mode (Hot Reload)"
+    deps: [bundle:assets]
+    cmds:
+      - task: app:dev
+
+  dev:web:
+    desc: "Run the Web server in live development mode (Hot Reload)"
+    deps: [bundle:assets]
+    cmds:
+      - task: app:run:server
+        vars:
+          DEV: "true"
+
+  package:desktop:
+    desc: "Build and package the Desktop application (Generates Installers/AppImages)"
+    deps: [bundle:assets]
+    cmds:
+      - task: app:package
+
+  package:web:
+    desc: "Package the Web (Server) target"
+    deps: [build:web]
+    cmds:
+      - echo "Web server binary has been built and is available at apps/ardublocks/bin/ardublocks-server"
+
+  run:desktop:
+    desc: "Run the statically compiled Desktop target (No live reload)"
+    deps: [bundle:assets]
+    cmds:
+      - task: app:run
+
+  run:web:
+    desc: "Run the statically compiled Web target (No live reload)"
+    deps: [bundle:assets]
+    cmds:
+      - task: app:run:server
+
+  test:unit:frontend:
+    desc: "Run all Frontend unit tests"
+    cmds:
+      - npm run test:unit
+
+  test:unit:backend:
+    desc: "Run all Go backend unit tests"
+    cmds:
+      - go test ardublocks/packages/...
+
+  test:unit:
+    desc: "Run all unit tests (Frontend + Backend)"
+    deps: [test:unit:frontend, test:unit:backend]
+
+  test:integration:frontend:
+    desc: "Run all Frontend integration tests"
+    cmds:
+      - npm run test:integration
+
+  test:integration:backend:
+    desc: "Run all Go backend integration tests"
+    cmds:
+      - go test -tags integration ardublocks/packages/...
+
+  test:integration:
+    desc: "Run all integration tests (Frontend + Backend)"
+    deps: [test:integration:frontend, test:integration:backend]
+
+  test:stress:backend:
+    desc: "Run all Go backend concurrency and stress tests"
+    cmds:
+      - go test -tags stress ardublocks/packages/...
+
+  test:e2e:
+    desc: "Run Playwright E2E tests"
+    cmds:
+      - npm run test:e2e
+
+  test:all:
+    desc: "Run all test suites (unit, integration, stress, e2e)"
+    deps: [test:unit, test:integration, test:stress:backend, test:e2e]
+
+  test:ci:
+    desc: "Run tests optimized for CI"
+    cmds:
+      - npm run test:unit
+      - npm run test:integration
+      - go test -cover ardublocks/packages/...
+
+  clean:
+    desc: "Remove all build outputs, temporary caches, and packaging artifacts"
+    cmds:
+      - rm -rf apps/ardublocks/bin apps/ardublocks/dist packages/ui/build packages/ui/.svelte-kit apps/ardublocks/build/linux/appimage/build .task apps/ardublocks/.task packages/devices/backend/embedded/devices/*/ packages/extensions/backend/embedded/extensions/*/
+

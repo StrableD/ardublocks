@@ -1,0 +1,253 @@
+version: 2
+
+updates:
+  # =========================================================================
+  # Frontend / Svelte / UI (npm workspaces covering root, packages, & apps)
+  # =========================================================================
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "-"
+    commit-message:
+      prefix: "build(deps-ui)"
+      include: "scope"
+    labels:
+      - "type:dependencies"
+      - "scope:frontend"
+    # Frontend assigned and reviewed by Ronjar
+    assignees:
+      - "Ronjar"
+    reviewers:
+      - "Ronjar"
+    # Group minor and patch updates to prioritize breaking updates and reduce PR noise
+    groups:
+      frontend-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # =========================================================================
+  # Backend / Go: apps/ardublocks
+  # =========================================================================
+  - package-ecosystem: "gomod"
+    directory: "/apps/ardublocks"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "-"
+    commit-message:
+      prefix: "build(deps-go)"
+      include: "scope"
+    labels:
+      - "type:dependencies"
+      - "scope:backend"
+    # Backend assigned and reviewed by StrableD
+    assignees:
+      - "StrableD"
+    reviewers:
+      - "StrableD"
+    groups:
+      backend-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # =========================================================================
+  # Backend / Go: packages/arduino-cli
+  # =========================================================================
+  - package-ecosystem: "gomod"
+    directory: "/packages/arduino-cli"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "-"
+    commit-message:
+      prefix: "build(deps-go)"
+      include: "scope"
+    labels:
+      - "type:dependencies"
+      - "scope:backend"
+    assignees:
+      - "StrableD"
+    reviewers:
+      - "StrableD"
+    groups:
+      backend-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # =========================================================================
+  # Backend / Go: packages/core
+  # =========================================================================
+  - package-ecosystem: "gomod"
+    directory: "/packages/core"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "-"
+    commit-message:
+      prefix: "build(deps-go)"
+      include: "scope"
+    labels:
+      - "type:dependencies"
+      - "scope:backend"
+    assignees:
+      - "StrableD"
+    reviewers:
+      - "StrableD"
+    groups:
+      backend-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # =========================================================================
+  # Backend / Go: packages/extensions
+  # =========================================================================
+  - package-ecosystem: "gomod"
+    directory: "/packages/extensions"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "-"
+    commit-message:
+      prefix: "build(deps-go)"
+      include: "scope"
+    labels:
+      - "type:dependencies"
+      - "scope:backend"
+    assignees:
+      - "StrableD"
+    reviewers:
+      - "StrableD"
+    groups:
+      backend-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # =========================================================================
+  # Backend / Go: packages/devices
+  # =========================================================================
+  - package-ecosystem: "gomod"
+    directory: "/packages/devices"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "-"
+    commit-message:
+      prefix: "build(deps-go)"
+      include: "scope"
+    labels:
+      - "type:dependencies"
+      - "scope:backend"
+    assignees:
+      - "StrableD"
+    reviewers:
+      - "StrableD"
+    groups:
+      backend-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # =========================================================================
+  # Backend / Go: packages/logging
+  # =========================================================================
+  - package-ecosystem: "gomod"
+    directory: "/packages/logging"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "-"
+    commit-message:
+      prefix: "build(deps-go)"
+      include: "scope"
+    labels:
+      - "type:dependencies"
+      - "scope:backend"
+    assignees:
+      - "StrableD"
+    reviewers:
+      - "StrableD"
+    groups:
+      backend-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # =========================================================================
+  # CI / GitHub Actions Workflows
+  # =========================================================================
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "-"
+    commit-message:
+      prefix: "build(deps-ci)"
+      include: "scope"
+    labels:
+      - "type:dependencies"
+      - "scope:ci"
+    assignees:
+      - "StrableD"
+    reviewers:
+      - "StrableD"
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"

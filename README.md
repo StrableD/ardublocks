@@ -17,8 +17,8 @@ If you have always looked for an intuitive way to program Arduino microcontrolle
 
 - 🧩 **Visual Block Editor**: Intuitive drag-and-drop programming interface built on Google Blockly.
 - 🔌 **Hardware Support**: Out-of-the-box support for standard AVR boards (Uno, Nano) and extensible architecture for custom microcontrollers (ESP32, ESP8266, RP2040).
-- 🖥️ **Cross-Platform**: Available as an Electron desktop application (offline support) and a Web application (Web Serial API & WebUSB).
-- ⚡ **Real-Time Code Preview**: Live generated Arduino C++ code updates instantaneously alongside visual blocks in Monaco Editor.
+- 🖥️ **Cross-Platform**: Available as a native desktop application powered by **Wails v3** and a web application server.
+- ⚡ **Real-Time Code Preview**: Live generated Arduino C++ code updates instantaneously alongside visual blocks in CodeMirror.
 - 📊 **Integrated Serial Monitor**: Direct serial communication for logging, debugging, and bidirectional data transmission.
 - 📦 **Extensible Ecosystem**: Robust manifest-based extension system for custom block packs, third-party libraries, and language code generators.
 - 🛠️ **Automated Toolchain**: Integrated backend compilation pipeline powered by `arduino-cli`.
@@ -29,9 +29,10 @@ If you have always looked for an intuitive way to program Arduino microcontrolle
 
 ### Prerequisites
 
+- **Go**: `1.25` or later
 - **Node.js**: `v20.x` or later
 - **npm**: `v10.x` or later
-- **Git**
+- **Task**: [Taskfile runner](https://taskfile.dev/) (`go install github.com/go-task/task/v3/cmd/task@latest` or package manager)
 - **Linux Users**: Ensure your user account is in the `dialout` (or `uucp`) group to access serial ports:
   ```bash
   sudo usermod -a -G dialout $USER
@@ -49,28 +50,27 @@ If you have always looked for an intuitive way to program Arduino microcontrolle
    ```bash
    npm install
    ```
-   *(The `postinstall` script automatically fetches the platform `arduino-cli` binary and compiles Protobuf client bindings).*
-
-3. **Build targets**:
-   ```bash
-   npm run build
-   ```
 
 ### Running the Application
 
-- **Desktop Application (Electron)**:
+- **Desktop Application (Wails Dev Mode with Hot Reload)**:
   ```bash
-  npm run start:electron
+  task dev:desktop
   ```
-- **Web Application** (Frontend + Backend concurrently):
+- **Desktop Application (Native Build)**:
   ```bash
-  npm run start:web
+  task build
   ```
-  Access the web interface at `http://localhost:8080` (or `http://localhost:5173`).
-
-- **Backend Compiler Service Only**:
+- **Web Application Server**:
   ```bash
-  npm run start:web:backend
+  task build:server
+  ./apps/ardublocks/bin/ardublocks-server
+  ```
+- **Run Tests**:
+  ```bash
+  npm run test:unit
+  npm run test:integration
+  go test ./...
   ```
 
 ---
@@ -92,20 +92,20 @@ For a step-by-step walkthrough, see the [Getting Started Guide](docs/user/gettin
 
 ```text
 ardublocks/
-├── .github/                 # Issue templates, PR template, CI, and community health files
-├── docs/                    # User guides, developer guides, and API documentation
-│   ├── api/                 # Backend RPC/IPC link API documentation
-│   ├── developer/           # Guides for extension and device developers
-│   └── user/                # User getting started guide, FAQ, troubleshooting
-├── scripts/                 # Setup, toolchain fetch, and asset synchronization scripts
-├── src/
-│   ├── contracts/           # Shared TypeScript interfaces, types, and schemas
-│   ├── devices/             # Device definitions (builtin and first-party)
-│   ├── extensions/          # Block and generator extensions (builtin and first-party)
-│   ├── features/            # Feature modules (arduino-cli, devices, extensions, link, logging)
-│   ├── media/               # Media assets and icons
-│   └── platform/            # Platform implementations (backend server, frontend gui)
-└── tests/                   # Jest unit and integration tests
+├── apps/
+│   ├── ardublocks/          # Wails v3 desktop & server application entrypoint
+│   └── playground/          # Svelte UI test playground
+├── devices/                 # Microcontroller definitions (AVR, ESP32, ESP8266)
+├── docs/                    # User guides, developer guides, and Wails API docs
+├── extensions/              # Modular block packs (builtin & first-party)
+├── packages/
+│   ├── arduino-cli/         # Arduino CLI Go service & client
+│   ├── core/                # Core application engine & middleware
+│   ├── devices/             # Device catalog service & models
+│   ├── extensions/          # Extension bundling service & registry
+│   ├── logging/             # Structured logging service & client
+│   └── ui/                  # Svelte 5 GUI, Blockly workspace, and components
+└── tests/                   # Shared test harnesses and integration test suite
 ```
 
 ---

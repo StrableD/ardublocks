@@ -3,8 +3,8 @@ import ioExtension from '@/extensions/first-party/io';
 import { IONames } from '@/extensions/first-party/io/names';
 import eventsExtension from '@/extensions/builtin/events';
 import { EventNames } from '@/extensions/builtin/events/names';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
-import { PinType } from '@/contracts/types/Devices';
+import { Order } from '@ardublocks/extensions/generators/builtin';
+import { PinType } from '@ardublocks/devices';
 
 describe('IO Extension', () => {
     let tester: ExtensionTester;

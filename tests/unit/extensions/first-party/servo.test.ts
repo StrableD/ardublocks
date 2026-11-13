@@ -1,7 +1,7 @@
 import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
 import servoExtension from '@/extensions/first-party/servo';
 import { ServoNames } from '@/extensions/first-party/servo/names';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
+import { Order } from '@ardublocks/extensions/generators/builtin';
 
 describe('Servo Extension', () => {
     let tester: ExtensionTester;

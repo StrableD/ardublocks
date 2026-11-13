@@ -86,7 +86,7 @@ Ardublocks provides an SDK in `src/features/extensions/sdk.ts` to construct type
 Export a default or named `Extension` object created via `defineExtension()`:
 
 ```ts
-import { defineExtension, ExtensionContext } from '@/features/extensions/sdk';
+import { defineExtension, ExtensionContext } from '@ardublocks/extensions/sdk';
 import { io as generator } from './generator';
 import { io as blocks, activate as blockActivate } from './blocks';
 import { ioToolbox as toolbox } from './toolbox';
@@ -118,7 +118,7 @@ export default defineExtension({
 Blocks can be defined statically via standard Blockly JSON format or dynamically using a factory function:
 
 ```ts
-import { defineBlocks, ExtensionContext } from '@/features/extensions/sdk';
+import { defineBlocks, ExtensionContext } from '@ardublocks/extensions/sdk';
 import { IONames } from './names';
 
 export const io = defineBlocks({
@@ -172,8 +172,8 @@ Generators implement `forBlock` functions that translate block configurations in
 
 ```ts
 import type { Block } from 'blockly';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
-import { BlockWithReturn, CodeGenerator } from '@/features';
+import { Order } from '@ardublocks/extensions/generators/builtin';
+import { BlockWithReturn, CodeGenerator } from '@ardublocks/extensions';
 import { IONames } from './names';
 
 // Statement block generator (returns code string with trailing newline)

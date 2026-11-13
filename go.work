@@ -1,0 +1,11 @@
+go 1.26.2
+
+use (
+	./apps/ardublocks
+	./packages/arduino-cli
+	./packages/core
+	./packages/devices
+	./packages/extensions
+	./packages/logging
+	./packages/ui
+)

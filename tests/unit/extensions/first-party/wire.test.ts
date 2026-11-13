@@ -1,7 +1,7 @@
 import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
 import wireExtension from '@/extensions/first-party/wire';
 import { WireNames } from '@/extensions/first-party/wire/names';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
+import { Order } from '@ardublocks/extensions/generators/builtin';
 
 describe('Wire Extension', () => {
     let tester: ExtensionTester;

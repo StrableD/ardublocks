@@ -1,0 +1,15 @@
+{
+    "manifestVersion": 1,
+    "name": "Variables",
+    "id": "variables",
+    "version": "1.0.0",
+    "description": "An extension that provides variable blocks and helpers.",
+    "authors": [{ "name": "David Raichle", "url": "https://github.com/StrableD" }],
+    "license": "MIT",
+    "entry": "./index.ts",
+    "contributions": {
+        "blocks": true,
+        "toolbox": true,
+        "generators": ["arduino"]
+    }
+}

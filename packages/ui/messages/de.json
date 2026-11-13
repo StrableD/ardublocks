@@ -1,0 +1,92 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"hello_world": "Hello, {name} from de!",
+	"app": {
+		"loading": "Laden...",
+		"failed_to_load_project": "Projekt konnte nicht geladen werden",
+		"project_saved": "Projekt erfolgreich gespeichert",
+		"project_loaded": "Projekt erfolgreich geladen",
+		"invalid_project_file": "Ungültige Projektdatei: Nur .ab Dateien werden unterstützt",
+		"failed_to_save_project": "Projekt konnte nicht gespeichert werden: {error}"
+	},
+	"file_menu": {
+		"trigger": "Datei",
+		"project_label": "Projekt",
+		"save": "Projekt auf Computer speichern",
+		"load": "Projekt von Computer laden",
+		"warning_title": "Warnung",
+		"warning_description": "Sie haben bereits ein Projekt geöffnet. Das Erstellen eines neuen Projekts überschreibt alle ungespeicherten Änderungen.",
+		"cancel": "Abbrechen",
+		"create": "Erstellen"
+	},
+	"create_new_project": {
+		"title": "Neues Projekt erstellen",
+		"desc": "Wie soll Ihr neues Projekt heißen?",
+		"name_label": "Projektname",
+		"name_placeholder": "Projektname",
+		"create_button": "Erstellen"
+	},
+	"project_settings": {
+		"title": "Projekteinstellungen",
+		"name_label": "Projektname",
+		"name_placeholder": "Projektname",
+		"board_label": "Board",
+		"loading_ports": "Lade Ports",
+		"loading_devices": "Lade Geräte",
+		"save_button": "Speichern"
+	},
+	"settings": {
+		"title": "Einstellungen",
+		"language": "Sprache",
+		"dark_theme": "Dunkles Design"
+	},
+	"serial": {
+		"monitor_title": "Serieller Monitor",
+		"baud_rate": "Baudrate",
+		"not_available": "Serielle Schnittstelle nicht verfügbar",
+		"log": "Serielles Protokoll",
+		"placeholder": "Befehl eingeben",
+		"send": "Senden"
+	},
+	"unsupported_browser": {
+		"title": "Warnung: Nicht unterstützter Browser erkannt",
+		"desc": "Dieser Browser wird nicht unterstützt. Bitte wechseln Sie zu einem Chromium-basierten Browser wie Chrome, Edge oder Brave.",
+		"remind": "Nächstes Mal erinnern",
+		"understood": "Verstanden"
+	},
+	"code": {
+		"compile": "Kompilieren",
+		"run": "Ausführen",
+		"select_device_first": "Wählen Sie zuerst ein Gerät aus.",
+		"please_select_device": "Bitte wählen Sie zuerst ein Gerät aus.",
+		"please_select_port": "Bitte wählen Sie zuerst einen Port aus.",
+		"compile_failed": "Kompilierung fehlgeschlagen: {error}",
+		"run_failed": "Ausführung fehlgeschlagen: {error}"
+	},
+	"extension": {
+		"title": "Erweiterungen",
+		"repository": "Repository",
+		"uninstall": "Deinstallieren",
+		"install": "Installieren",
+		"loading": "Lade Erweiterungen...",
+		"back_to_workspace": "Zurück zum Workspace",
+		"builtin": "Built-in",
+		"active": "Aktiv",
+		"inactive": "Inaktiv",
+		"builtin_active": "Built-in (Aktiv)",
+		"deactivate": "Deaktivieren",
+		"activate": "Aktivieren"
+	},
+	"hardware": {
+		"select_device": "Gerät auswählen",
+		"devices_label": "Geräte",
+		"select_port": "Port auswählen",
+		"ports_label": "Ports",
+		"unknown_device": "Unbekanntes Gerät",
+		"port_name": "Port {port}"
+	},
+	"prompt": {
+		"cancel": "Abbrechen",
+		"ok": "OK"
+	}
+}

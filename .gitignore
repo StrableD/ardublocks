@@ -6,9 +6,20 @@ yarn-error.log*
 
 # Build outputs
 dist/
-build/
 out/
-packages/
+/build/
+
+build/linux/appimage/build
+**/build/linux/appimage/build
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+build/ios/xcode/overlay.json
+build/ios/xcode/gen/
+build/android/overlay.json
+build/android/gen/
+apps/ardublocks/build/ardublocks-desktop
+apps/ardublocks/build/ardublocks-web
+apps/ardublocks/build/linux/appimage/ardublocks
+
 
 # Environment variables
 .env
@@ -91,3 +102,25 @@ src/web/dist/
 # Proto files and binaries
 bin/
 proto*/
+
+# Agent Rules
+GEMINI.md
+
+# Agent Documents & Temporary Testing
+*.md
+!README.md
+!CHANGELOG.md
+!LICENSE.md
+.agents/
+test-results/
+playwright-report/
+playwright/.cache/
+
+# Task cache
+.task/
+**/.task/
+
+# Embedded assets (generated during bundle:assets)
+packages/devices/backend/embedded/devices/
+packages/extensions/backend/embedded/extensions/
+

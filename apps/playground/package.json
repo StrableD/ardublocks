@@ -1,0 +1,42 @@
+{
+    "name": "playground",
+    "private": true,
+    "version": "0.0.1",
+    "type": "module",
+    "scripts": {
+        "dev": "concurrently \"vite dev\" \"cd ../../.. && npm run start:web:backend\"",
+        "build": "vite build",
+        "preview": "vite preview",
+        "prepare": "svelte-kit sync || echo ''",
+        "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+        "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+        "lint": "prettier --check . && eslint .",
+        "format": "prettier --write ."
+    },
+    "dependencies": {
+        "@ardublocks/arduino-cli": "",
+        "@ardublocks/devices": "",
+        "@ardublocks/extensions": "",
+        "@ardublocks/link": "",
+        "blockly": "^13.3.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@sveltejs/adapter-static": "^3.0.10",
+        "@sveltejs/kit": "^2.70.1",
+        "@sveltejs/vite-plugin-svelte": "^7.2.0",
+        "@types/node": "^22",
+        "concurrently": "^10.0.3",
+        "eslint": "^10.7.0",
+        "eslint-config-prettier": "^10.1.8",
+        "eslint-plugin-svelte": "^3.21.0",
+        "globals": "^17.7.0",
+        "prettier": "^3.9.5",
+        "prettier-plugin-svelte": "^4.1.0",
+        "svelte": "^5.56.6",
+        "svelte-check": "^4.7.3",
+        "typescript": "^6.0.3",
+        "typescript-eslint": "^8.64.0",
+        "vite": "^8.1.5"
+    }
+}

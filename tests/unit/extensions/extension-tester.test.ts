@@ -2,9 +2,9 @@
  * @vitest-environment jsdom
  */
 import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
-import { defineExtension, defineBlocks } from '@/features/extensions/sdk';
-import { Order } from '@/features/extensions/generators/builtin/arduino';
-import { PinType } from '@/contracts/types/Devices';
+import { defineExtension, defineBlocks } from '@ardublocks/extensions/sdk';
+import { Order } from '@ardublocks/extensions/generators/builtin';
+import { PinType } from '@ardublocks/devices';
 
 describe('ExtensionTester Framework', () => {
     let tester: ExtensionTester;

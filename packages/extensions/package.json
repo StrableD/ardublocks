@@ -1,0 +1,38 @@
+{
+    "name": "@ardublocks/extensions",
+    "version": "1.0.0",
+    "description": "Extension related features for the Ardublocks environment",
+    "main": "./dist/index",
+    "exports": {
+        ".": "./src/index.ts",
+        "./frontend": "./src/frontend/index.ts",
+        "./frontend/register": "./src/frontend/register.ts",
+        "./sdk": "./src/sdk.ts",
+        "./generators": "./src/generators/index.ts",
+        "./generators/builtin": "./src/generators/builtin/index.ts"
+    },
+    "license": "MIT",
+    "contributors": [
+        {
+            "name": "StrableD",
+            "url": "https://github.com/StrableD"
+        },
+        {
+            "name": "Ronjar",
+            "url": "https://github.com/Ronjar"
+        }
+    ],
+    "private": true,
+    "dependencies": {
+        "@ardublocks/logging": ""
+    },
+    "devDependencies": {
+        "@ardublocks/arduino-cli": "",
+        "@ardublocks/devices": "",
+        "blockly": "^13.3.0"
+    },
+    "scripts": {
+        "test": "vitest run"
+    },
+    "type": "module"
+}
