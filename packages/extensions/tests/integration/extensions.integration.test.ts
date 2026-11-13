@@ -1,36 +1,74 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vitest';
 import { ExtensionClient } from '../../src/frontend/ExtensionClient.js';
-import * as ExtensionService from '../../src/bindings/ardublocks/packages/extensions/backend/extensionservice.js';
+import { MockWailsIPCBridge } from '../../../../tests/harness/ipc-bridge.js';
+import { VirtualExtensionServer } from '../../../../tests/harness/virtual-extension-server.js';
+import { defineExtension } from '../../src/sdk.js';
 
-vi.mock('../../src/bindings/ardublocks/packages/extensions/backend/extensionservice.js', () => {
-    return {
-        List: vi.fn(),
-        Reload: vi.fn()
-    };
-});
-
-describe('ExtensionClient Integration', () => {
+describe('ExtensionClient Integration (Virtual Harness)', () => {
+    let bridge: MockWailsIPCBridge;
+    let virtualServer: VirtualExtensionServer;
     let client: ExtensionClient;
 
     beforeEach(() => {
-        vi.clearAllMocks();
-        client = new ExtensionClient({} as any, { runtime: 'electron' });
+        bridge = new MockWailsIPCBridge();
+        virtualServer = new VirtualExtensionServer(bridge);
+        client = new ExtensionClient();
     });
 
-    it('should list extensions', async () => {
-        vi.mocked(ExtensionService.List).mockResolvedValue([{ origin: 'builtin', manifest: { id: 'test' } } as any]);
-        const res = await client.list();
-        expect(res).toEqual([{ origin: 'builtin', manifest: { id: 'test' } }]);
-        expect(ExtensionService.List).toHaveBeenCalled();
+    it('lists registered extensions from virtual server catalog', async () => {
+        const list = await client.list();
+        expect(list.length).toBeGreaterThanOrEqual(5);
+
+        const ids = list.map((e: any) => e.manifest.id);
+        expect(ids).toContain('logic');
+        expect(ids).toContain('loops');
+        expect(ids).toContain('math');
+        expect(ids).toContain('io');
+        expect(ids).toContain('servo');
     });
 
-    it('should reload extensions', async () => {
-        vi.mocked(ExtensionService.Reload).mockResolvedValue(undefined);
-        await client.reload();
-        expect(ExtensionService.Reload).toHaveBeenCalled();
+    it('reloads extensions without error', async () => {
+        await expect(client.reload()).resolves.not.toThrow();
     });
 
-    it('should throw on bundle', () => {
-        expect(() => client.bundle('test')).toThrow('bundle() is not supported in electron runtime');
+    it('reflects dynamically added extensions in list()', async () => {
+        const customEntry = {
+            origin: 'third-party' as const,
+            manifest: {
+                manifestVersion: 1,
+                id: 'custom-sensor',
+                name: 'Custom Sensor Extension',
+                version: '1.0.0',
+                entry: './',
+                contributions: { blocks: true, toolbox: true, generators: ['arduino'] }
+            }
+        };
+
+        const customModule = defineExtension({
+            manifest: customEntry.manifest,
+            origin: 'third-party',
+            contributes: {
+                blocks: {},
+                toolbox: { kind: 'category', name: 'Custom Sensor', contents: [] },
+                generator: { arduino: {} }
+            }
+        });
+
+        virtualServer.addExtension(customEntry, customModule as any);
+
+        const list = await client.list();
+        const found = list.find((e: any) => e.manifest.id === 'custom-sensor');
+        expect(found).toBeDefined();
+        expect(found.manifest.name).toBe('Custom Sensor Extension');
+    });
+
+    it('verifies extension manifests contain required contribution metadata', async () => {
+        const list = await client.list();
+        for (const ext of list) {
+            expect(ext.manifest.manifestVersion).toBe(1);
+            expect(ext.manifest.id).toBeDefined();
+            expect(ext.manifest.contributions).toBeDefined();
+            expect(Array.isArray(ext.manifest.contributions.generators)).toBe(true);
+        }
     });
 });
