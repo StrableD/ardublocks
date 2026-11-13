@@ -68,7 +68,7 @@ jobs:
           CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-darwin-arm64
 
       - name: Upload Server Artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: server-artifacts
           path: dist-server/*
