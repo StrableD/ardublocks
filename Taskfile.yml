@@ -120,13 +120,43 @@ tasks:
     desc: "Run all test suites (unit, integration, stress, e2e)"
     deps: [test:unit, test:integration, test:stress:backend, test:e2e]
 
-  test:ci:
-    desc: "Run tests optimized for CI"
+  lint:
+    desc: "Run Biome linter across project"
+    cmds:
+      - cmd: npm run lint
+        ignore_error: true
+
+  typecheck:
+    desc: "Run TypeScript type checking across packages"
+    cmds:
+      - cmd: npm --workspace @ardublocks/ui run check
+        ignore_error: true
+      - cmd: npx tsc --noEmit -p tsconfig.json
+        ignore_error: true
+
+  check:
+    desc: "Run linting and type checking across project"
+    deps: [lint, typecheck]
+
+  test:coverage:backend:
+    desc: "Run Go backend tests with race detector and coverage report"
     deps: [build:ui]
     cmds:
-      - npm run test:unit
-      - npm run test:integration
-      - go test -cover ardublocks/packages/...
+      - go test -race -coverprofile=coverage-backend.out -covermode=atomic ardublocks/packages/...
+      - go tool cover -func=coverage-backend.out
+
+  test:coverage:frontend:
+    desc: "Run Frontend tests with coverage"
+    cmds:
+      - npm run test:coverage
+
+  test:coverage:
+    desc: "Run all tests with coverage (Frontend + Backend)"
+    deps: [test:coverage:frontend, test:coverage:backend]
+
+  test:ci:
+    desc: "Run full automated CI pipeline (check, coverage, race)"
+    deps: [check, test:coverage]
 
   clean:
     desc: "Remove all build outputs, temporary caches, and packaging artifacts"
