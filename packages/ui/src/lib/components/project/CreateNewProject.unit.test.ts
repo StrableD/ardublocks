@@ -8,7 +8,7 @@ describe('CreateNewProject.svelte Component', () => {
         const onSaveProject = vi.fn();
         const onLoadProject = vi.fn();
 
-        render(CreateNewProject, {
+        const { unmount } = render(CreateNewProject, {
             props: {
                 onNewProject,
                 onSaveProject,
@@ -16,11 +16,12 @@ describe('CreateNewProject.svelte Component', () => {
             }
         });
 
-
         expect(screen.getByText('Create New Project')).toBeTruthy();
         expect(screen.getByText('What should your new project be called?')).toBeTruthy();
         expect(screen.getByRole('textbox')).toBeTruthy();
         expect(screen.getByRole('button', { name: /Create/i })).toBeTruthy();
         expect(screen.getByRole('button', { name: /Cancel/i })).toBeTruthy();
+
+        unmount();
     });
 });
