@@ -50,7 +50,7 @@
         "@blockly/block-shareable-procedures": "^13.2.0",
         "@microsoft/tsdoc": "^0.16.0",
         "@octokit/core": "^7.0.6",
-        "@octokit/plugin-rest-endpoint-methods": "^17.0.0",
+        "@octokit/plugin-rest-endpoint-methods": "^18.0.0",
         "@playwright/test": "^1.49.0",
         "@types/jsdom": "^30.0.0",
         "@types/node": "^26.1.1",
