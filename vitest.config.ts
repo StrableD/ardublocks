@@ -46,7 +46,7 @@ export default defineConfig({
                 test: {
                     name: 'integration',
                     environment: 'jsdom',
-                    include: ['tests/integration/**/*.integration.test.ts'],
+                    include: ['tests/integration/**/*.integration.test.ts', 'packages/**/*.integration.test.ts'],
                     setupFiles: ['packages/ui/vitest-integration-setup.ts'],
                     server: {
                         deps: {

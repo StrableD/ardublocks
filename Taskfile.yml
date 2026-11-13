@@ -83,6 +83,7 @@ tasks:
 
   test:unit:backend:
     desc: "Run all Go backend unit tests"
+    deps: [build:ui]
     cmds:
       - go test ardublocks/packages/...
 
@@ -97,6 +98,7 @@ tasks:
 
   test:integration:backend:
     desc: "Run all Go backend integration tests"
+    deps: [build:ui]
     cmds:
       - go test -tags integration ardublocks/packages/...
 
@@ -120,6 +122,7 @@ tasks:
 
   test:ci:
     desc: "Run tests optimized for CI"
+    deps: [build:ui]
     cmds:
       - npm run test:unit
       - npm run test:integration
