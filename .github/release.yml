@@ -13,7 +13,7 @@ changelog:
     - title: "Dependencies"
       labels:
         - "dependencies"
-        - "type:dependencies"
+        - "type: dependencies"
     - title: "Maintenance & Refactoring"
       labels:
         - "chore"
