@@ -1,0 +1,22 @@
+changelog:
+  categories:
+    - title: "Features"
+      labels:
+        - "feature"
+        - "feat"
+        - "enhancement"
+    - title: "Bug Fixes"
+      labels:
+        - "fix"
+        - "bug"
+        - "bugfix"
+    - title: "Dependencies"
+      labels:
+        - "dependencies"
+        - "type: dependencies"
+    - title: "Maintenance & Refactoring"
+      labels:
+        - "chore"
+        - "refactor"
+        - "ci"
+        - "documentation"

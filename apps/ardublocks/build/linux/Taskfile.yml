@@ -59,7 +59,6 @@ tasks:
         msg: "garble is required for obfuscated builds. Install it with: go install mvdan.cc/garble@v0.16.0 (requires Go 1.24+). See https://github.com/burrowers/garble/releases for version/toolchain compatibility."
     cmds:
       - '{{if eq .OBFUSCATED "true"}}garble {{.GARBLE_ARGS}} build{{else}}go build{{end}} {{.BUILD_FLAGS}} -o {{.OUTPUT}}'
-      - cp "{{.OUTPUT}}" "{{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}"
     vars:
       BUILD_FLAGS: '{{if eq .DEV "true"}}{{if or .EXTRA_TAGS (eq .OBFUSCATED "true")}}-tags {{if eq .OBFUSCATED "true"}}wails_obfuscated{{if .EXTRA_TAGS}},{{end}}{{end}}{{.EXTRA_TAGS}} {{end}}-buildvcs=false -gcflags=all="-l"{{else}}-tags production{{if eq .OBFUSCATED "true"}},wails_obfuscated{{end}}{{if .EXTRA_TAGS}},{{.EXTRA_TAGS}}{{end}} -trimpath -buildvcs=false -ldflags="-w -s"{{end}}'
       DEFAULT_OUTPUT: '{{.BIN_DIR}}/{{.APP_NAME}}'
@@ -110,6 +109,7 @@ tasks:
       - task: create:deb
       - task: create:rpm
       - task: create:aur
+      - mv "{{.BIN_DIR}}/{{.APP_NAME}}" "{{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}" 2>/dev/null || true
 
   create:appimage:
     summary: Creates an AppImage
@@ -124,7 +124,7 @@ tasks:
       - cp -r ../../../dist/devices build/{{.APP_NAME}}-x86_64.AppDir/usr/share/ardublocks/ 2>/dev/null || true
       - cp -r ../../../dist/extensions build/{{.APP_NAME}}-x86_64.AppDir/usr/share/ardublocks/ 2>/dev/null || true
       - wails3 generate appimage -binary "{{.APP_NAME}}" -icon {{.ICON}} -desktopfile {{.DESKTOP_FILE}} -outputdir {{.OUTPUT_DIR}} -builddir build
-      - cp "{{.OUTPUT_DIR}}/{{.APP_NAME}}-{{.ARCH_NAME}}.AppImage" "{{.OUTPUT_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.AppImage" 2>/dev/null || true
+      - mv "{{.OUTPUT_DIR}}/{{.APP_NAME}}-{{.ARCH_NAME}}.AppImage" "{{.OUTPUT_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.AppImage" 2>/dev/null || true
     vars:
       APP_NAME: '{{.APP_NAME}}'
       APP_BINARY: '../../../bin/{{.APP_NAME}}'
@@ -161,21 +161,21 @@ tasks:
     cmds:
       - mkdir -p {{.BIN_DIR}}
       - wails3 tool package -name "{{.APP_NAME}}" -format deb -config ./build/linux/nfpm/nfpm.yaml -out {{.BIN_DIR}}
-      - cp {{.BIN_DIR}}/{{.APP_NAME}}*.deb {{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.deb 2>/dev/null || true
+      - mv {{.BIN_DIR}}/{{.APP_NAME}}*.deb {{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.deb 2>/dev/null || true
 
   generate:rpm:
     summary: Creates a rpm package
     cmds:
       - mkdir -p {{.BIN_DIR}}
       - wails3 tool package -name "{{.APP_NAME}}" -format rpm -config ./build/linux/nfpm/nfpm.yaml -out {{.BIN_DIR}}
-      - cp {{.BIN_DIR}}/{{.APP_NAME}}*.rpm {{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.rpm 2>/dev/null || true
+      - mv {{.BIN_DIR}}/{{.APP_NAME}}*.rpm {{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.rpm 2>/dev/null || true
 
   generate:aur:
     summary: Creates a arch linux packager package
     cmds:
       - mkdir -p {{.BIN_DIR}}
       - wails3 tool package -name "{{.APP_NAME}}" -format archlinux -config ./build/linux/nfpm/nfpm.yaml -out {{.BIN_DIR}}
-      - cp {{.BIN_DIR}}/{{.APP_NAME}}*.tar.zst {{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.pkg.tar.zst 2>/dev/null || true
+      - mv {{.BIN_DIR}}/{{.APP_NAME}}*.tar.zst {{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.pkg.tar.zst 2>/dev/null || true
 
   generate:dotdesktop:
     summary: Generates a `.desktop` file

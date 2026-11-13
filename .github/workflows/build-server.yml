@@ -1,0 +1,76 @@
+name: Build Server
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Setup Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.25'
+          cache-dependency-path: apps/ardublocks/go.sum
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Compile Paraglide Messages
+        run: npm --workspace @ardublocks/ui run prebuild
+
+      - name: Install Wails v3 CLI
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@latest
+        env:
+          CGO_ENABLED: 0
+
+      - name: Bundle Assets
+        run: go run scripts/bundle.go
+
+      - name: Build Frontend
+        run: cd apps/ardublocks && wails3 task build:frontend
+
+      - name: Build Server Binaries
+        shell: bash
+        run: |
+          mkdir -p dist-server
+          cd apps/ardublocks
+
+          # Linux AMD64
+          CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-linux-amd64
+
+          # Linux ARM64
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-linux-arm64
+
+          # Linux ARM (v7)
+          CGO_ENABLED=0 GOOS=linux GOARCH=arm GOARM=7 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-linux-armv7
+
+          # Linux 386
+          CGO_ENABLED=0 GOOS=linux GOARCH=386 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-linux-386
+
+          # Windows AMD64
+          CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-windows-amd64.exe
+
+          # macOS AMD64
+          CGO_ENABLED=0 GOOS=darwin GOARCH=amd64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-darwin-amd64
+
+          # macOS ARM64
+          CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -tags server,production -trimpath -buildvcs=false -ldflags="-w -s" -o ../../dist-server/ardublocks-server-darwin-arm64
+
+      - name: Upload Server Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: server-artifacts
+          path: dist-server/*
+          if-no-files-found: error
+          retention-days: 1

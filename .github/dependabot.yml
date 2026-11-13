@@ -18,21 +18,18 @@ updates:
       prefix: "build(deps-ui)"
       include: "scope"
     labels:
-      - "type:dependencies"
-      - "scope:frontend"
+      - "type: dependencies"
+      - "scope: frontend"
     # Frontend assigned and reviewed by Ronjar
     assignees:
       - "Ronjar"
     reviewers:
       - "Ronjar"
-    # Group minor and patch updates to prioritize breaking updates and reduce PR noise
+    # Group dependencies to reduce PR noise
     groups:
-      frontend-minor-patch:
+      frontend-dependencies:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
 
   # =========================================================================
   # Backend / Go: apps/ardublocks
@@ -51,20 +48,17 @@ updates:
       prefix: "build(deps-go)"
       include: "scope"
     labels:
-      - "type:dependencies"
-      - "scope:backend"
+      - "type: dependencies"
+      - "scope: backend"
     # Backend assigned and reviewed by StrableD
     assignees:
       - "StrableD"
     reviewers:
       - "StrableD"
     groups:
-      backend-minor-patch:
+      backend-dependencies:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
 
   # =========================================================================
   # Backend / Go: packages/arduino-cli
@@ -83,19 +77,16 @@ updates:
       prefix: "build(deps-go)"
       include: "scope"
     labels:
-      - "type:dependencies"
-      - "scope:backend"
+      - "type: dependencies"
+      - "scope: backend"
     assignees:
       - "StrableD"
     reviewers:
       - "StrableD"
     groups:
-      backend-minor-patch:
+      backend-dependencies:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
 
   # =========================================================================
   # Backend / Go: packages/core
@@ -114,19 +105,16 @@ updates:
       prefix: "build(deps-go)"
       include: "scope"
     labels:
-      - "type:dependencies"
-      - "scope:backend"
+      - "type: dependencies"
+      - "scope: backend"
     assignees:
       - "StrableD"
     reviewers:
       - "StrableD"
     groups:
-      backend-minor-patch:
+      backend-dependencies:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
 
   # =========================================================================
   # Backend / Go: packages/extensions
@@ -145,19 +133,16 @@ updates:
       prefix: "build(deps-go)"
       include: "scope"
     labels:
-      - "type:dependencies"
-      - "scope:backend"
+      - "type: dependencies"
+      - "scope: backend"
     assignees:
       - "StrableD"
     reviewers:
       - "StrableD"
     groups:
-      backend-minor-patch:
+      backend-dependencies:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
 
   # =========================================================================
   # Backend / Go: packages/devices
@@ -176,19 +161,16 @@ updates:
       prefix: "build(deps-go)"
       include: "scope"
     labels:
-      - "type:dependencies"
-      - "scope:backend"
+      - "type: dependencies"
+      - "scope: backend"
     assignees:
       - "StrableD"
     reviewers:
       - "StrableD"
     groups:
-      backend-minor-patch:
+      backend-dependencies:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
 
   # =========================================================================
   # Backend / Go: packages/logging
@@ -207,19 +189,16 @@ updates:
       prefix: "build(deps-go)"
       include: "scope"
     labels:
-      - "type:dependencies"
-      - "scope:backend"
+      - "type: dependencies"
+      - "scope: backend"
     assignees:
       - "StrableD"
     reviewers:
       - "StrableD"
     groups:
-      backend-minor-patch:
+      backend-dependencies:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"
 
   # =========================================================================
   # CI / GitHub Actions Workflows
@@ -238,16 +217,13 @@ updates:
       prefix: "build(deps-ci)"
       include: "scope"
     labels:
-      - "type:dependencies"
-      - "scope:ci"
+      - "type: dependencies"
+      - "scope: ci"
     assignees:
       - "StrableD"
     reviewers:
       - "StrableD"
     groups:
-      actions-minor-patch:
+      actions-dependencies:
         patterns:
           - "*"
-        update-types:
-          - "minor"
-          - "patch"

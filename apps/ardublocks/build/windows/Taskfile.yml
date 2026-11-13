@@ -52,7 +52,6 @@ tasks:
         vars:
           ARCH: '{{.ARCH}}'
       - '{{if eq .OBFUSCATED "true"}}garble {{.GARBLE_ARGS}} build{{else}}go build{{end}} {{.BUILD_FLAGS}} -o "{{.BIN_DIR}}/{{.APP_NAME}}.exe"'
-      - cp "{{.BIN_DIR}}/{{.APP_NAME}}.exe" "{{.BIN_DIR}}/{{.APP_NAME}}-windows-{{.ARCH_NAME}}.exe" 2>/dev/null || true
       - cmd: powershell Remove-item *.syso
         platforms: [windows]
       - cmd: rm -f *.syso
@@ -102,6 +101,7 @@ tasks:
       - task: '{{if eq (.FORMAT | default "nsis") "msix"}}create:msix:package{{else}}create:nsis:installer{{end}}'
         vars:
           INSTALL_SCOPE: '{{.INSTALL_SCOPE | default "machine"}}'
+      - mv "{{.BIN_DIR}}/{{.APP_NAME}}.exe" "{{.BIN_DIR}}/{{.APP_NAME}}-windows-{{.ARCH_NAME}}.exe" 2>/dev/null || true
     vars:
       FORMAT: '{{.FORMAT | default "nsis"}}'
       INSTALL_SCOPE: '{{.INSTALL_SCOPE | default "machine"}}'
@@ -131,7 +131,7 @@ tasks:
         {{else}}
         makensis {{if eq .INSTALL_SCOPE "user"}}-DWAILS_INSTALL_SCOPE=user -DREQUEST_EXECUTION_LEVEL=user {{end}}-DARG_WAILS_{{.ARG_FLAG}}_BINARY="{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}.exe" project.nsi
         {{end}}
-      - cp "{{.ROOT_DIR}}/{{.BIN_DIR}}/ardublocks-setup.exe" "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-windows-{{.ARCH_NAME}}-setup.exe" 2>/dev/null || true
+      - mv "{{.ROOT_DIR}}/{{.BIN_DIR}}/ardublocks-setup.exe" "{{.ROOT_DIR}}/{{.BIN_DIR}}/{{.APP_NAME}}-windows-{{.ARCH_NAME}}-setup.exe" 2>/dev/null || true
     vars:
       ARCH: '{{.ARCH | default ARCH}}'
       ARCH_NAME: '{{if eq (.ARCH | default ARCH) "amd64"}}x86_64{{else if eq (.ARCH | default ARCH) "386"}}x86{{else}}{{.ARCH | default ARCH}}{{end}}'

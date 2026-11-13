@@ -80,7 +80,10 @@ tasks:
             ref: .OBFUSCATED
     cmds:
       - npm run build --workspace @ardublocks/ui
-      - go run scripts/bundle.go
+      - cmd: go run scripts/bundle.go
+        env:
+          GOOS: "{{OS}}"
+          GOARCH: "{{ARCH}}"
     env:
       PRODUCTION: '{{if eq .DEV "true"}}false{{else}}true{{end}}'
 
@@ -97,7 +100,10 @@ tasks:
     dir: ../..
     cmds:
       - npm run build --workspace @ardublocks/ui
-      - go run scripts/bundle.go
+      - cmd: go run scripts/bundle.go
+        env:
+          GOOS: "{{OS}}"
+          GOARCH: "{{ARCH}}"
     vars:
       SCRIPT: "{{.SCRIPT}}"
 
