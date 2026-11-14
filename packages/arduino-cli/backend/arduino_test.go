@@ -8,10 +8,13 @@ import (
 	rpc "github.com/arduino/arduino-cli/rpc/cc/arduino/cli/commands/v1"
 )
 
-// TestArduinoService_Init tests service initialization with real CLI server and mock failures.
+// TestArduinoService_Init tests in-process Go ArduinoCoreServer initialization and mock failures.
 func TestArduinoService_Init(t *testing.T) {
-	t.Run("Real CLI server initialization", func(t *testing.T) {
+	t.Run("In-process Go ArduinoCoreServer initialization", func(t *testing.T) {
 		service := NewArduinoService()
+		if service.srv == nil {
+			t.Fatalf("Expected service.srv to be initialized via commands.NewArduinoCoreServer()")
+		}
 		err := service.Init()
 		if err != nil {
 			t.Fatalf("Expected no error from Init, got %v", err)
@@ -40,7 +43,7 @@ func TestArduinoService_Init(t *testing.T) {
 
 // TestArduinoService_GetVersion tests version retrieval across normal and error flows.
 func TestArduinoService_GetVersion(t *testing.T) {
-	t.Run("Real CLI version", func(t *testing.T) {
+	t.Run("In-process Go ArduinoCoreServer version", func(t *testing.T) {
 		service := NewArduinoService()
 		version := service.GetVersion()
 		if version == "" || version == "unknown" {
@@ -90,7 +93,7 @@ func TestArduinoService_GetVersion(t *testing.T) {
 
 // TestArduinoService_ListBoards tests board enumeration and property mapping.
 func TestArduinoService_ListBoards(t *testing.T) {
-	t.Run("Real CLI ListBoards", func(t *testing.T) {
+	t.Run("In-process Go ArduinoCoreServer ListBoards", func(t *testing.T) {
 		service := NewArduinoService()
 		boards, err := service.ListBoards()
 		if err != nil {
@@ -189,7 +192,7 @@ func TestArduinoService_ListBoards(t *testing.T) {
 
 // TestArduinoService_ListInstalledDevices tests enumeration of locally installed board definitions.
 func TestArduinoService_ListInstalledDevices(t *testing.T) {
-	t.Run("Real CLI ListInstalledDevices", func(t *testing.T) {
+	t.Run("In-process Go ArduinoCoreServer ListInstalledDevices", func(t *testing.T) {
 		service := NewArduinoService()
 		boards, err := service.ListInstalledDevices()
 		if err != nil {

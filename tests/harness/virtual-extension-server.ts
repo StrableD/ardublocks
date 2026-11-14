@@ -520,7 +520,10 @@ export class VirtualExtensionServer {
     }
 
     public async reload(): Promise<void> {
-        // Re-validates catalog
+        // Re-validates catalog and refreshes defaults if empty
+        if (this.catalog.size === 0) {
+            this.populateDefaults();
+        }
     }
 
     public addExtension(entry: VirtualExtensionCatalogEntry, extensionModule: FrontendExtension): void {
