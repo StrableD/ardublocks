@@ -4,6 +4,25 @@ import sharedConfig from './vitest.shared.ts';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
 
+const sveltePlugins = [
+    svelte({
+        configFile: resolve(import.meta.dirname, 'packages/ui/svelte.config.js'),
+        compilerOptions: { dev: true }
+    }),
+    svelteTesting()
+];
+
+const inlineDeps = [/svelte/, /paneforge/, /bits-ui/, /mode-watcher/, /@lucide/, /runed/, /blockly/];
+
+const standardAliases = {
+    $lib: resolve(import.meta.dirname, 'packages/ui/src/lib'),
+    $app: resolve(import.meta.dirname, 'packages/ui/.svelte-kit/ambient.d.ts'),
+    '@wailsio/runtime': resolve(import.meta.dirname, 'node_modules/@wailsio/runtime/dist/index.js'),
+    '@tests': resolve(import.meta.dirname, 'tests'),
+    '@/extensions': resolve(import.meta.dirname, 'extensions'),
+    '@extensions': resolve(import.meta.dirname, 'extensions')
+};
+
 export default defineConfig({
     ...sharedConfig,
     test: {
@@ -20,27 +39,14 @@ export default defineConfig({
                     ],
                     server: {
                         deps: {
-                            inline: [/svelte/, /paneforge/, /bits-ui/, /mode-watcher/, /@lucide/, /runed/, /blockly/]
+                            inline: inlineDeps
                         }
                     }
                 },
                 resolve: {
-                    alias: {
-                        $lib: resolve(import.meta.dirname, 'packages/ui/src/lib'),
-                        $app: resolve(import.meta.dirname, 'packages/ui/.svelte-kit/ambient.d.ts'),
-                        '@wailsio/runtime': resolve(import.meta.dirname, 'node_modules/@wailsio/runtime/dist/index.js'),
-                        '@tests': resolve(import.meta.dirname, 'tests'),
-                        '@/extensions': resolve(import.meta.dirname, 'extensions'),
-                        '@extensions': resolve(import.meta.dirname, 'extensions')
-                    }
+                    alias: standardAliases
                 },
-                plugins: [
-                    svelte({
-                        configFile: resolve(import.meta.dirname, 'packages/ui/svelte.config.js'),
-                        compilerOptions: { dev: true }
-                    }),
-                    svelteTesting()
-                ]
+                plugins: sveltePlugins
             },
             {
                 test: {
@@ -54,7 +60,7 @@ export default defineConfig({
                     setupFiles: ['packages/ui/vitest-integration-setup.ts'],
                     server: {
                         deps: {
-                            inline: [/svelte/, /paneforge/, /bits-ui/, /mode-watcher/, /@lucide/, /runed/, /blockly/]
+                            inline: inlineDeps
                         }
                     }
                 },
@@ -65,13 +71,7 @@ export default defineConfig({
                         { find: /^\.\.\/\.\.\/\.\.\/packages\/(.*)/, replacement: resolve(import.meta.dirname, 'packages/$1') }
                     ]
                 },
-                plugins: [
-                    svelte({
-                        configFile: resolve(import.meta.dirname, 'packages/ui/svelte.config.js'),
-                        compilerOptions: { dev: true }
-                    }),
-                    svelteTesting()
-                ]
+                plugins: sveltePlugins
             },
             {
                 test: {
@@ -85,27 +85,14 @@ export default defineConfig({
                     setupFiles: ['packages/ui/vitest-setup.ts'],
                     server: {
                         deps: {
-                            inline: [/svelte/, /paneforge/, /bits-ui/, /mode-watcher/, /@lucide/, /runed/, /blockly/]
+                            inline: inlineDeps
                         }
                     }
                 },
                 resolve: {
-                    alias: {
-                        $lib: resolve(import.meta.dirname, 'packages/ui/src/lib'),
-                        $app: resolve(import.meta.dirname, 'packages/ui/.svelte-kit/ambient.d.ts'),
-                        '@wailsio/runtime': resolve(import.meta.dirname, 'node_modules/@wailsio/runtime/dist/index.js'),
-                        '@tests': resolve(import.meta.dirname, 'tests'),
-                        '@/extensions': resolve(import.meta.dirname, 'extensions'),
-                        '@extensions': resolve(import.meta.dirname, 'extensions')
-                    }
+                    alias: standardAliases
                 },
-                plugins: [
-                    svelte({
-                        configFile: resolve(import.meta.dirname, 'packages/ui/svelte.config.js'),
-                        compilerOptions: { dev: true }
-                    }),
-                    svelteTesting()
-                ]
+                plugins: sveltePlugins
             },
             {
                 test: {

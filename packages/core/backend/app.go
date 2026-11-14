@@ -42,13 +42,13 @@ func AssetMiddleware(extService BundleProvider, next http.Handler) http.Handler 
 			io.WriteString(w, "// custom.js placeholder\n")
 			return
 		}
+
 		if strings.HasPrefix(r.URL.Path, "/extensions/") {
 			parts := strings.Split(r.URL.Path, "/")
 			if len(parts) >= 4 && parts[3] == "index.js" {
-				id := parts[2]
-				if bundle, ok := extService.GetBundle(id); ok {
+				if bundle, ok := extService.GetBundle(parts[2]); ok {
 					w.Header().Set("Access-Control-Allow-Origin", "*")
-					if r.Method == "OPTIONS" {
+					if r.Method == http.MethodOptions {
 						w.WriteHeader(http.StatusOK)
 						return
 					}
@@ -58,6 +58,7 @@ func AssetMiddleware(extService BundleProvider, next http.Handler) http.Handler 
 				}
 			}
 		}
+
 		next.ServeHTTP(w, r)
 	})
 }

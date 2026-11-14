@@ -53,27 +53,26 @@ describe('Device Definitions Domain Validation', () => {
     it('parses every definition.json as valid JSON conforming to BoardDefinition schema', () => {
         for (const file of definitionFiles) {
             const content = readFileSync(file, 'utf-8');
-            let def: BoardDefinition;
+            let def!: BoardDefinition;
             expect(() => {
                 def = JSON.parse(content);
             }, `File ${file} must be valid JSON`).not.toThrow();
 
-            // @ts-ignore
-            parsedDefinitions.push({ file, def: def! });
+            parsedDefinitions.push({ file, def });
 
-            expect(def!.fqbn, `${file}: fqbn must be non-empty string`).toBeTypeOf('string');
-            expect(def!.fqbn.length).toBeGreaterThan(0);
+            expect(def.fqbn, `${file}: fqbn must be non-empty string`).toBeTypeOf('string');
+            expect(def.fqbn.length).toBeGreaterThan(0);
 
-            expect(def!.name, `${file}: name must be non-empty string`).toBeTypeOf('string');
-            expect(def!.name.length).toBeGreaterThan(0);
+            expect(def.name, `${file}: name must be non-empty string`).toBeTypeOf('string');
+            expect(def.name.length).toBeGreaterThan(0);
 
-            expect(def!.manufacturer, `${file}: manufacturer must be string`).toBeTypeOf('string');
-            expect(def!.description, `${file}: description must be string`).toBeTypeOf('string');
+            expect(def.manufacturer, `${file}: manufacturer must be string`).toBeTypeOf('string');
+            expect(def.description, `${file}: description must be string`).toBeTypeOf('string');
 
-            expect(Array.isArray(def!.pins), `${file}: pins must be array`).toBe(true);
-            expect(def!.pins.length).toBeGreaterThan(0);
+            expect(Array.isArray(def.pins), `${file}: pins must be array`).toBe(true);
+            expect(def.pins.length).toBeGreaterThan(0);
 
-            for (const pin of def!.pins) {
+            for (const pin of def.pins) {
                 expect(
                     typeof pin.pinId === 'string' || typeof pin.pinId === 'number',
                     `${file}: pinId must be string or number`
@@ -83,17 +82,17 @@ describe('Device Definitions Domain Validation', () => {
                 expect(pin.label, `${file}: pin.label must be non-empty string`).toBeTypeOf('string');
             }
 
-            if (def!.vendors) {
-                expect(Array.isArray(def!.vendors), `${file}: vendors must be array`).toBe(true);
-                for (const vendor of def!.vendors) {
+            if (def.vendors) {
+                expect(Array.isArray(def.vendors), `${file}: vendors must be array`).toBe(true);
+                for (const vendor of def.vendors) {
                     expect(vendor.vendorId, `${file}: vendorId must be string`).toBeTypeOf('string');
                     expect(vendor.productId, `${file}: productId must be string`).toBeTypeOf('string');
                 }
             }
 
-            if (def!.capabilities) {
-                expect(Array.isArray(def!.capabilities), `${file}: capabilities must be array`).toBe(true);
-                expect(def!.capabilities.length).toBeGreaterThan(0);
+            if (def.capabilities) {
+                expect(Array.isArray(def.capabilities), `${file}: capabilities must be array`).toBe(true);
+                expect(def.capabilities.length).toBeGreaterThan(0);
             }
         }
     });
