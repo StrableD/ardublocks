@@ -297,7 +297,12 @@ func TestArduinoService_UploadCode(t *testing.T) {
 	t.Run("Upload closes active serial monitor before flashing", func(t *testing.T) {
 		mockSrv := &mockArduinoCoreServer{
 			monitorFunc: func(srv rpc.ArduinoCoreService_MonitorServer) error {
-				return nil
+				for {
+					_, err := srv.Recv()
+					if err != nil {
+						return err
+					}
+				}
 			},
 			uploadFunc: func(req *rpc.UploadRequest, srv rpc.ArduinoCoreService_UploadServer) error {
 				_ = srv.Send(&rpc.UploadResponse{
