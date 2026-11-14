@@ -494,3 +494,31 @@ func TestDeviceCatalogService_MalformedAndMismatchDefinitions(t *testing.T) {
 		t.Errorf("Expected nil for bad JSON FQBN, got %+v", d)
 	}
 }
+
+func BenchmarkDeviceCatalog_ListAll(b *testing.B) {
+	service := NewDeviceCatalogService()
+	service.deviceCache = make(map[string]Device)
+	for i := 0; i < 20; i++ {
+		fqbn := "vendor:arch:board" + string(rune('a'+i))
+		service.deviceCache[fqbn] = Device{
+			Fqbn:         fqbn,
+			Name:         "Board " + string(rune('a'+i)),
+			Manufacturer: "Arduino",
+			Description:  "Test board description with several words",
+			Capabilities: []string{"digital", "analog", "pwm", "serial"},
+			Pins: []DevicePin{
+				{PinId: 1, Type: []PinType{PinTypeDigital}},
+				{PinId: 2, Type: []PinType{PinTypeAnalog}},
+			},
+		}
+	}
+	service.cachedList = make([]Device, 0, len(service.deviceCache))
+	for _, dev := range service.deviceCache {
+		service.cachedList = append(service.cachedList, dev)
+	}
+	b.ResetTimer()
+	b.ReportAllocs()
+	for i := 0; i < b.N; i++ {
+		_ = service.ListAll()
+	}
+}

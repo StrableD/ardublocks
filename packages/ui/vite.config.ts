@@ -76,5 +76,8 @@ export default defineConfig({
             '@codemirror/theme-one-dark',
             '@codemirror/lang-cpp'
         ]
+    },
+    build: {
+        chunkSizeWarningLimit: 1200
     }
 });
