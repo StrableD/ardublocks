@@ -77,7 +77,7 @@ tasks:
       - task: app:run:server
 
   test:unit:frontend:
-    desc: "Run all Frontend unit tests"
+    desc: "Run core app Frontend unit tests"
     cmds:
       - npm run test:unit
 
@@ -92,7 +92,7 @@ tasks:
     deps: [test:unit:frontend, test:unit:backend]
 
   test:integration:frontend:
-    desc: "Run all Frontend integration tests"
+    desc: "Run core app Frontend integration tests"
     cmds:
       - npm run test:integration
 
@@ -106,10 +106,20 @@ tasks:
     desc: "Run all integration tests (Frontend + Backend)"
     deps: [test:integration:frontend, test:integration:backend]
 
-  test:stress:backend:
-    desc: "Run all Go backend concurrency and stress tests"
+  test:extensions:
+    desc: "Run extensions domain tests"
     cmds:
-      - go test -tags stress ardublocks/packages/...
+      - npm run test:extensions
+
+  test:devices:
+    desc: "Run devices domain schema & definition tests"
+    cmds:
+      - npm run test:devices
+
+  test:stress:backend:
+    desc: "Run all Go backend concurrency and stress tests with race detector"
+    cmds:
+      - go test -race -tags stress ardublocks/packages/...
 
   test:e2e:
     desc: "Run Playwright E2E tests"
@@ -117,8 +127,8 @@ tasks:
       - npm run test:e2e
 
   test:all:
-    desc: "Run all test suites (unit, integration, stress, e2e)"
-    deps: [test:unit, test:integration, test:stress:backend, test:e2e]
+    desc: "Run all test suites (unit, integration, extensions, devices, stress, e2e)"
+    deps: [test:unit, test:integration, test:extensions, test:devices, test:stress:backend, test:e2e]
 
   lint:
     desc: "Run Biome linter across project"
@@ -150,13 +160,18 @@ tasks:
     cmds:
       - npm run test:coverage
 
+  test:coverage:extensions:
+    desc: "Run Extensions tests with coverage"
+    cmds:
+      - npm run test:coverage:extensions
+
   test:coverage:
-    desc: "Run all tests with coverage (Frontend + Backend)"
-    deps: [test:coverage:frontend, test:coverage:backend]
+    desc: "Run all tests with coverage (Frontend + Backend + Extensions)"
+    deps: [test:coverage:frontend, test:coverage:backend, test:devices]
 
   test:ci:
-    desc: "Run full automated CI pipeline (check, coverage, race)"
-    deps: [check, test:coverage]
+    desc: "Run full automated CI pipeline (check, coverage, race, devices, extensions)"
+    deps: [check, test:coverage, test:extensions, test:devices]
 
   clean:
     desc: "Remove all build outputs, temporary caches, and packaging artifacts"
