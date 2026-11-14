@@ -419,3 +419,36 @@ func TestDeviceCatalogService_ConcurrentReads(t *testing.T) {
 
 	wg.Wait()
 }
+
+// TestDeviceCatalogService_EmbeddedDevices verifies loading from embedded filesystem fallback.
+func TestDeviceCatalogService_EmbeddedDevices(t *testing.T) {
+	service := NewDeviceCatalogService()
+	service.roots = []string{}   // No filesystem roots
+	service.skipEmbedded = false // Walk embedded devices
+
+	devs := service.ListAll()
+	if devs == nil {
+		t.Fatalf("Expected non-nil slice from ListAll with embedded devices")
+	}
+}
+
+// TestDeviceCatalogService_EnvRoots verifies directory resolution with all environment variables.
+func TestDeviceCatalogService_EnvRoots(t *testing.T) {
+	tmpDir := t.TempDir()
+	d1 := filepath.Join(tmpDir, "devs")
+	d2 := filepath.Join(tmpDir, "appdir")
+	d3 := filepath.Join(tmpDir, "owd")
+	_ = os.MkdirAll(filepath.Join(d1, "builtin"), 0755)
+	_ = os.MkdirAll(filepath.Join(d1, "first-party"), 0755)
+	_ = os.MkdirAll(filepath.Join(d2, "devices", "builtin"), 0755)
+	_ = os.MkdirAll(filepath.Join(d3, "devices", "builtin"), 0755)
+
+	t.Setenv("ARDUBLOCKS_DEVICES_DIR", d1)
+	t.Setenv("APPDIR", d2)
+	t.Setenv("OWD", d3)
+
+	roots := resolveDeviceRoots()
+	if len(roots) == 0 {
+		t.Fatalf("Expected non-empty roots with env vars set")
+	}
+}

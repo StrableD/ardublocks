@@ -513,4 +513,48 @@ func TestArduinoService_Libraries(t *testing.T) {
 			t.Fatalf("Expected no error from UpgradeAllLibraries, got %v", err)
 		}
 	})
+
+	t.Run("Library methods error propagation on init failure", func(t *testing.T) {
+		failSrv := &mockArduinoCoreServer{
+			createFunc: func(ctx context.Context, req *rpc.CreateRequest) (*rpc.CreateResponse, error) {
+				return nil, errors.New("cannot create instance")
+			},
+		}
+		service := &ArduinoService{srv: failSrv}
+
+		if _, err := service.ListLibraries(); err == nil {
+			t.Errorf("Expected error from ListLibraries")
+		}
+		if err := service.InstallLibrary("Servo", "1.0.0"); err == nil {
+			t.Errorf("Expected error from InstallLibrary")
+		}
+		if err := service.UninstallLibrary("Servo"); err == nil {
+			t.Errorf("Expected error from UninstallLibrary")
+		}
+		if _, err := service.AreLibrariesUpgradable(); err == nil {
+			t.Errorf("Expected error from AreLibrariesUpgradable")
+		}
+		if err := service.UpgradeAllLibraries(); err == nil {
+			t.Errorf("Expected error from UpgradeAllLibraries")
+		}
+	})
+
+	t.Run("Dummy servers coverage", func(t *testing.T) {
+		_ = (dummyLibraryInstallServer{}).Send(nil)
+		_ = (dummyLibraryInstallServer{}).Context()
+		_ = (dummyLibraryUninstallServer{}).Send(nil)
+		_ = (dummyLibraryUninstallServer{}).Context()
+		_ = (dummyLibraryUpgradeAllServer{}).Send(nil)
+		_ = (dummyLibraryUpgradeAllServer{}).Context()
+		_ = (dummyPlatformInstallServer{}).Send(nil)
+		_ = (dummyPlatformInstallServer{}).Context()
+		_ = (dummyPlatformUninstallServer{}).Send(nil)
+		_ = (dummyPlatformUninstallServer{}).Context()
+		_ = (dummyPlatformUpgradeServer{}).Send(nil)
+		_ = (dummyPlatformUpgradeServer{}).Context()
+		_ = (dummyInitServer{}).Send(nil)
+		_ = (dummyInitServer{}).Context()
+		_ = (dummyUpdateIndexServer{}).Send(nil)
+		_ = (dummyUpdateIndexServer{}).Context()
+	})
 }

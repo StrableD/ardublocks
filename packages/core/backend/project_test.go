@@ -107,4 +107,53 @@ func TestProjectService_WriteAndReadProjectFile(t *testing.T) {
 	if _, err := service.ReadProjectFile(nonAbPath); err == nil {
 		t.Error("Expected error when reading non-.ab file, got nil")
 	}
+
+	// Write invalid content should error
+	if err := service.WriteProjectFile(targetPath, "invalid json"); err == nil {
+		t.Error("Expected error when writing invalid json, got nil")
+	}
+
+	// Read corrupted .ab file should error
+	corruptPath := filepath.Join(tmpDir, "corrupt.ab")
+	_ = os.WriteFile(corruptPath, []byte("{ corrupt json }"), 0644)
+	if _, err := service.ReadProjectFile(corruptPath); err == nil {
+		t.Error("Expected error when reading corrupt .ab file, got nil")
+	}
+}
+
+func TestProjectService_ServiceMethods(t *testing.T) {
+	service := NewProjectService()
+
+	if name := service.ServiceName(); name != "ProjectService" {
+		t.Errorf("Expected 'ProjectService', got '%s'", name)
+	}
+
+	docs, err := service.GetDocumentsDirectory()
+	if err != nil || docs == "" {
+		t.Errorf("GetDocumentsDirectory failed or returned empty: %v", err)
+	}
+
+	// SaveProject when dialog returns cancelled / empty selection
+	saveRes, err := service.SaveProject(`{"workspace":{}}`)
+	if err != nil {
+		t.Fatalf("Unexpected error from SaveProject: %v", err)
+	}
+	if !saveRes.Cancelled {
+		t.Errorf("Expected saveRes.Cancelled to be true when dialog is unstarted")
+	}
+
+	// SaveProject with invalid content
+	_, err = service.SaveProject(`invalid content`)
+	if err == nil {
+		t.Errorf("Expected error from SaveProject with invalid JSON")
+	}
+
+	// LoadProject when dialog returns cancelled / empty selection
+	loadRes, err := service.LoadProject()
+	if err != nil {
+		t.Fatalf("Unexpected error from LoadProject: %v", err)
+	}
+	if !loadRes.Cancelled {
+		t.Errorf("Expected loadRes.Cancelled to be true when dialog is unstarted")
+	}
 }

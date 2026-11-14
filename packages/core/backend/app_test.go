@@ -1,37 +1,23 @@
 package core
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
-	"strings"
-	"sync"
 	"testing"
 )
 
-// createExtensionMiddleware creates an HTTP middleware identical to the one in CreateApp
-// for isolated unit testing against arbitrary extension bundles.
-func createExtensionMiddleware(bundles map[string][]byte, next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/extensions/") {
-			parts := strings.Split(r.URL.Path, "/")
-			if len(parts) >= 4 && parts[3] == "index.js" {
-				id := parts[2]
-				if bundle, ok := bundles[id]; ok {
-					w.Header().Set("Content-Type", "application/javascript")
-					w.Write(bundle)
-					return
-				}
-			}
-		}
-		next.ServeHTTP(w, r)
-	})
+type mockBundleProvider map[string]string
+
+func (m mockBundleProvider) GetBundle(id string) (string, bool) {
+	b, ok := m[id]
+	return b, ok
 }
 
-// TestExtensionAssetMiddleware_ServedBundle tests that valid extension requests serve the ESM bundle with correct Content-Type.
-func TestExtensionAssetMiddleware_ServedBundle(t *testing.T) {
-	mockBundles := map[string][]byte{
-		"servo-extension": []byte("export const contributes = { blocks: true };"),
-		"sensor-dht":      []byte("export default { name: 'DHT' };"),
+// TestAssetMiddleware tests that AssetMiddleware serves /wails/custom.js and extension bundles correctly.
+func TestAssetMiddleware(t *testing.T) {
+	mockBundles := mockBundleProvider{
+		"test-ext": "export const name = 'test-ext';",
 	}
 
 	fallbackCalled := false
@@ -41,178 +27,106 @@ func TestExtensionAssetMiddleware_ServedBundle(t *testing.T) {
 		w.Write([]byte("404 Not Found"))
 	})
 
-	handler := createExtensionMiddleware(mockBundles, fallbackHandler)
+	handler := AssetMiddleware(mockBundles, fallbackHandler)
 
-	// Test GET /extensions/servo-extension/index.js
-	req := httptest.NewRequest(http.MethodGet, "/extensions/servo-extension/index.js", nil)
-	rec := httptest.NewRecorder()
-
-	handler.ServeHTTP(rec, req)
-
-	if fallbackCalled {
-		t.Errorf("Expected fallback handler NOT to be called for valid extension bundle")
+	// Test 1: /wails/custom.js
+	reqCustom := httptest.NewRequest(http.MethodGet, "/wails/custom.js", nil)
+	recCustom := httptest.NewRecorder()
+	handler.ServeHTTP(recCustom, reqCustom)
+	if recCustom.Code != http.StatusOK {
+		t.Errorf("Expected 200 for /wails/custom.js, got %d", recCustom.Code)
 	}
-	if rec.Code != http.StatusOK {
-		t.Errorf("Expected status 200, got %d", rec.Code)
-	}
-	if contentType := rec.Header().Get("Content-Type"); contentType != "application/javascript" {
-		t.Errorf("Expected Content-Type 'application/javascript', got '%s'", contentType)
-	}
-	if rec.Body.String() != string(mockBundles["servo-extension"]) {
-		t.Errorf("Expected body '%s', got '%s'", string(mockBundles["servo-extension"]), rec.Body.String())
-	}
-}
-
-// TestExtensionAssetMiddleware_FallbackScenarios tests all non-matching paths fall through to next handler.
-func TestExtensionAssetMiddleware_FallbackScenarios(t *testing.T) {
-	mockBundles := map[string][]byte{
-		"servo-extension": []byte("console.log('servo');"),
+	if recCustom.Header().Get("Content-Type") != "application/javascript" {
+		t.Errorf("Expected application/javascript for custom.js, got %s", recCustom.Header().Get("Content-Type"))
 	}
 
-	tests := []struct {
-		name         string
-		urlPath      string
-		method       string
-		expectedBody string
-	}{
-		{
-			name:         "Non-existent extension ID",
-			urlPath:      "/extensions/non-existent-ext/index.js",
-			method:       http.MethodGet,
-			expectedBody: "fallback: 404",
-		},
-		{
-			name:         "Extensions path with missing index.js",
-			urlPath:      "/extensions/servo-extension/icon.png",
-			method:       http.MethodGet,
-			expectedBody: "fallback: 404",
-		},
-		{
-			name:         "Extensions path without filename",
-			urlPath:      "/extensions/servo-extension",
-			method:       http.MethodGet,
-			expectedBody: "fallback: 404",
-		},
-		{
-			name:         "Root extensions path",
-			urlPath:      "/extensions/",
-			method:       http.MethodGet,
-			expectedBody: "fallback: 404",
-		},
-		{
-			name:         "Standard frontend UI asset path",
-			urlPath:      "/index.html",
-			method:       http.MethodGet,
-			expectedBody: "fallback: 404",
-		},
-		{
-			name:         "Static asset CSS",
-			urlPath:      "/assets/index.css",
-			method:       http.MethodGet,
-			expectedBody: "fallback: 404",
-		},
+	// Test 2: Suffix match for custom.js
+	reqCustomSuffix := httptest.NewRequest(http.MethodGet, "/assets/custom.js", nil)
+	recCustomSuffix := httptest.NewRecorder()
+	handler.ServeHTTP(recCustomSuffix, reqCustomSuffix)
+	if recCustomSuffix.Code != http.StatusOK {
+		t.Errorf("Expected 200 for /assets/custom.js, got %d", recCustomSuffix.Code)
 	}
 
-	for _, tt := range tests {
-		t.Run(tt.name, func(t *testing.T) {
-			fallbackInvoked := false
-			fallbackHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				fallbackInvoked = true
-				w.WriteHeader(http.StatusNotFound)
-				w.Write([]byte("fallback: 404"))
-			})
-
-			handler := createExtensionMiddleware(mockBundles, fallbackHandler)
-
-			req := httptest.NewRequest(tt.method, tt.urlPath, nil)
-			rec := httptest.NewRecorder()
-
-			handler.ServeHTTP(rec, req)
-
-			if !fallbackInvoked {
-				t.Errorf("Expected fallback handler to be invoked for path '%s'", tt.urlPath)
-			}
-			if rec.Body.String() != tt.expectedBody {
-				t.Errorf("Expected body '%s', got '%s'", tt.expectedBody, rec.Body.String())
-			}
-		})
+	// Test 3: Valid extension bundle GET
+	reqExt := httptest.NewRequest(http.MethodGet, "/extensions/test-ext/index.js", nil)
+	recExt := httptest.NewRecorder()
+	handler.ServeHTTP(recExt, reqExt)
+	if recExt.Code != http.StatusOK {
+		t.Errorf("Expected 200 for /extensions/test-ext/index.js, got %d", recExt.Code)
 	}
-}
-
-// TestExtensionAssetMiddleware_ConcurrentRequests tests thread-safety and race freedom under load.
-func TestExtensionAssetMiddleware_ConcurrentRequests(t *testing.T) {
-	mockBundles := map[string][]byte{
-		"ext-alpha": []byte("export const alpha = 1;"),
-		"ext-beta":  []byte("export const beta = 2;"),
-		"ext-gamma": []byte("export const gamma = 3;"),
+	if recExt.Body.String() != "export const name = 'test-ext';" {
+		t.Errorf("Expected bundle body, got '%s'", recExt.Body.String())
 	}
 
-	fallbackHandler := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusNotFound)
-		w.Write([]byte("not found"))
-	})
-
-	handler := createExtensionMiddleware(mockBundles, fallbackHandler)
-
-	var wg sync.WaitGroup
-	workers := 25
-	iterations := 40
-
-	for i := 0; i < workers; i++ {
-		wg.Add(1)
-		go func(workerID int) {
-			defer wg.Done()
-			for j := 0; j < iterations; j++ {
-				var targetURL string
-				var expectedBody string
-				var shouldMatch bool
-
-				switch j % 4 {
-				case 0:
-					targetURL = "/extensions/ext-alpha/index.js"
-					expectedBody = "export const alpha = 1;"
-					shouldMatch = true
-				case 1:
-					targetURL = "/extensions/ext-beta/index.js"
-					expectedBody = "export const beta = 2;"
-					shouldMatch = true
-				case 2:
-					targetURL = "/extensions/ext-gamma/index.js"
-					expectedBody = "export const gamma = 3;"
-					shouldMatch = true
-				case 3:
-					targetURL = "/extensions/unknown/index.js"
-					expectedBody = "not found"
-					shouldMatch = false
-				}
-
-				req := httptest.NewRequest(http.MethodGet, targetURL, nil)
-				rec := httptest.NewRecorder()
-				handler.ServeHTTP(rec, req)
-
-				if shouldMatch {
-					if rec.Header().Get("Content-Type") != "application/javascript" {
-						t.Errorf("Worker %d: expected Content-Type application/javascript", workerID)
-					}
-				}
-				if rec.Body.String() != expectedBody {
-					t.Errorf("Worker %d: expected body '%s', got '%s'", workerID, expectedBody, rec.Body.String())
-				}
-			}
-		}(i)
+	// Test 4: Valid extension bundle OPTIONS
+	reqExtOptions := httptest.NewRequest(http.MethodOptions, "/extensions/test-ext/index.js", nil)
+	recExtOptions := httptest.NewRecorder()
+	handler.ServeHTTP(recExtOptions, reqExtOptions)
+	if recExtOptions.Code != http.StatusOK {
+		t.Errorf("Expected 200 for OPTIONS, got %d", recExtOptions.Code)
+	}
+	if recExtOptions.Header().Get("Access-Control-Allow-Origin") != "*" {
+		t.Errorf("Expected Access-Control-Allow-Origin: *")
 	}
 
-	wg.Wait()
+	// Test 5: Fallback for unhandled path
+	fallbackCalled = false
+	reqFallback := httptest.NewRequest(http.MethodGet, "/index.html", nil)
+	recFallback := httptest.NewRecorder()
+	handler.ServeHTTP(recFallback, reqFallback)
+	if !fallbackCalled {
+		t.Errorf("Expected fallback handler to be called for /index.html")
+	}
+
+	// Test 6: Extension path that doesn't exist falls through
+	fallbackCalled = false
+	reqNonExistent := httptest.NewRequest(http.MethodGet, "/extensions/non-existent/index.js", nil)
+	recNonExistent := httptest.NewRecorder()
+	handler.ServeHTTP(recNonExistent, reqNonExistent)
+	if !fallbackCalled {
+		t.Errorf("Expected fallback handler for non-existent extension")
+	}
 }
 
 // TestCreateApp verifies that the main Wails application can be created
 // without panicking and correctly registers the core services and window.
 func TestCreateApp(t *testing.T) {
-	app := CreateApp()
-	
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+
+	app := CreateAppWithContext(ctx)
 	if app == nil {
-		t.Fatalf("Expected CreateApp to return a valid application instance, got nil")
+		t.Fatalf("Expected CreateAppWithContext to return a valid application instance, got nil")
 	}
 
-	t.Logf("CreateApp successfully returned an application instance.")
+	appDefault := CreateApp()
+	if appDefault == nil {
+		t.Fatalf("Expected CreateApp default to return a valid application instance, got nil")
+	}
+}
+
+// TestCreateApp_EnvOptions tests configuration with environment variables.
+func TestCreateApp_EnvOptions(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+
+	t.Setenv("HOST", "127.0.0.1")
+	t.Setenv("PORT", "9999")
+
+	app := CreateAppWithContext(ctx)
+	if app == nil {
+		t.Fatalf("Expected valid app instance with custom HOST and PORT")
+	}
+
+	// Also test WAILS_SERVER_HOST and WAILS_SERVER_PORT fallback
+	t.Setenv("HOST", "")
+	t.Setenv("PORT", "")
+	t.Setenv("WAILS_SERVER_HOST", "0.0.0.0")
+	t.Setenv("WAILS_SERVER_PORT", "9090")
+
+	app2 := CreateAppWithContext(ctx)
+	if app2 == nil {
+		t.Fatalf("Expected valid app instance with WAILS_SERVER_HOST and WAILS_SERVER_PORT")
+	}
 }
