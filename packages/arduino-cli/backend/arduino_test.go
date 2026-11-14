@@ -328,6 +328,79 @@ func TestArduinoService_Platforms(t *testing.T) {
 		}
 	})
 
+	t.Run("InstallPlatform retries after index update when not found", func(t *testing.T) {
+		installAttempts := 0
+		updateIndexCalled := false
+
+		mockSrv := &mockArduinoCoreServer{
+			platformInstallFunc: func(req *rpc.PlatformInstallRequest, srv rpc.ArduinoCoreService_PlatformInstallServer) error {
+				installAttempts++
+				if installAttempts == 1 {
+					return errors.New("platform esp32:esp32 not found")
+				}
+				return nil
+			},
+			updateIndexFunc: func(req *rpc.UpdateIndexRequest, srv rpc.ArduinoCoreService_UpdateIndexServer) error {
+				updateIndexCalled = true
+				return nil
+			},
+		}
+
+		service := &ArduinoService{srv: mockSrv, instance: &rpc.Instance{Id: 1}}
+		err := service.InstallPlatform("esp32:esp32")
+		if err != nil {
+			t.Fatalf("Expected successful install after index update, got %v", err)
+		}
+		if installAttempts != 2 {
+			t.Errorf("Expected 2 install attempts, got %d", installAttempts)
+		}
+		if !updateIndexCalled {
+			t.Errorf("Expected updateIndex to be called")
+		}
+	})
+
+	t.Run("InstallPlatform fails when not found and update index fails", func(t *testing.T) {
+		mockSrv := &mockArduinoCoreServer{
+			platformInstallFunc: func(req *rpc.PlatformInstallRequest, srv rpc.ArduinoCoreService_PlatformInstallServer) error {
+				return errors.New("platform esp32:esp32 not found")
+			},
+			updateIndexFunc: func(req *rpc.UpdateIndexRequest, srv rpc.ArduinoCoreService_UpdateIndexServer) error {
+				return errors.New("network failure during update")
+			},
+		}
+
+		service := &ArduinoService{srv: mockSrv, instance: &rpc.Instance{Id: 1}}
+		err := service.InstallPlatform("esp32:esp32")
+		if err == nil {
+			t.Fatalf("Expected error when install and update index fail")
+		}
+	})
+
+	t.Run("Platform methods error propagation on init failure", func(t *testing.T) {
+		failSrv := &mockArduinoCoreServer{
+			createFunc: func(ctx context.Context, req *rpc.CreateRequest) (*rpc.CreateResponse, error) {
+				return nil, errors.New("cannot create instance")
+			},
+		}
+		service := &ArduinoService{srv: failSrv}
+
+		if _, err := service.ListPlatforms(); err == nil {
+			t.Errorf("Expected error from ListPlatforms")
+		}
+		if err := service.InstallPlatform("arduino:avr"); err == nil {
+			t.Errorf("Expected error from InstallPlatform")
+		}
+		if err := service.UninstallPlatform("arduino:avr"); err == nil {
+			t.Errorf("Expected error from UninstallPlatform")
+		}
+		if _, err := service.ArePlatformsUpgradable(); err == nil {
+			t.Errorf("Expected error from ArePlatformsUpgradable")
+		}
+		if err := service.UpgradeAllPlatforms(); err == nil {
+			t.Errorf("Expected error from UpgradeAllPlatforms")
+		}
+	})
+
 	t.Run("ArePlatformsUpgradable checks", func(t *testing.T) {
 		// Case: Upgradable platform exists
 		mockSrv := &mockArduinoCoreServer{

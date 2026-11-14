@@ -452,3 +452,45 @@ func TestDeviceCatalogService_EnvRoots(t *testing.T) {
 		t.Fatalf("Expected non-empty roots with env vars set")
 	}
 }
+
+// TestDeviceCatalogService_MalformedAndMismatchDefinitions tests handling of invalid JSON and FQBN path mismatches.
+func TestDeviceCatalogService_MalformedAndMismatchDefinitions(t *testing.T) {
+	tmpDir := t.TempDir()
+
+	// 1. Malformed JSON definition
+	badJsonDir := filepath.Join(tmpDir, "arduino", "avr", "badjson")
+	_ = os.MkdirAll(badJsonDir, 0755)
+	_ = os.WriteFile(filepath.Join(badJsonDir, "definition.json"), []byte("{ invalid json content"), 0644)
+
+	// 2. FQBN path mismatch: path says vendor/arch/boardB but fqbn is vendor:arch:boardA
+	mismatchDir := filepath.Join(tmpDir, "arduino", "avr", "boardB")
+	_ = os.MkdirAll(mismatchDir, 0755)
+	mismatchJson := `{"fqbn": "arduino:avr:boardA", "name": "Mismatched Board"}`
+	_ = os.WriteFile(filepath.Join(mismatchDir, "definition.json"), []byte(mismatchJson), 0644)
+
+	// 3. Valid board to ensure service still loads valid items
+	validDir := filepath.Join(tmpDir, "arduino", "avr", "valid")
+	_ = os.MkdirAll(validDir, 0755)
+	validJson := `{"fqbn": "arduino:avr:valid", "name": "Valid Board"}`
+	_ = os.WriteFile(filepath.Join(validDir, "definition.json"), []byte(validJson), 0644)
+
+	service := NewDeviceCatalogService()
+	service.roots = []string{tmpDir}
+	service.skipEmbedded = true
+
+	devs := service.ListAll()
+	if len(devs) != 1 {
+		t.Fatalf("Expected exactly 1 valid device loaded, got %d", len(devs))
+	}
+	if devs[0].Fqbn != "arduino:avr:valid" {
+		t.Errorf("Expected 'arduino:avr:valid', got '%s'", devs[0].Fqbn)
+	}
+
+	// Verify mismatched and malformed are not retrievable
+	if d := service.GetDeviceByFqbn("arduino:avr:boardA"); d != nil {
+		t.Errorf("Expected nil for mismatched FQBN, got %+v", d)
+	}
+	if d := service.GetDeviceByFqbn("arduino:avr:badjson"); d != nil {
+		t.Errorf("Expected nil for bad JSON FQBN, got %+v", d)
+	}
+}

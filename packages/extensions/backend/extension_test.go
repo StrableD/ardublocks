@@ -1,8 +1,11 @@
 package backend
 
 import (
+	"archive/zip"
+	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -400,5 +403,59 @@ func TestExtensionService_ShadowingPrevention(t *testing.T) {
 	bundle, _ := service.GetBundle("shadow-ext")
 	if string(bundle) != "safe bundle" {
 		t.Errorf("Builtin bundle was overwritten by third-party bundle!")
+	}
+}
+
+// TestUnzip_ZipSlipProtection tests that malicious zip files with directory traversal paths are rejected.
+func TestUnzip_ZipSlipProtection(t *testing.T) {
+	tempDir := t.TempDir()
+	zipPath := filepath.Join(tempDir, "malicious.zip")
+	destDir := filepath.Join(tempDir, "extracted")
+	_ = os.MkdirAll(destDir, 0755)
+
+	buf := new(bytes.Buffer)
+	zw := zip.NewWriter(buf)
+	w, err := zw.Create("../evil.txt")
+	if err != nil {
+		t.Fatalf("Failed to create zip entry: %v", err)
+	}
+	_, _ = w.Write([]byte("malicious content"))
+	_ = zw.Close()
+
+	if err := os.WriteFile(zipPath, buf.Bytes(), 0644); err != nil {
+		t.Fatalf("Failed to write test zip: %v", err)
+	}
+
+	err = unzip(zipPath, destDir)
+	if err == nil {
+		t.Fatalf("Expected unzip to reject zip slip path, but got nil")
+	}
+	if !strings.Contains(err.Error(), "illegal file path in zip") {
+		t.Errorf("Expected 'illegal file path in zip' error, got %v", err)
+	}
+}
+
+// TestUnzip_CorruptZip tests that corrupted zip files return an error without panicking.
+func TestUnzip_CorruptZip(t *testing.T) {
+	tempDir := t.TempDir()
+	corruptZipPath := filepath.Join(tempDir, "corrupt.zip")
+	_ = os.WriteFile(corruptZipPath, []byte("NOT A VALID ZIP ARCHIVE"), 0644)
+	destDir := filepath.Join(tempDir, "extracted")
+
+	err := unzip(corruptZipPath, destDir)
+	if err == nil {
+		t.Fatalf("Expected error when unzipping corrupt file, got nil")
+	}
+}
+
+// TestCopyDir_ErrorCases tests error handling for non-existent source directory.
+func TestCopyDir_ErrorCases(t *testing.T) {
+	tempDir := t.TempDir()
+	nonExistentSrc := filepath.Join(tempDir, "non-existent")
+	destDir := filepath.Join(tempDir, "dest")
+
+	err := copyDir(nonExistentSrc, destDir)
+	if err == nil {
+		t.Fatalf("Expected error when copying non-existent source, got nil")
 	}
 }
