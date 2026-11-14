@@ -5,7 +5,8 @@ export default defineConfig({
         globals: true,
         coverage: {
             provider: 'v8',
-            reporter: ['text', 'json', 'html'],
+            reporter: ['text', 'json-summary', 'json', 'html'],
+            reportsDirectory: './coverage',
             include: ['packages/**/*.{js,ts}', 'extensions/**/*.{js,ts}'],
             exclude: [
                 '**/backend/**',
@@ -16,7 +17,9 @@ export default defineConfig({
                 '**/vitest*.ts',
                 '**/node_modules/**',
                 '**/.svelte-kit/**',
-                '**/dist/**'
+                '**/dist/**',
+                '**/*.json',
+                '**/src/routes/**'
             ]
         }
     }
