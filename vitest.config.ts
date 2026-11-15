@@ -14,14 +14,16 @@ const sveltePlugins = [
 
 const inlineDeps = [/svelte/, /paneforge/, /bits-ui/, /mode-watcher/, /@lucide/, /runed/, /blockly/];
 
-const standardAliases = {
-    $lib: resolve(import.meta.dirname, 'packages/ui/src/lib'),
-    $app: resolve(import.meta.dirname, 'packages/ui/.svelte-kit/ambient.d.ts'),
-    '@wailsio/runtime': resolve(import.meta.dirname, 'node_modules/@wailsio/runtime/dist/index.js'),
-    '@tests': resolve(import.meta.dirname, 'tests'),
-    '@/extensions': resolve(import.meta.dirname, 'extensions'),
-    '@extensions': resolve(import.meta.dirname, 'extensions')
-};
+const standardAliases = [
+    { find: 'blockly', replacement: resolve(import.meta.dirname, 'node_modules/blockly') },
+    { find: '@wailsio/runtime', replacement: resolve(import.meta.dirname, 'node_modules/@wailsio/runtime/dist/index.js') },
+    { find: /^\.\.\/\.\.\/\.\.\/packages\/(.*)/, replacement: resolve(import.meta.dirname, 'packages/$1') },
+    { find: '$lib', replacement: resolve(import.meta.dirname, 'packages/ui/src/lib') },
+    { find: '$app', replacement: resolve(import.meta.dirname, 'packages/ui/.svelte-kit/ambient.d.ts') },
+    { find: '@tests', replacement: resolve(import.meta.dirname, 'tests') },
+    { find: '@/extensions', replacement: resolve(import.meta.dirname, 'extensions') },
+    { find: '@extensions', replacement: resolve(import.meta.dirname, 'extensions') }
+];
 
 export default defineConfig({
     ...sharedConfig,
@@ -65,11 +67,7 @@ export default defineConfig({
                     }
                 },
                 resolve: {
-                    alias: [
-                        { find: 'blockly', replacement: resolve(import.meta.dirname, 'node_modules/blockly') },
-                        { find: '@wailsio/runtime', replacement: resolve(import.meta.dirname, 'node_modules/@wailsio/runtime/dist/index.js') },
-                        { find: /^\.\.\/\.\.\/\.\.\/packages\/(.*)/, replacement: resolve(import.meta.dirname, 'packages/$1') }
-                    ]
+                    alias: standardAliases
                 },
                 plugins: sveltePlugins
             },

@@ -186,14 +186,7 @@ func (s *DeviceCatalogService) ListAll() []Device {
 	s.load()
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	if s.cachedList != nil {
-		return s.cachedList
-	}
-	devices := make([]Device, 0, len(s.deviceCache))
-	for _, dev := range s.deviceCache {
-		devices = append(devices, dev)
-	}
-	return devices
+	return s.cachedList
 }
 
 func (s *DeviceCatalogService) GetDeviceByFqbn(fqbn string) *Device {

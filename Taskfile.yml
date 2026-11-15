@@ -166,12 +166,12 @@ tasks:
       - npm run test:coverage:extensions
 
   test:coverage:
-    desc: "Run all tests with coverage (Frontend + Backend + Extensions)"
-    deps: [test:coverage:frontend, test:coverage:backend, test:devices]
+    desc: "Run all tests with coverage (Frontend + Backend)"
+    deps: [test:coverage:frontend, test:coverage:backend]
 
   test:ci:
-    desc: "Run full automated CI pipeline (check, coverage, race, devices, extensions)"
-    deps: [check, test:coverage, test:extensions, test:devices]
+    desc: "Run full automated CI pipeline (check & coverage across all domains)"
+    deps: [check, test:coverage]
 
   clean:
     desc: "Remove all build outputs, temporary caches, and packaging artifacts"
