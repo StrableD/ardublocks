@@ -64,16 +64,24 @@ describe('Extensions Gallery Page (+page.svelte)', () => {
         });
     });
 
-    it('triggers activation when Activate button is clicked on inactive extension', async () => {
+    it('triggers activation when Activate button is clicked on inactive extension without reloading list', async () => {
         render(ExtensionsPage);
 
         await vi.waitFor(() => {
             expect(screen.getByText('OLED Display')).toBeTruthy();
         });
 
+        expect(mockGui.extensions.list).toHaveBeenCalledTimes(1);
+
         const activateBtn = screen.getByRole('button', { name: /Activate/i });
         await fireEvent.click(activateBtn);
 
         expect(mockGui.extensions.activate).toHaveBeenCalledWith('ext-oled-display');
+        // Does not re-fetch the entire list from scratch (prevents scroll jump / page flash)
+        expect(mockGui.extensions.list).toHaveBeenCalledTimes(1);
+        // Updates the card state in-place to active
+        await vi.waitFor(() => {
+            expect(screen.getByRole('button', { name: /Deactivate/i })).toBeTruthy();
+        });
     });
 });

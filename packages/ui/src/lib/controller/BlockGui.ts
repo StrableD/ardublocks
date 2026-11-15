@@ -113,4 +113,14 @@ export class BlockGui {
 		}
 		return BlockGui.instance;
 	}
+
+	/**
+	 * Synchronizes core Blockly and extension block translations with the given locale.
+	 *
+	 * @param locale - Target locale tag (e.g. 'en', 'de').
+	 */
+	setLocale(locale: string) {
+		this.workspace.setLocale(locale);
+		this.extensions.setLocale(locale);
+	}
 }

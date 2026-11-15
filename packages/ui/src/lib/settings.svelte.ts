@@ -1,3 +1,5 @@
+import { overwriteGetLocale } from "./paraglide/runtime.js";
+
 /**
  * The key used to store application settings in local storage.
  */
@@ -34,6 +36,11 @@ class SettingsStore {
           console.error("Error parsing storage", e);
         }
       }
+    }
+    try {
+      overwriteGetLocale(() => (this.value.language as any) || "en");
+    } catch {
+      // Ignored if paraglide runtime is uninitialized or unavailable
     }
   }
 

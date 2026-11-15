@@ -143,6 +143,8 @@ export interface Contributions {
     toolbox: Blockly.utils.toolbox.ToolboxItemInfo;
     /** Generator handlers for target languages (e.g. `arduino`). */
     generator: Partial<Record<string, ForBlock>>;
+    /** Localization message strings keyed by locale tag (e.g. 'en', 'de') and message ID. */
+    messages?: Record<string, Record<string, string>>;
 }
 
 /**

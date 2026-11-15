@@ -9,6 +9,7 @@ export class ExtensionRegister {
     private extensionContribution: Map<string, Extension> = new Map();
     private activeExtensions: string[] = [];
     private toolboxContent: Blockly.utils.toolbox.ToolboxItemInfo[] = [];
+    private currentLocale: string = 'en';
 
     constructor(private generators: Record<string, CodeGenerator>) {}
 
@@ -76,6 +77,36 @@ export class ExtensionRegister {
         return [...this.activeExtensions];
     }
 
+    getLocale(): string {
+        return this.currentLocale;
+    }
+
+    setLocale(locale: string, blocklyInstance?: typeof Blockly) {
+        this.currentLocale = locale;
+        const instances = [
+            Blockly,
+            blocklyInstance as any,
+            typeof globalThis !== 'undefined' ? (globalThis as any).Blockly : undefined
+        ].filter(Boolean);
+
+        for (const id of this.activeExtensions) {
+            const ext = this.getExtension(id);
+            if (ext) {
+                for (const b of instances) {
+                    this.applyExtensionMessages(ext, locale, b);
+                }
+            }
+        }
+    }
+
+    private applyExtensionMessages(ext: Extension, locale: string, b: typeof Blockly) {
+        if (!ext.contributes?.messages) return;
+        const messages = ext.contributes.messages[locale] || ext.contributes.messages['en'];
+        if (messages && b.Msg) {
+            Object.assign(b.Msg, messages);
+        }
+    }
+
     async activateExtension(id: string, ctx: ExtensionContext) {
         const extension = this.getExtension(id);
         if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
@@ -83,6 +114,7 @@ export class ExtensionRegister {
         try {
             await extension.activate?.(ctx);
 
+            this.applyExtensionMessages(extension, this.currentLocale, ctx.Blockly || Blockly);
             this.registerBlocks(extension.contributes.blocks, ctx);
             this.toolboxContent.push(extension.contributes.toolbox);
             this.updateToolbox(ctx.workspace);

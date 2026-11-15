@@ -21,17 +21,24 @@
         { value: 'de', label: 'Deutsch' }
     ];
 
-    const value = $derived(getLocale());
+    const value = $derived(settings.value.language);
 
     /**
      * Updates the current application locale and persists it in settings.
      *
      * @param newLanguage - The selected language tag (e.g. 'en', 'de').
      */
-    function setLanguage(newLanguage: string) {
+    async function setLanguage(newLanguage: string) {
         settings.value.language = newLanguage;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setLocale(newLanguage as any);
+        setLocale(newLanguage as any, { reload: false });
+        try {
+            const { BlockGui } = await import('$lib/controller/BlockGui');
+            const gui = await BlockGui.init();
+            gui.setLocale(newLanguage);
+        } catch {
+            // BlockGui might not be initialized yet
+        }
     }
 
 const triggerContent = $derived(languages.find(f => f.value === value)?.label ?? 'Select language');

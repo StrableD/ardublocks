@@ -49,13 +49,19 @@
     async function handleActivate(id: string) {
         if (!gui) return;
         await gui.extensions.activate(id);
-        await loadExtensions();
+        const ext = extensionList.find(item => item.id === id);
+        if (ext) {
+            ext.isActive = true;
+        }
     }
 
     async function handleDeactivate(id: string) {
         if (!gui) return;
         await gui.extensions.deactivate(id);
-        await loadExtensions();
+        const ext = extensionList.find(item => item.id === id);
+        if (ext) {
+            ext.isActive = false;
+        }
     }
 </script>
 
@@ -70,7 +76,7 @@
                 <p class="text-muted-foreground">{m['extension.loading']()}</p>
             {:else}
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                    {#each extensionList as ext}
+                    {#each extensionList as ext (ext.id)}
                         <ExtensionCard
                             extension={ext}
                             isActive={ext.isActive}

@@ -50,7 +50,8 @@
 	onMount(async () => {
 		if (!browser) return;
 		const { BlockGui } = await import("$lib/controller/BlockGui");
-		await BlockGui.init();
+		const gui = await BlockGui.init();
+		gui.setLocale(settings.value.language);
 		isAppReady = true;
 	});
 

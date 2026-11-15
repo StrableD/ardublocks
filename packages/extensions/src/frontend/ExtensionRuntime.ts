@@ -183,6 +183,19 @@ export class ExtensionRuntime {
         if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
         this.register.refreshToolbox(workspace);
     }
+
+    setLocale(locale: string, workspace?: Blockly.WorkspaceSvg) {
+        if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
+        const effectiveBlockly = this.options?.blockly || (typeof globalThis !== 'undefined' && (globalThis as any).Blockly) || Blockly;
+        this.register.setLocale(locale, effectiveBlockly);
+        if (workspace) {
+            this.refreshToolbox(workspace);
+        }
+    }
+
+    getLocale(): string {
+        return this.register?.getLocale() ?? 'en';
+    }
 }
 
 export interface ExtensionRuntimeOptions {

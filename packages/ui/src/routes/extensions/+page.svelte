@@ -32,7 +32,7 @@
 	 */
 	async function loadExtensions() {
 		if (!gui) return;
-		isLoading = true;
+		if (extensionList.length === 0) isLoading = true;
 		const available = await gui.extensions.list();
 		extensionList = available.map((ext) => ({
 			id: ext.manifest.id,
@@ -69,7 +69,10 @@
 	async function handleActivate(id: string) {
 		if (!gui) return;
 		await gui.extensions.activate(id);
-		await loadExtensions();
+		const ext = extensionList.find((item) => item.id === id);
+		if (ext) {
+			ext.isActive = true;
+		}
 	}
 
 	/**
@@ -80,7 +83,10 @@
 	async function handleDeactivate(id: string) {
 		if (!gui) return;
 		await gui.extensions.deactivate(id);
-		await loadExtensions();
+		const ext = extensionList.find((item) => item.id === id);
+		if (ext) {
+			ext.isActive = false;
+		}
 	}
 </script>
 
@@ -106,7 +112,7 @@
 			<div
 				class="grid grid-cols-4 gap-6 overflow-y-auto w-full max-h-[calc(100%-(1em+var(--spacing)*6))] p-1 scrollbar-none"
 			>
-				{#each extensionList as ext}
+				{#each extensionList as ext (ext.id)}
 					<ExtensionCard
 						extension={ext}
 						isActive={ext.isActive}
