@@ -50,6 +50,20 @@ tasks:
   run:
     summary: Runs the application
     cmds:
+      - cmd: |
+          if [ -n "$FRONTEND_DEVSERVER_URL" ]; then
+            echo "Waiting for frontend dev server at $FRONTEND_DEVSERVER_URL..."
+            count=0
+            while ! wails3 tool checkport -u "$FRONTEND_DEVSERVER_URL" >/dev/null 2>&1; do
+              sleep 0.5
+              count=$((count + 1))
+              if [ "$count" -ge 60 ]; then
+                echo "Warning: timeout waiting for frontend dev server"
+                break
+              fi
+            done
+            echo "Frontend dev server is ready!"
+          fi
       - task: "{{.GOOS}}:run"
 
   dev:

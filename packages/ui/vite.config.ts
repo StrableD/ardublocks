@@ -74,7 +74,12 @@ export default defineConfig({
             '@codemirror/view',
             '@codemirror/language',
             '@codemirror/theme-one-dark',
-            '@codemirror/lang-cpp'
+            '@codemirror/lang-cpp',
+            'bits-ui',
+            '@lucide/svelte',
+            'paneforge',
+            'mode-watcher',
+            'runed'
         ]
     },
     build: {

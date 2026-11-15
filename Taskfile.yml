@@ -4,13 +4,16 @@ includes:
   app:
     taskfile: ./apps/ardublocks/Taskfile.yml
     dir: ./apps/ardublocks
+    internal: true
 
 tasks:
   build:ui:
-     cmds:
+    internal: true
+    cmds:
       - npm run build --workspace @ardublocks/ui
 
   bundle:assets:
+    internal: true
     sources:
       - devices/**/*
       - extensions/**/*
@@ -65,24 +68,24 @@ tasks:
       - echo "Web server binary has been built and is available at apps/ardublocks/bin/ardublocks-server"
 
   run:desktop:
-    desc: "Run the statically compiled Desktop target (No live reload)"
-    deps: [bundle:assets]
+    desc: "Run the Desktop application (Builds if needed)"
+    deps: [build:desktop]
     cmds:
       - task: app:run
 
   run:web:
-    desc: "Run the statically compiled Web target (No live reload)"
-    deps: [bundle:assets]
+    desc: "Run the Web server (Builds if needed)"
+    deps: [build:web]
     cmds:
       - task: app:run:server
 
   test:unit:frontend:
-    desc: "Run core app Frontend unit tests"
+    internal: true
     cmds:
       - npm run test:unit
 
   test:unit:backend:
-    desc: "Run all Go backend unit tests"
+    internal: true
     deps: [build:ui]
     cmds:
       - go test ardublocks/packages/...
@@ -92,12 +95,12 @@ tasks:
     deps: [test:unit:frontend, test:unit:backend]
 
   test:integration:frontend:
-    desc: "Run core app Frontend integration tests"
+    internal: true
     cmds:
       - npm run test:integration
 
   test:integration:backend:
-    desc: "Run all Go backend integration tests"
+    internal: true
     deps: [build:ui]
     cmds:
       - go test -tags integration ardublocks/packages/...
@@ -131,13 +134,13 @@ tasks:
     deps: [test:unit, test:integration, test:extensions, test:devices, test:stress:backend, test:e2e]
 
   lint:
-    desc: "Run Biome linter across project"
+    internal: true
     cmds:
       - cmd: npm run lint
         ignore_error: true
 
   typecheck:
-    desc: "Run TypeScript type checking across packages"
+    internal: true
     cmds:
       - cmd: npm --workspace @ardublocks/ui run check
         ignore_error: true
@@ -149,19 +152,19 @@ tasks:
     deps: [lint, typecheck]
 
   test:coverage:backend:
-    desc: "Run Go backend tests with race detector and coverage report"
+    internal: true
     deps: [build:ui]
     cmds:
       - go test -race -coverprofile=coverage-backend.out -covermode=atomic ardublocks/packages/...
       - go tool cover -func=coverage-backend.out
 
   test:coverage:frontend:
-    desc: "Run Frontend tests with coverage"
+    internal: true
     cmds:
       - npm run test:coverage
 
   test:coverage:extensions:
-    desc: "Run Extensions tests with coverage"
+    internal: true
     cmds:
       - npm run test:coverage:extensions
 
