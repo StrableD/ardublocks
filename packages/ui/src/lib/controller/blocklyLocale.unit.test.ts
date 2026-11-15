@@ -22,4 +22,12 @@ describe('Blockly Locale Loader', () => {
 
         expect(Blockly.Msg['LOGIC_BOOLEAN_TRUE']).toBe('true');
     });
+
+    it('preserves existing extension message keys in Blockly.Msg when switching locales', () => {
+        Blockly.Msg['CUSTOM_SERVO_KEY'] = 'Custom Servo Label';
+        loadBlocklyLocale('de', Blockly);
+
+        expect(Blockly.Msg['CUSTOM_SERVO_KEY']).toBe('Custom Servo Label');
+        expect(Blockly.Msg['LOGIC_BOOLEAN_TRUE']).toBe('wahr');
+    });
 });

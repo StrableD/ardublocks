@@ -22,9 +22,9 @@ function defineAttachBlock(ctx: ExtensionContext) {
             this.setTooltip('%{BKY_SERVO_ATTACH_TOOLTIP}');
 
             this.appendDummyInput()
-                .appendField('Attach Servo')
+                .appendField(ctx.Blockly.Msg['SERVO_ATTACH_TITLE'] || 'Attach Servo')
                 .appendField(new ctx.Blockly.FieldTextInput('myServo'), 'VAR')
-                .appendField('to pin')
+                .appendField(ctx.Blockly.Msg['SERVO_ATTACH_TO_PIN'] || 'to pin')
                 .appendField(new ctx.Blockly.FieldDropdown(getPinOptions.bind(null, ctx, undefined)), 'PIN');
             this.setPreviousStatement(true, null);
             this.setNextStatement(true, null);

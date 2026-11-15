@@ -156,21 +156,23 @@ export class WorkspaceController {
 	}
 
 	/**
-	 * Updates the active Blockly core locale and refreshes workspace blocks.
+	 * Updates the active Blockly core locale and refreshes workspace blocks in place.
 	 *
 	 * @param locale - Target locale tag (e.g. 'en', 'de').
 	 */
 	setLocale(locale: string) {
 		loadBlocklyLocale(locale, Blockly);
 		if (this._workspace) {
-			let state: WorkspaceState | undefined;
+			Events.disable();
 			try {
-				state = this.getState();
-			} catch {
-				// Workspace might be empty or invalid during initialization
-			}
-			if (state && Object.keys(state).length > 0) {
-				this.loadState(state);
+				for (const block of this._workspace.getAllBlocks(false)) {
+					if (block.rendered) {
+						block.initSvg?.();
+						block.render();
+					}
+				}
+			} finally {
+				Events.enable();
 			}
 		}
 	}

@@ -85,4 +85,19 @@ describe('WorkspaceController Unit Tests', () => {
         expect(secondWorkspace).toBeDefined();
         expect(secondWorkspace).not.toBe(firstWorkspace);
     });
+
+    it('setLocale re-renders blocks in place and does not emit workspaceChanged or workspaceLoaded', async () => {
+        await controller.attach(container, 'dark');
+        controller.current?.newBlock('text');
+
+        const changedSpy = vi.fn();
+        const loadedSpy = vi.fn();
+        eventBus.on('workspaceChanged', changedSpy);
+        eventBus.on('workspaceLoaded', loadedSpy);
+
+        controller.setLocale('de');
+
+        expect(changedSpy).not.toHaveBeenCalled();
+        expect(loadedSpy).not.toHaveBeenCalled();
+    });
 });

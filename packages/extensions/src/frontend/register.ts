@@ -83,11 +83,13 @@ export class ExtensionRegister {
 
     setLocale(locale: string, blocklyInstance?: typeof Blockly) {
         this.currentLocale = locale;
-        const instances = [
-            Blockly,
-            blocklyInstance as any,
-            typeof globalThis !== 'undefined' ? (globalThis as any).Blockly : undefined
-        ].filter(Boolean);
+        const instances = new Set<typeof Blockly>(
+            [
+                Blockly,
+                blocklyInstance as any,
+                typeof globalThis !== 'undefined' ? (globalThis as any).Blockly : undefined
+            ].filter(Boolean)
+        );
 
         for (const id of this.activeExtensions) {
             const ext = this.getExtension(id);
@@ -101,7 +103,10 @@ export class ExtensionRegister {
 
     private applyExtensionMessages(ext: Extension, locale: string, b: typeof Blockly) {
         if (!ext.contributes?.messages) return;
-        const messages = ext.contributes.messages[locale] || ext.contributes.messages['en'];
+        const messages =
+            ext.contributes.messages[locale] ||
+            ext.contributes.messages['en'] ||
+            Object.values(ext.contributes.messages)[0];
         if (messages && b.Msg) {
             Object.assign(b.Msg, messages);
         }

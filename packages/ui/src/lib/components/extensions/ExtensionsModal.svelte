@@ -48,19 +48,29 @@
 
     async function handleActivate(id: string) {
         if (!gui) return;
-        await gui.extensions.activate(id);
-        const ext = extensionList.find(item => item.id === id);
-        if (ext) {
-            ext.isActive = true;
+        try {
+            await gui.extensions.activate(id);
+        } catch (err) {
+            console.error(`Failed to activate extension ${id}:`, err);
+        } finally {
+            const ext = extensionList.find(item => item.id === id);
+            if (ext) {
+                ext.isActive = gui.extensions.isActive(id);
+            }
         }
     }
 
     async function handleDeactivate(id: string) {
         if (!gui) return;
-        await gui.extensions.deactivate(id);
-        const ext = extensionList.find(item => item.id === id);
-        if (ext) {
-            ext.isActive = false;
+        try {
+            await gui.extensions.deactivate(id);
+        } catch (err) {
+            console.error(`Failed to deactivate extension ${id}:`, err);
+        } finally {
+            const ext = extensionList.find(item => item.id === id);
+            if (ext) {
+                ext.isActive = gui.extensions.isActive(id);
+            }
         }
     }
 </script>

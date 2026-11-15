@@ -26,12 +26,18 @@ const mockExtensionsList = [
     }
 ];
 
+const activeIds = new Set(['ext-builtin-core']);
+
 const mockGui = {
     extensions: {
         list: vi.fn().mockResolvedValue(mockExtensionsList),
-        isActive: vi.fn().mockImplementation((id: string) => id === 'ext-builtin-core'),
-        activate: vi.fn().mockResolvedValue(undefined),
-        deactivate: vi.fn().mockResolvedValue(undefined)
+        isActive: vi.fn().mockImplementation((id: string) => activeIds.has(id)),
+        activate: vi.fn().mockImplementation(async (id: string) => {
+            activeIds.add(id);
+        }),
+        deactivate: vi.fn().mockImplementation(async (id: string) => {
+            activeIds.delete(id);
+        })
     }
 };
 
@@ -43,6 +49,8 @@ vi.mock('$lib/controller/BlockGui', () => ({
 
 describe('Extensions Gallery Page (+page.svelte)', () => {
     beforeEach(() => {
+        activeIds.clear();
+        activeIds.add('ext-builtin-core');
         vi.clearAllMocks();
     });
 
@@ -83,5 +91,24 @@ describe('Extensions Gallery Page (+page.svelte)', () => {
         await vi.waitFor(() => {
             expect(screen.getByRole('button', { name: /Deactivate/i })).toBeTruthy();
         });
+    });
+
+    it('handles activation failure gracefully without crashing and leaves card inactive', async () => {
+        mockGui.extensions.activate.mockRejectedValueOnce(new Error('Network failure'));
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+        render(ExtensionsPage);
+
+        await vi.waitFor(() => {
+            expect(screen.getByText('OLED Display')).toBeTruthy();
+        });
+
+        const activateBtn = screen.getByRole('button', { name: /Activate/i });
+        await fireEvent.click(activateBtn);
+
+        expect(mockGui.extensions.activate).toHaveBeenCalledWith('ext-oled-display');
+        expect(screen.getByRole('button', { name: /Activate/i })).toBeTruthy();
+        expect(consoleErrorSpy).toHaveBeenCalled();
+        consoleErrorSpy.mockRestore();
     });
 });

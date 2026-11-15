@@ -120,7 +120,7 @@ export class BlockGui {
 	 * @param locale - Target locale tag (e.g. 'en', 'de').
 	 */
 	setLocale(locale: string) {
-		this.workspace.setLocale(locale);
 		this.extensions.setLocale(locale);
+		this.workspace.setLocale(locale);
 	}
 }

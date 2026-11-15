@@ -21,11 +21,7 @@ export function loadBlocklyLocale(locale: string, blocklyInstance: typeof Blockl
     const raw = localeMap[locale] || localeMap.en;
     const messages = (raw && typeof raw === 'object' && 'default' in raw) ? (raw as any).default : raw;
 
-    if (messages) {
-        if (typeof blocklyInstance.setLocale === 'function') {
-            blocklyInstance.setLocale(messages);
-        } else if (blocklyInstance.Msg) {
-            Object.assign(blocklyInstance.Msg, messages);
-        }
+    if (messages && blocklyInstance.Msg) {
+        Object.assign(blocklyInstance.Msg, messages);
     }
 }
