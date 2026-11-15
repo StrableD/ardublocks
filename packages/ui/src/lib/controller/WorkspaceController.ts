@@ -167,7 +167,6 @@ export class WorkspaceController {
 			try {
 				for (const block of this._workspace.getAllBlocks(false)) {
 					if (block.rendered) {
-						block.initSvg?.();
 						block.render();
 					}
 				}

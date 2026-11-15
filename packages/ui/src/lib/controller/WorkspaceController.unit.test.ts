@@ -100,4 +100,20 @@ describe('WorkspaceController Unit Tests', () => {
         expect(changedSpy).not.toHaveBeenCalled();
         expect(loadedSpy).not.toHaveBeenCalled();
     });
+
+    it('setLocale renders blocks in place without calling initSvg on already-rendered blocks', async () => {
+        await controller.attach(container, 'dark');
+        const block = controller.current?.newBlock('text');
+        if (block) {
+            block.initSvg();
+            block.render();
+            const initSvgSpy = vi.spyOn(block, 'initSvg');
+            const renderSpy = vi.spyOn(block, 'render');
+
+            controller.setLocale('de');
+
+            expect(renderSpy).toHaveBeenCalled();
+            expect(initSvgSpy).not.toHaveBeenCalled();
+        }
+    });
 });

@@ -81,6 +81,13 @@ export class ExtensionRegister {
         return this.currentLocale;
     }
 
+    /**
+     * Updates the active locale for all currently registered active extensions
+     * and injects their message tables into the targeted Blockly instances.
+     *
+     * @param locale - Target locale tag (e.g. 'en', 'de').
+     * @param blocklyInstance - Optional target Blockly instance.
+     */
     setLocale(locale: string, blocklyInstance?: typeof Blockly) {
         this.currentLocale = locale;
         const instances = new Set<typeof Blockly>(
@@ -101,14 +108,43 @@ export class ExtensionRegister {
         }
     }
 
+    /**
+     * Injects an extension's messages into Blockly.Msg using layered fallback
+     * (English baseline followed by the requested locale) with prototype protection.
+     *
+     * @param ext - The extension providing contributes.messages.
+     * @param locale - Target locale tag.
+     * @param b - Target Blockly instance containing Msg.
+     */
     private applyExtensionMessages(ext: Extension, locale: string, b: typeof Blockly) {
-        if (!ext.contributes?.messages) return;
-        const messages =
-            ext.contributes.messages[locale] ||
-            ext.contributes.messages['en'] ||
-            Object.values(ext.contributes.messages)[0];
-        if (messages && b.Msg) {
-            Object.assign(b.Msg, messages);
+        if (!ext.contributes?.messages || !b?.Msg) return;
+
+        // Apply English baseline first if present
+        if (ext.contributes.messages['en']) {
+            this.safeAssignMessages(b.Msg, ext.contributes.messages['en']);
+        }
+
+        // Layer requested locale messages on top
+        if (locale !== 'en' && ext.contributes.messages[locale]) {
+            this.safeAssignMessages(b.Msg, ext.contributes.messages[locale]);
+        } else if (!ext.contributes.messages['en']) {
+            const fallback = ext.contributes.messages[locale] || Object.values(ext.contributes.messages)[0];
+            if (fallback) {
+                this.safeAssignMessages(b.Msg, fallback);
+            }
+        }
+    }
+
+    /**
+     * Safely copies key-value string messages to the target dictionary,
+     * ignoring dangerous prototype pollution keys.
+     */
+    private safeAssignMessages(target: Record<string, string>, source: Record<string, string>) {
+        for (const [key, val] of Object.entries(source)) {
+            if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+            if (typeof val === 'string') {
+                target[key] = val;
+            }
         }
     }
 

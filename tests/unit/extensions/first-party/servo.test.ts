@@ -98,5 +98,13 @@ describe('Servo Extension', () => {
             expect(Blockly.Msg['SERVO_ATTACH_TITLE']).toBe('Verbinde Servo');
             expect(Blockly.Msg['SERVO_ATTACH_TO_PIN']).toBe('an Pin');
         });
+
+        it('localizes toolbox category label in Blockly.Msg', () => {
+            tester.register.setLocale('en');
+            expect(Blockly.Msg['SERVO_CATEGORY']).toBe('Servo');
+
+            tester.register.setLocale('de');
+            expect(Blockly.Msg['SERVO_CATEGORY']).toBe('Servo');
+        });
     });
 });

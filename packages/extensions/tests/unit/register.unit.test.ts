@@ -255,4 +255,94 @@ describe('ExtensionRegister Unit Tests', () => {
             expect(() => register.generateCode('ruby', mockWorkspace)).toThrow('No generator found for language ruby');
         });
     });
+
+    describe('Localization & Messages', () => {
+        it('applies layered fallback with English as baseline for partial translations', async () => {
+            const ext: FrontendExtension = {
+                origin: 'first-party',
+                manifest: { id: 'ext-partial-i18n', name: 'Partial i18n', version: '1.0.0' } as any,
+                contributes: {
+                    blocks: [],
+                    toolbox: {} as any,
+                    generator: {},
+                    messages: {
+                        en: {
+                            KEY_ONE: 'One (EN)',
+                            KEY_TWO: 'Two (EN)'
+                        },
+                        de: {
+                            KEY_ONE: 'Eins (DE)'
+                        }
+                    }
+                }
+            };
+
+            register.registerExtension(ext);
+            const dummyBlockly: any = { Msg: {} };
+            const ctx = { workspace: mockWorkspace, Blockly: dummyBlockly, services: {} as any };
+            await register.activateExtension('ext-partial-i18n', ctx);
+
+            register.setLocale('de', dummyBlockly);
+            expect(dummyBlockly.Msg['KEY_ONE']).toBe('Eins (DE)');
+            expect(dummyBlockly.Msg['KEY_TWO']).toBe('Two (EN)');
+        });
+
+        it('applies layered fallback with English as baseline when activated directly in non-English locale with partial translations', async () => {
+            const deRegister = new ExtensionRegister({
+                arduino: mockGenerator as CodeGenerator
+            });
+            deRegister.setLocale('de');
+
+            const ext: FrontendExtension = {
+                origin: 'first-party',
+                manifest: { id: 'ext-partial-i18n-2', name: 'Partial i18n 2', version: '1.0.0' } as any,
+                contributes: {
+                    blocks: [],
+                    toolbox: {} as any,
+                    generator: {},
+                    messages: {
+                        en: {
+                            KEY_ONE: 'One (EN)',
+                            KEY_TWO: 'Two (EN)'
+                        },
+                        de: {
+                            KEY_ONE: 'Eins (DE)'
+                        }
+                    }
+                }
+            };
+
+            deRegister.registerExtension(ext);
+            const dummyBlockly: any = { Msg: {} };
+            const ctx = { workspace: mockWorkspace, Blockly: dummyBlockly, services: {} as any };
+            await deRegister.activateExtension('ext-partial-i18n-2', ctx);
+
+            expect(dummyBlockly.Msg['KEY_ONE']).toBe('Eins (DE)');
+            expect(dummyBlockly.Msg['KEY_TWO']).toBe('Two (EN)');
+        });
+
+        it('protects against prototype pollution keys in contributes.messages', async () => {
+            const ext: FrontendExtension = {
+                origin: 'first-party',
+                manifest: { id: 'ext-malicious', name: 'Malicious', version: '1.0.0' } as any,
+                contributes: {
+                    blocks: [],
+                    toolbox: {} as any,
+                    generator: {},
+                    messages: {
+                        en: JSON.parse('{"__proto__": {"polluted": true}, "SAFE_KEY": "Safe"}')
+                    }
+                }
+            };
+
+            register.registerExtension(ext);
+            const dummyBlockly: any = { Msg: {} };
+            const ctx = { workspace: mockWorkspace, Blockly: dummyBlockly, services: {} as any };
+            await register.activateExtension('ext-malicious', ctx);
+
+            register.setLocale('en', dummyBlockly);
+            expect((Object.prototype as any).polluted).toBeUndefined();
+            expect(dummyBlockly.Msg['SAFE_KEY']).toBe('Safe');
+        });
+    });
 });

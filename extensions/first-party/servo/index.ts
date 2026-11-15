@@ -16,6 +16,7 @@ export default defineExtension({
         },
         messages: {
             en: {
+                SERVO_CATEGORY: 'Servo',
                 SERVO_ATTACH_TITLE: 'Attach Servo',
                 SERVO_ATTACH_TO_PIN: 'to pin',
                 SERVO_ATTACH_TOOLTIP: 'Attaches a Servo motor instance to a specific pin.',
@@ -29,6 +30,7 @@ export default defineExtension({
                 SERVO_WRITE_US_TOOLTIP: 'Writes pulse width in microseconds directly to the servo.'
             },
             de: {
+                SERVO_CATEGORY: 'Servo',
                 SERVO_ATTACH_TITLE: 'Verbinde Servo',
                 SERVO_ATTACH_TO_PIN: 'an Pin',
                 SERVO_ATTACH_TOOLTIP: 'Verbindet eine Servomotor-Instanz mit einem bestimmten Pin.',

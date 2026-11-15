@@ -195,6 +195,39 @@ export const io = {
 };
 ```
 
+### 4.5 Localizing Blocks and Toolboxes (`messages`)
+
+Extensions can contribute localized message dictionaries to `contributes.messages`. Strings are keyed by BCP-47 locale code (`en`, `de`, etc.):
+
+```ts
+export default defineExtension({
+    contributes: {
+        blocks,
+        toolbox,
+        generator: {
+            arduino: generator
+        },
+        messages: {
+            en: {
+                IO_CATEGORY: 'Input / Output',
+                IO_DIGITAL_WRITE_MSG: 'digital write pin %1 to %2',
+                IO_DIGITAL_WRITE_TOOLTIP: 'Write a digital value (HIGH/LOW) to a pin'
+            },
+            de: {
+                IO_CATEGORY: 'Ein- / Ausgabe',
+                IO_DIGITAL_WRITE_MSG: 'digital schreibe Pin %1 auf %2',
+                IO_DIGITAL_WRITE_TOOLTIP: 'Schreibt einen digitalen Wert (HIGH/LOW) an einen Pin'
+            }
+        }
+    }
+});
+```
+
+#### Referencing Messages in Blocks and Toolboxes
+- In JSON block definitions and tooltips, use `%{BKY_KEY_NAME}` (e.g. `message0: '%{BKY_IO_DIGITAL_WRITE_MSG}'`, `tooltip: '%{BKY_IO_DIGITAL_WRITE_TOOLTIP}'`).
+- In toolbox categories, use `name: '%{BKY_IO_CATEGORY}'` to enable automatic translation when the user switches languages.
+- **Layered Fallback**: English (`en`) is loaded as a baseline. When a user selects another locale, any untranslated keys safely fall back to their English equivalents.
+
 ---
 
 ## 5. Generator Backbone Contracts and Utilities
