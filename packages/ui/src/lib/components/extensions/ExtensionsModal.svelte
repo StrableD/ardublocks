@@ -46,6 +46,13 @@
         }
     });
 
+    function syncExtensionState(id: string) {
+        const ext = extensionList.find((item) => item.id === id);
+        if (ext && gui) {
+            ext.isActive = gui.extensions.isActive(id);
+        }
+    }
+
     async function handleActivate(id: string) {
         if (!gui) return;
         try {
@@ -53,10 +60,7 @@
         } catch (err) {
             console.error(`Failed to activate extension ${id}:`, err);
         } finally {
-            const ext = extensionList.find(item => item.id === id);
-            if (ext) {
-                ext.isActive = gui.extensions.isActive(id);
-            }
+            syncExtensionState(id);
         }
     }
 
@@ -67,10 +71,7 @@
         } catch (err) {
             console.error(`Failed to deactivate extension ${id}:`, err);
         } finally {
-            const ext = extensionList.find(item => item.id === id);
-            if (ext) {
-                ext.isActive = gui.extensions.isActive(id);
-            }
+            syncExtensionState(id);
         }
     }
 </script>

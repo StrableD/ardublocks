@@ -8,7 +8,9 @@
 <script lang="ts">
     import * as Select from '$lib/components/ui/select/index.js';
     import { settings } from '$lib/settings.svelte';
-    import { getLocale, setLocale } from '$lib/paraglide/runtime';
+    import { setLocale, locales } from '$lib/paraglide/runtime';
+
+    type SupportedLocale = (typeof locales)[number];
 
     /**
      * Properties accepted by the LanguageSelect component.
@@ -30,8 +32,7 @@
      */
     async function setLanguage(newLanguage: string) {
         settings.value.language = newLanguage;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setLocale(newLanguage as any, { reload: false });
+        setLocale(newLanguage as SupportedLocale, { reload: false });
         try {
             const { BlockGui } = await import('$lib/controller/BlockGui');
             if (BlockGui.instance) {

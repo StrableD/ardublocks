@@ -18,8 +18,8 @@ const localeMap: Record<string, unknown> = {
  * @param blocklyInstance - Optional target Blockly instance (defaults to global Blockly).
  */
 export function loadBlocklyLocale(locale: string, blocklyInstance: typeof Blockly = Blockly) {
-    const raw = localeMap[locale] || localeMap.en;
-    const messages = (raw && typeof raw === 'object' && 'default' in raw) ? (raw as any).default : raw;
+    const raw = localeMap[locale] ?? localeMap.en;
+    const messages = (raw as { default?: Record<string, string> })?.default ?? (raw as Record<string, string>);
 
     if (messages && blocklyInstance.Msg) {
         Object.assign(blocklyInstance.Msg, messages);

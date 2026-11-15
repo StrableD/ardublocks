@@ -90,13 +90,7 @@ export class ExtensionRegister {
      */
     setLocale(locale: string, blocklyInstance?: typeof Blockly) {
         this.currentLocale = locale;
-        const instances = new Set<typeof Blockly>(
-            [
-                Blockly,
-                blocklyInstance as any,
-                typeof globalThis !== 'undefined' ? (globalThis as any).Blockly : undefined
-            ].filter(Boolean)
-        );
+        const instances = new Set(this.getBlocklyInstances(blocklyInstance));
 
         for (const id of this.activeExtensions) {
             const ext = this.getExtension(id);
@@ -219,15 +213,22 @@ export class ExtensionRegister {
     }
 
     /**
+     * Collects all active Blockly instances across module, context, and global environments.
+     */
+    private getBlocklyInstances(custom?: typeof Blockly): (typeof Blockly)[] {
+        return [
+            Blockly,
+            custom,
+            typeof globalThis !== 'undefined' ? (globalThis as { Blockly?: typeof Blockly }).Blockly : undefined
+        ].filter((b): b is typeof Blockly => Boolean(b));
+    }
+
+    /**
      * Applies frontend extension contributions to Blockly.
      */
     private registerBlocks(blocks: BlockContribution, ctx: ExtensionContext): void {
         const resolvedBlocks = typeof blocks === 'function' ? blocks(ctx) : blocks;
-        const instances = [
-            Blockly,
-            ctx.Blockly as any,
-            typeof globalThis !== 'undefined' ? (globalThis as any).Blockly : undefined
-        ].filter(Boolean);
+        const instances = this.getBlocklyInstances(ctx.Blockly);
 
         for (const b of instances) {
             const blockMap = Array.isArray(resolvedBlocks)
