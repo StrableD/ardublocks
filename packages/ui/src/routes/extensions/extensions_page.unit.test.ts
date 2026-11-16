@@ -111,4 +111,18 @@ describe('Extensions Gallery Page (+page.svelte)', () => {
         expect(consoleErrorSpy).toHaveBeenCalled();
         consoleErrorSpy.mockRestore();
     });
+
+    it('sorts non-builtin extensions before builtin extensions so builtins are at the bottom', async () => {
+        render(ExtensionsPage);
+
+        await vi.waitFor(() => {
+            const titles = Array.from(document.querySelectorAll('[data-slot="card-title"]')).map((el) =>
+                el.textContent?.trim()
+            );
+            expect(titles.length).toBeGreaterThanOrEqual(2);
+            // OLED Display (first-party) must come before Core Builtin Blocks (builtin)
+            expect(titles[0]).toBe('OLED Display');
+            expect(titles[1]).toBe('Core Builtin Blocks');
+        });
+    });
 });

@@ -117,4 +117,33 @@ describe('ExtensionCard.svelte Component', () => {
 
         expect(screen.queryByRole('link', { name: /Repository/i })).toBeNull();
     });
+
+    it('maintains the same button element reference when transitioning between active and inactive', async () => {
+        const onActivate = vi.fn();
+        const onDeactivate = vi.fn();
+
+        const { rerender } = render(ExtensionCard, {
+            props: {
+                extension: baseExt,
+                isActive: false,
+                isBuiltin: false,
+                onActivate,
+                onDeactivate
+            }
+        });
+
+        const initialBtn = screen.getByRole('button', { name: /Activate/i });
+        expect(initialBtn).toBeTruthy();
+
+        await rerender({
+            extension: baseExt,
+            isActive: true,
+            isBuiltin: false,
+            onActivate,
+            onDeactivate
+        });
+
+        const updatedBtn = screen.getByRole('button', { name: /Deactivate/i });
+        expect(updatedBtn).toBe(initialBtn);
+    });
 });

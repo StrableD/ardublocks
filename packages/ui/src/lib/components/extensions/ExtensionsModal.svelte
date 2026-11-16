@@ -15,22 +15,30 @@
     let gui = $state<BlockGui | undefined>(undefined);
     let extensionList = $state<ExtensionItem[]>([]);
     let isLoading = $state(true);
+    let scrollContainer = $state<HTMLDivElement | undefined>(undefined);
 
     async function loadExtensions() {
         if (!gui) return;
         if (extensionList.length === 0) isLoading = true;
         const available = await gui.extensions.list();
-        extensionList = available.map(ext => ({
-            id: ext.manifest.id,
-            name: ext.manifest.name,
-            description: ext.manifest.description,
-            author: ext.manifest.authors?.join(', ') || 'Unknown',
-            version: ext.manifest.version,
-            repository: ext.manifest.repository,
-            type: ext.origin,
-            isActive: gui?.extensions.isActive(ext.manifest.id) ?? false,
-            isBuiltin: ext.origin === 'builtin'
-        }));
+        extensionList = available
+            .map((ext) => ({
+                id: ext.manifest.id,
+                name: ext.manifest.name,
+                description: ext.manifest.description,
+                author: ext.manifest.authors?.join(', ') || 'Unknown',
+                version: ext.manifest.version,
+                repository: ext.manifest.repository,
+                type: ext.origin,
+                isActive: gui?.extensions.isActive(ext.manifest.id) ?? false,
+                isBuiltin: ext.origin === 'builtin'
+            }))
+            .sort((a, b) => {
+                if (a.isBuiltin !== b.isBuiltin) {
+                    return a.isBuiltin ? 1 : -1;
+                }
+                return a.name.localeCompare(b.name);
+            });
         isLoading = false;
     }
 
@@ -47,9 +55,13 @@
     });
 
     function syncExtensionState(id: string) {
+        const savedScroll = scrollContainer?.scrollTop;
         const ext = extensionList.find((item) => item.id === id);
         if (ext && gui) {
             ext.isActive = gui.extensions.isActive(id);
+        }
+        if (savedScroll !== undefined && scrollContainer && scrollContainer.scrollTop !== savedScroll) {
+            scrollContainer.scrollTop = savedScroll;
         }
     }
 
@@ -77,12 +89,12 @@
 </script>
 
 <Dialog.Root bind:open={open}>
-    <Dialog.Content class="max-w-none w-screen h-screen overflow-y-auto rounded-none border-none p-6 flex flex-col sm:max-w-none gap-0">
+    <Dialog.Content class="max-w-none w-screen h-screen overflow-hidden rounded-none border-none p-6 flex flex-col sm:max-w-none gap-0">
         <Dialog.Header class="mb-4 flex-none">
             <Dialog.Title>{m['extension.title']()}</Dialog.Title>
         </Dialog.Header>
 
-        <div class="flex-1 overflow-y-auto p-1">
+        <div bind:this={scrollContainer} class="flex-1 overflow-y-auto p-1">
             {#if isLoading}
                 <p class="text-muted-foreground">{m['extension.loading']()}</p>
             {:else}

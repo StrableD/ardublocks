@@ -63,19 +63,18 @@
 	</Card.Content>
 	<Card.Footer>
 		{#if data.isBuiltin}
-			<Button disabled variant="outline" class="w-full"
+			<Button disabled variant="outline" class="w-full" type="button"
 				>{m["extension.builtin_active"]()}</Button
 			>
-		{:else if data.isActive}
-			<Button
-				variant="destructive"
-				class="w-full cursor-pointer"
-				onclick={handleDeactivate}>{m["extension.deactivate"]()}</Button
-			>
 		{:else}
-			<Button class="w-full cursor-pointer" onclick={handleActivate}
-				>{m["extension.activate"]()}</Button
+			<Button
+				type="button"
+				variant={data.isActive ? "destructive" : "default"}
+				class="w-full cursor-pointer"
+				onclick={data.isActive ? handleDeactivate : handleActivate}
 			>
+				{data.isActive ? m["extension.deactivate"]() : m["extension.activate"]()}
+			</Button>
 		{/if}
 	</Card.Footer>
 </Card.Root>
