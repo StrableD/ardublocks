@@ -10,9 +10,16 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 )
+
+var validExtensionIDPattern = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
+
+func isValidExtensionID(id string) bool {
+	return validExtensionIDPattern.MatchString(id) && id != "." && id != ".."
+}
 
 type ExtensionAuthor struct {
 	Name  string `json:"name"`
@@ -372,7 +379,14 @@ func (s *ExtensionService) Install(source string, installType string) error {
 		return fmt.Errorf("extension manifest missing 'id'")
 	}
 
+	if !isValidExtensionID(manifest.ID) {
+		return fmt.Errorf("invalid extension id: %q (must contain only alphanumeric characters, dashes, and underscores)", manifest.ID)
+	}
+
 	targetDir := filepath.Join(destDir, manifest.ID)
+	if filepath.Dir(filepath.Clean(targetDir)) != filepath.Clean(destDir) {
+		return fmt.Errorf("invalid extension id: traversal detected in %q", manifest.ID)
+	}
 	// Remove existing if reinstalling
 	_ = os.RemoveAll(targetDir)
 
@@ -385,12 +399,19 @@ func (s *ExtensionService) Install(source string, installType string) error {
 }
 
 func (s *ExtensionService) Uninstall(id string) error {
+	if !isValidExtensionID(id) {
+		return fmt.Errorf("invalid extension id: %q (must contain only alphanumeric characters, dashes, and underscores)", id)
+	}
+
 	destDir, err := getThirdPartyExtensionsDir()
 	if err != nil {
 		return fmt.Errorf("failed to get extensions directory: %w", err)
 	}
 
 	targetDir := filepath.Join(destDir, id)
+	if filepath.Dir(filepath.Clean(targetDir)) != filepath.Clean(destDir) {
+		return fmt.Errorf("invalid extension id: traversal detected in %q", id)
+	}
 	if _, err := os.Stat(targetDir); os.IsNotExist(err) {
 		return fmt.Errorf("extension %q is not installed in %s", id, destDir)
 	}
@@ -424,6 +445,9 @@ func copyDir(src, dst string) error {
 	})
 }
 
+// maxZipEntrySize defines the maximum allowed decompressed file size per entry (50 MB) to guard against zip bombs.
+const maxZipEntrySize = 50 * 1024 * 1024
+
 func unzip(src, dst string) error {
 	r, err := zip.OpenReader(src)
 	if err != nil {
@@ -454,11 +478,15 @@ func unzip(src, dst string) error {
 			outFile.Close()
 			return err
 		}
-		_, err = io.Copy(outFile, rc)
+		limitedRc := io.LimitReader(rc, maxZipEntrySize+1)
+		n, err := io.Copy(outFile, limitedRc)
 		outFile.Close()
 		rc.Close()
 		if err != nil {
 			return err
+		}
+		if n > maxZipEntrySize {
+			return fmt.Errorf("file in zip exceeds maximum allowed size (%d bytes): %s", maxZipEntrySize, fpath)
 		}
 	}
 	return nil
