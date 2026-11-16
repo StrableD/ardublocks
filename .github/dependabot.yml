@@ -25,6 +25,10 @@ updates:
       - "Ronjar"
     reviewers:
       - "Ronjar"
+    # Ignore major version bumps for grouped dependencies (handle in dedicated migration PRs)
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     # Group dependencies to reduce PR noise
     groups:
       frontend-dependencies:
@@ -55,6 +59,12 @@ updates:
       - "StrableD"
     reviewers:
       - "StrableD"
+    # Ignore major version bumps and nightly pre-releases
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "*"
+        versions: ["*-nightly*"]
     groups:
       backend-dependencies:
         patterns:
@@ -83,6 +93,12 @@ updates:
       - "StrableD"
     reviewers:
       - "StrableD"
+    # Ignore major version bumps and nightly pre-releases
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "*"
+        versions: ["*-nightly*"]
     groups:
       backend-dependencies:
         patterns:
@@ -111,6 +127,12 @@ updates:
       - "StrableD"
     reviewers:
       - "StrableD"
+    # Ignore major version bumps and nightly pre-releases
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "*"
+        versions: ["*-nightly*"]
     groups:
       backend-dependencies:
         patterns:
@@ -139,6 +161,12 @@ updates:
       - "StrableD"
     reviewers:
       - "StrableD"
+    # Ignore major version bumps and nightly pre-releases
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "*"
+        versions: ["*-nightly*"]
     groups:
       backend-dependencies:
         patterns:
@@ -167,6 +195,12 @@ updates:
       - "StrableD"
     reviewers:
       - "StrableD"
+    # Ignore major version bumps and nightly pre-releases
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "*"
+        versions: ["*-nightly*"]
     groups:
       backend-dependencies:
         patterns:
@@ -195,6 +229,12 @@ updates:
       - "StrableD"
     reviewers:
       - "StrableD"
+    # Ignore major version bumps and nightly pre-releases
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "*"
+        versions: ["*-nightly*"]
     groups:
       backend-dependencies:
         patterns:
