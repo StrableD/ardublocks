@@ -114,6 +114,10 @@ export class BlockGui {
 		return BlockGui.instance;
 	}
 
+	static getInstance(): BlockGui | undefined {
+		return BlockGui.instance;
+	}
+
 	/**
 	 * Synchronizes core Blockly and extension block translations with the given locale.
 	 *

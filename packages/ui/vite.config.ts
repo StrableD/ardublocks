@@ -42,10 +42,12 @@ export default defineConfig({
                 changeOrigin: true,
                 configure: (proxy) => {
                     proxy.on('error', (_err, _req, res) => {
-                        if (!res.headersSent) {
+                        if ('headersSent' in res && !res.headersSent && 'writeHead' in res) {
                             res.writeHead(502, { 'Content-Type': 'application/json' });
                         }
-                        res.end(JSON.stringify({ error: 'Backend unreachable' }));
+                        if ('end' in res) {
+                            res.end(JSON.stringify({ error: 'Backend unreachable' }));
+                        }
                     });
                 }
             }

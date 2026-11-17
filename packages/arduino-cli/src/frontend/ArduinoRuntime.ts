@@ -24,6 +24,10 @@ export class ArduinoRuntime {
         return await this.client.init(options);
     }
 
+    async isReady(): Promise<boolean> {
+        return await this.client.isReady();
+    }
+
 
     async listBoards() {
         return await this.client.listBoards();

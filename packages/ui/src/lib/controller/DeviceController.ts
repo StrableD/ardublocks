@@ -3,6 +3,7 @@
  */
 
 import type { DeviceRuntime } from "@ardublocks/devices/frontend";
+import type { Device } from "@ardublocks/devices";
 import type { EventBus } from "./EventBus";
 import type { ArduinoRuntime } from "@ardublocks/arduino-cli/frontend";
 
@@ -80,7 +81,7 @@ export class DeviceController {
                 const board = connectedBoards.find((board: any) => board?.matching?.some((m: any) => m?.fqbn === device.getFQBN() || m?.name === device.getName()));
                 return board ? { device, board } : undefined;
             })
-            .filter(c => c !== undefined);
+            .filter((c): c is { device: Device; board: any } => c !== undefined);
     }
 
     /**

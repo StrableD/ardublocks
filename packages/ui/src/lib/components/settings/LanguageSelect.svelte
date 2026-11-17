@@ -35,8 +35,9 @@
         setLocale(newLanguage as SupportedLocale, { reload: false });
         try {
             const { BlockGui } = await import('$lib/controller/BlockGui');
-            if (BlockGui.instance) {
-                BlockGui.instance.setLocale(newLanguage);
+            const gui = BlockGui.getInstance();
+            if (gui) {
+                gui.setLocale(newLanguage);
             }
         } catch {
             // BlockGui might not be initialized yet

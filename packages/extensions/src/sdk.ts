@@ -1,6 +1,6 @@
 import type { ArduinoService } from '@ardublocks/arduino-cli/frontend';
 import type { DeviceService } from '@ardublocks/devices/frontend';
-import type { default as Blockly } from 'blockly';
+import type * as Blockly from 'blockly';
 import type { ForBlock } from './generators';
 
 export { PinType, type DevicePin } from '@ardublocks/devices';

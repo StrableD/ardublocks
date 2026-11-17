@@ -38,12 +38,22 @@ export class EventBus {
 	 * @param event - The event name to listen for.
 	 * @param listener - The callback function to execute when the event is emitted.
 	 */
-	on<K extends keyof Events>(event: K, listener: (data: Events[K]) => void) {
+	on<K extends keyof Events>(event: K, listener: (data: Events[K]) => void): () => void {
 		const list = this.listeners.get(event) ?? [];
 
 		list.push(listener);
 
 		this.listeners.set(event, list);
+
+		return () => {
+			const current = this.listeners.get(event);
+			if (current) {
+				this.listeners.set(
+					event,
+					current.filter((cb) => cb !== listener),
+				);
+			}
+		};
 	}
 
 	/**
