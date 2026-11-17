@@ -77,4 +77,34 @@ describe('Servo Extension', () => {
             expect(workspaceCode).toContain('void loop()');
         });
     });
+
+    describe('Localization', () => {
+        it('applies English and German localized messages from contributes.messages to Blockly.Msg', () => {
+            tester.register.setLocale('en');
+            expect(Blockly.Msg['SERVO_WRITE_MSG']).toBe('Servo %1 write angle %2');
+            expect(Blockly.Msg['SERVO_ATTACH_TOOLTIP']).toBe('Attaches a Servo motor instance to a specific pin.');
+
+            tester.register.setLocale('de');
+            expect(Blockly.Msg['SERVO_WRITE_MSG']).toBe('Servo %1 setze Winkel %2');
+            expect(Blockly.Msg['SERVO_ATTACH_TOOLTIP']).toBe('Verbindet eine Servomotor-Instanz mit einem bestimmten Pin.');
+        });
+
+        it('localizes attach block labels in Blockly.Msg', () => {
+            tester.register.setLocale('en');
+            expect(Blockly.Msg['SERVO_ATTACH_TITLE']).toBe('Attach Servo');
+            expect(Blockly.Msg['SERVO_ATTACH_TO_PIN']).toBe('to pin');
+
+            tester.register.setLocale('de');
+            expect(Blockly.Msg['SERVO_ATTACH_TITLE']).toBe('Verbinde Servo');
+            expect(Blockly.Msg['SERVO_ATTACH_TO_PIN']).toBe('an Pin');
+        });
+
+        it('localizes toolbox category label in Blockly.Msg', () => {
+            tester.register.setLocale('en');
+            expect(Blockly.Msg['SERVO_CATEGORY']).toBe('Servo');
+
+            tester.register.setLocale('de');
+            expect(Blockly.Msg['SERVO_CATEGORY']).toBe('Servo');
+        });
+    });
 });

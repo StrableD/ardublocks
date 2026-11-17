@@ -50,8 +50,8 @@ export class CodeController {
 	 *
 	 * @param listener - Callback invoked when the generated code changes.
 	 */
-	onCodeChanged(listener: CodeListener) {
-		this.eventBus.on("codeChanged", listener);
+	onCodeChanged(listener: CodeListener): () => void {
+		return this.eventBus.on("codeChanged", listener);
 	}
 
 	/**

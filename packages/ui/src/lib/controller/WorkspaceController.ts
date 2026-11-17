@@ -18,6 +18,7 @@ import type {
 	WorkspaceState,
 } from "./types";
 import { darkTheme, lightTheme } from "./theme";
+import { loadBlocklyLocale } from "./blocklyLocale";
 
 
 /**
@@ -152,6 +153,27 @@ export class WorkspaceController {
 			Events.enable();
 		}
 		this.eventBus.emit("workspaceLoaded", undefined);
+	}
+
+	/**
+	 * Updates the active Blockly core locale and refreshes workspace blocks in place.
+	 *
+	 * @param locale - Target locale tag (e.g. 'en', 'de').
+	 */
+	setLocale(locale: string) {
+		loadBlocklyLocale(locale, Blockly);
+		if (this._workspace) {
+			Events.disable();
+			try {
+				for (const block of this._workspace.getAllBlocks(false)) {
+					if (block.rendered) {
+						block.render();
+					}
+				}
+			} finally {
+				Events.enable();
+			}
+		}
 	}
 
 	/**

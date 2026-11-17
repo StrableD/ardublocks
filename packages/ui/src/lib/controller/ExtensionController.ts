@@ -164,6 +164,15 @@ export class ExtensionController {
     }
 
     /**
+     * Updates the locale for extension messages and refreshes the workspace toolbox.
+     *
+     * @param locale - Target locale tag (e.g. 'en', 'de').
+     */
+    setLocale(locale: string) {
+        this.runtime.setLocale(locale, this.workspace.current);
+    }
+
+    /**
      * Internal setup method to load and potentially activate available extensions
      * based on their origin (e.g. builtin).
      */

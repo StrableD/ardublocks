@@ -8,7 +8,9 @@
 <script lang="ts">
     import * as Select from '$lib/components/ui/select/index.js';
     import { settings } from '$lib/settings.svelte';
-    import { getLocale, setLocale } from '$lib/paraglide/runtime';
+    import { setLocale, locales } from '$lib/paraglide/runtime';
+
+    type SupportedLocale = (typeof locales)[number];
 
     /**
      * Properties accepted by the LanguageSelect component.
@@ -21,17 +23,25 @@
         { value: 'de', label: 'Deutsch' }
     ];
 
-    const value = $derived(getLocale());
+    const value = $derived(settings.value.language);
 
     /**
      * Updates the current application locale and persists it in settings.
      *
      * @param newLanguage - The selected language tag (e.g. 'en', 'de').
      */
-    function setLanguage(newLanguage: string) {
+    async function setLanguage(newLanguage: string) {
         settings.value.language = newLanguage;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        setLocale(newLanguage as any);
+        setLocale(newLanguage as SupportedLocale, { reload: false });
+        try {
+            const { BlockGui } = await import('$lib/controller/BlockGui');
+            const gui = BlockGui.getInstance();
+            if (gui) {
+                gui.setLocale(newLanguage);
+            }
+        } catch {
+            // BlockGui might not be initialized yet
+        }
     }
 
 const triggerContent = $derived(languages.find(f => f.value === value)?.label ?? 'Select language');

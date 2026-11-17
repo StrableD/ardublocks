@@ -19,12 +19,12 @@ function defineAttachBlock(ctx: ExtensionContext) {
         init: function (this: Blockly.Block) {
             this.setHelpUrl('');
             this.setStyle('arduino_block');
-            this.setTooltip('Attaches a Servo motor instance to a specific pin.');
+            this.setTooltip('%{BKY_SERVO_ATTACH_TOOLTIP}');
 
             this.appendDummyInput()
-                .appendField('Attach Servo')
+                .appendField(ctx.Blockly.Msg['SERVO_ATTACH_TITLE'] || 'Attach Servo')
                 .appendField(new ctx.Blockly.FieldTextInput('myServo'), 'VAR')
-                .appendField('to pin')
+                .appendField(ctx.Blockly.Msg['SERVO_ATTACH_TO_PIN'] || 'to pin')
                 .appendField(new ctx.Blockly.FieldDropdown(getPinOptions.bind(null, ctx, undefined)), 'PIN');
             this.setPreviousStatement(true, null);
             this.setNextStatement(true, null);
@@ -34,7 +34,7 @@ function defineAttachBlock(ctx: ExtensionContext) {
 
 const writeBlock = {
     type: ServoNames.WRITE,
-    message0: 'Servo %1 write angle %2',
+    message0: '%{BKY_SERVO_WRITE_MSG}',
     args0: [
         {
             type: 'field_input',
@@ -48,7 +48,7 @@ const writeBlock = {
         }
     ],
     style: 'arduino_block',
-    tooltip: 'Writes a value in degrees (0 to 180) to the servo motor.',
+    tooltip: '%{BKY_SERVO_WRITE_TOOLTIP}',
     helpUrl: '',
     previousStatement: null,
     nextStatement: null
@@ -56,7 +56,7 @@ const writeBlock = {
 
 const readBlock = {
     type: ServoNames.READ,
-    message0: 'Servo %1 read angle',
+    message0: '%{BKY_SERVO_READ_MSG}',
     args0: [
         {
             type: 'field_input',
@@ -66,13 +66,13 @@ const readBlock = {
     ],
     output: 'Number',
     style: 'arduino_block',
-    tooltip: 'Reads the current angle of the servo (0 to 180 degrees).',
+    tooltip: '%{BKY_SERVO_READ_TOOLTIP}',
     helpUrl: ''
 };
 
 const detachBlock = {
     type: ServoNames.DETACH,
-    message0: 'Detach Servo %1',
+    message0: '%{BKY_SERVO_DETACH_MSG}',
     args0: [
         {
             type: 'field_input',
@@ -81,7 +81,7 @@ const detachBlock = {
         }
     ],
     style: 'arduino_block',
-    tooltip: 'Detaches the servo motor variable from its pin.',
+    tooltip: '%{BKY_SERVO_DETACH_TOOLTIP}',
     helpUrl: '',
     previousStatement: null,
     nextStatement: null
@@ -89,7 +89,7 @@ const detachBlock = {
 
 const writeMicrosecondsBlock = {
     type: ServoNames.WRITE_MICROSECONDS,
-    message0: 'Servo %1 write microseconds %2',
+    message0: '%{BKY_SERVO_WRITE_US_MSG}',
     args0: [
         {
             type: 'field_input',
@@ -103,7 +103,7 @@ const writeMicrosecondsBlock = {
         }
     ],
     style: 'arduino_block',
-    tooltip: 'Writes pulse width in microseconds directly to the servo.',
+    tooltip: '%{BKY_SERVO_WRITE_US_TOOLTIP}',
     helpUrl: '',
     previousStatement: null,
     nextStatement: null

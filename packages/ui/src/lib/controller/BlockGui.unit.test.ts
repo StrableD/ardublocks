@@ -52,4 +52,19 @@ describe('BlockGui Coordinator Unit Tests', () => {
         const gui2 = await BlockGui.init();
         expect(gui2).toBe(gui);
     });
+
+    it('synchronizes extensions before workspace when setLocale is called', async () => {
+        const gui = await BlockGui.init();
+        const callOrder: string[] = [];
+        vi.spyOn(gui.extensions, 'setLocale').mockImplementation(() => {
+            callOrder.push('extensions');
+        });
+        vi.spyOn(gui.workspace, 'setLocale').mockImplementation(() => {
+            callOrder.push('workspace');
+        });
+
+        gui.setLocale('de');
+
+        expect(callOrder).toEqual(['extensions', 'workspace']);
+    });
 });

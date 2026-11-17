@@ -6,7 +6,6 @@
     import * as Select from '$lib/components/ui/select/index.js';
     import * as InputGroup from '$lib/components/ui/input-group/index.js';
     import * as m from '$lib/paraglide/messages.js';
-    import type { SerialDataCallback } from '@/features';
 
     /**
      * Props for the SerialConsole component.

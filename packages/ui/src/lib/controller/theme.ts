@@ -68,8 +68,7 @@ const categoryStyles: { [key: string]: Theme.CategoryStyle } = {
 };
 
 const componentStyles: Theme.ComponentStyle = {
-    selectedGlowColour: '#fff200',
-    replacementGlowColour: '#fff200'
+    selectedGlowColour: '#fff200'
 };
 
 const darkComponentStyles: Theme.ComponentStyle = {
@@ -83,8 +82,7 @@ const darkComponentStyles: Theme.ComponentStyle = {
     scrollbarOpacity: 0.4,
     insertionMarkerColour: '#ffffff',
     insertionMarkerOpacity: 0.3,
-    selectedGlowColour: '#fff200',
-    replacementGlowColour: '#fff200'
+    selectedGlowColour: '#fff200'
 };
 
 const fontStyle: Theme.FontStyle = {

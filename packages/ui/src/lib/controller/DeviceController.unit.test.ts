@@ -91,8 +91,8 @@ describe('DeviceController Unit Tests', () => {
 
         const connected = await controller.listConnectedDevices();
         expect(connected).toHaveLength(1);
-        expect(connected[0]?.device.getFQBN()).toBe('arduino:avr:uno');
-        expect(connected[0]?.board.port).toBe('/dev/ttyACM0');
+        expect(connected[0]?.device?.getFQBN()).toBe('arduino:avr:uno');
+        expect(connected[0]?.board?.port).toBe('/dev/ttyACM0');
     });
 
     it('returns empty array when no connected boards match catalog devices', async () => {

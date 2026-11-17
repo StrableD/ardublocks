@@ -9,6 +9,7 @@ export class ExtensionRegister {
     private extensionContribution: Map<string, Extension> = new Map();
     private activeExtensions: string[] = [];
     private toolboxContent: Blockly.utils.toolbox.ToolboxItemInfo[] = [];
+    private currentLocale: string = 'en';
 
     constructor(private generators: Record<string, CodeGenerator>) {}
 
@@ -76,6 +77,71 @@ export class ExtensionRegister {
         return [...this.activeExtensions];
     }
 
+    getLocale(): string {
+        return this.currentLocale;
+    }
+
+    /**
+     * Updates the active locale for all currently registered active extensions
+     * and injects their message tables into the targeted Blockly instances.
+     *
+     * @param locale - Target locale tag (e.g. 'en', 'de').
+     * @param blocklyInstance - Optional target Blockly instance.
+     */
+    setLocale(locale: string, blocklyInstance?: typeof Blockly) {
+        this.currentLocale = locale;
+        const instances = new Set(this.getBlocklyInstances(blocklyInstance));
+
+        for (const id of this.activeExtensions) {
+            const ext = this.getExtension(id);
+            if (ext) {
+                for (const b of instances) {
+                    this.applyExtensionMessages(ext, locale, b);
+                }
+            }
+        }
+    }
+
+    /**
+     * Injects an extension's messages into Blockly.Msg using layered fallback
+     * (English baseline followed by the requested locale) with prototype protection.
+     *
+     * @param ext - The extension providing contributes.messages.
+     * @param locale - Target locale tag.
+     * @param b - Target Blockly instance containing Msg.
+     */
+    private applyExtensionMessages(ext: Extension, locale: string, b: typeof Blockly) {
+        if (!ext.contributes?.messages || !b?.Msg) return;
+
+        // Apply English baseline first if present
+        if (ext.contributes.messages['en']) {
+            this.safeAssignMessages(b.Msg, ext.contributes.messages['en']);
+        }
+
+        // Layer requested locale messages on top
+        if (locale !== 'en' && ext.contributes.messages[locale]) {
+            this.safeAssignMessages(b.Msg, ext.contributes.messages[locale]);
+        } else if (!ext.contributes.messages['en']) {
+            const fallback = ext.contributes.messages[locale] || Object.values(ext.contributes.messages)[0];
+            if (fallback) {
+                this.safeAssignMessages(b.Msg, fallback);
+            }
+        }
+    }
+
+    /**
+     * Safely copies key-value string messages to the target dictionary,
+     * ignoring dangerous prototype pollution keys.
+     */
+    private safeAssignMessages(target: Record<string, string>, source: Record<string, string>) {
+        for (const [key, val] of Object.entries(source)) {
+            if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+            if (typeof val === 'string') {
+                target[key] = val;
+            }
+        }
+    }
+
     async activateExtension(id: string, ctx: ExtensionContext) {
         const extension = this.getExtension(id);
         if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
@@ -83,6 +149,7 @@ export class ExtensionRegister {
         try {
             await extension.activate?.(ctx);
 
+            this.applyExtensionMessages(extension, this.currentLocale, ctx.Blockly || Blockly);
             this.registerBlocks(extension.contributes.blocks, ctx);
             this.toolboxContent.push(extension.contributes.toolbox);
             this.updateToolbox(ctx.workspace);
@@ -146,15 +213,22 @@ export class ExtensionRegister {
     }
 
     /**
+     * Collects all active Blockly instances across module, context, and global environments.
+     */
+    private getBlocklyInstances(custom?: typeof Blockly): (typeof Blockly)[] {
+        return [
+            Blockly,
+            custom,
+            typeof globalThis !== 'undefined' ? (globalThis as { Blockly?: typeof Blockly }).Blockly : undefined
+        ].filter((b): b is typeof Blockly => Boolean(b));
+    }
+
+    /**
      * Applies frontend extension contributions to Blockly.
      */
     private registerBlocks(blocks: BlockContribution, ctx: ExtensionContext): void {
         const resolvedBlocks = typeof blocks === 'function' ? blocks(ctx) : blocks;
-        const instances = [
-            Blockly,
-            ctx.Blockly as any,
-            typeof globalThis !== 'undefined' ? (globalThis as any).Blockly : undefined
-        ].filter(Boolean);
+        const instances = this.getBlocklyInstances(ctx.Blockly);
 
         for (const b of instances) {
             const blockMap = Array.isArray(resolvedBlocks)

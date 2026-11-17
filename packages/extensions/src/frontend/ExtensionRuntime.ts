@@ -1,7 +1,7 @@
 import * as Blockly from 'blockly';
 import type { CodeGenerator } from '../generators';
 import type { CodingLanguage } from '../manifest';
-import type { Extension } from '../sdk';
+import type { Extension, ExtensionContext } from '../sdk';
 import { ExtensionClient } from './ExtensionClient';
 import { ExtensionRegister } from './register';
 
@@ -37,7 +37,7 @@ export class ExtensionRuntime {
         const register = this.register;
 
         const extensions = await this.client.list();
-        extensions.forEach(extension => register.registerExtensionMetadata(extension));
+        extensions.forEach((extension: any) => register.registerExtensionMetadata(extension));
     }
 
     async loadExtension(id: string) {
@@ -183,14 +183,24 @@ export class ExtensionRuntime {
         if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
         this.register.refreshToolbox(workspace);
     }
+
+    setLocale(locale: string, workspace?: Blockly.WorkspaceSvg) {
+        if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
+        const effectiveBlockly = this.options?.blockly || (typeof globalThis !== 'undefined' && (globalThis as any).Blockly) || Blockly;
+        this.register.setLocale(locale, effectiveBlockly);
+        if (workspace) {
+            this.refreshToolbox(workspace);
+        }
+    }
+
+    getLocale(): string {
+        return this.register?.getLocale() ?? 'en';
+    }
 }
 
 export interface ExtensionRuntimeOptions {
     generators: Record<CodingLanguage, CodeGenerator>;
     blockly?: typeof Blockly;
-    services: {
-        arduino: unknown;
-        device: unknown;
-    };
+    services: ExtensionContext['services'];
 }
 

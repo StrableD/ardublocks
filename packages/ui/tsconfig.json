@@ -1,5 +1,5 @@
 {
-    "extends": ["./.svelte-kit/tsconfig.json", "../../tsconfig.base.json"],
+    "extends": ["../../tsconfig.base.json", "./.svelte-kit/tsconfig.json"],
     "compilerOptions": {
         "rewriteRelativeImportExtensions": true,
         "allowJs": true,
@@ -10,6 +10,8 @@
         "skipLibCheck": true,
         "sourceMap": true,
         "strict": true,
+        "noUnusedLocals": false,
+        "noUnusedParameters": false,
         "moduleResolution": "bundler"
     }
     // Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias

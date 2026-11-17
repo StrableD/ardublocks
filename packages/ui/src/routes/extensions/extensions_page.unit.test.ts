@@ -26,12 +26,18 @@ const mockExtensionsList = [
     }
 ];
 
+const activeIds = new Set(['ext-builtin-core']);
+
 const mockGui = {
     extensions: {
         list: vi.fn().mockResolvedValue(mockExtensionsList),
-        isActive: vi.fn().mockImplementation((id: string) => id === 'ext-builtin-core'),
-        activate: vi.fn().mockResolvedValue(undefined),
-        deactivate: vi.fn().mockResolvedValue(undefined)
+        isActive: vi.fn().mockImplementation((id: string) => activeIds.has(id)),
+        activate: vi.fn().mockImplementation(async (id: string) => {
+            activeIds.add(id);
+        }),
+        deactivate: vi.fn().mockImplementation(async (id: string) => {
+            activeIds.delete(id);
+        })
     }
 };
 
@@ -43,6 +49,8 @@ vi.mock('$lib/controller/BlockGui', () => ({
 
 describe('Extensions Gallery Page (+page.svelte)', () => {
     beforeEach(() => {
+        activeIds.clear();
+        activeIds.add('ext-builtin-core');
         vi.clearAllMocks();
     });
 
@@ -64,7 +72,31 @@ describe('Extensions Gallery Page (+page.svelte)', () => {
         });
     });
 
-    it('triggers activation when Activate button is clicked on inactive extension', async () => {
+    it('triggers activation when Activate button is clicked on inactive extension without reloading list', async () => {
+        render(ExtensionsPage);
+
+        await vi.waitFor(() => {
+            expect(screen.getByText('OLED Display')).toBeTruthy();
+        });
+
+        expect(mockGui.extensions.list).toHaveBeenCalledTimes(1);
+
+        const activateBtn = screen.getByRole('button', { name: /Activate/i });
+        await fireEvent.click(activateBtn);
+
+        expect(mockGui.extensions.activate).toHaveBeenCalledWith('ext-oled-display');
+        // Does not re-fetch the entire list from scratch (prevents scroll jump / page flash)
+        expect(mockGui.extensions.list).toHaveBeenCalledTimes(1);
+        // Updates the card state in-place to active
+        await vi.waitFor(() => {
+            expect(screen.getByRole('button', { name: /Deactivate/i })).toBeTruthy();
+        });
+    });
+
+    it('handles activation failure gracefully without crashing and leaves card inactive', async () => {
+        mockGui.extensions.activate.mockRejectedValueOnce(new Error('Network failure'));
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
         render(ExtensionsPage);
 
         await vi.waitFor(() => {
@@ -75,5 +107,22 @@ describe('Extensions Gallery Page (+page.svelte)', () => {
         await fireEvent.click(activateBtn);
 
         expect(mockGui.extensions.activate).toHaveBeenCalledWith('ext-oled-display');
+        expect(screen.getByRole('button', { name: /Activate/i })).toBeTruthy();
+        expect(consoleErrorSpy).toHaveBeenCalled();
+        consoleErrorSpy.mockRestore();
+    });
+
+    it('sorts non-builtin extensions before builtin extensions so builtins are at the bottom', async () => {
+        render(ExtensionsPage);
+
+        await vi.waitFor(() => {
+            const titles = Array.from(document.querySelectorAll('[data-slot="card-title"]')).map((el) =>
+                el.textContent?.trim()
+            );
+            expect(titles.length).toBeGreaterThanOrEqual(2);
+            // OLED Display (first-party) must come before Core Builtin Blocks (builtin)
+            expect(titles[0]).toBe('OLED Display');
+            expect(titles[1]).toBe('Core Builtin Blocks');
+        });
     });
 });
