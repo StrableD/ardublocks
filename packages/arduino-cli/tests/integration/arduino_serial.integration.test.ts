@@ -1,57 +1,89 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach } from 'vitest';
 import { ArduinoClient } from '../../src/frontend/ArduinoClient.js';
-import * as ArduinoService from '../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js';
+import { MockWailsIPCBridge } from '../../../../tests/harness/ipc-bridge.js';
+import { VirtualArduinoCLI } from '../../../../tests/harness/virtual-arduino-cli.js';
 
-vi.mock('../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js', () => {
-    return {
-        OpenSerial: vi.fn(),
-        CloseSerial: vi.fn(),
-        SendSerial: vi.fn(),
-        IsSerialOpen: vi.fn(),
-        UpdateBaudRate: vi.fn()
-    };
-});
-
-describe('Arduino Serial Communication Integration', () => {
+describe('Arduino Serial Communication Integration (Virtual Harness)', () => {
+    let bridge: MockWailsIPCBridge;
+    let virtualCLI: VirtualArduinoCLI;
     let client: ArduinoClient;
 
-    beforeEach(() => {
-        vi.clearAllMocks();
-        client = new ArduinoClient({} as any, { runtime: 'electron' });
-        // @ts-ignore
-        global.window = { wails: { Events: { On: vi.fn() } } };
+    beforeEach(async () => {
+        bridge = new MockWailsIPCBridge();
+        virtualCLI = new VirtualArduinoCLI(bridge);
+        client = new ArduinoClient();
+        await client.init();
     });
 
-    it('should open serial', async () => {
-        vi.mocked(ArduinoService.OpenSerial).mockResolvedValue(undefined);
-        await client.openSerial({ serialPort: 'COM3', baudRate: 115200 });
-        expect(ArduinoService.OpenSerial).toHaveBeenCalledWith('COM3', 115200);
-        // @ts-ignore
-        expect(global.window.wails.Events.On).toHaveBeenCalledWith('serial-data', expect.any(Function));
-    });
+    it('opens serial port at specified baud rate and updates state', async () => {
+        await client.openSerial({ serialPort: '/dev/ttyACM0', baudRate: 115200 });
 
-    it('should close serial', async () => {
-        vi.mocked(ArduinoService.CloseSerial).mockResolvedValue(undefined);
+        expect(await client.isSerialOpen()).toBe(true);
+        expect(virtualCLI.getActiveSerialPort()).toBe('/dev/ttyACM0');
+        expect(virtualCLI.getActiveSerialBaudRate()).toBe(115200);
+
         await client.closeSerial();
-        expect(ArduinoService.CloseSerial).toHaveBeenCalled();
+        expect(await client.isSerialOpen()).toBe(false);
     });
 
-    it('should send serial data', async () => {
-        vi.mocked(ArduinoService.SendSerial).mockResolvedValue(undefined);
-        await client.sendSerial('hello');
-        expect(ArduinoService.SendSerial).toHaveBeenCalledWith('hello');
+    it('rejects opening a non-existent serial port', async () => {
+        await expect(client.openSerial({ serialPort: '/dev/nonexistent', baudRate: 9600 }))
+            .rejects
+            .toThrow("Cannot open serial port '/dev/nonexistent': Port not found");
     });
 
-    it('should check if serial is open', async () => {
-        vi.mocked(ArduinoService.IsSerialOpen).mockResolvedValue(true);
-        const isOpen = await client.isSerialOpen();
-        expect(isOpen).toBe(true);
-        expect(ArduinoService.IsSerialOpen).toHaveBeenCalled();
+    it('rejects opening serial port when already open', async () => {
+        await client.openSerial({ serialPort: '/dev/ttyACM0', baudRate: 9600 });
+
+        await expect(client.openSerial({ serialPort: 'COM3', baudRate: 9600 }))
+            .rejects
+            .toThrow('serial monitor is already open');
+
+        await client.closeSerial();
     });
 
-    it('should update baud rate', async () => {
-        vi.mocked(ArduinoService.UpdateBaudRate).mockResolvedValue(undefined);
-        await client.updateBaudRate(9600);
-        expect(ArduinoService.UpdateBaudRate).toHaveBeenCalledWith(9600);
+    it('sends data over active serial connection and tracks history', async () => {
+        await client.openSerial({ serialPort: '/dev/ttyACM0', baudRate: 9600 });
+
+        await client.sendSerial('PING');
+        await client.sendSerial('SET_PIN:13:HIGH');
+
+        const history = virtualCLI.getTxHistory();
+        expect(history).toContain('PING');
+        expect(history).toContain('SET_PIN:13:HIGH');
+
+        await client.closeSerial();
+    });
+
+    it('updates baud rate while serial connection is active', async () => {
+        await client.openSerial({ serialPort: '/dev/ttyACM0', baudRate: 9600 });
+        expect(virtualCLI.getActiveSerialBaudRate()).toBe(9600);
+
+        await client.updateBaudRate(57600);
+        expect(virtualCLI.getActiveSerialBaudRate()).toBe(57600);
+
+        await client.closeSerial();
+    });
+
+    it('rejects updating baud rate when serial monitor is closed', async () => {
+        await expect(client.updateBaudRate(115200))
+            .rejects
+            .toThrow('serial monitor is not open');
+    });
+
+    it('subscribes to incoming serial data events and notifies listener', async () => {
+        const receivedData: string[] = [];
+        client.onSerialDataRecieved((data: string) => {
+            receivedData.push(data);
+        });
+
+        await client.openSerial({ serialPort: '/dev/ttyACM0', baudRate: 9600 });
+
+        // Simulate incoming data emitted by the virtual hardware
+        virtualCLI.emitSerialData('HELLO_FROM_ARDUINO\n');
+
+        expect(receivedData).toContain('HELLO_FROM_ARDUINO\n');
+
+        await client.closeSerial();
     });
 });

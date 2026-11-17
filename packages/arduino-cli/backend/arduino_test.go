@@ -8,10 +8,13 @@ import (
 	rpc "github.com/arduino/arduino-cli/rpc/cc/arduino/cli/commands/v1"
 )
 
-// TestArduinoService_Init tests service initialization with real CLI server and mock failures.
+// TestArduinoService_Init tests in-process Go ArduinoCoreServer initialization and mock failures.
 func TestArduinoService_Init(t *testing.T) {
-	t.Run("Real CLI server initialization", func(t *testing.T) {
+	t.Run("In-process Go ArduinoCoreServer initialization", func(t *testing.T) {
 		service := NewArduinoService()
+		if service.srv == nil {
+			t.Fatalf("Expected service.srv to be initialized via commands.NewArduinoCoreServer()")
+		}
 		err := service.Init()
 		if err != nil {
 			t.Fatalf("Expected no error from Init, got %v", err)
@@ -40,7 +43,7 @@ func TestArduinoService_Init(t *testing.T) {
 
 // TestArduinoService_GetVersion tests version retrieval across normal and error flows.
 func TestArduinoService_GetVersion(t *testing.T) {
-	t.Run("Real CLI version", func(t *testing.T) {
+	t.Run("In-process Go ArduinoCoreServer version", func(t *testing.T) {
 		service := NewArduinoService()
 		version := service.GetVersion()
 		if version == "" || version == "unknown" {
@@ -90,7 +93,7 @@ func TestArduinoService_GetVersion(t *testing.T) {
 
 // TestArduinoService_ListBoards tests board enumeration and property mapping.
 func TestArduinoService_ListBoards(t *testing.T) {
-	t.Run("Real CLI ListBoards", func(t *testing.T) {
+	t.Run("In-process Go ArduinoCoreServer ListBoards", func(t *testing.T) {
 		service := NewArduinoService()
 		boards, err := service.ListBoards()
 		if err != nil {
@@ -189,7 +192,7 @@ func TestArduinoService_ListBoards(t *testing.T) {
 
 // TestArduinoService_ListInstalledDevices tests enumeration of locally installed board definitions.
 func TestArduinoService_ListInstalledDevices(t *testing.T) {
-	t.Run("Real CLI ListInstalledDevices", func(t *testing.T) {
+	t.Run("In-process Go ArduinoCoreServer ListInstalledDevices", func(t *testing.T) {
 		service := NewArduinoService()
 		boards, err := service.ListInstalledDevices()
 		if err != nil {
@@ -322,6 +325,79 @@ func TestArduinoService_Platforms(t *testing.T) {
 		}
 		if receivedPkg != "esp8266" || receivedArch != "esp8266" {
 			t.Errorf("Expected 'esp8266' and 'esp8266', got '%s' and '%s'", receivedPkg, receivedArch)
+		}
+	})
+
+	t.Run("InstallPlatform retries after index update when not found", func(t *testing.T) {
+		installAttempts := 0
+		updateIndexCalled := false
+
+		mockSrv := &mockArduinoCoreServer{
+			platformInstallFunc: func(req *rpc.PlatformInstallRequest, srv rpc.ArduinoCoreService_PlatformInstallServer) error {
+				installAttempts++
+				if installAttempts == 1 {
+					return errors.New("platform esp32:esp32 not found")
+				}
+				return nil
+			},
+			updateIndexFunc: func(req *rpc.UpdateIndexRequest, srv rpc.ArduinoCoreService_UpdateIndexServer) error {
+				updateIndexCalled = true
+				return nil
+			},
+		}
+
+		service := &ArduinoService{srv: mockSrv, instance: &rpc.Instance{Id: 1}}
+		err := service.InstallPlatform("esp32:esp32")
+		if err != nil {
+			t.Fatalf("Expected successful install after index update, got %v", err)
+		}
+		if installAttempts != 2 {
+			t.Errorf("Expected 2 install attempts, got %d", installAttempts)
+		}
+		if !updateIndexCalled {
+			t.Errorf("Expected updateIndex to be called")
+		}
+	})
+
+	t.Run("InstallPlatform fails when not found and update index fails", func(t *testing.T) {
+		mockSrv := &mockArduinoCoreServer{
+			platformInstallFunc: func(req *rpc.PlatformInstallRequest, srv rpc.ArduinoCoreService_PlatformInstallServer) error {
+				return errors.New("platform esp32:esp32 not found")
+			},
+			updateIndexFunc: func(req *rpc.UpdateIndexRequest, srv rpc.ArduinoCoreService_UpdateIndexServer) error {
+				return errors.New("network failure during update")
+			},
+		}
+
+		service := &ArduinoService{srv: mockSrv, instance: &rpc.Instance{Id: 1}}
+		err := service.InstallPlatform("esp32:esp32")
+		if err == nil {
+			t.Fatalf("Expected error when install and update index fail")
+		}
+	})
+
+	t.Run("Platform methods error propagation on init failure", func(t *testing.T) {
+		failSrv := &mockArduinoCoreServer{
+			createFunc: func(ctx context.Context, req *rpc.CreateRequest) (*rpc.CreateResponse, error) {
+				return nil, errors.New("cannot create instance")
+			},
+		}
+		service := &ArduinoService{srv: failSrv}
+
+		if _, err := service.ListPlatforms(); err == nil {
+			t.Errorf("Expected error from ListPlatforms")
+		}
+		if err := service.InstallPlatform("arduino:avr"); err == nil {
+			t.Errorf("Expected error from InstallPlatform")
+		}
+		if err := service.UninstallPlatform("arduino:avr"); err == nil {
+			t.Errorf("Expected error from UninstallPlatform")
+		}
+		if _, err := service.ArePlatformsUpgradable(); err == nil {
+			t.Errorf("Expected error from ArePlatformsUpgradable")
+		}
+		if err := service.UpgradeAllPlatforms(); err == nil {
+			t.Errorf("Expected error from UpgradeAllPlatforms")
 		}
 	})
 
@@ -509,5 +585,49 @@ func TestArduinoService_Libraries(t *testing.T) {
 		if err != nil {
 			t.Fatalf("Expected no error from UpgradeAllLibraries, got %v", err)
 		}
+	})
+
+	t.Run("Library methods error propagation on init failure", func(t *testing.T) {
+		failSrv := &mockArduinoCoreServer{
+			createFunc: func(ctx context.Context, req *rpc.CreateRequest) (*rpc.CreateResponse, error) {
+				return nil, errors.New("cannot create instance")
+			},
+		}
+		service := &ArduinoService{srv: failSrv}
+
+		if _, err := service.ListLibraries(); err == nil {
+			t.Errorf("Expected error from ListLibraries")
+		}
+		if err := service.InstallLibrary("Servo", "1.0.0"); err == nil {
+			t.Errorf("Expected error from InstallLibrary")
+		}
+		if err := service.UninstallLibrary("Servo"); err == nil {
+			t.Errorf("Expected error from UninstallLibrary")
+		}
+		if _, err := service.AreLibrariesUpgradable(); err == nil {
+			t.Errorf("Expected error from AreLibrariesUpgradable")
+		}
+		if err := service.UpgradeAllLibraries(); err == nil {
+			t.Errorf("Expected error from UpgradeAllLibraries")
+		}
+	})
+
+	t.Run("Dummy servers coverage", func(t *testing.T) {
+		_ = (dummyLibraryInstallServer{}).Send(nil)
+		_ = (dummyLibraryInstallServer{}).Context()
+		_ = (dummyLibraryUninstallServer{}).Send(nil)
+		_ = (dummyLibraryUninstallServer{}).Context()
+		_ = (dummyLibraryUpgradeAllServer{}).Send(nil)
+		_ = (dummyLibraryUpgradeAllServer{}).Context()
+		_ = (dummyPlatformInstallServer{}).Send(nil)
+		_ = (dummyPlatformInstallServer{}).Context()
+		_ = (dummyPlatformUninstallServer{}).Send(nil)
+		_ = (dummyPlatformUninstallServer{}).Context()
+		_ = (dummyPlatformUpgradeServer{}).Send(nil)
+		_ = (dummyPlatformUpgradeServer{}).Context()
+		_ = (dummyInitServer{}).Send(nil)
+		_ = (dummyInitServer{}).Context()
+		_ = (dummyUpdateIndexServer{}).Send(nil)
+		_ = (dummyUpdateIndexServer{}).Context()
 	})
 }

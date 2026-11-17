@@ -7,9 +7,9 @@ This document provides an in-depth explanation of the Ardublocks system architec
 ## 1. System Overview
 
 Ardublocks is an extensible, block-based visual programming environment and IDE designed for Arduino microcontrollers. The architecture satisfies three primary requirements:
-1. **Dual Runtime Support**: Runs as a standalone native desktop application (Electron) or as a client-server web application (Browser + Express backend).
+1. **Dual Runtime Support (Desktop & Web)**: Built with **Wails v3** and **Go 1.26**, the application runs as a native desktop application with a native webview window or as a headless standalone web server (`-tags server`).
 2. **Pluggable Architecture**: Supports dynamic loading of third-party block extensions, code generators, and board definitions without modifying core codebase files.
-3. **Robust Toolchain Integration**: Communicates directly with the official `arduino-cli` daemon via gRPC for board detection, compilation, and flashing.
+3. **In-Process Toolchain Integration**: Directly interfaces with the official Arduino Core library via `github.com/arduino/arduino-cli` commands in-process for low-latency sketch compilation, board detection, and flashing without requiring external binary CLI processes.
 
 ---
 
@@ -17,127 +17,98 @@ Ardublocks is an extensible, block-based visual programming environment and IDE 
 
 ```mermaid
 graph TB
-    subgraph Frontend["Frontend Client (Svelte / Blockly / Monaco)"]
+    subgraph Frontend["Frontend Client (Svelte 5 / Blockly / Bits UI)"]
         UI[UI Components & Layout]
         Blockly[Blockly Workspace Engine]
         CodeEditor[CodeMirror C++ Preview]
-        ExtRuntime[Extension Runtime]
-        LinkClient[Link Client Transport]
+        ExtClient[Extension Controller]
+        WailsRuntime["@wailsio/runtime Client"]
     end
 
-    subgraph TransportLayer["Link Abstraction Layer"]
-        LinkClient -. "Desktop Mode (IPC)" .-> IpcBridge[Electron Preload ContextBridge]
-        LinkClient -. "Web Mode (HTTP/WS)" .-> HttpBridge[Express REST API / WebSocket]
+    subgraph WailsBridge["Wails v3 Binding & IPC Layer"]
+        WailsRuntime -. "Desktop (Native Webview IPC)" .-> GoServices[Go Application Services]
+        WailsRuntime -. "Web Server Mode (HTTP / WebSocket)" .-> GoServices
     end
 
-    subgraph Backend["Backend Core Services"]
-        IpcBridge --> LinkServer[Link Server Dispatcher]
-        HttpBridge --> LinkServer
-        
-        LinkServer --> DevCatalog[Device Catalog Service]
-        LinkServer --> ExtCatalog[Extension Catalog & Bundler]
-        LinkServer --> CliService[Arduino CLI Service]
-        LinkServer --> LogService[Winston Logging Subsystem]
+    subgraph Backend["Go Backend Core Services (packages/*/backend)"]
+        GoServices --> AppCore[Core App Engine & Middleware]
+        GoServices --> DevCatalog[Device Catalog Service]
+        GoServices --> ExtService[Extension Service & ESBuild Bundler]
+        GoServices --> ArduinoService[Arduino Service]
+        GoServices --> LogService[Logging Service - slog]
     end
 
-    subgraph NativeHardware["External / Hardware Layer"]
-        CliService --> Daemon[arduino-cli gRPC Daemon]
-        Daemon --> Hardware[Physical Arduino Boards / USB Serial]
-        ExtCatalog --> FileSystem[Filesystem: Extensions & Devices]
+    subgraph ArduinoCLI["In-Process Arduino Core Toolchain"]
+        ArduinoService --> CoreServer["arduino-cli In-Process CoreServer"]
+        CoreServer --> Hardware[Physical Boards & Serial Ports]
+    end
+
+    subgraph FileSystem["Storage & Assets"]
+        ExtService --> ExtFS[Extensions: Built-in, First-Party, User]
+        DevCatalog --> DevFS[Devices: Built-in, First-Party, User]
+        AppCore --> ProjectFS[Project .ab Files]
     end
 ```
 
-### Desktop Runtime (Electron)
-- **Main Process**: Initializes native window management (`src/platform/backend/main.ts`), launches the `arduino-cli` daemon, and starts the `IpcServer`.
-- **Preload Script**: Uses `contextBridge.exposeInMainWorld('electronLink', ...)` to expose a secure, sanitized IPC communication channel (`src/platform/backend/preload.ts`). Node.js integration in the renderer is disabled for security.
-- **Renderer Process**: Runs the Svelte frontend GUI, communicating via `IpcClient`.
+### Desktop Target
+- **Runtime**: Native Wails v3 application.
+- **Window Management**: Uses platform webview (WebKitGTK on Linux, WebView2 on Windows, WKWebView on macOS).
+- **Communication**: Direct, high-speed binary IPC between the Svelte 5 frontend and Go backend services via `@wailsio/runtime`.
 
-### Web Runtime (Browser + Standalone Backend)
-- **Backend Server**: Standalone Node.js Express process (`src/platform/backend/server-standalone.ts`) that runs `HttpServer` and `WsServer`.
-- **Browser Client**: Runs the Svelte frontend application in standard web browsers, connecting via `HttpClient` (fetch) and `WsClient` (WebSocket).
-- **Serial & Hardware Access**: Uses the WebSerial and WebUSB browser APIs for direct hardware communication or routes commands through the backend server.
-
----
-
-## 3. The Link Communication Protocol
-
-The `features/link` module provides a transport-agnostic remote procedure call (RPC) layer that unifies Electron IPC and Web HTTP/WebSocket communication.
-
-### Contract Definition (`ApiMap`)
-
-Every subsystem defines its API declaratively:
-
-```ts
-export const ArduinoApi = {
-    prefix: 'arduino',
-    routes: {
-        compileCode: { method: Method.POST } as ApiRoute<CompileRequest, CompileResponse>,
-        uploadCode: { method: Method.POST } as ApiRoute<UploadRequest, UploadResponse>,
-        listBoards: { method: Method.GET } as ApiRoute<void, BoardInfo[]>
-    }
-} satisfies ApiMap;
-```
-
-### Server Dispatch & Routing
-
-- In **Desktop Mode**, routes are bound to IPC channels: `api:<prefix>:<route_name>` (e.g., `api:arduino:compileCode`).
-- In **Web Mode**, routes are bound to REST endpoints: `/api/<prefix>/<route_name>` (e.g., `/api/arduino/compileCode`).
-- Real-time event channels (e.g., streaming serial monitor output) are broadcast over WebSockets in web mode and IPC event channels in desktop mode.
+### Web Server Target (`-tags server`)
+- **Runtime**: Compiled Go HTTP web server serving the compiled SvelteKit assets.
+- **Communication**: Standard REST endpoints and WebSockets for serial monitor streaming.
+- **Serial & Hardware Access**: Supports browser WebSerial/WebUSB APIs or communicates through backend serial bindings.
 
 ---
 
-## 4. Domain Subsystems
+## 3. Tri-Domain Architecture
 
-### 4.1 Arduino CLI Integration (`src/features/arduino-cli`)
-- **Process Supervisor** (`ArduinoDaemonManager`): Spawns, monitors, and terminates the `arduino-cli daemon` background process.
-- **gRPC Client** (`CliArduinoGrpcClient`): Connects to the daemon's gRPC port to execute compilation, board detection, core platform installation, and library upgrades.
-- **Serial Controller**: Manages bidirectional serial communication over USB COM ports or WebSerial streams.
+Ardublocks is strictly partitioned into three independent domains:
 
-```mermaid
-sequenceDiagram
-    participant UI as Svelte GUI
-    participant Client as ArduinoClient
-    participant Server as ArduinoServer
-    participant Daemon as arduino-cli Daemon
-    participant Board as Microcontroller
+### 3.1 Core Application (`packages/*`, `apps/ardublocks`)
+- **`packages/core/backend`**: Application bootstrapping (`CreateAppWithContext`), asset serving middleware (`AssetMiddleware`), and project persistence (`SaveProjectToPath`, `LoadProjectFromPath`).
+- **`packages/arduino-cli/backend`**: In-process gRPC `commands.NewArduinoCoreServer()`, compiler pipeline, uploader, library manager, platform manager, and serial monitor.
+- **`packages/devices/backend`**: Hardware catalog loader, FQBN validation, and pin definition resolver.
+- **`packages/extensions/backend`**: Extension catalog, JS/TS ESBuild bundler, Goja runtime validator, and bundle server.
+- **`packages/logging/backend`**: Structured Go logger (`log/slog`) with client diagnostic bridge.
+- **`packages/ui`**: Svelte 5 frontend components with runes, Blockly workspace bindings, Paraglide i18n, and Mode Watcher.
 
-    UI->>Client: Click "Compile & Upload"
-    Client->>Server: POST /api/arduino/compileCode (sketch)
-    Server->>Daemon: gRPC Compile(sketch, fqbn)
-    Daemon-->>Server: Build artifact path (.hex/.bin)
-    Server-->>Client: compileCode response (success)
-    Client->>Server: POST /api/arduino/uploadCode (buildPath, port)
-    Server->>Daemon: gRPC Upload(buildPath, fqbn, port)
-    Daemon->>Board: Flash firmware via USB
-    Daemon-->>Server: Upload complete
-    Server-->>Client: uploadCode response (success)
-    UI->>UI: Show Upload Success Notification
-```
+### 3.2 Extensions Domain (`extensions/*`)
+- Modular block packs (Built-in standard blocks and first-party hardware libraries like Servo, Wire, SPI, Stepper, WiFi).
+- Packaged with `manifest.json` conforming to Manifest v1 specification.
+- Evaluated and bundled on-the-fly via ESBuild into ESM browser modules.
+- Maintained and tested in isolation (`task test:extensions`).
 
-### 4.2 Device Management (`src/features/devices`)
-- **Multi-Root Catalog** (`DeviceCatalogService`): Scans `src/devices/builtin/`, `src/devices/first-party/`, and `~/.ardublocks/devices/`.
-- **Validation**: Enforces strict conformance with [Device Schema](devices/schema.json). Mismatches between FQBN and directory path (`<vendor>/<family>/<board>`) cause rejection.
-- **Hardware Abstraction**: Exposes pin definitions, supported I/O types (`digital`, `analog`, `pwm`), and USB vendor/product IDs for automatic port matching.
-
-### 4.3 Extension Subsystem (`src/features/extensions`)
-- **Discovery**: Discovers extensions from built-in, first-party, and third-party directories.
-- **Management**: Supports dynamic installation and uninstallation of third-party extensions via local paths, ZIP archives, or Git repositories.
-- **Screening & Validation**: Validates `manifest.json` against [Manifest v1 Schema](extensions/schema.json) and inspects code exports.
-- **Bundling** (`loader.ts`): Uses `esbuild` to compile TypeScript/JavaScript extensions into isolated bundles suitable for browser and desktop execution.
-- **Lifecycle Engine** (`orchestrator.ts`): Manages the state machine (`NOT_LOADED` -> `LOADING` -> `LOADED` -> `ACTIVATING` -> `ACTIVATED`).
-- **Block & Generator Registration**: Dynamically registers Blockly blocks, toolbox categories, and `forBlock` code generators into the active workspace.
-
-### 4.4 Centralized Logging (`src/features/logging`)
-- **Backend**: Multi-transport Winston logger writing to `logs/combined.log` and `logs/error.log` with console formatting.
-- **Frontend Bridge**: Intercepts client-side diagnostic messages and streams them to the backend via `LoggingApi`.
+### 3.3 Devices Domain (`devices/*`)
+- Board definitions for AVR (Uno, Nano, Mega, Leonardo) and ESP (ESP32, ESP8266 NodeMCU).
+- Strict schema validation (`definition.json`) specifying pin types (`digital`, `analog`, `pwm`), capabilities, and USB VID/PID identifiers.
+- Maintained and tested in isolation (`task test:devices`).
 
 ---
 
-## 5. Frontend Architecture (`src/platform/frontend/gui`)
+## 4. Subsystems Detail
 
-The frontend is built using **Svelte 5**, **SvelteKit**, and **Vite**:
-- **`BlocklyWorkspace.svelte`**: Wraps the Blockly SVG workspace, maintaining real-time workspace state and block event listeners.
-- **`CodeEditor.svelte`**: CodeMirror C++ editor showing real-time code generation preview alongside the visual block workspace.
-- **`DeviceSelect.svelte` & `PortSelect.svelte`**: Reactive controls for selecting connected boards and serial ports.
-- **`SerialConsole.svelte`**: Terminal component for streaming serial data and sending line-buffered input.
-- **Localization (i18n)**: Integrated with `@inlang/paraglide-js` for multilingual support (English, German, and community translations).
+### 4.1 Arduino In-Process Core Integration
+- **Direct Library Integration**: Uses `github.com/arduino/arduino-cli/commands` directly without child processes.
+- **Compilation**: Generates temporary `.ino` sketches in isolated directories, invokes `srv.Compile()`, and tracks build outputs.
+- **Serial Streaming**: Background goroutine streams incoming serial chunks via Wails event emitter `app.Event.Emit("serial:data", ...)`.
+- **Auto-Close on Upload**: Active serial connections are safely closed before firmware flashing to avoid port resource contention.
+
+### 4.2 Extension Bundling & Serving
+- **AssetMiddleware**: Intercepts `/extensions/:id/index.js` requests and returns on-the-fly generated ESM bundles with appropriate CORS headers.
+- **Goja Sandbox Validation**: Validates extension bundle syntax in Goja JS engine before registering into catalog.
+- **Zip-Slip Protection**: Safe decompression of user-uploaded ZIP archives rejecting path traversal attempts.
+
+### 4.3 Device Catalog Service
+- Multi-root discovery: scans built-in assets, environment roots (`ARDUBLOCKS_DEVICES_DIR`, `APPDIR`, `OWD`), and embedded Go assets (`embed.FS`).
+- Path-to-FQBN parity check: verifies that `<vendor>/<arch>/<board>/definition.json` strictly matches `fqbn: "<vendor>:<arch>:<board>"`.
+
+---
+
+## 5. Testing & Quality Standards
+
+- **Virtual In-Memory Fakes**: Frontend and integration tests use `VirtualArduinoCLI`, `VirtualExtensionServer`, and `VirtualDeviceCatalog`.
+- **Race Detection**: All Go test suites are executed with `go test -race` in atomic mode.
+- **Coverage Ratchet**: Statement coverage must meet or exceed ≥85% overall and ≥80% per package.
+- **Linting & Types**: Biome linter and strict TypeScript compilation (`task check`).

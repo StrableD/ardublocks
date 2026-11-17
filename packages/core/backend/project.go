@@ -84,6 +84,52 @@ func ValidateProjectContent(content []byte) (*ArdublocksProject, error) {
 	return &proj, nil
 }
 
+// SaveProjectToPath validates and writes the project file to the specified target path.
+func (s *ProjectService) SaveProjectToPath(targetPath string, content string) (*ProjectSaveResult, error) {
+	if _, err := ValidateProjectContent([]byte(content)); err != nil {
+		return nil, fmt.Errorf("invalid project content: %w", err)
+	}
+
+	targetPath = EnsureProjectExtension(targetPath)
+
+	if err := os.MkdirAll(filepath.Dir(targetPath), 0755); err != nil {
+		return nil, fmt.Errorf("failed to create directory: %w", err)
+	}
+
+	if err := os.WriteFile(targetPath, []byte(content), 0644); err != nil {
+		return nil, fmt.Errorf("failed to write file: %w", err)
+	}
+
+	return &ProjectSaveResult{
+		Success: true,
+		Path:    targetPath,
+		Message: "Project saved successfully",
+	}, nil
+}
+
+// LoadProjectFromPath validates extension, reads file, parses and returns the project data.
+func (s *ProjectService) LoadProjectFromPath(chosen string) (*ProjectLoadResult, error) {
+	if !HasValidProjectExtension(chosen) {
+		return nil, errors.New("invalid file type: only .ab files are supported")
+	}
+
+	data, err := os.ReadFile(chosen)
+	if err != nil {
+		return nil, fmt.Errorf("failed to read file: %w", err)
+	}
+
+	if _, err := ValidateProjectContent(data); err != nil {
+		return nil, err
+	}
+
+	return &ProjectLoadResult{
+		Success: true,
+		Path:    chosen,
+		Content: string(data),
+		Message: "Project loaded successfully",
+	}, nil
+}
+
 // SaveProject prompts the user with a native SaveFileDialog, validates and enforces .ab,
 // confirms overwrite if necessary, and writes the project file.
 func (s *ProjectService) SaveProject(content string) (*ProjectSaveResult, error) {
@@ -141,19 +187,7 @@ func (s *ProjectService) SaveProject(content string) (*ProjectSaveResult, error)
 		}
 	}
 
-	if err := os.MkdirAll(filepath.Dir(targetPath), 0755); err != nil {
-		return nil, fmt.Errorf("failed to create directory: %w", err)
-	}
-
-	if err := os.WriteFile(targetPath, []byte(content), 0644); err != nil {
-		return nil, fmt.Errorf("failed to write file: %w", err)
-	}
-
-	return &ProjectSaveResult{
-		Success: true,
-		Path:    targetPath,
-		Message: "Project saved successfully",
-	}, nil
+	return s.SaveProjectToPath(targetPath, content)
 }
 
 // LoadProject prompts the user with a native OpenFileDialog, validates the .ab extension,
@@ -182,25 +216,7 @@ func (s *ProjectService) LoadProject() (*ProjectLoadResult, error) {
 		return &ProjectLoadResult{Cancelled: true}, nil
 	}
 
-	if !HasValidProjectExtension(chosen) {
-		return nil, errors.New("invalid file type: only .ab files are supported")
-	}
-
-	data, err := os.ReadFile(chosen)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read file: %w", err)
-	}
-
-	if _, err := ValidateProjectContent(data); err != nil {
-		return nil, err
-	}
-
-	return &ProjectLoadResult{
-		Success: true,
-		Path:    chosen,
-		Content: string(data),
-		Message: "Project loaded successfully",
-	}, nil
+	return s.LoadProjectFromPath(chosen)
 }
 
 // GetDocumentsDirectory returns the user documents directory path.
@@ -210,27 +226,15 @@ func (s *ProjectService) GetDocumentsDirectory() (string, error) {
 
 // WriteProjectFile writes validated project content to disk ensuring .ab extension.
 func (s *ProjectService) WriteProjectFile(targetPath string, content string) error {
-	targetPath = EnsureProjectExtension(targetPath)
-	if _, err := ValidateProjectContent([]byte(content)); err != nil {
-		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(targetPath), 0755); err != nil {
-		return err
-	}
-	return os.WriteFile(targetPath, []byte(content), 0644)
+	_, err := s.SaveProjectToPath(targetPath, content)
+	return err
 }
 
 // ReadProjectFile reads and validates project content from disk.
 func (s *ProjectService) ReadProjectFile(path string) (string, error) {
-	if !HasValidProjectExtension(path) {
-		return "", errors.New("invalid file type: only .ab files are supported")
-	}
-	data, err := os.ReadFile(path)
+	res, err := s.LoadProjectFromPath(path)
 	if err != nil {
 		return "", err
 	}
-	if _, err := ValidateProjectContent(data); err != nil {
-		return "", err
-	}
-	return string(data), nil
+	return res.Content, nil
 }

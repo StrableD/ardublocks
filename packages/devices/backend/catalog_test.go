@@ -419,3 +419,106 @@ func TestDeviceCatalogService_ConcurrentReads(t *testing.T) {
 
 	wg.Wait()
 }
+
+// TestDeviceCatalogService_EmbeddedDevices verifies loading from embedded filesystem fallback.
+func TestDeviceCatalogService_EmbeddedDevices(t *testing.T) {
+	service := NewDeviceCatalogService()
+	service.roots = []string{}   // No filesystem roots
+	service.skipEmbedded = false // Walk embedded devices
+
+	devs := service.ListAll()
+	if devs == nil {
+		t.Fatalf("Expected non-nil slice from ListAll with embedded devices")
+	}
+}
+
+// TestDeviceCatalogService_EnvRoots verifies directory resolution with all environment variables.
+func TestDeviceCatalogService_EnvRoots(t *testing.T) {
+	tmpDir := t.TempDir()
+	d1 := filepath.Join(tmpDir, "devs")
+	d2 := filepath.Join(tmpDir, "appdir")
+	d3 := filepath.Join(tmpDir, "owd")
+	_ = os.MkdirAll(filepath.Join(d1, "builtin"), 0755)
+	_ = os.MkdirAll(filepath.Join(d1, "first-party"), 0755)
+	_ = os.MkdirAll(filepath.Join(d2, "devices", "builtin"), 0755)
+	_ = os.MkdirAll(filepath.Join(d3, "devices", "builtin"), 0755)
+
+	t.Setenv("ARDUBLOCKS_DEVICES_DIR", d1)
+	t.Setenv("APPDIR", d2)
+	t.Setenv("OWD", d3)
+
+	roots := resolveDeviceRoots()
+	if len(roots) == 0 {
+		t.Fatalf("Expected non-empty roots with env vars set")
+	}
+}
+
+// TestDeviceCatalogService_MalformedAndMismatchDefinitions tests handling of invalid JSON and FQBN path mismatches.
+func TestDeviceCatalogService_MalformedAndMismatchDefinitions(t *testing.T) {
+	tmpDir := t.TempDir()
+
+	// 1. Malformed JSON definition
+	badJsonDir := filepath.Join(tmpDir, "arduino", "avr", "badjson")
+	_ = os.MkdirAll(badJsonDir, 0755)
+	_ = os.WriteFile(filepath.Join(badJsonDir, "definition.json"), []byte("{ invalid json content"), 0644)
+
+	// 2. FQBN path mismatch: path says vendor/arch/boardB but fqbn is vendor:arch:boardA
+	mismatchDir := filepath.Join(tmpDir, "arduino", "avr", "boardB")
+	_ = os.MkdirAll(mismatchDir, 0755)
+	mismatchJson := `{"fqbn": "arduino:avr:boardA", "name": "Mismatched Board"}`
+	_ = os.WriteFile(filepath.Join(mismatchDir, "definition.json"), []byte(mismatchJson), 0644)
+
+	// 3. Valid board to ensure service still loads valid items
+	validDir := filepath.Join(tmpDir, "arduino", "avr", "valid")
+	_ = os.MkdirAll(validDir, 0755)
+	validJson := `{"fqbn": "arduino:avr:valid", "name": "Valid Board"}`
+	_ = os.WriteFile(filepath.Join(validDir, "definition.json"), []byte(validJson), 0644)
+
+	service := NewDeviceCatalogService()
+	service.roots = []string{tmpDir}
+	service.skipEmbedded = true
+
+	devs := service.ListAll()
+	if len(devs) != 1 {
+		t.Fatalf("Expected exactly 1 valid device loaded, got %d", len(devs))
+	}
+	if devs[0].Fqbn != "arduino:avr:valid" {
+		t.Errorf("Expected 'arduino:avr:valid', got '%s'", devs[0].Fqbn)
+	}
+
+	// Verify mismatched and malformed are not retrievable
+	if d := service.GetDeviceByFqbn("arduino:avr:boardA"); d != nil {
+		t.Errorf("Expected nil for mismatched FQBN, got %+v", d)
+	}
+	if d := service.GetDeviceByFqbn("arduino:avr:badjson"); d != nil {
+		t.Errorf("Expected nil for bad JSON FQBN, got %+v", d)
+	}
+}
+
+func BenchmarkDeviceCatalog_ListAll(b *testing.B) {
+	service := NewDeviceCatalogService()
+	service.deviceCache = make(map[string]Device)
+	for i := 0; i < 20; i++ {
+		fqbn := "vendor:arch:board" + string(rune('a'+i))
+		service.deviceCache[fqbn] = Device{
+			Fqbn:         fqbn,
+			Name:         "Board " + string(rune('a'+i)),
+			Manufacturer: "Arduino",
+			Description:  "Test board description with several words",
+			Capabilities: []string{"digital", "analog", "pwm", "serial"},
+			Pins: []DevicePin{
+				{PinId: 1, Type: []PinType{PinTypeDigital}},
+				{PinId: 2, Type: []PinType{PinTypeAnalog}},
+			},
+		}
+	}
+	service.cachedList = make([]Device, 0, len(service.deviceCache))
+	for _, dev := range service.deviceCache {
+		service.cachedList = append(service.cachedList, dev)
+	}
+	b.ResetTimer()
+	b.ReportAllocs()
+	for i := 0; i < b.N; i++ {
+		_ = service.ListAll()
+	}
+}

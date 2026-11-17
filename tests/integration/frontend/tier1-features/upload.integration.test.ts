@@ -84,6 +84,11 @@ describe('Tier 1: Code Upload Feature Coverage (Happy Path E2E)', () => {
     });
 
     it('TC1.17: should support port field fallback when address is omitted', async () => {
+        env.arduinoCLI.addPort({
+            address: '/dev/ttyUSB0',
+            protocol: 'serial'
+        });
+
         const arduino = await env.createArduinoRuntime();
         const buildPath = '/tmp/ardublocks-sketch-port-field';
 

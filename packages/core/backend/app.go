@@ -1,6 +1,7 @@
 package core
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"log/slog"
@@ -24,6 +25,45 @@ func init() {
 }
 
 func CreateApp() *application.App {
+	return CreateAppWithContext(context.Background())
+}
+
+// BundleProvider provides bundled extension code by extension ID.
+type BundleProvider interface {
+	GetBundle(id string) (string, bool)
+}
+
+// AssetMiddleware handles /wails/custom.js and /extensions/:id/index.js asset serving.
+func AssetMiddleware(extService BundleProvider, next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/wails/custom.js" || strings.HasSuffix(r.URL.Path, "/custom.js") {
+			w.Header().Set("Content-Type", "application/javascript")
+			w.WriteHeader(http.StatusOK)
+			io.WriteString(w, "// custom.js placeholder\n")
+			return
+		}
+
+		if strings.HasPrefix(r.URL.Path, "/extensions/") {
+			parts := strings.Split(r.URL.Path, "/")
+			if len(parts) >= 4 && parts[3] == "index.js" {
+				if bundle, ok := extService.GetBundle(parts[2]); ok {
+					w.Header().Set("Access-Control-Allow-Origin", "*")
+					if r.Method == http.MethodOptions {
+						w.WriteHeader(http.StatusOK)
+						return
+					}
+					w.Header().Set("Content-Type", "application/javascript")
+					io.WriteString(w, bundle)
+					return
+				}
+			}
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
+func CreateAppWithContext(ctx context.Context) *application.App {
 	extService := extensions.NewExtensionService()
 
 	host := os.Getenv("HOST")
@@ -64,31 +104,7 @@ func CreateApp() *application.App {
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(ui.Assets),
 			Middleware: func(next http.Handler) http.Handler {
-				return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-					if r.URL.Path == "/wails/custom.js" || strings.HasSuffix(r.URL.Path, "/custom.js") {
-						w.Header().Set("Content-Type", "application/javascript")
-						w.WriteHeader(http.StatusOK)
-						io.WriteString(w, "// custom.js placeholder\n")
-						return
-					}
-					if strings.HasPrefix(r.URL.Path, "/extensions/") {
-						parts := strings.Split(r.URL.Path, "/")
-						if len(parts) >= 4 && parts[3] == "index.js" {
-							id := parts[2]
-							if bundle, ok := extService.GetBundle(id); ok {
-								w.Header().Set("Access-Control-Allow-Origin", "*")
-								if r.Method == "OPTIONS" {
-									w.WriteHeader(http.StatusOK)
-									return
-								}
-								w.Header().Set("Content-Type", "application/javascript")
-								io.WriteString(w, bundle)
-								return
-							}
-						}
-					}
-					next.ServeHTTP(w, r)
-				})
+				return AssetMiddleware(extService, next)
 			},
 		},
 		Mac: application.MacOptions{
@@ -122,10 +138,16 @@ func CreateApp() *application.App {
 	}
 
 	go func() {
+		ticker := time.NewTicker(time.Second)
+		defer ticker.Stop()
 		for {
-			now := time.Now().Format(time.RFC1123)
-			app.Event.Emit("time", now)
-			time.Sleep(time.Second)
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				now := time.Now().Format(time.RFC1123)
+				app.Event.Emit("time", now)
+			}
 		}
 	}()
 

@@ -14,6 +14,7 @@ type DeviceCatalogService struct {
 	mu           sync.RWMutex
 	once         sync.Once
 	deviceCache  map[string]Device
+	cachedList   []Device
 	roots        []string
 	skipEmbedded bool
 }
@@ -170,9 +171,13 @@ func (s *DeviceCatalogService) load() {
 			})
 		}
 
-		s.mu.RLock()
+		s.mu.Lock()
+		s.cachedList = make([]Device, 0, len(s.deviceCache))
+		for _, dev := range s.deviceCache {
+			s.cachedList = append(s.cachedList, dev)
+		}
 		count := len(s.deviceCache)
-		s.mu.RUnlock()
+		s.mu.Unlock()
 		slog.Info("Device catalog initialized", "count", count, "roots", len(s.roots))
 	})
 }
@@ -181,11 +186,7 @@ func (s *DeviceCatalogService) ListAll() []Device {
 	s.load()
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	devices := make([]Device, 0, len(s.deviceCache))
-	for _, dev := range s.deviceCache {
-		devices = append(devices, dev)
-	}
-	return devices
+	return s.cachedList
 }
 
 func (s *DeviceCatalogService) GetDeviceByFqbn(fqbn string) *Device {

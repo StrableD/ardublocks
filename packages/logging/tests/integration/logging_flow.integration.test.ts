@@ -65,8 +65,6 @@ describe('Logging API Edge Cases & Error Flows', () => {
     });
 
     it('triggers a remote log on unhandled promise rejection', () => {
-        client.setupGlobalHandlers();
-
         const rejectionEvent = new Event('unhandledrejection') as any;
         rejectionEvent.reason = 'Test reason';
         window.dispatchEvent(rejectionEvent);
@@ -75,7 +73,9 @@ describe('Logging API Edge Cases & Error Flows', () => {
             level: LogLevel.ERROR,
             message: 'Unhandled Promise Rejection',
             meta: {
-                reason: 'Test reason'
+                reason: {
+                    message: 'Test reason'
+                }
             }
         });
     });

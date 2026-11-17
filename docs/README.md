@@ -37,6 +37,8 @@ ArduBlocks uses a unified Wails v3 Go backend and a modern Svelte 5 frontend:
 
 ### 💻 Developer Guides
 
+- **[System Architecture Guide](./developer/architecture.md)**: Wails v3 Go backend, Svelte 5 frontend, and tri-domain architecture.
+- **[Contributing Guide](../.github/CONTRIBUTING.md)**: Development setup, coding conventions, testing workflows, and PR checklist.
 - **[Extension Author Guide](./developer/extensions-authoring.md)**: Authoring custom Blockly blocks, toolbox categories, and C++ code generators.
 - **[Extension Manifest v1 Specification](./developer/extensions/extension-manifest-v1.md)**: JSON schema, required/optional fields, and capabilities for `manifest.json`.
 - **[Extension Activation Lifecycle](./developer/extensions/activation-lifecycle.md)**: Lifecycle states, loading mechanisms, and error recovery.
@@ -56,22 +58,29 @@ ArduBlocks uses a unified Wails v3 Go backend and a modern Svelte 5 frontend:
 # Start development (Wails Desktop target with live reload)
 task dev:desktop
 
+# Start web server development (live reload on http://localhost:8080)
+task dev:web
+
 # Build desktop binary
-task build
+task build:desktop
 
 # Build headless web server binary
-task build:server
+task build:web
 
-# Run unit tests
-npm run test:unit
+# Run full CI test pipeline (check, coverage, race, devices, extensions)
+task test:ci
 
-# Run integration tests
-npm run test:integration
+# Run unit and integration tests
+task test:unit
+task test:integration
 
-# Run Go backend tests
-go test ./...
+# Run domain-specific suites
+task test:extensions
+task test:devices
 
-# Run code linter & formatter
-npm run lint
-npm run format
+# Run backend tests with race detector and coverage
+task test:coverage:backend
+
+# Run Biome linter and TypeScript type checking
+task check
 ```

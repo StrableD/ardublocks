@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/dop251/goja"
@@ -17,17 +18,31 @@ import (
 // explicit file paths, directory paths (e.g. "./"), package.json main/module,
 // and standard ECMAScript candidate filenames.
 func resolveEntryPoint(rootPath, entry string) (string, error) {
-	target := filepath.Join(rootPath, entry)
-	fi, err := os.Stat(target)
+	if filepath.IsAbs(entry) {
+		return "", fmt.Errorf("entry point %q must be a relative path, absolute paths are not allowed", entry)
+	}
+
+	cleanRoot := filepath.Clean(rootPath)
+	target := filepath.Join(cleanRoot, entry)
+	cleanTarget := filepath.Clean(target)
+	if !strings.HasPrefix(cleanTarget, cleanRoot+string(os.PathSeparator)) && cleanTarget != cleanRoot {
+		return "", fmt.Errorf("entry point %q resolves outside extension root %q", entry, rootPath)
+	}
+
+	fi, err := os.Stat(cleanTarget)
 	if err == nil && !fi.IsDir() {
-		return target, nil
+		return cleanTarget, nil
 	}
 
 	extProbes := []string{".ts", ".js", ".mjs", ".cjs", ".tsx", ".jsx"}
 	for _, ext := range extProbes {
-		candPath := target + ext
-		if s, err := os.Stat(candPath); err == nil && !s.IsDir() {
-			return candPath, nil
+		candPath := cleanTarget + ext
+		cleanCand := filepath.Clean(candPath)
+		if !strings.HasPrefix(cleanCand, cleanRoot+string(os.PathSeparator)) {
+			continue
+		}
+		if s, err := os.Stat(cleanCand); err == nil && !s.IsDir() {
+			return cleanCand, nil
 		}
 	}
 
@@ -47,11 +62,15 @@ func resolveEntryPoint(rootPath, entry string) (string, error) {
 			for _, candidate := range []string{pkg.Module, pkg.Main} {
 				if candidate != "" {
 					candPath := filepath.Join(dir, candidate)
-					if s, err := os.Stat(candPath); err == nil && !s.IsDir() {
-						return candPath, nil
+					cleanCand := filepath.Clean(candPath)
+					if !strings.HasPrefix(cleanCand, cleanRoot+string(os.PathSeparator)) && cleanCand != cleanRoot {
+						continue
+					}
+					if s, err := os.Stat(cleanCand); err == nil && !s.IsDir() {
+						return cleanCand, nil
 					}
 					for _, ext := range extProbes {
-						probePath := candPath + ext
+						probePath := cleanCand + ext
 						if s, err := os.Stat(probePath); err == nil && !s.IsDir() {
 							return probePath, nil
 						}

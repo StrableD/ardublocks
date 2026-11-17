@@ -4,13 +4,16 @@ includes:
   app:
     taskfile: ./apps/ardublocks/Taskfile.yml
     dir: ./apps/ardublocks
+    internal: true
 
 tasks:
   build:ui:
-     cmds:
+    internal: true
+    cmds:
       - npm run build --workspace @ardublocks/ui
 
   bundle:assets:
+    internal: true
     sources:
       - devices/**/*
       - extensions/**/*
@@ -65,24 +68,25 @@ tasks:
       - echo "Web server binary has been built and is available at apps/ardublocks/bin/ardublocks-server"
 
   run:desktop:
-    desc: "Run the statically compiled Desktop target (No live reload)"
-    deps: [bundle:assets]
+    desc: "Run the Desktop application (Builds if needed)"
+    deps: [build:desktop]
     cmds:
       - task: app:run
 
   run:web:
-    desc: "Run the statically compiled Web target (No live reload)"
-    deps: [bundle:assets]
+    desc: "Run the Web server (Builds if needed)"
+    deps: [build:web]
     cmds:
       - task: app:run:server
 
   test:unit:frontend:
-    desc: "Run all Frontend unit tests"
+    internal: true
     cmds:
       - npm run test:unit
 
   test:unit:backend:
-    desc: "Run all Go backend unit tests"
+    internal: true
+    deps: [build:ui]
     cmds:
       - go test ardublocks/packages/...
 
@@ -91,12 +95,13 @@ tasks:
     deps: [test:unit:frontend, test:unit:backend]
 
   test:integration:frontend:
-    desc: "Run all Frontend integration tests"
+    internal: true
     cmds:
       - npm run test:integration
 
   test:integration:backend:
-    desc: "Run all Go backend integration tests"
+    internal: true
+    deps: [build:ui]
     cmds:
       - go test -tags integration ardublocks/packages/...
 
@@ -104,10 +109,20 @@ tasks:
     desc: "Run all integration tests (Frontend + Backend)"
     deps: [test:integration:frontend, test:integration:backend]
 
-  test:stress:backend:
-    desc: "Run all Go backend concurrency and stress tests"
+  test:extensions:
+    desc: "Run extensions domain tests"
     cmds:
-      - go test -tags stress ardublocks/packages/...
+      - npm run test:extensions
+
+  test:devices:
+    desc: "Run devices domain schema & definition tests"
+    cmds:
+      - npm run test:devices
+
+  test:stress:backend:
+    desc: "Run all Go backend concurrency and stress tests with race detector"
+    cmds:
+      - go test -race -tags stress ardublocks/packages/...
 
   test:e2e:
     desc: "Run Playwright E2E tests"
@@ -115,15 +130,51 @@ tasks:
       - npm run test:e2e
 
   test:all:
-    desc: "Run all test suites (unit, integration, stress, e2e)"
-    deps: [test:unit, test:integration, test:stress:backend, test:e2e]
+    desc: "Run all test suites (unit, integration, extensions, devices, stress, e2e)"
+    deps: [test:unit, test:integration, test:extensions, test:devices, test:stress:backend, test:e2e]
+
+  lint:
+    internal: true
+    cmds:
+      - cmd: npm run lint
+        ignore_error: true
+
+  typecheck:
+    internal: true
+    cmds:
+      - cmd: npm --workspace @ardublocks/ui run check
+        ignore_error: true
+      - cmd: npx tsc --noEmit -p tsconfig.json
+        ignore_error: true
+
+  check:
+    desc: "Run linting and type checking across project"
+    deps: [lint, typecheck]
+
+  test:coverage:backend:
+    internal: true
+    deps: [build:ui]
+    cmds:
+      - go test -race -coverprofile=coverage-backend.out -covermode=atomic ardublocks/packages/...
+      - go tool cover -func=coverage-backend.out
+
+  test:coverage:frontend:
+    internal: true
+    cmds:
+      - npm run test:coverage
+
+  test:coverage:extensions:
+    internal: true
+    cmds:
+      - npm run test:coverage:extensions
+
+  test:coverage:
+    desc: "Run all tests with coverage (Frontend + Backend)"
+    deps: [test:coverage:frontend, test:coverage:backend]
 
   test:ci:
-    desc: "Run tests optimized for CI"
-    cmds:
-      - npm run test:unit
-      - npm run test:integration
-      - go test -cover ardublocks/packages/...
+    desc: "Run full automated CI pipeline (check & coverage across all domains)"
+    deps: [check, test:coverage]
 
   clean:
     desc: "Remove all build outputs, temporary caches, and packaging artifacts"

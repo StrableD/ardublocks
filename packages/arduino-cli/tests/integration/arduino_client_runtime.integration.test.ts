@@ -1,48 +1,18 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import * as ArduinoService from '../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { ArduinoClient } from '../../src/frontend/ArduinoClient.js';
+import { ArduinoRuntime } from '../../src/frontend/ArduinoRuntime.js';
+import { MockWailsIPCBridge } from '../../../../tests/harness/ipc-bridge.js';
+import { VirtualArduinoCLI } from '../../../../tests/harness/virtual-arduino-cli.js';
 
-vi.mock('../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice', () => ({
-    Init: vi.fn().mockResolvedValue(undefined),
-    IsReady: vi.fn().mockResolvedValue(true),
-    GetVersion: vi.fn().mockResolvedValue('1.5.0'),
-    CompileCode: vi.fn().mockResolvedValue('/tmp/sketch.hex'),
-    UploadCode: vi.fn().mockResolvedValue(undefined),
-    ListBoards: vi.fn().mockResolvedValue([{ port: '/dev/ttyACM0', matching: [] }]),
-    ListInstalledDevices: vi.fn().mockResolvedValue([{ fqbn: 'arduino:avr:uno' }]),
-    OpenSerial: vi.fn().mockResolvedValue(undefined),
-    CloseSerial: vi.fn().mockResolvedValue(undefined),
-    SendSerial: vi.fn().mockResolvedValue(undefined),
-    IsSerialOpen: vi.fn().mockResolvedValue(true),
-    UpdateBaudRate: vi.fn().mockResolvedValue(undefined),
-    ListPlatforms: vi.fn().mockResolvedValue([]),
-    InstallPlatform: vi.fn().mockResolvedValue(undefined),
-    UninstallPlatform: vi.fn().mockResolvedValue(undefined),
-    ArePlatformsUpgradable: vi.fn().mockResolvedValue(false),
-    UpgradeAllPlatforms: vi.fn().mockResolvedValue(undefined),
-    ListLibraries: vi.fn().mockResolvedValue([]),
-    InstallLibrary: vi.fn().mockResolvedValue(undefined),
-    UninstallLibrary: vi.fn().mockResolvedValue(undefined),
-    AreLibrariesUpgradable: vi.fn().mockResolvedValue(false),
-    UpgradeAllLibraries: vi.fn().mockResolvedValue(undefined)
-}));
-
-import { ArduinoClient } from '../../src/frontend/ArduinoClient';
-import { ArduinoRuntime } from '../../src/frontend/ArduinoRuntime';
-
-describe('ArduinoClient & ArduinoRuntime Complete Operations', () => {
+describe('ArduinoClient & ArduinoRuntime Operations (Virtual Harness)', () => {
+    let bridge: MockWailsIPCBridge;
+    let virtualCLI: VirtualArduinoCLI;
     let client: ArduinoClient;
     let runtime: ArduinoRuntime;
 
-    beforeEach(() => {
-        vi.clearAllMocks();
-        // Mock Wails environment
-        (globalThis as any).window = {
-            wails: {
-                Events: {
-                    On: vi.fn()
-                }
-            }
-        };
+    beforeEach(async () => {
+        bridge = new MockWailsIPCBridge();
+        virtualCLI = new VirtualArduinoCLI(bridge);
         client = new ArduinoClient();
         runtime = new ArduinoRuntime();
     });
@@ -50,99 +20,96 @@ describe('ArduinoClient & ArduinoRuntime Complete Operations', () => {
     describe('Initialization & Status', () => {
         it('initializes and checks readiness', async () => {
             await runtime.init({ serialPort: '/dev/ttyACM0', baudRate: 115200 });
-            expect(ArduinoService.Init).toHaveBeenCalled();
+            expect(virtualCLI.isInitialized()).toBe(true);
 
-            const isReady = await runtime.isReady();
+            const isReady = await client.isReady();
             expect(isReady).toBe(true);
 
             const version = await runtime.getVersion();
-            expect(version).toBe('1.5.0');
-            expect(ArduinoService.GetVersion).toHaveBeenCalled();
+            expect(version).toBe('0.35.3');
         });
     });
 
     describe('Compilation & Upload Operations', () => {
         it('compiles code via runtime', async () => {
-            const board = { fqbn: 'arduino:avr:uno' } as any;
-            const res = await runtime.compileCode('void setup() {}', board);
+            const board = { name: 'Uno', fqbn: 'arduino:avr:uno' };
+            const buildPath = await runtime.compileCode('void setup() {} void loop() {}', board);
 
-            expect(res).toBe('/tmp/sketch.hex');
-            expect(ArduinoService.CompileCode).toHaveBeenCalledWith('void setup() {}', board);
+            expect(buildPath).toMatch(/^\/tmp\/ardublocks-sketch-/);
+            expect(virtualCLI.getCompileCount()).toBe(1);
         });
 
         it('uploads code via runtime in Wails mode', async () => {
-            const board = { fqbn: 'arduino:avr:uno', address: '/dev/ttyACM0' } as any;
-            await runtime.uploadCode('/tmp/sketch.hex', board);
+            const board = { name: 'Uno', fqbn: 'arduino:avr:uno', address: '/dev/ttyACM0' };
+            await runtime.uploadCode('/tmp/sketch.hex', board as any);
 
-            expect(ArduinoService.UploadCode).toHaveBeenCalledWith('/tmp/sketch.hex', board, '/dev/ttyACM0');
+            expect(virtualCLI.getUploadCount()).toBe(1);
         });
     });
 
     describe('Serial Monitor Operations', () => {
         it('registers serial data listener and opens serial', async () => {
-            const callback = vi.fn();
-            runtime.onSerialDataRecieved(callback);
+            const received: string[] = [];
+            runtime.onSerialDataRecieved((data: string) => {
+                received.push(data);
+            });
 
             await runtime.openSerial({ serialPort: '/dev/ttyACM0', baudRate: 9600 });
-            expect(ArduinoService.OpenSerial).toHaveBeenCalledWith('/dev/ttyACM0', 9600);
+            expect(await runtime.isSerialOpen()).toBe(true);
+            expect(virtualCLI.getActiveSerialBaudRate()).toBe(9600);
 
             await runtime.sendSerial('HELLO\n');
-            expect(ArduinoService.SendSerial).toHaveBeenCalledWith('HELLO\n');
+            expect(virtualCLI.getTxHistory()).toContain('HELLO\n');
 
-            const isOpen = await runtime.isSerialOpen();
-            expect(isOpen).toBe(true);
+            virtualCLI.emitSerialData('INCOMING_DATA\n');
+            expect(received).toContain('INCOMING_DATA\n');
 
             await runtime.updateBaudRate(115200);
-            expect(ArduinoService.UpdateBaudRate).toHaveBeenCalledWith(115200);
+            expect(virtualCLI.getActiveSerialBaudRate()).toBe(115200);
 
             await runtime.closeSerial();
-            expect(ArduinoService.CloseSerial).toHaveBeenCalled();
+            expect(await runtime.isSerialOpen()).toBe(false);
         });
     });
 
     describe('Platforms & Libraries Operations', () => {
         it('executes platform management methods', async () => {
-            await runtime.listPlatforms();
-            expect(ArduinoService.ListPlatforms).toHaveBeenCalled();
+            const platforms = await runtime.listPlatforms();
+            expect(platforms.length).toBeGreaterThanOrEqual(2);
 
-            await runtime.installPlatform('arduino:avr');
-            expect(ArduinoService.InstallPlatform).toHaveBeenCalledWith('arduino:avr');
+            await runtime.installPlatform('arduino:samd');
+            expect(await runtime.listPlatforms()).toEqual(
+                expect.arrayContaining([expect.objectContaining({ id: 'arduino:samd', installed: true })])
+            );
 
-            await runtime.uninstallPlatform('arduino:avr');
-            expect(ArduinoService.UninstallPlatform).toHaveBeenCalledWith('arduino:avr');
+            await runtime.uninstallPlatform('arduino:samd');
+            expect(await runtime.listPlatforms()).toEqual(
+                expect.arrayContaining([expect.objectContaining({ id: 'arduino:samd', installed: false })])
+            );
 
-            await runtime.arePlatformsUpgradable();
-            expect(ArduinoService.ArePlatformsUpgradable).toHaveBeenCalled();
-
-            await runtime.upgradeAllPlatforms();
-            expect(ArduinoService.UpgradeAllPlatforms).toHaveBeenCalled();
+            expect(await runtime.arePlatformsUpgradable()).toBe(false);
+            await expect(runtime.upgradeAllPlatforms()).resolves.not.toThrow();
         });
 
         it('executes library management methods', async () => {
-            await runtime.listLibraries();
-            expect(ArduinoService.ListLibraries).toHaveBeenCalled();
+            const libs = await runtime.listLibraries();
+            expect(libs.some((l: any) => l.name === 'Servo')).toBe(true);
 
-            await runtime.installLibrary('Servo', '1.2.0');
-            expect(ArduinoService.InstallLibrary).toHaveBeenCalledWith('Servo', '1.2.0');
+            await runtime.installLibrary('DHT_sensor_library', '1.4.4');
+            const updatedLibs = await runtime.listLibraries();
+            expect(updatedLibs.some((l: any) => l.name === 'DHT_sensor_library')).toBe(true);
 
-            await runtime.uninstallLibrary('Servo');
-            expect(ArduinoService.UninstallLibrary).toHaveBeenCalledWith('Servo');
-
-            await runtime.areLibrariesUpgradable();
-            expect(ArduinoService.AreLibrariesUpgradable).toHaveBeenCalled();
-
-            await runtime.upgradeAllLibraries();
-            expect(ArduinoService.UpgradeAllLibraries).toHaveBeenCalled();
+            await runtime.uninstallLibrary('DHT_sensor_library');
+            const finalLibs = await runtime.listLibraries();
+            expect(finalLibs.some((l: any) => l.name === 'DHT_sensor_library')).toBe(false);
         });
 
         it('executes board and device discovery', async () => {
             const boards = await runtime.listBoards();
-            expect(boards).toHaveLength(1);
-            expect(ArduinoService.ListBoards).toHaveBeenCalled();
+            expect(boards.length).toBeGreaterThanOrEqual(1);
 
             const devices = await runtime.listInstalledDevices();
-            expect(devices).toHaveLength(1);
-            expect(ArduinoService.ListInstalledDevices).toHaveBeenCalled();
+            expect(devices.length).toBeGreaterThanOrEqual(1);
         });
     });
 });

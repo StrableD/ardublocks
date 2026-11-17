@@ -1,8 +1,11 @@
 package backend
 
 import (
+	"archive/zip"
+	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 )
@@ -400,5 +403,201 @@ func TestExtensionService_ShadowingPrevention(t *testing.T) {
 	bundle, _ := service.GetBundle("shadow-ext")
 	if string(bundle) != "safe bundle" {
 		t.Errorf("Builtin bundle was overwritten by third-party bundle!")
+	}
+}
+
+// TestUnzip_ZipSlipProtection tests that malicious zip files with directory traversal paths are rejected.
+func TestUnzip_ZipSlipProtection(t *testing.T) {
+	tempDir := t.TempDir()
+	zipPath := filepath.Join(tempDir, "malicious.zip")
+	destDir := filepath.Join(tempDir, "extracted")
+	_ = os.MkdirAll(destDir, 0755)
+
+	buf := new(bytes.Buffer)
+	zw := zip.NewWriter(buf)
+	w, err := zw.Create("../evil.txt")
+	if err != nil {
+		t.Fatalf("Failed to create zip entry: %v", err)
+	}
+	_, _ = w.Write([]byte("malicious content"))
+	_ = zw.Close()
+
+	if err := os.WriteFile(zipPath, buf.Bytes(), 0644); err != nil {
+		t.Fatalf("Failed to write test zip: %v", err)
+	}
+
+	err = unzip(zipPath, destDir)
+	if err == nil {
+		t.Fatalf("Expected unzip to reject zip slip path, but got nil")
+	}
+	if !strings.Contains(err.Error(), "illegal file path in zip") {
+		t.Errorf("Expected 'illegal file path in zip' error, got %v", err)
+	}
+}
+
+// TestUnzip_CorruptZip tests that corrupted zip files return an error without panicking.
+func TestUnzip_CorruptZip(t *testing.T) {
+	tempDir := t.TempDir()
+	corruptZipPath := filepath.Join(tempDir, "corrupt.zip")
+	_ = os.WriteFile(corruptZipPath, []byte("NOT A VALID ZIP ARCHIVE"), 0644)
+	destDir := filepath.Join(tempDir, "extracted")
+
+	err := unzip(corruptZipPath, destDir)
+	if err == nil {
+		t.Fatalf("Expected error when unzipping corrupt file, got nil")
+	}
+}
+
+// TestCopyDir_ErrorCases tests error handling for non-existent source directory.
+func TestCopyDir_ErrorCases(t *testing.T) {
+	tempDir := t.TempDir()
+	nonExistentSrc := filepath.Join(tempDir, "non-existent")
+	destDir := filepath.Join(tempDir, "dest")
+
+	err := copyDir(nonExistentSrc, destDir)
+	if err == nil {
+		t.Fatalf("Expected error when copying non-existent source, got nil")
+	}
+}
+
+// TestExtensionService_Install_PathTraversalValidation tests that extension IDs with path traversal or invalid characters are rejected.
+func TestExtensionService_Install_PathTraversalValidation(t *testing.T) {
+	tempDir := t.TempDir()
+	thirdPartyDir := filepath.Join(tempDir, "third-party")
+	_ = os.MkdirAll(thirdPartyDir, 0755)
+
+	origDir, exists := os.LookupEnv("ARDUBLOCKS_EXTENSIONS_DIR")
+	_ = os.Setenv("ARDUBLOCKS_EXTENSIONS_DIR", thirdPartyDir)
+	defer func() {
+		if exists {
+			_ = os.Setenv("ARDUBLOCKS_EXTENSIONS_DIR", origDir)
+		} else {
+			_ = os.Unsetenv("ARDUBLOCKS_EXTENSIONS_DIR")
+		}
+	}()
+
+	invalidIDs := []string{
+		"../evil",
+		"../../escaped",
+		"foo/bar",
+		"foo\\bar",
+		"invalid id with spaces",
+		"..",
+		".",
+	}
+
+	service := NewExtensionService()
+
+	for _, invalidID := range invalidIDs {
+		t.Run("Reject ID "+invalidID, func(t *testing.T) {
+			zipBuf := new(bytes.Buffer)
+			zw := zip.NewWriter(zipBuf)
+			w, err := zw.Create("manifest.json")
+			if err != nil {
+				t.Fatalf("Failed to create manifest entry in zip: %v", err)
+			}
+			manifestContent := `{"id":"` + invalidID + `","name":"Evil Extension","version":"1.0.0"}`
+			_, _ = w.Write([]byte(manifestContent))
+			_ = zw.Close()
+
+			zipPath := filepath.Join(tempDir, "extension.zip")
+			_ = os.WriteFile(zipPath, zipBuf.Bytes(), 0644)
+
+			err = service.Install(zipPath, "zip")
+			if err == nil {
+				t.Fatalf("Expected Install to reject invalid/traversal ID %q, got nil", invalidID)
+			}
+			if !strings.Contains(err.Error(), "invalid extension id") {
+				t.Errorf("Expected 'invalid extension id' error for %q, got: %v", invalidID, err)
+			}
+		})
+	}
+}
+
+// TestExtensionService_Uninstall_PathTraversalValidation tests that Uninstall rejects invalid and traversal IDs.
+func TestExtensionService_Uninstall_PathTraversalValidation(t *testing.T) {
+	invalidIDs := []string{
+		"../outside",
+		"../../escaped",
+		"nested/dir",
+		"nested\\dir",
+		"spaces in id",
+		"..",
+		".",
+	}
+
+	service := NewExtensionService()
+
+	for _, invalidID := range invalidIDs {
+		t.Run("Reject Uninstall ID "+invalidID, func(t *testing.T) {
+			err := service.Uninstall(invalidID)
+			if err == nil {
+				t.Fatalf("Expected Uninstall to reject invalid/traversal ID %q, got nil", invalidID)
+			}
+			if !strings.Contains(err.Error(), "invalid extension id") {
+				t.Errorf("Expected 'invalid extension id' error for %q, got: %v", invalidID, err)
+			}
+		})
+	}
+}
+
+// TestResolveEntryPoint_PathTraversal tests that entry points resolving outside the root directory are rejected.
+func TestResolveEntryPoint_PathTraversal(t *testing.T) {
+	tempDir := t.TempDir()
+	extDir := filepath.Join(tempDir, "my-extension")
+	_ = os.MkdirAll(extDir, 0755)
+
+	traversalEntries := []string{
+		"../secret.js",
+		"../../outside.ts",
+		"/etc/passwd",
+	}
+
+	for _, entry := range traversalEntries {
+		t.Run("Reject entry "+entry, func(t *testing.T) {
+			_, err := resolveEntryPoint(extDir, entry)
+			if err == nil {
+				t.Fatalf("Expected resolveEntryPoint to reject traversal entry %q, got nil", entry)
+			}
+			if !strings.Contains(err.Error(), "outside") && !strings.Contains(err.Error(), "invalid") && !strings.Contains(err.Error(), "relative") {
+				t.Errorf("Expected error to mention 'outside', 'invalid', or 'relative', got: %v", err)
+			}
+		})
+	}
+}
+
+// TestUnzip_ZipBombProtection tests that archive entries exceeding maxZipEntrySize are aborted.
+func TestUnzip_ZipBombProtection(t *testing.T) {
+	tempDir := t.TempDir()
+	zipPath := filepath.Join(tempDir, "zipbomb.zip")
+	destDir := filepath.Join(tempDir, "extracted")
+	_ = os.MkdirAll(destDir, 0755)
+
+	buf := new(bytes.Buffer)
+	zw := zip.NewWriter(buf)
+	w, err := zw.Create("huge.txt")
+	if err != nil {
+		t.Fatalf("Failed to create zip entry: %v", err)
+	}
+
+	// Write 51 MB of zeroes in chunks (compresses down to a few KB)
+	chunk := make([]byte, 1024*1024)
+	for i := 0; i < 51; i++ {
+		if _, err := w.Write(chunk); err != nil {
+			t.Fatalf("Failed to write to zip: %v", err)
+		}
+	}
+	_ = zw.Close()
+
+	if err := os.WriteFile(zipPath, buf.Bytes(), 0644); err != nil {
+		t.Fatalf("Failed to write test zip: %v", err)
+	}
+
+	err = unzip(zipPath, destDir)
+	if err == nil {
+		t.Fatalf("Expected unzip to reject zip bomb exceeding max size, got nil")
+	}
+	if !strings.Contains(err.Error(), "exceeds maximum allowed size") {
+		t.Errorf("Expected 'exceeds maximum allowed size' error, got %v", err)
 	}
 }

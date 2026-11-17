@@ -29,7 +29,7 @@ If you have always looked for an intuitive way to program Arduino microcontrolle
 
 ### Prerequisites
 
-- **Go**: `1.25` or later
+- **Go**: `1.26` or later
 - **Node.js**: `v20.x` or later
 - **npm**: `v10.x` or later
 - **Task**: [Taskfile runner](https://taskfile.dev/) (`go install github.com/go-task/task/v3/cmd/task@latest` or package manager)
@@ -49,6 +49,7 @@ If you have always looked for an intuitive way to program Arduino microcontrolle
 2. **Install dependencies**:
    ```bash
    npm install
+   task bundle:assets
    ```
 
 ### Running the Application
@@ -59,18 +60,18 @@ If you have always looked for an intuitive way to program Arduino microcontrolle
   ```
 - **Desktop Application (Native Build)**:
   ```bash
-  task build
+  task build:desktop
   ```
-- **Web Application Server**:
+- **Web Application Server (Live Development)**:
   ```bash
-  task build:server
-  ./apps/ardublocks/bin/ardublocks-server
+  task dev:web
   ```
 - **Run Tests**:
   ```bash
-  npm run test:unit
-  npm run test:integration
-  go test ./...
+  task test:unit
+  task test:integration
+  task test:coverage:backend
+  task test:ci
   ```
 
 ---
@@ -118,7 +119,7 @@ ardublocks/
 - [Getting Started Guide](docs/user/getting-started.md)
 - [Frequently Asked Questions (FAQ)](docs/FAQ.md)
 - [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
-- [Developer Contributing Guide](docs/developer/CONTRIBUTING.md)
+- [Contributing Guidelines](.github/CONTRIBUTING.md)
 - [Extension Author Guide](docs/developer/extensions-authoring.md)
 - [Extension Manifest v1 Reference](docs/developer/extensions/extension-manifest-v1.md)
 - [Extension Activation Lifecycle](docs/developer/extensions/activation-lifecycle.md)
@@ -130,7 +131,7 @@ ardublocks/
 
 ## 🤝 Contributing
 
-Contributions of all kinds are welcome! Please read the [Contributing Guidelines](.github/CONTRIBUTING.md) and [Developer Guide](docs/developer/contributing.md) for details on our code style, TSDoc docstrings, linting, testing, and pull request procedures.
+Contributions of all kinds are welcome! Please read the [Contributing Guidelines](.github/CONTRIBUTING.md) for details on our code style, TSDoc docstrings, linting, testing, and pull request procedures.
 
 ---
 

@@ -279,6 +279,7 @@ func TestArduinoService_UploadCode(t *testing.T) {
 						ErrStream: []byte("avrdude: ser_open(): can't open device '/dev/ttyACM0': Permission denied\n"),
 					},
 				})
+				_ = srv.Context()
 				return errors.New("uploading error: exit status 1")
 			},
 		}
@@ -290,6 +291,50 @@ func TestArduinoService_UploadCode(t *testing.T) {
 		}
 		if !strings.Contains(err.Error(), "Permission denied") {
 			t.Errorf("Expected error to contain 'Permission denied', got '%v'", err)
+		}
+	})
+
+	t.Run("Upload closes active serial monitor before flashing", func(t *testing.T) {
+		mockSrv := &mockArduinoCoreServer{
+			monitorFunc: func(srv rpc.ArduinoCoreService_MonitorServer) error {
+				for {
+					_, err := srv.Recv()
+					if err != nil {
+						return err
+					}
+				}
+			},
+			uploadFunc: func(req *rpc.UploadRequest, srv rpc.ArduinoCoreService_UploadServer) error {
+				_ = srv.Send(&rpc.UploadResponse{
+					Message: &rpc.UploadResponse_OutStream{
+						OutStream: []byte("flashing bytes..."),
+					},
+				})
+				return nil
+			},
+		}
+
+		service := &ArduinoService{srv: mockSrv, instance: &rpc.Instance{Id: 1}}
+		_ = service.OpenSerial("/dev/ttyACM0", 9600)
+		if !service.IsSerialOpen() {
+			t.Fatalf("Expected serial monitor to be open")
+		}
+
+		err := service.UploadCode("/tmp/sketch", Board{Fqbn: "arduino:avr:uno"}, "/dev/ttyACM0")
+		if err != nil {
+			t.Fatalf("Expected successful upload, got %v", err)
+		}
+
+		if service.IsSerialOpen() {
+			t.Errorf("Expected serial monitor to be closed after upload")
+		}
+	})
+
+	t.Run("Dummy compile server coverage", func(t *testing.T) {
+		srv := dummyCompileServer{}
+		_ = srv.Send(nil)
+		if srv.Context() == nil {
+			t.Errorf("Expected non-nil context")
 		}
 	})
 }

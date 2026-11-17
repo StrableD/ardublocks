@@ -74,4 +74,7 @@ func TestEnrichLinuxSerialPortInfo_MockSysfs(t *testing.T) {
 	if len(info.Matching) != 1 || info.Matching[0].Name != "Arduino Uno" {
 		t.Errorf("Matching board mismatch in enriched info")
 	}
+
+	// Direct execution of enrichLinuxSerialPortInfo to verify non-panicking execution
+	enrichLinuxSerialPortInfo(&info, "/dev/ttyMock")
 }

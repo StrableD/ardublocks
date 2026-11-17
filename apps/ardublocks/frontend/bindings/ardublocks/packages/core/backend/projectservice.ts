@@ -25,6 +25,13 @@ export function LoadProject(): $CancellablePromise<$models.ProjectLoadResult | n
 }
 
 /**
+ * LoadProjectFromPath validates extension, reads file, parses and returns the project data.
+ */
+export function LoadProjectFromPath(chosen: string): $CancellablePromise<$models.ProjectLoadResult | null> {
+    return $Call.ByID(3621895380, chosen);
+}
+
+/**
  * ReadProjectFile reads and validates project content from disk.
  */
 export function ReadProjectFile(path: string): $CancellablePromise<string> {
@@ -37,6 +44,13 @@ export function ReadProjectFile(path: string): $CancellablePromise<string> {
  */
 export function SaveProject(content: string): $CancellablePromise<$models.ProjectSaveResult | null> {
     return $Call.ByID(2730421000, content);
+}
+
+/**
+ * SaveProjectToPath validates and writes the project file to the specified target path.
+ */
+export function SaveProjectToPath(targetPath: string, content: string): $CancellablePromise<$models.ProjectSaveResult | null> {
+    return $Call.ByID(1423065370, targetPath, content);
 }
 
 /**

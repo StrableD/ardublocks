@@ -15,6 +15,7 @@ export interface VirtualPort {
 export interface VirtualLibrary {
     name: string;
     version: string;
+    latestVersion?: string;
     author?: string;
     sentence?: string;
     installed: boolean;
@@ -210,7 +211,7 @@ export class VirtualArduinoCLI {
     }
 
     public async compileCode(code: string, board: { fqbn: string; name?: string }): Promise<string> {
-        if (!code && code !== '') {
+        if (code === undefined || code === null) {
             throw new Error('No sketch code provided for compilation');
         }
         if (!board || !board.fqbn) {
@@ -278,7 +279,7 @@ export class VirtualArduinoCLI {
         }
 
         // Check if port is locked by another process
-        if (virtualPort.isLocked || (this.activeSerialPort === port && !this.allowPortSharingDuringUpload)) {
+        if (this.portBusyTrigger === port || virtualPort.isLocked || (this.activeSerialPort === port && !this.allowPortSharingDuringUpload)) {
             throw new Error(`Cannot open port '${port}': Device or resource busy. Close active serial connections.`);
         }
 
@@ -452,10 +453,21 @@ export class VirtualArduinoCLI {
     }
 
     public async areLibrariesUpgradable(): Promise<boolean> {
+        for (const l of this.libraries.values()) {
+            if (l.installed && l.latestVersion && l.version !== l.latestVersion) {
+                return true;
+            }
+        }
         return false;
     }
 
-    public async upgradeAllLibraries(): Promise<void> {}
+    public async upgradeAllLibraries(): Promise<void> {
+        for (const l of this.libraries.values()) {
+            if (l.installed && l.latestVersion) {
+                l.version = l.latestVersion;
+            }
+        }
+    }
 
     // Inspection & State Management Helpers
     public addPort(port: VirtualPort): void {

@@ -17,7 +17,6 @@
         "@ardublocks/arduino-cli": "",
         "@ardublocks/devices": "",
         "@ardublocks/extensions": "",
-        "@ardublocks/link": "",
         "blockly": "^13.3.0"
     },
     "devDependencies": {

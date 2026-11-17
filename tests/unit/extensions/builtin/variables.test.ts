@@ -3,8 +3,9 @@ import variablesExtension from '@/extensions/builtin/variables';
 import mathExtension from '@/extensions/builtin/math';
 import textExtension from '@/extensions/builtin/text';
 import { VariablesNames } from '@/extensions/builtin/variables/names';
-
-import { inferVariableTypes } from '@/extensions/builtin/variables/typeInference';
+import { guessTypeFromValue } from '@/extensions/builtin/variables/generator';
+import { inferVariableTypes, typeInferenceChangeListener } from '@/extensions/builtin/variables/typeInference';
+import * as Blockly from 'blockly';
 
 describe('Variables Extension', () => {
     let tester: ExtensionTester;
@@ -69,5 +70,50 @@ describe('Variables Extension', () => {
         
         const inferences = inferVariableTypes(workspace);
         expect(inferences.get(variable.getId())?.uninitialized).toBe(true);
+    });
+
+    it('tests guessTypeFromValue across all heuristic branches', () => {
+        expect(guessTypeFromValue('123')).toBe('int');
+        expect(guessTypeFromValue('123.456')).toBe('float');
+        expect(guessTypeFromValue('"hello"')).toBe('String');
+        expect(guessTypeFromValue("'world'")).toBe('String');
+        expect(guessTypeFromValue('true')).toBe('bool');
+        expect(guessTypeFromValue('false')).toBe('bool');
+        expect(guessTypeFromValue('unknown_func()')).toBe('int');
+    });
+
+    it('generates code for variables_get and variables_set blocks', () => {
+        const workspace = tester.workspace;
+        const variable = workspace.getVariableMap().createVariable('sensorValue');
+
+        const getBlock = tester.createBlock(VariablesNames.GET);
+        getBlock.setFieldValue(variable.getId(), 'VAR');
+        const [code] = tester.generateBlockCode(getBlock);
+        expect(code).toBe('sensorValue');
+
+        const setBlock = tester.createBlock(VariablesNames.SET);
+        setBlock.setFieldValue(variable.getId(), 'VAR');
+        const numBlock = tester.createBlock('math_number');
+        numBlock.setFieldValue('100', 'NUM');
+        tester.connectValueInput(setBlock, 'VALUE', numBlock);
+        const setCode = tester.generateBlockCode(setBlock);
+        expect(setCode).toBe('sensorValue = 100;\n');
+    });
+
+    it('tests typeInferenceChangeListener with workspace events', () => {
+        const workspace = tester.workspace;
+        const variable = workspace.getVariableMap().createVariable('status');
+
+        const setBlock = tester.createBlock(VariablesNames.SET);
+        setBlock.setFieldValue(variable.getId(), 'VAR');
+
+        // Test non-UI event
+        const ctx = { workspace, Blockly };
+        const changeEvent = new Blockly.Events.BlockChange(setBlock, 'field', 'VAR', null, variable.getId());
+        typeInferenceChangeListener(changeEvent, ctx);
+
+        // Test UI event (should early return without error)
+        const uiEvent = { isUiEvent: true };
+        typeInferenceChangeListener(uiEvent as any, ctx);
     });
 });
