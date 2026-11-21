@@ -8,7 +8,7 @@
     },
     "files": {
         "ignoreUnknown": false,
-        "includes": ["**", "!!**/dist", "!!**/build", "!!**/Assets", "!!**/*.svg", "!!**/.svelte-kit", "!!**/tests/**/*.json", "!!**/bindings"]
+        "includes": ["**", "!!**/dist", "!!**/build", "!!**/Assets", "!!**/*.svg", "!!**/.svelte-kit", "!!**/tests/**/*.json", "!!**/bindings", "!!**/project.inlang"]
     },
     "formatter": {
         "enabled": true,

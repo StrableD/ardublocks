@@ -21,6 +21,11 @@ interface DialogProps {
 let data: DialogProps = $props();
 
 let open = $state(true);
+
+function handleUnderstood() {
+    open = false;
+    data.onUnderstood();
+}
 </script>
 
 
@@ -42,7 +47,7 @@ let open = $state(true);
 			<AlertDialog.Cancel
 				>{m["unsupported_browser.remind"]()}</AlertDialog.Cancel
 			>
-			<Button type="submit" onclick={data.onUnderstood}
+			<Button type="submit" onclick={handleUnderstood}
 				>{m["unsupported_browser.understood"]()}</Button
 			>
 		</AlertDialog.Footer>

@@ -41,7 +41,7 @@ export class ArduinoClient {
     }
 
     async init(options?: SerialOptions) {
-        if (typeof navigator !== 'undefined' && 'serial' in navigator) {
+        if (typeof navigator !== 'undefined' && navigator.serial) {
             const { WebClient } = await import('./WebClient');
             this.webClient = new WebClient(options?.baudRate ? { baudRate: options.baudRate } : undefined);
         }
@@ -164,7 +164,7 @@ export class ArduinoClient {
         if (isDesktop) {
             return true;
         }
-        return typeof navigator !== 'undefined' && 'serial' in navigator && 'usb' in navigator;
+        return typeof navigator !== 'undefined' && Boolean(navigator.serial) && Boolean(navigator.usb);
     }
 
     async isSerialOpen() {
