@@ -1,10 +1,10 @@
-import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
-import ioExtension from '@/extensions/first-party/io';
-import { IONames } from '@/extensions/first-party/io/names';
+import { PinType } from '@ardublocks/devices';
+import { Order } from '@ardublocks/extensions/generators/builtin';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
 import eventsExtension from '@/extensions/builtin/events';
 import { EventNames } from '@/extensions/builtin/events/names';
-import { Order } from '@ardublocks/extensions/generators/builtin';
-import { PinType } from '@ardublocks/devices';
+import ioExtension from '@/extensions/first-party/io';
+import { IONames } from '@/extensions/first-party/io/names';
 
 describe('IO Extension', () => {
     let tester: ExtensionTester;
@@ -46,17 +46,13 @@ describe('IO Extension', () => {
         it('populates analog read dropdown with analog pins', () => {
             const block = tester.createBlock(IONames.ANALOG_READ);
             const options = tester.getDropdownOptions(block, 'PIN');
-            expect(options).toEqual([
-                ['Analog 0', 'A0']
-            ]);
+            expect(options).toEqual([['Analog 0', 'A0']]);
         });
 
         it('populates analog write dropdown with PWM pins', () => {
             const block = tester.createBlock(IONames.ANALOG_WRITE);
             const options = tester.getDropdownOptions(block, 'PIN');
-            expect(options).toEqual([
-                ['PWM Pin 3', '3']
-            ]);
+            expect(options).toEqual([['PWM Pin 3', '3']]);
         });
 
         it('handles fallback when device has no matching pins', async () => {
@@ -133,4 +129,3 @@ describe('IO Extension', () => {
         });
     });
 });
-

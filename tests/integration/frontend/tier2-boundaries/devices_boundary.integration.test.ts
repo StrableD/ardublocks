@@ -1,6 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 import DeviceRegistry from '../../../packages/devices/src/frontend/DeviceRegistry';
+import { Device } from '../../../packages/devices/src/types';
 
 describe('Tier 2: Device Management Boundary & Corner Cases E2E', () => {
     let env: TestEnvironment;
@@ -19,7 +20,7 @@ describe('Tier 2: Device Management Boundary & Corner Cases E2E', () => {
     it('TC2.27: should throw error when setting current device in registry with unknown FQBN', () => {
         const registry = new DeviceRegistry();
         registry.loadDevices([
-            {
+            Device.fromJson({
                 fqbn: 'arduino:avr:uno',
                 name: 'Arduino Uno',
                 description: 'Uno',
@@ -27,7 +28,7 @@ describe('Tier 2: Device Management Boundary & Corner Cases E2E', () => {
                 pins: [],
                 capabilities: [],
                 vendors: []
-            } as any
+            })
         ]);
 
         expect(() => {
@@ -49,7 +50,7 @@ describe('Tier 2: Device Management Boundary & Corner Cases E2E', () => {
     it('TC2.29: should return undefined when looking up device with non-matching vendor/product IDs', () => {
         const registry = new DeviceRegistry();
         registry.loadDevices([
-            {
+            Device.fromJson({
                 fqbn: 'arduino:avr:uno',
                 name: 'Arduino Uno',
                 description: 'Uno',
@@ -57,7 +58,7 @@ describe('Tier 2: Device Management Boundary & Corner Cases E2E', () => {
                 pins: [],
                 capabilities: [],
                 vendors: [{ vendorId: '0x2341', productId: '0x0043' }]
-            } as any
+            })
         ]);
 
         const match = registry.getFQBNForDevice({ vendorId: '0x9999', productId: '0x9999' });

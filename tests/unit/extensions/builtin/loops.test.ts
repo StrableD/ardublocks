@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { ExtensionTester } from '@tests/shared/extension-tester';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import loopsExtension from '@/extensions/builtin/loops';
 import { LoopsNames } from '@/extensions/builtin/loops/names';
 
@@ -75,7 +75,7 @@ describe('Builtin Extension: Loops', () => {
 
             const code = tester.generateBlockCode(block) as string;
             expect(code).toContain('for (auto');
-            expect(tester.generator._definitions['initializer_list']).toBeDefined();
+            expect(tester.generator._definitions.initializer_list).toBeDefined();
         });
     });
 

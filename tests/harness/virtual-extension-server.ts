@@ -1,6 +1,14 @@
-import type { MockWailsIPCBridge } from './ipc-bridge';
 import type { FrontendExtension } from '@ardublocks/extensions/frontend';
 import { defineExtension } from '@ardublocks/extensions/sdk';
+import type * as Blockly from 'blockly';
+import type { MockWailsIPCBridge } from './ipc-bridge';
+
+interface MockGenerator {
+    _customFunctions?: Record<string, string>;
+    _includes?: Record<string, string>;
+    _definitions?: Record<string, string>;
+    [key: string]: unknown;
+}
 
 export interface VirtualExtensionCatalogEntry {
     origin: 'builtin' | 'first-party' | 'third-party';
@@ -28,11 +36,14 @@ export interface VirtualExtensionCatalogEntry {
  */
 const builtinBlockDefinitions = {
     controls_if: {
-        init(this: any) {
+        init(this: Blockly.Block) {
             this.jsonInit({
                 type: 'controls_if',
                 message0: 'if %1 then %2',
-                args0: [{ type: 'input_value', name: 'IF0', check: 'Boolean' }, { type: 'input_statement', name: 'DO0' }],
+                args0: [
+                    { type: 'input_value', name: 'IF0', check: 'Boolean' },
+                    { type: 'input_statement', name: 'DO0' }
+                ],
                 previousStatement: null,
                 nextStatement: null,
                 colour: 210
@@ -40,11 +51,14 @@ const builtinBlockDefinitions = {
         }
     },
     controls_repeat_ext: {
-        init(this: any) {
+        init(this: Blockly.Block) {
             this.jsonInit({
                 type: 'controls_repeat_ext',
                 message0: 'repeat %1 times %2',
-                args0: [{ type: 'input_value', name: 'TIMES', check: 'Number' }, { type: 'input_statement', name: 'DO' }],
+                args0: [
+                    { type: 'input_value', name: 'TIMES', check: 'Number' },
+                    { type: 'input_statement', name: 'DO' }
+                ],
                 previousStatement: null,
                 nextStatement: null,
                 colour: 120
@@ -52,7 +66,7 @@ const builtinBlockDefinitions = {
         }
     },
     math_number: {
-        init(this: any) {
+        init(this: Blockly.Block) {
             this.jsonInit({
                 type: 'math_number',
                 message0: '%1',
@@ -63,13 +77,20 @@ const builtinBlockDefinitions = {
         }
     },
     digital_write: {
-        init(this: any) {
+        init(this: Blockly.Block) {
             this.jsonInit({
                 type: 'digital_write',
                 message0: 'set digital pin %1 to %2',
                 args0: [
                     { type: 'field_number', name: 'PIN', value: 13 },
-                    { type: 'field_dropdown', name: 'STATE', options: [['HIGH', 'HIGH'], ['LOW', 'LOW']] }
+                    {
+                        type: 'field_dropdown',
+                        name: 'STATE',
+                        options: [
+                            ['HIGH', 'HIGH'],
+                            ['LOW', 'LOW']
+                        ]
+                    }
                 ],
                 previousStatement: null,
                 nextStatement: null,
@@ -78,7 +99,7 @@ const builtinBlockDefinitions = {
         }
     },
     digital_read: {
-        init(this: any) {
+        init(this: Blockly.Block) {
             this.jsonInit({
                 type: 'digital_read',
                 message0: 'read digital pin %1',
@@ -89,7 +110,7 @@ const builtinBlockDefinitions = {
         }
     },
     analog_read: {
-        init(this: any) {
+        init(this: Blockly.Block) {
             this.jsonInit({
                 type: 'analog_read',
                 message0: 'read analog pin %1',
@@ -100,7 +121,7 @@ const builtinBlockDefinitions = {
         }
     },
     time_delay: {
-        init(this: any) {
+        init(this: Blockly.Block) {
             this.jsonInit({
                 type: 'time_delay',
                 message0: 'wait %1 ms',
@@ -112,7 +133,7 @@ const builtinBlockDefinitions = {
         }
     },
     time_millis: {
-        init(this: any) {
+        init(this: Blockly.Block) {
             this.jsonInit({
                 type: 'time_millis',
                 message0: 'current time (ms)',
@@ -122,7 +143,7 @@ const builtinBlockDefinitions = {
         }
     },
     servo_attach: {
-        init(this: any) {
+        init(this: Blockly.Block) {
             this.jsonInit({
                 type: 'servo_attach',
                 message0: 'attach servo to pin %1',
@@ -134,7 +155,7 @@ const builtinBlockDefinitions = {
         }
     },
     servo_write: {
-        init(this: any) {
+        init(this: Blockly.Block) {
             this.jsonInit({
                 type: 'servo_write',
                 message0: 'set servo angle to %1',
@@ -201,9 +222,9 @@ export class VirtualExtensionServer {
                     },
                     generator: {
                         arduino: {
-                            controls_if: (_block: any, generator: any) => {
+                            controls_if: (_block: Blockly.Block, generator: MockGenerator) => {
                                 const code = 'if (true) {\n  // logic\n}\n';
-                                if (generator && generator._customFunctions) {
+                                if (generator?._customFunctions) {
                                     generator._customFunctions.loop = `void loop() {\n  ${code}}\n`;
                                 }
                                 return code;
@@ -211,7 +232,7 @@ export class VirtualExtensionServer {
                         }
                     }
                 }
-            }) as any
+            }) as unknown as FrontendExtension
         );
 
         // Builtin Loops Extension
@@ -253,9 +274,9 @@ export class VirtualExtensionServer {
                     },
                     generator: {
                         arduino: {
-                            controls_repeat_ext: (_block: any, generator: any) => {
+                            controls_repeat_ext: (_block: Blockly.Block, generator: MockGenerator) => {
                                 const code = 'for (int i = 0; i < 10; i++) {\n  // loop\n}\n';
-                                if (generator && generator._customFunctions) {
+                                if (generator?._customFunctions) {
                                     generator._customFunctions.loop = `void loop() {\n  ${code}}\n`;
                                 }
                                 return code;
@@ -263,7 +284,7 @@ export class VirtualExtensionServer {
                         }
                     }
                 }
-            }) as any
+            }) as unknown as FrontendExtension
         );
 
         // Builtin Math Extension
@@ -309,7 +330,7 @@ export class VirtualExtensionServer {
                         }
                     }
                 }
-            }) as any
+            }) as unknown as FrontendExtension
         );
 
         // First-party IO Extension
@@ -350,13 +371,17 @@ export class VirtualExtensionServer {
                         kind: 'category',
                         name: 'Pin IO',
                         categorystyle: 'io_category',
-                        contents: [{ kind: 'block', type: 'digital_write' }, { kind: 'block', type: 'digital_read' }, { kind: 'block', type: 'analog_read' }]
+                        contents: [
+                            { kind: 'block', type: 'digital_write' },
+                            { kind: 'block', type: 'digital_read' },
+                            { kind: 'block', type: 'analog_read' }
+                        ]
                     },
                     generator: {
                         arduino: {
-                            digital_write: (_block: any, generator: any) => {
+                            digital_write: (_block: Blockly.Block, generator: MockGenerator) => {
                                 const code = 'digitalWrite(13, HIGH);\n';
-                                if (generator && generator._customFunctions) {
+                                if (generator?._customFunctions) {
                                     const currentLoop = generator._customFunctions.loop || 'void loop() {\n}\n';
                                     if (currentLoop.includes('automatically generated empty loop')) {
                                         generator._customFunctions.loop = `void loop() {\n  ${code}}\n`;
@@ -371,7 +396,7 @@ export class VirtualExtensionServer {
                         }
                     }
                 }
-            }) as any
+            }) as unknown as FrontendExtension
         );
 
         // First-party Time Extension
@@ -410,13 +435,16 @@ export class VirtualExtensionServer {
                         kind: 'category',
                         name: 'Time',
                         categorystyle: 'time_category',
-                        contents: [{ kind: 'block', type: 'time_delay' }, { kind: 'block', type: 'time_millis' }]
+                        contents: [
+                            { kind: 'block', type: 'time_delay' },
+                            { kind: 'block', type: 'time_millis' }
+                        ]
                     },
                     generator: {
                         arduino: {
-                            time_delay: (_block: any, generator: any) => {
+                            time_delay: (_block: Blockly.Block, generator: MockGenerator) => {
                                 const code = 'delay(1000);\n';
-                                if (generator && generator._customFunctions) {
+                                if (generator?._customFunctions) {
                                     const currentLoop = generator._customFunctions.loop || 'void loop() {\n}\n';
                                     if (currentLoop.includes('automatically generated empty loop')) {
                                         generator._customFunctions.loop = `void loop() {\n  ${code}}\n`;
@@ -430,7 +458,7 @@ export class VirtualExtensionServer {
                         }
                     }
                 }
-            }) as any
+            }) as unknown as FrontendExtension
         );
 
         // First-party Servo Extension (with Arduino Servo library dependency)
@@ -474,25 +502,28 @@ export class VirtualExtensionServer {
                         kind: 'category',
                         name: 'Servo',
                         categorystyle: 'servo_category',
-                        contents: [{ kind: 'block', type: 'servo_attach' }, { kind: 'block', type: 'servo_write' }]
+                        contents: [
+                            { kind: 'block', type: 'servo_attach' },
+                            { kind: 'block', type: 'servo_write' }
+                        ]
                     },
                     generator: {
                         arduino: {
-                            servo_attach: (_block: any, generator: any) => {
-                                if (generator && generator._includes) {
+                            servo_attach: (_block: Blockly.Block, generator: MockGenerator) => {
+                                if (generator?._includes) {
                                     generator._includes.servo = '#include <Servo.h>';
                                 }
-                                if (generator && generator._definitions) {
+                                if (generator?._definitions) {
                                     generator._definitions.servo = 'Servo myServo;';
                                 }
-                                if (generator && generator._customFunctions) {
+                                if (generator?._customFunctions) {
                                     generator._customFunctions.setup = 'void setup() {\n  myServo.attach(9);\n}\n';
                                 }
                                 return 'myServo.attach(9);\n';
                             },
-                            servo_write: (_block: any, generator: any) => {
+                            servo_write: (_block: Blockly.Block, generator: MockGenerator) => {
                                 const code = 'myServo.write(90);\n';
-                                if (generator && generator._customFunctions) {
+                                if (generator?._customFunctions) {
                                     const currentLoop = generator._customFunctions.loop || 'void loop() {\n}\n';
                                     if (currentLoop.includes('automatically generated empty loop')) {
                                         generator._customFunctions.loop = `void loop() {\n  ${code}}\n`;
@@ -505,7 +536,7 @@ export class VirtualExtensionServer {
                         }
                     }
                 }
-            }) as any
+            }) as unknown as FrontendExtension
         );
     }
 

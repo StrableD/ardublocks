@@ -1,14 +1,20 @@
+import { ArduinoRuntime } from '@ardublocks/arduino-cli/frontend';
+import { DeviceRuntime } from '@ardublocks/devices/frontend';
+import { ExtensionRuntime } from '@ardublocks/extensions/frontend';
+import { arduinoGenerator } from '@ardublocks/extensions/generators/builtin';
+import type { ExtensionRegister } from '@ardublocks/extensions/src/frontend/register';
+import { BlockGui } from '../../packages/ui/src/lib/controller/BlockGui';
 import { MockWailsIPCBridge } from './ipc-bridge';
 import { VirtualArduinoCLI } from './virtual-arduino-cli';
 import { VirtualDeviceCatalog } from './virtual-device-catalog';
 import { VirtualExtensionServer } from './virtual-extension-server';
 import { VirtualWorkspace } from './virtual-workspace';
-import { ArduinoRuntime } from '@ardublocks/arduino-cli/frontend';
-import { DeviceRuntime } from '@ardublocks/devices/frontend';
-import { ExtensionRuntime } from '@ardublocks/extensions/frontend';
-import { LoggingClient } from '../../packages/logging/src/frontend/LoggingClient';
-import { BlockGui } from '../../packages/ui/src/lib/controller/BlockGui';
-import { arduinoGenerator } from '@ardublocks/extensions/generators/builtin';
+
+export interface LogEntry {
+    level: string;
+    message: string;
+    meta?: Record<string, unknown>;
+}
 
 export interface TestEnvironment {
     bridge: MockWailsIPCBridge;
@@ -16,7 +22,7 @@ export interface TestEnvironment {
     deviceCatalog: VirtualDeviceCatalog;
     extensionServer: VirtualExtensionServer;
     workspace: VirtualWorkspace;
-    logs: Array<{ level: string; message: string; meta?: any }>;
+    logs: LogEntry[];
     createBlockGui: () => Promise<BlockGui>;
     createArduinoRuntime: () => Promise<ArduinoRuntime>;
     createDeviceRuntime: () => Promise<DeviceRuntime>;
@@ -35,18 +41,20 @@ export function createTestEnvironment(): TestEnvironment {
     const deviceCatalog = new VirtualDeviceCatalog(bridge);
     const extensionServer = new VirtualExtensionServer(bridge);
     const workspace = new VirtualWorkspace();
-    const logs: Array<{ level: string; message: string; meta?: any }> = [];
+    const logs: LogEntry[] = [];
 
     // Register LoggingService handlers:
-    bridge.registerMethod(86171170, (entry: any) => {
-        logs.push(entry);
+    bridge.registerMethod(86171170, (entry: unknown) => {
+        logs.push(entry as LogEntry);
     });
     bridge.registerMethod(3257812417, () => {});
 
     const attachVirtualExtensionLoader = (runtime: ExtensionRuntime) => {
         runtime.loadExtension = async (id: string) => {
-            const register = (runtime as any).register;
-            if (!register) throw new Error('ExtensionRuntime not properly initialized yet!');
+            const register = (runtime as unknown as { register?: ExtensionRegister }).register;
+            if (!register) {
+                throw new Error('ExtensionRuntime not properly initialized yet!');
+            }
 
             let metadata = register.getExtensionMetadata(id);
             if (!metadata) {
@@ -57,7 +65,9 @@ export function createTestEnvironment(): TestEnvironment {
                     metadata = register.getExtensionMetadata(id);
                 }
             }
-            if (!metadata) throw new Error(`Extension with id '${id}' not found.`);
+            if (!metadata) {
+                throw new Error(`Extension with id '${id}' not found.`);
+            }
 
             const extensionModule = extensionServer.getExtensionModule(id);
             if (!extensionModule) {
@@ -124,10 +134,11 @@ export function createTestEnvironment(): TestEnvironment {
         },
 
         createBlockGui: async () => {
-            (BlockGui as any).instance = undefined;
+            (BlockGui as unknown as { instance?: BlockGui }).instance = undefined;
             const gui = await BlockGui.init();
-            if ((gui as any).extensionRuntime) {
-                attachVirtualExtensionLoader((gui as any).extensionRuntime);
+            const runtime = (gui as unknown as { extensionRuntime?: ExtensionRuntime }).extensionRuntime;
+            if (runtime) {
+                attachVirtualExtensionLoader(runtime);
             }
             return gui;
         },
@@ -139,7 +150,7 @@ export function createTestEnvironment(): TestEnvironment {
             extensionServer.reset();
             workspace.clear();
             logs.length = 0;
-            (BlockGui as any).instance = undefined;
+            (BlockGui as unknown as { instance?: BlockGui }).instance = undefined;
         }
     };
 

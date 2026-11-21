@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 
 describe('Tier 1: Code Upload Feature Coverage (Happy Path E2E)', () => {
@@ -96,7 +96,7 @@ describe('Tier 1: Code Upload Feature Coverage (Happy Path E2E)', () => {
             fqbn: 'arduino:avr:uno',
             name: 'Arduino Uno',
             port: '/dev/ttyUSB0'
-        } as any);
+        } as unknown as { fqbn: string; address: string });
 
         const uploadCalls = env.bridge.getCallsForMethod(2333595043); // UploadCode
         const lastCall = uploadCalls[uploadCalls.length - 1];

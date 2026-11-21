@@ -1,19 +1,29 @@
-import * as Blockly from 'blockly';
-import * as fs from 'fs';
-import * as os from 'os';
-import * as path from 'path';
-import { execSync } from 'child_process';
-import type { Extension, ExtensionContext } from '@ardublocks/extensions/sdk';
-import { ExtensionRegister } from '@ardublocks/extensions/frontend';
-import { arduinoGenerator, type ArduinoGenerator } from '@ardublocks/extensions/generators/builtin';
+import { execSync } from 'node:child_process';
+import * as fs from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import type { ArduinoService } from '@ardublocks/arduino-cli/frontend';
 import { Device, type DevicePin, PinType } from '@ardublocks/devices';
 import type { DeviceService } from '@ardublocks/devices/frontend';
-import type { ArduinoService } from '@ardublocks/arduino-cli/frontend';
+import { ExtensionRegister, type FrontendExtension } from '@ardublocks/extensions/frontend';
+import { type ArduinoGenerator, arduinoGenerator } from '@ardublocks/extensions/generators/builtin';
+import type { Extension, ExtensionContext } from '@ardublocks/extensions/sdk';
+import * as Blockly from 'blockly';
+
+interface BlockWithMockState extends Blockly.Block {
+    [key: `__mock_${string}`]: unknown;
+    mutationToDom?(): Element | null;
+    domToMutation?(xmlElement: Element): void;
+    saveExtraState?(): unknown;
+    loadExtraState?(state: unknown): void;
+}
 
 let coreInstalledChecked = false;
 
 function ensureAvrCoreInstalled(): void {
-    if (coreInstalledChecked) return;
+    if (coreInstalledChecked) {
+        return;
+    }
     const projectRoot = path.resolve(__dirname, '../../');
     const cliBinaryName = process.platform === 'win32' ? 'arduino-cli.exe' : 'arduino-cli';
     const cliPath = path.join(projectRoot, 'bin', cliBinaryName);
@@ -84,16 +94,7 @@ export class ExtensionTester {
         ];
 
         const mockDevice =
-            options.device ||
-            new Device(
-                'arduino:avr:uno',
-                'Arduino Uno',
-                'Arduino Uno Board',
-                options.pins || defaultPins,
-                ['serial', 'digital', 'analog', 'pwm'],
-                'Arduino',
-                []
-            );
+            options.device || new Device('arduino:avr:uno', 'Arduino Uno', 'Arduino Uno Board', options.pins || defaultPins, ['serial', 'digital', 'analog', 'pwm'], 'Arduino', []);
 
         this.mockDeviceService = options.mockDeviceService || {
             getCurrentDevice: vi.fn().mockReturnValue(mockDevice),
@@ -153,7 +154,7 @@ export class ExtensionTester {
             ...extension
         };
 
-        this.register.registerExtension(fullExtension as any);
+        this.register.registerExtension(fullExtension as unknown as FrontendExtension);
         await this.register.activateExtension(id, this.context);
         this.register.updateLanguage(this.language);
     }
@@ -187,26 +188,28 @@ export class ExtensionTester {
      */
     createBlockWithFields(type: string, fields: Record<string, unknown>): Blockly.Block {
         const block = this.createBlock(type);
+        const mockBlock = block as unknown as BlockWithMockState;
         for (const [key, value] of Object.entries(fields)) {
             if (block.getField(key)) {
                 block.setFieldValue(value, key);
             } else {
                 // Legacy support: In older tests, fields were passed for value inputs.
                 // We'll attach a custom property to the block so generators using fallback logic can find it.
-                (block as any)[`__mock_${key}`] = value;
+                mockBlock[`__mock_${key}`] = value;
             }
         }
-        
+
         // Also override getFieldValue to return our mock value if the field doesn't exist.
         const originalGetFieldValue = block.getFieldValue.bind(block);
-        block.getFieldValue = function(name: string) {
-            if (!this.getField(name) && (this as any)[`__mock_${name}`] !== undefined) {
-                return (this as any)[`__mock_${name}`];
+        block.getFieldValue = function (name: string) {
+            const self = this as unknown as BlockWithMockState;
+            if (!this.getField(name) && self[`__mock_${name}`] !== undefined) {
+                return self[`__mock_${name}`] as string;
             }
             try {
                 return originalGetFieldValue(name);
-            } catch (e) {
-                return (this as any)[`__mock_${name}`] || null;
+            } catch {
+                return (self[`__mock_${name}`] as string) || null;
             }
         };
 
@@ -218,7 +221,7 @@ export class ExtensionTester {
      */
     connectValueInput(parentBlock: Blockly.Block, inputName: string, childBlock: Blockly.Block): void {
         const input = parentBlock.getInput(inputName);
-        if (!input || !input.connection) {
+        if (!input?.connection) {
             throw new Error(`Input '${inputName}' does not exist on block type '${parentBlock.type}'.`);
         }
         if (!childBlock.outputConnection) {
@@ -232,7 +235,7 @@ export class ExtensionTester {
      */
     connectStatement(parentBlock: Blockly.Block, inputName: string, childBlock: Blockly.Block): void {
         const input = parentBlock.getInput(inputName);
-        if (!input || !input.connection) {
+        if (!input?.connection) {
             throw new Error(`Statement input '${inputName}' does not exist on block type '${parentBlock.type}'.`);
         }
         if (!childBlock.previousConnection) {
@@ -269,8 +272,9 @@ export class ExtensionTester {
      * Retrieves the mutation XML element for a block if mutationToDom is defined.
      */
     getMutationXml(block: Blockly.Block): Element | null {
-        if (typeof (block as any).mutationToDom === 'function') {
-            return (block as any).mutationToDom();
+        const mb = block as unknown as BlockWithMockState;
+        if (typeof mb.mutationToDom === 'function') {
+            return mb.mutationToDom();
         }
         return null;
     }
@@ -279,17 +283,19 @@ export class ExtensionTester {
      * Applies a mutation XML element to a block if domToMutation is defined.
      */
     applyMutationXml(block: Blockly.Block, xmlElement: Element): void {
-        if (typeof (block as any).domToMutation === 'function') {
-            (block as any).domToMutation(xmlElement);
+        const mb = block as unknown as BlockWithMockState;
+        if (typeof mb.domToMutation === 'function') {
+            mb.domToMutation(xmlElement);
         }
     }
 
     /**
      * Retrieves the serialized extra state for a block if saveExtraState is defined.
      */
-    getExtraState(block: Blockly.Block): any {
-        if (typeof (block as any).saveExtraState === 'function') {
-            return (block as any).saveExtraState();
+    getExtraState(block: Blockly.Block): unknown {
+        const mb = block as unknown as BlockWithMockState;
+        if (typeof mb.saveExtraState === 'function') {
+            return mb.saveExtraState();
         }
         return null;
     }
@@ -297,9 +303,10 @@ export class ExtensionTester {
     /**
      * Applies extra state to a block if loadExtraState is defined.
      */
-    applyExtraState(block: Blockly.Block, state: any): void {
-        if (typeof (block as any).loadExtraState === 'function') {
-            (block as any).loadExtraState(state);
+    applyExtraState(block: Blockly.Block, state: unknown): void {
+        const mb = block as unknown as BlockWithMockState;
+        if (typeof mb.loadExtraState === 'function') {
+            mb.loadExtraState(state);
         }
     }
 
@@ -335,7 +342,7 @@ export class ExtensionTester {
     /**
      * Compiles generated Arduino C++ code using arduino-cli.
      * Writes the code to a temporary sketch file and executes `./bin/arduino-cli compile --fqbn <fqbn>`.
-     * 
+     *
      * @param code - The Arduino source code to compile. If omitted or empty, compiles the code generated from the current workspace.
      * @param fqbn - The Fully Qualified Board Name (defaults to 'arduino:avr:uno').
      * @returns A promise resolving to the compilation output stdout string.
@@ -364,10 +371,11 @@ export class ExtensionTester {
                 cwd: projectRoot
             });
             return output;
-        } catch (error: any) {
-            const stdout = error.stdout ? error.stdout.toString() : '';
-            const stderr = error.stderr ? error.stderr.toString() : '';
-            const message = error.message || String(error);
+        } catch (error: unknown) {
+            const err = error as { stdout?: Buffer | string; stderr?: Buffer | string; message?: string };
+            const stdout = err.stdout ? err.stdout.toString() : '';
+            const stderr = err.stderr ? err.stderr.toString() : '';
+            const message = err.message || String(error);
             throw new Error(`Arduino compilation failed for FQBN '${fqbn}':\n${message}\nSTDOUT:\n${stdout}\nSTDERR:\n${stderr}\nGenerated Code:\n${codeToCompile}`);
         } finally {
             try {
@@ -386,7 +394,6 @@ export class ExtensionTester {
         this.generator.clearBlockHandlers();
     }
 }
-
 
 /**
  * Creates and initializes an ExtensionTester instance.

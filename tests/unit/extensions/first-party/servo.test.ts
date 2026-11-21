@@ -1,7 +1,7 @@
-import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
+import { Order } from '@ardublocks/extensions/generators/builtin';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
 import servoExtension from '@/extensions/first-party/servo';
 import { ServoNames } from '@/extensions/first-party/servo/names';
-import { Order } from '@ardublocks/extensions/generators/builtin';
 
 describe('Servo Extension', () => {
     let tester: ExtensionTester;
@@ -81,30 +81,30 @@ describe('Servo Extension', () => {
     describe('Localization', () => {
         it('applies English and German localized messages from contributes.messages to Blockly.Msg', () => {
             tester.register.setLocale('en');
-            expect(Blockly.Msg['SERVO_WRITE_MSG']).toBe('Servo %1 write angle %2');
-            expect(Blockly.Msg['SERVO_ATTACH_TOOLTIP']).toBe('Attaches a Servo motor instance to a specific pin.');
+            expect(Blockly.Msg.SERVO_WRITE_MSG).toBe('Servo %1 write angle %2');
+            expect(Blockly.Msg.SERVO_ATTACH_TOOLTIP).toBe('Attaches a Servo motor instance to a specific pin.');
 
             tester.register.setLocale('de');
-            expect(Blockly.Msg['SERVO_WRITE_MSG']).toBe('Servo %1 setze Winkel %2');
-            expect(Blockly.Msg['SERVO_ATTACH_TOOLTIP']).toBe('Verbindet eine Servomotor-Instanz mit einem bestimmten Pin.');
+            expect(Blockly.Msg.SERVO_WRITE_MSG).toBe('Servo %1 setze Winkel %2');
+            expect(Blockly.Msg.SERVO_ATTACH_TOOLTIP).toBe('Verbindet eine Servomotor-Instanz mit einem bestimmten Pin.');
         });
 
         it('localizes attach block labels in Blockly.Msg', () => {
             tester.register.setLocale('en');
-            expect(Blockly.Msg['SERVO_ATTACH_TITLE']).toBe('Attach Servo');
-            expect(Blockly.Msg['SERVO_ATTACH_TO_PIN']).toBe('to pin');
+            expect(Blockly.Msg.SERVO_ATTACH_TITLE).toBe('Attach Servo');
+            expect(Blockly.Msg.SERVO_ATTACH_TO_PIN).toBe('to pin');
 
             tester.register.setLocale('de');
-            expect(Blockly.Msg['SERVO_ATTACH_TITLE']).toBe('Verbinde Servo');
-            expect(Blockly.Msg['SERVO_ATTACH_TO_PIN']).toBe('an Pin');
+            expect(Blockly.Msg.SERVO_ATTACH_TITLE).toBe('Verbinde Servo');
+            expect(Blockly.Msg.SERVO_ATTACH_TO_PIN).toBe('an Pin');
         });
 
         it('localizes toolbox category label in Blockly.Msg', () => {
             tester.register.setLocale('en');
-            expect(Blockly.Msg['SERVO_CATEGORY']).toBe('Servo');
+            expect(Blockly.Msg.SERVO_CATEGORY).toBe('Servo');
 
             tester.register.setLocale('de');
-            expect(Blockly.Msg['SERVO_CATEGORY']).toBe('Servo');
+            expect(Blockly.Msg.SERVO_CATEGORY).toBe('Servo');
         });
     });
 });

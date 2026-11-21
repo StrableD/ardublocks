@@ -1,11 +1,11 @@
-import { createExtensionTester, ExtensionTester } from '../../../shared/extension-tester';
-import variablesExtension from '@/extensions/builtin/variables';
+import * as Blockly from 'blockly';
 import mathExtension from '@/extensions/builtin/math';
 import textExtension from '@/extensions/builtin/text';
-import { VariablesNames } from '@/extensions/builtin/variables/names';
+import variablesExtension from '@/extensions/builtin/variables';
 import { guessTypeFromValue } from '@/extensions/builtin/variables/generator';
+import { VariablesNames } from '@/extensions/builtin/variables/names';
 import { inferVariableTypes, typeInferenceChangeListener } from '@/extensions/builtin/variables/typeInference';
-import * as Blockly from 'blockly';
+import { createExtensionTester, type ExtensionTester } from '../../../shared/extension-tester';
 
 describe('Variables Extension', () => {
     let tester: ExtensionTester;
@@ -27,18 +27,18 @@ describe('Variables Extension', () => {
     it('infers float for Number blocks', () => {
         const workspace = tester.workspace;
         const variable = workspace.getVariableMap().createVariable('myVar');
-        
+
         const setBlock = tester.createBlock(VariablesNames.SET);
         setBlock.setFieldValue(variable.getId(), 'VAR');
-        
+
         const numBlock = tester.createBlock('math_number');
         numBlock.setFieldValue('42.5', 'NUM');
-        
+
         tester.connectValueInput(setBlock, 'VALUE', numBlock);
-        
+
         const inferences = inferVariableTypes(workspace);
         expect(inferences.get(variable.getId())?.type).toBe('float');
-        
+
         const code = tester.generateWorkspaceCode();
         expect(code).toContain('myVar = 42.5;');
     });
@@ -46,17 +46,17 @@ describe('Variables Extension', () => {
     it('adds warning on type conflict', () => {
         const workspace = tester.workspace;
         const variable = workspace.getVariableMap().createVariable('myVar');
-        
+
         const setBlock1 = tester.createBlock(VariablesNames.SET);
         setBlock1.setFieldValue(variable.getId(), 'VAR');
         const numBlock = tester.createBlock('math_number');
         tester.connectValueInput(setBlock1, 'VALUE', numBlock);
-        
+
         const setBlock2 = tester.createBlock(VariablesNames.SET);
         setBlock2.setFieldValue(variable.getId(), 'VAR');
         const textBlock = tester.createBlock('text');
         tester.connectValueInput(setBlock2, 'VALUE', textBlock);
-        
+
         const inferences = inferVariableTypes(workspace);
         expect(inferences.get(variable.getId())?.conflict).toBe(true);
     });
@@ -64,10 +64,10 @@ describe('Variables Extension', () => {
     it('adds warning on uninitialized variable', () => {
         const workspace = tester.workspace;
         const variable = workspace.getVariableMap().createVariable('myVar');
-        
+
         const getBlock = tester.createBlock(VariablesNames.GET);
         getBlock.setFieldValue(variable.getId(), 'VAR');
-        
+
         const inferences = inferVariableTypes(workspace);
         expect(inferences.get(variable.getId())?.uninitialized).toBe(true);
     });
@@ -114,6 +114,6 @@ describe('Variables Extension', () => {
 
         // Test UI event (should early return without error)
         const uiEvent = { isUiEvent: true };
-        typeInferenceChangeListener(uiEvent as any, ctx);
+        typeInferenceChangeListener(uiEvent as unknown as Blockly.Events.Abstract, ctx);
     });
 });

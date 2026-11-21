@@ -1,4 +1,5 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import type * as Blockly from 'blockly';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 
 describe('Tier 4: Real-World Application Scenarios E2E', () => {
@@ -12,25 +13,31 @@ describe('Tier 4: Real-World Application Scenarios E2E', () => {
         const deviceRuntime = await env.createDeviceRuntime();
         const arduino = await env.createArduinoRuntime();
         const extRuntime = await env.createExtensionRuntime();
-        const workspace = env.workspace.getWorkspace();
+        const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
         // 1. User selects Arduino Uno from catalog
         const uno = await deviceRuntime.getDeviceByFqbn('arduino:avr:uno');
         expect(uno).toBeDefined();
+        if (!uno) {
+            throw new Error('Uno not found');
+        }
 
         // 2. Discover connected board port
         const connectedBoards = await arduino.listBoards();
-        const targetBoard = connectedBoards.find(b => b.matching.some((m: any) => m.fqbn === uno?.getFQBN()));
+        const targetBoard = connectedBoards.find(b => b.matching.some((m: { fqbn?: string }) => m.fqbn === uno.getFQBN()));
         expect(targetBoard).toBeDefined();
-        const targetPort = targetBoard!.port;
+        if (!targetBoard) {
+            throw new Error('Target board not found');
+        }
+        const targetPort = targetBoard.port;
 
         // 3. User loads & activates IO extension
         await extRuntime.loadExtension('io');
-        await extRuntime.activateExtension('io', workspace as any);
+        await extRuntime.activateExtension('io', workspace);
 
         // 4. Assemble Blink LED block logic
         env.workspace.newBlock('digital_write');
-        const generatedCode = extRuntime.generateCode(workspace as any);
+        const generatedCode = extRuntime.generateCode(workspace);
 
         const sketch = `
 void setup() {
@@ -45,11 +52,11 @@ void loop() {
 }
 `;
         // 5. Trigger compilation
-        const buildPath = await arduino.compileCode(sketch, { fqbn: uno!.getFQBN(), name: uno!.getName() });
+        const buildPath = await arduino.compileCode(sketch, { fqbn: uno.getFQBN(), name: uno.getName() });
         expect(buildPath).toBeDefined();
 
         // 6. Flash to hardware
-        await arduino.uploadCode(buildPath, { fqbn: uno!.getFQBN(), address: targetPort });
+        await arduino.uploadCode(buildPath, { fqbn: uno.getFQBN(), address: targetPort });
         expect(env.arduinoCLI.getUploadCount()).toBe(1);
 
         // 7. Open serial monitor and verify device boot message
@@ -67,11 +74,14 @@ void loop() {
         const deviceRuntime = await env.createDeviceRuntime();
         const arduino = await env.createArduinoRuntime();
         const extRuntime = await env.createExtensionRuntime();
-        const workspace = env.workspace.getWorkspace();
+        const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
         // 1. Select Nano board
         const nano = await deviceRuntime.getDeviceByFqbn('arduino:avr:nano');
         expect(nano).toBeDefined();
+        if (!nano) {
+            throw new Error('Nano not found');
+        }
 
         // 2. Load servo extension & auto-install dependency library
         await extRuntime.loadExtension('servo');
@@ -79,12 +89,12 @@ void loop() {
         for (const lib of requiredLibs) {
             await arduino.installLibrary(lib.name, lib.version);
         }
-        await extRuntime.activateExtension('servo', workspace as any);
+        await extRuntime.activateExtension('servo', workspace);
 
         // 3. Assemble servo sweep block
         env.workspace.newBlock('servo_attach');
         env.workspace.newBlock('servo_write');
-        const servoBlockCode = extRuntime.generateCode(workspace as any);
+        const servoBlockCode = extRuntime.generateCode(workspace);
 
         const sketch = `
 ${servoBlockCode}
@@ -95,11 +105,11 @@ void loop() {
 }
 `;
         // 4. Compile sketch containing Servo library header
-        const buildPath = await arduino.compileCode(sketch, { fqbn: nano!.getFQBN(), name: nano!.getName() });
+        const buildPath = await arduino.compileCode(sketch, { fqbn: nano.getFQBN(), name: nano.getName() });
         expect(buildPath).toBeDefined();
 
         // 5. Flash to hardware port
-        await arduino.uploadCode(buildPath, { fqbn: nano!.getFQBN(), address: '/dev/ttyACM0' });
+        await arduino.uploadCode(buildPath, { fqbn: nano.getFQBN(), address: '/dev/ttyACM0' });
         expect(env.arduinoCLI.getUploadCount()).toBe(1);
     });
 
@@ -134,17 +144,27 @@ void loop() {
 
         // 1. Initial Uno setup
         const uno = await deviceRuntime.getDeviceByFqbn('arduino:avr:uno');
-        const unoBuild = await arduino.compileCode('void setup() {} void loop() {}', { fqbn: uno!.getFQBN() });
+        expect(uno).toBeDefined();
+        if (!uno) {
+            throw new Error('Uno not found');
+        }
+        const unoBuild = await arduino.compileCode('void setup() {} void loop() {}', { fqbn: uno.getFQBN() });
         expect(unoBuild).toBeDefined();
 
         // 2. Hotplug event: ESP32 board is detected on COM3
         const connected = await arduino.listBoards();
-        const esp32Board = connected.find(b => b.matching.some((m: any) => m.fqbn === 'esp32:esp32:esp32'));
+        const esp32Board = connected.find(b => b.matching.some((m: { fqbn?: string }) => m.fqbn === 'esp32:esp32:esp32'));
         expect(esp32Board).toBeDefined();
+        if (!esp32Board) {
+            throw new Error('ESP32 board not found');
+        }
 
         // 3. User switches target to ESP32 Dev Module
         const esp32Device = await deviceRuntime.getDeviceByFqbn('esp32:esp32:esp32');
         expect(esp32Device).toBeDefined();
+        if (!esp32Device) {
+            throw new Error('ESP32 device not found');
+        }
 
         // 4. Invalidate build & recompile for ESP32 target
         const esp32Sketch = `
@@ -155,15 +175,15 @@ void setup() {
 void loop() {}
 `;
         const esp32Build = await arduino.compileCode(esp32Sketch, {
-            fqbn: esp32Device!.getFQBN(),
-            name: esp32Device!.getName()
+            fqbn: esp32Device.getFQBN(),
+            name: esp32Device.getName()
         });
         expect(esp32Build).toBeDefined();
 
         // 5. Upload to ESP32 port
         await arduino.uploadCode(esp32Build, {
-            fqbn: esp32Device!.getFQBN(),
-            address: esp32Board!.port
+            fqbn: esp32Device.getFQBN(),
+            address: esp32Board.port
         });
         expect(env.arduinoCLI.getUploadCount()).toBe(1);
     });

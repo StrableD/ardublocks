@@ -1,4 +1,4 @@
-import { setTransport, objectNames, Call } from '@wailsio/runtime';
+import { objectNames, setTransport } from '@wailsio/runtime';
 
 /**
  * Interface representing a recorded IPC call.
@@ -6,16 +6,28 @@ import { setTransport, objectNames, Call } from '@wailsio/runtime';
 export interface RecordedCall {
     callId: string;
     methodId: number;
-    args: any[];
+    args: unknown[];
     timestamp: number;
-    result?: any;
-    error?: any;
+    result?: unknown;
+    error?: unknown;
 }
 
 /**
  * Handler function type for IPC methods.
  */
-export type MethodHandler = (...args: any[]) => Promise<any> | any;
+export type MethodHandler = (...args: unknown[]) => Promise<unknown> | unknown;
+
+interface WailsWindow extends Window {
+    wails?: {
+        Events: {
+            On: (eventName: string, callback: (event: { name: string; data: unknown }) => void) => () => void;
+            Emit: (eventName: string, data: unknown) => void;
+            Off: (eventName: string, callback?: (data: unknown) => void) => void;
+        };
+        invokeAsync?: (id: string, payload: string) => void;
+    };
+    _wailsAndroidCallback?: (id: string, response: string) => void;
+}
 
 /**
  * Mock Wails IPC Bridge simulating the Wails v3 runtime transport and event system.
@@ -23,7 +35,7 @@ export type MethodHandler = (...args: any[]) => Promise<any> | any;
 export class MockWailsIPCBridge {
     private handlers: Map<number, MethodHandler> = new Map();
     private callHistory: RecordedCall[] = [];
-    private eventListeners: Map<string, Array<(data: any) => void>> = new Map();
+    private eventListeners: Map<string, Array<(data: unknown) => void>> = new Map();
     private errorInjections: Map<number, Error> = new Map();
     private latencyMs: number = 0;
 
@@ -37,36 +49,35 @@ export class MockWailsIPCBridge {
      */
     private setupWindowEnvironment(): void {
         if (typeof globalThis.window === 'undefined') {
-            (globalThis as any).window = {};
+            (globalThis as unknown as { window: unknown }).window = {};
         }
-
-        const self = this;
-        (globalThis.window as any).wails = {
+        const win = globalThis.window as WailsWindow;
+        win.wails = {
             Events: {
-                On: (eventName: string, callback: (event: { name: string; data: any }) => void) => {
-                    const wrapper = (data: any) => callback({ name: eventName, data });
-                    self.on(eventName, wrapper);
-                    return () => self.off(eventName, wrapper);
+                On: (eventName: string, callback: (event: { name: string; data: unknown }) => void) => {
+                    const wrapper = (data: unknown) => callback({ name: eventName, data });
+                    this.on(eventName, wrapper);
+                    return () => this.off(eventName, wrapper);
                 },
-                Emit: (eventName: string, data: any) => {
-                    self.emit(eventName, data);
+                Emit: (eventName: string, data: unknown) => {
+                    this.emit(eventName, data);
                 },
-                Off: (eventName: string, callback?: (data: any) => void) => {
-                    self.off(eventName, callback);
+                Off: (eventName: string, callback?: (data: unknown) => void) => {
+                    this.off(eventName, callback);
                 }
             },
             invokeAsync: (id: string, payload: string) => {
                 // For Android bridge emulation if used
-                const req = JSON.parse(payload);
-                self.dispatchCall(req.method, req.args ?? []).then(
+                const req = JSON.parse(payload) as { method: number; args?: unknown[] };
+                this.dispatchCall(req.method, req.args ?? []).then(
                     result => {
-                        if ((globalThis.window as any)._wailsAndroidCallback) {
-                            (globalThis.window as any)._wailsAndroidCallback(id, JSON.stringify({ ok: true, data: result }));
+                        if (win._wailsAndroidCallback) {
+                            win._wailsAndroidCallback(id, JSON.stringify({ ok: true, data: result }));
                         }
                     },
-                    err => {
-                        if ((globalThis.window as any)._wailsAndroidCallback) {
-                            (globalThis.window as any)._wailsAndroidCallback(id, JSON.stringify({ ok: false, error: err.message }));
+                    (err: Error) => {
+                        if (win._wailsAndroidCallback) {
+                            win._wailsAndroidCallback(id, JSON.stringify({ ok: false, error: err.message }));
                         }
                     }
                 );
@@ -78,17 +89,19 @@ export class MockWailsIPCBridge {
      * Installs custom transport into @wailsio/runtime.
      */
     private installTransport(): void {
-        const self = this;
         setTransport({
-            call: async (objectID: number, method: number, _windowName: string, args: any) => {
+            call: async (objectID: number, method: number, _windowName: string, args: unknown) => {
                 if (objectID === objectNames.Call) {
-                    const methodId = args?.methodID ?? method;
+                    const argsRecord = args as { methodID?: number; args?: unknown[] } | undefined;
+                    const methodId = argsRecord?.methodID ?? method;
                     const methodArgs = Array.isArray(args)
                         ? args
-                        : (args && typeof args === 'object' && 'args' in args && Array.isArray(args.args)
-                        ? args.args
-                        : (args !== null && args !== undefined ? [args] : []));
-                    return await self.handleCall(methodId, methodArgs);
+                        : argsRecord && typeof argsRecord === 'object' && 'args' in argsRecord && Array.isArray(argsRecord.args)
+                          ? argsRecord.args
+                          : args !== null && args !== undefined
+                            ? [args]
+                            : [];
+                    return await this.handleCall(methodId, methodArgs);
                 }
 
                 if (objectID === objectNames.CancelCall) {
@@ -100,12 +113,12 @@ export class MockWailsIPCBridge {
         });
     }
 
-    public async handleCall(methodId: number, methodArgs: any[]): Promise<any> {
+    public async handleCall(methodId: number, methodArgs: unknown[]): Promise<unknown> {
         if (this.latencyMs > 0) {
             await new Promise(resolve => setTimeout(resolve, this.latencyMs));
         }
 
-        const callId = 'call-' + Math.random().toString(36).slice(2);
+        const callId = `call-${Math.random().toString(36).slice(2)}`;
         const record: RecordedCall = {
             callId,
             methodId,
@@ -118,7 +131,7 @@ export class MockWailsIPCBridge {
             record.result = result;
             this.callHistory.push(record);
             return result;
-        } catch (err: any) {
+        } catch (err: unknown) {
             record.error = err;
             this.callHistory.push(record);
             throw err;
@@ -128,7 +141,7 @@ export class MockWailsIPCBridge {
     /**
      * Dispatches a method ID to its registered handler.
      */
-    private async dispatchCall(methodId: number, args: any[]): Promise<any> {
+    private async dispatchCall(methodId: number, args: unknown[]): Promise<unknown> {
         // Check for injected faults
         const injectedError = this.errorInjections.get(methodId);
         if (injectedError) {
@@ -174,13 +187,14 @@ export class MockWailsIPCBridge {
     /**
      * Emits a Wails event to all registered listeners.
      */
-    public emit(eventName: string, data: any): void {
+    public emit(eventName: string, data: unknown): void {
         const listeners = this.eventListeners.get(eventName);
         if (listeners) {
             for (const listener of [...listeners]) {
                 try {
                     listener(data);
                 } catch (err) {
+                    // biome-ignore lint/suspicious/noConsole: Test IPC harness error logger
                     console.error(`Error in event listener for "${eventName}":`, err);
                 }
             }
@@ -190,17 +204,16 @@ export class MockWailsIPCBridge {
     /**
      * Subscribes to a Wails event.
      */
-    public on(eventName: string, callback: (data: any) => void): void {
-        if (!this.eventListeners.has(eventName)) {
-            this.eventListeners.set(eventName, []);
-        }
-        this.eventListeners.get(eventName)!.push(callback);
+    public on(eventName: string, callback: (data: unknown) => void): void {
+        const list = this.eventListeners.get(eventName) ?? [];
+        list.push(callback);
+        this.eventListeners.set(eventName, list);
     }
 
     /**
      * Unsubscribes from a Wails event.
      */
-    public off(eventName: string, callback?: (data: any) => void): void {
+    public off(eventName: string, callback?: (data: unknown) => void): void {
         if (!callback) {
             this.eventListeners.delete(eventName);
             return;

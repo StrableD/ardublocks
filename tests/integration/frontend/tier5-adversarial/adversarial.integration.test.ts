@@ -1,10 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import type * as Blockly from 'blockly';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestEnvironment, type TestEnvironment } from '../../../harness';
-import { EventBus } from '../../../packages/ui/src/lib/controller/EventBus';
-import { ArduinoController } from '../../../packages/ui/src/lib/controller/ArduinoController';
-import { ExtensionController } from '../../../packages/ui/src/lib/controller/ExtensionController';
-import { WorkspaceController } from '../../../packages/ui/src/lib/controller/WorkspaceController';
 import { LoggingClient } from '../../../packages/logging/src/frontend/LoggingClient';
+import { EventBus } from '../../../packages/ui/src/lib/controller/EventBus';
 
 describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
     let env: TestEnvironment;
@@ -22,7 +20,6 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
 
             // Generate a ~1MB C++ sketch with multiple function and data lines
             const lines: string[] = ['// Mega Sketch Header', 'void setup() { Serial.begin(115200); }', 'void loop() {}'];
-            const lineChunk = 'const char block_' + 'X'.repeat(800) + '[] = "data";';
             for (let i = 0; i < 1200; i++) {
                 lines.push(`const char data_block_${i}[] = "${'A'.repeat(800)}";`);
             }
@@ -97,7 +94,7 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
             expect(receivedChunks).toHaveLength(1);
             expect(receivedChunks[0]).toBe(binarySequence);
             expect(receivedChunks[0].charCodeAt(0)).toBe(0); // Null byte intact
-            expect(receivedChunks[0].charCodeAt(receivedChunks[0].length - 1)).toBe(0xFF); // 0xFF intact
+            expect(receivedChunks[0].charCodeAt(receivedChunks[0].length - 1)).toBe(0xff); // 0xFF intact
 
             await arduino.closeSerial();
         });
@@ -180,16 +177,16 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
 
         it('TC5.7: should handle rapid extension activation/deactivation churn during continuous code generation', async () => {
             const extRuntime = await env.createExtensionRuntime();
-            const workspace = env.workspace.getWorkspace();
+            const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
             await extRuntime.loadExtension('io');
             await extRuntime.loadExtension('time');
             await extRuntime.loadExtension('servo');
 
             // Activate extensions so block types are registered in Blockly
-            await extRuntime.activateExtension('io', workspace as any);
-            await extRuntime.activateExtension('time', workspace as any);
-            await extRuntime.activateExtension('servo', workspace as any);
+            await extRuntime.activateExtension('io', workspace);
+            await extRuntime.activateExtension('time', workspace);
+            await extRuntime.activateExtension('servo', workspace);
 
             env.workspace.newBlock('digital_write');
             env.workspace.newBlock('time_delay');
@@ -197,31 +194,31 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
 
             for (let round = 0; round < 15; round++) {
                 // Activate all
-                await extRuntime.activateExtension('io', workspace as any);
-                await extRuntime.activateExtension('time', workspace as any);
-                await extRuntime.activateExtension('servo', workspace as any);
+                await extRuntime.activateExtension('io', workspace);
+                await extRuntime.activateExtension('time', workspace);
+                await extRuntime.activateExtension('servo', workspace);
 
                 expect(extRuntime.isExtensionActive('io')).toBe(true);
                 expect(extRuntime.isExtensionActive('time')).toBe(true);
                 expect(extRuntime.isExtensionActive('servo')).toBe(true);
 
-                let code = extRuntime.generateCode(workspace as any);
+                let code = extRuntime.generateCode(workspace);
                 expect(code).toContain('digitalWrite(13, HIGH);');
                 expect(code).toContain('delay(1000);');
 
                 // Deactivate subset
-                await extRuntime.deactivateExtension('io', workspace as any);
-                await extRuntime.deactivateExtension('servo', workspace as any);
+                await extRuntime.deactivateExtension('io', workspace);
+                await extRuntime.deactivateExtension('servo', workspace);
 
                 expect(extRuntime.isExtensionActive('io')).toBe(false);
                 expect(extRuntime.isExtensionActive('servo')).toBe(false);
                 expect(extRuntime.isExtensionActive('time')).toBe(true);
 
-                code = extRuntime.generateCode(workspace as any);
+                code = extRuntime.generateCode(workspace);
                 expect(code).toBeDefined();
 
                 // Reactivate
-                await extRuntime.activateExtension('io', workspace as any);
+                await extRuntime.activateExtension('io', workspace);
                 expect(extRuntime.isExtensionActive('io')).toBe(true);
             }
         });
@@ -256,9 +253,7 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
             // Inject fault into CompileCode IPC method (ID: 2727706013)
             env.bridge.injectError(2727706013, new Error('IPC Bridge Connection Terminated: EPIPE'));
 
-            await expect(
-                arduino.compileCode('void setup() {} void loop() {}', { fqbn: 'arduino:avr:uno' })
-            ).rejects.toThrow('IPC Bridge Connection Terminated: EPIPE');
+            await expect(arduino.compileCode('void setup() {} void loop() {}', { fqbn: 'arduino:avr:uno' })).rejects.toThrow('IPC Bridge Connection Terminated: EPIPE');
 
             // Clear injected fault -> verify system recovers immediately
             env.bridge.clearInjectedError(2727706013);
@@ -284,9 +279,7 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
             expect(await arduino.isSerialOpen()).toBe(false);
 
             // Attempt to re-open non-existent port should fail with clean error
-            await expect(
-                arduino.openSerial({ serialPort: port, baudRate: 9600 })
-            ).rejects.toThrow(`Cannot open serial port '${port}': Port not found`);
+            await expect(arduino.openSerial({ serialPort: port, baudRate: 9600 })).rejects.toThrow(`Cannot open serial port '${port}': Port not found`);
 
             // Re-plug USB device
             env.arduinoCLI.addPort({
@@ -306,14 +299,12 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
             const extRuntime = await env.createExtensionRuntime();
 
             // Attempt to load unknown non-existent extension ID
-            await expect(extRuntime.loadExtension('corrupted_or_missing_extension')).rejects.toThrow(
-                "Extension with id 'corrupted_or_missing_extension' not found."
-            );
+            await expect(extRuntime.loadExtension('corrupted_or_missing_extension')).rejects.toThrow("Extension with id 'corrupted_or_missing_extension' not found.");
 
             // Verify healthy extensions remain operational
             await extRuntime.loadExtension('io');
             expect(extRuntime.isExtensionActive('io')).toBe(false);
-            await extRuntime.activateExtension('io', env.workspace.getWorkspace() as any);
+            await extRuntime.activateExtension('io', env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg);
             expect(extRuntime.isExtensionActive('io')).toBe(true);
         });
 
@@ -321,14 +312,14 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
             const deviceRuntime = await env.createDeviceRuntime();
 
             const maliciousFqbns = [
-                "../../../../etc/passwd",
+                '../../../../etc/passwd',
                 "' OR '1'='1",
-                "arduino:avr:uno; DROP TABLE devices;--",
+                'arduino:avr:uno; DROP TABLE devices;--',
                 "<script>alert('xss')</script>",
-                "arduino\x00avr:uno",
-                "COM1\0/dev/null",
-                "   ",
-                "\t\n\r"
+                'arduino\x00avr:uno',
+                'COM1\0/dev/null',
+                '   ',
+                '\t\n\r'
             ];
 
             for (const badFqbn of maliciousFqbns) {
@@ -351,9 +342,7 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
 
             const buildPath = await arduino.compileCode('void setup() {} void loop() {}', { fqbn: 'arduino:avr:uno' });
 
-            await expect(
-                arduino.uploadCode(buildPath, { fqbn: 'arduino:avr:uno', address: port })
-            ).rejects.toThrow('avrdude: stk500_recv(): programmer is not responding');
+            await expect(arduino.uploadCode(buildPath, { fqbn: 'arduino:avr:uno', address: port })).rejects.toThrow('avrdude: stk500_recv(): programmer is not responding');
 
             // Disarm trigger -> retry upload -> succeeds
             env.arduinoCLI.uploadTimeoutTrigger = null;
@@ -368,17 +357,17 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
     describe('4. Resource & Leak Resilience', () => {
         it('TC5.14: should survive workspace block thrashing (adding/removing 100 blocks repeatedly)', async () => {
             const extRuntime = await env.createExtensionRuntime();
-            const workspace = env.workspace.getWorkspace();
+            const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
             await extRuntime.loadExtension('io');
-            await extRuntime.activateExtension('io', workspace as any);
+            await extRuntime.activateExtension('io', workspace);
 
             for (let cycle = 0; cycle < 5; cycle++) {
                 // Add 10 blocks
                 for (let b = 0; b < 10; b++) {
                     env.workspace.newBlock('digital_write');
                 }
-                const code = extRuntime.generateCode(workspace as any);
+                const code = extRuntime.generateCode(workspace);
                 expect(code).toContain('digitalWrite(13, HIGH);');
 
                 // Clear workspace
@@ -391,7 +380,7 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
             const arduino = await env.createArduinoRuntime();
             const extRuntime = await env.createExtensionRuntime();
             const logger = new LoggingClient();
-            const workspace = env.workspace.getWorkspace();
+            const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
             // Set simulated IPC latency
             env.bridge.setLatency(5);
@@ -399,26 +388,29 @@ describe('Tier 5: Adversarial Coverage Hardening & Stress Testing', () => {
             // Step 1: Select Uno
             const uno = await deviceRuntime.getDeviceByFqbn('arduino:avr:uno');
             expect(uno).toBeDefined();
+            if (!uno) {
+                throw new Error('Uno device not found');
+            }
 
             // Step 2: Load & activate IO extension
             await extRuntime.loadExtension('io');
-            await extRuntime.activateExtension('io', workspace as any);
+            await extRuntime.activateExtension('io', workspace);
 
             // Step 3: Inject transient compile error
             env.arduinoCLI.compileSyntaxErrorTrigger = 'FAULT_INJECTION_TRIGGER';
             const badSketch = 'void setup() { FAULT_INJECTION_TRIGGER; } void loop() {}';
 
-            await expect(arduino.compileCode(badSketch, { fqbn: uno!.getFQBN() })).rejects.toThrow('syntax error near');
+            await expect(arduino.compileCode(badSketch, { fqbn: uno.getFQBN() })).rejects.toThrow('syntax error near');
             await logger.warn('Compilation failed due to syntax trigger, initiating auto-recovery');
 
             // Step 4: Correct sketch & recompile
             env.arduinoCLI.compileSyntaxErrorTrigger = null;
             const validSketch = 'void setup() { pinMode(13, OUTPUT); } void loop() { digitalWrite(13, HIGH); }';
-            const buildPath = await arduino.compileCode(validSketch, { fqbn: uno!.getFQBN() });
+            const buildPath = await arduino.compileCode(validSketch, { fqbn: uno.getFQBN() });
             expect(buildPath).toBeDefined();
 
             // Step 5: Upload binary
-            await arduino.uploadCode(buildPath, { fqbn: uno!.getFQBN(), address: '/dev/ttyACM0' });
+            await arduino.uploadCode(buildPath, { fqbn: uno.getFQBN(), address: '/dev/ttyACM0' });
             expect(env.arduinoCLI.getUploadCount()).toBe(1);
 
             // Step 6: Verify serial telemetry

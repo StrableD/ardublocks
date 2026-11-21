@@ -1,9 +1,9 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { createExtensionTester, ExtensionTester } from '../../../shared/extension-tester';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import mathExtension from '@/extensions/builtin/math';
-import variablesExtension from '@/extensions/builtin/variables';
 import { MathNames } from '@/extensions/builtin/math/names';
+import variablesExtension from '@/extensions/builtin/variables';
 import { VariablesNames } from '@/extensions/builtin/variables/names';
+import { createExtensionTester, type ExtensionTester } from '../../../shared/extension-tester';
 
 describe('Math Extension', () => {
     let tester: ExtensionTester;
@@ -106,10 +106,10 @@ describe('Math Extension', () => {
     it('generates math_change', () => {
         const workspace = tester.workspace;
         const variable = workspace.getVariableMap().createVariable('myVar');
-        
+
         const block = tester.createBlock(MathNames.CHANGE);
         block.setFieldValue(variable.getId(), 'VAR');
-        
+
         const delta = tester.createBlockWithFields(MathNames.NUMBER, { NUM: '1' });
         tester.connectValueInput(block, 'DELTA', delta);
 
@@ -142,7 +142,7 @@ describe('Math Extension', () => {
         const value = tester.createBlockWithFields(MathNames.NUMBER, { NUM: '50' });
         const low = tester.createBlockWithFields(MathNames.NUMBER, { NUM: '1' });
         const high = tester.createBlockWithFields(MathNames.NUMBER, { NUM: '100' });
-        
+
         tester.connectValueInput(block, 'VALUE', value);
         tester.connectValueInput(block, 'LOW', low);
         tester.connectValueInput(block, 'HIGH', high);
@@ -155,7 +155,7 @@ describe('Math Extension', () => {
         const block = tester.createBlock(MathNames.RANDOM_INT);
         const from = tester.createBlockWithFields(MathNames.NUMBER, { NUM: '1' });
         const to = tester.createBlockWithFields(MathNames.NUMBER, { NUM: '10' });
-        
+
         tester.connectValueInput(block, 'FROM', from);
         tester.connectValueInput(block, 'TO', to);
 
@@ -173,7 +173,7 @@ describe('Math Extension', () => {
         const block = tester.createBlock(MathNames.ATAN2);
         const y = tester.createBlockWithFields(MathNames.NUMBER, { NUM: '10' });
         const x = tester.createBlockWithFields(MathNames.NUMBER, { NUM: '20' });
-        
+
         tester.connectValueInput(block, 'Y', y);
         tester.connectValueInput(block, 'X', x);
 
@@ -195,7 +195,7 @@ describe('Math Extension', () => {
         expect(workspaceCode).toContain('template <typename T, size_t N>');
         expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
         expect(workspaceCode).not.toContain('SimpleList.h');
-        expect(tester.generator._includes['simpleList']).toBeUndefined();
+        expect(tester.generator._includes.simpleList).toBeUndefined();
     });
 
     it('generates math_on_list (MIN)', () => {
@@ -212,7 +212,7 @@ describe('Math Extension', () => {
         expect(workspaceCode).toContain('template <typename T, size_t N>');
         expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
         expect(workspaceCode).not.toContain('SimpleList.h');
-        expect(tester.generator._includes['simpleList']).toBeUndefined();
+        expect(tester.generator._includes.simpleList).toBeUndefined();
     });
 
     it('generates math_on_list (MAX)', () => {
@@ -229,7 +229,7 @@ describe('Math Extension', () => {
         expect(workspaceCode).toContain('template <typename T, size_t N>');
         expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
         expect(workspaceCode).not.toContain('SimpleList.h');
-        expect(tester.generator._includes['simpleList']).toBeUndefined();
+        expect(tester.generator._includes.simpleList).toBeUndefined();
     });
 
     it('generates math_on_list (AVERAGE)', () => {
@@ -246,7 +246,7 @@ describe('Math Extension', () => {
         expect(workspaceCode).toContain('template <typename T, size_t N>');
         expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
         expect(workspaceCode).not.toContain('SimpleList.h');
-        expect(tester.generator._includes['simpleList']).toBeUndefined();
+        expect(tester.generator._includes.simpleList).toBeUndefined();
     });
 
     it('generates math_on_list (MEDIAN)', () => {
@@ -263,7 +263,7 @@ describe('Math Extension', () => {
         expect(workspaceCode).toContain('template <typename T, size_t N>');
         expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
         expect(workspaceCode).not.toContain('SimpleList.h');
-        expect(tester.generator._includes['simpleList']).toBeUndefined();
+        expect(tester.generator._includes.simpleList).toBeUndefined();
     });
 
     it('generates math_on_list (MODE)', () => {
@@ -280,7 +280,7 @@ describe('Math Extension', () => {
         expect(workspaceCode).toContain('template <typename T, size_t N>');
         expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
         expect(workspaceCode).not.toContain('SimpleList.h');
-        expect(tester.generator._includes['simpleList']).toBeUndefined();
+        expect(tester.generator._includes.simpleList).toBeUndefined();
     });
 
     it('generates math_on_list (STD_DEV)', () => {
@@ -297,7 +297,7 @@ describe('Math Extension', () => {
         expect(workspaceCode).toContain('template <typename T, size_t N>');
         expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
         expect(workspaceCode).not.toContain('SimpleList.h');
-        expect(tester.generator._includes['simpleList']).toBeUndefined();
+        expect(tester.generator._includes.simpleList).toBeUndefined();
     });
 
     it('generates math_on_list (RANDOM)', () => {
@@ -313,6 +313,6 @@ describe('Math Extension', () => {
         expect(workspaceCode).toContain('template <typename T, size_t N>');
         expect(workspaceCode).toMatch(/(const\s+)?T\s*\(&\w+\)\[N\]/);
         expect(workspaceCode).not.toContain('SimpleList.h');
-        expect(tester.generator._includes['simpleList']).toBeUndefined();
+        expect(tester.generator._includes.simpleList).toBeUndefined();
     });
 });
