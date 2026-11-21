@@ -39,17 +39,17 @@ type ExtensionLibraryDependency struct {
 }
 
 type ExtensionManifestV1 struct {
-	ManifestVersion int                                           `json:"manifestVersion"`
-	ID              string                                        `json:"id"`
-	Name            string                                        `json:"name"`
-	Version         string                                        `json:"version"`
-	License         string                                        `json:"license"`
-	Description     string                                        `json:"description,omitempty"`
-	Authors         []ExtensionAuthor                             `json:"authors,omitempty"`
-	Repository      string                                        `json:"repository,omitempty"`
-	Libraries       map[string][]ExtensionLibraryDependency       `json:"libraries,omitempty"`
-	Entry           string                                        `json:"entry"`
-	Contributions   ExtensionContribution                         `json:"contributions"`
+	ManifestVersion int                                     `json:"manifestVersion"`
+	ID              string                                  `json:"id"`
+	Name            string                                  `json:"name"`
+	Version         string                                  `json:"version"`
+	License         string                                  `json:"license"`
+	Description     string                                  `json:"description,omitempty"`
+	Authors         []ExtensionAuthor                       `json:"authors,omitempty"`
+	Repository      string                                  `json:"repository,omitempty"`
+	Libraries       map[string][]ExtensionLibraryDependency `json:"libraries,omitempty"`
+	Entry           string                                  `json:"entry"`
+	Contributions   ExtensionContribution                   `json:"contributions"`
 }
 
 type CatalogExtension struct {

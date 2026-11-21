@@ -32,7 +32,7 @@ type dummyLibraryInstallServer struct {
 }
 
 func (dummyLibraryInstallServer) Send(*rpc.LibraryInstallResponse) error { return nil }
-func (dummyLibraryInstallServer) Context() context.Context             { return context.Background() }
+func (dummyLibraryInstallServer) Context() context.Context               { return context.Background() }
 
 func (s *ArduinoService) InstallLibrary(libraryId string, version string) error {
 	if err := s.ensureInit(); err != nil {

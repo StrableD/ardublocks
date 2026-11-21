@@ -134,4 +134,3 @@ func (s *ArduinoService) UploadCode(sketchPath string, board Board, port string)
 
 	return nil
 }
-

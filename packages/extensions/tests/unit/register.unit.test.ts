@@ -1,24 +1,45 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ExtensionRegister } from '../../src/frontend/register';
-import { ExtensionError, ExtensionErrorCode } from '../../src/errors';
-import type { CodeGenerator } from '../../src/generators';
-import type { FrontendExtension, FrontendExtensionMetadata } from '../../src/frontend/types';
 import * as Blockly from 'blockly/core';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ExtensionError } from '../../src/errors';
+import { ExtensionRegister } from '../../src/frontend/register';
+import type { FrontendExtension, FrontendExtensionMetadata } from '../../src/frontend/types';
+import type { CodeGenerator } from '../../src/generators';
+import type { ExtensionManifest } from '../../src/manifest';
+import type { ExtensionContext } from '../../src/sdk';
 
 describe('ExtensionRegister Unit Tests', () => {
     let mockGenerator: Partial<CodeGenerator>;
     let register: ExtensionRegister;
-    let mockWorkspace: any;
+    let mockWorkspace: Blockly.WorkspaceSvg;
 
-    const baseManifest = {
+    const baseManifest: ExtensionManifest = {
+        manifestVersion: 1,
         id: 'test-ext',
         name: 'Test Extension',
         version: '1.0.0',
+        entry: './',
         description: 'Test Description',
+        contributions: {
+            blocks: false,
+            toolbox: false,
+            generators: ['arduino']
+        },
         libraries: {
             arduino: [{ name: 'Servo', version: '1.0.0' }]
         }
     };
+
+    const emptyToolbox = { kind: 'category', name: 'Servo', contents: [] } as unknown as Blockly.utils.toolbox.ToolboxItemInfo;
+
+    const defaultServices: ExtensionContext['services'] = {
+        logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }
+    };
+
+    const createCtx = (blocklyInstance: typeof Blockly = Blockly as unknown as typeof Blockly): ExtensionContext => ({
+        workspace: mockWorkspace,
+        Blockly: blocklyInstance,
+        services: defaultServices
+    });
 
     beforeEach(() => {
         mockGenerator = {
@@ -31,14 +52,14 @@ describe('ExtensionRegister Unit Tests', () => {
         });
         mockWorkspace = {
             updateToolbox: vi.fn()
-        };
+        } as unknown as Blockly.WorkspaceSvg;
     });
 
     describe('Metadata & Extension Registration', () => {
         it('registers extension metadata and avoids duplicates', () => {
             const meta: FrontendExtensionMetadata = {
                 origin: 'builtin',
-                manifest: baseManifest as any
+                manifest: baseManifest
             };
 
             register.registerExtensionMetadata(meta);
@@ -53,7 +74,7 @@ describe('ExtensionRegister Unit Tests', () => {
         it('registers full extension and retrieves combined extension object', () => {
             const ext: FrontendExtension = {
                 origin: 'first-party',
-                manifest: baseManifest as any,
+                manifest: baseManifest,
                 contributes: {
                     blocks: [],
                     toolbox: { kind: 'category', name: 'Servo', contents: [] },
@@ -76,7 +97,7 @@ describe('ExtensionRegister Unit Tests', () => {
         it('unregisters extension and cleans up stored metadata and contributions', () => {
             const ext: FrontendExtension = {
                 origin: 'first-party',
-                manifest: baseManifest as any,
+                manifest: baseManifest,
                 contributes: {
                     blocks: [],
                     toolbox: { kind: 'category', name: 'Servo', contents: [] },
@@ -100,7 +121,7 @@ describe('ExtensionRegister Unit Tests', () => {
 
             const ext: FrontendExtension = {
                 origin: 'builtin',
-                manifest: baseManifest as any,
+                manifest: baseManifest,
                 activate: activateFn,
                 deactivate: deactivateFn,
                 contributes: {
@@ -113,7 +134,7 @@ describe('ExtensionRegister Unit Tests', () => {
             register.registerExtension(ext);
             expect(register.isExtensionActive('test-ext')).toBe(false);
 
-            const ctx = { workspace: mockWorkspace, Blockly: Blockly as any, services: {} as any };
+            const ctx = createCtx();
 
             // Activate
             await register.activateExtension('test-ext', ctx);
@@ -128,14 +149,14 @@ describe('ExtensionRegister Unit Tests', () => {
         });
 
         it('throws error when activating non-existent extension', async () => {
-            const ctx = { workspace: mockWorkspace, Blockly: Blockly as any, services: {} as any };
+            const ctx = createCtx();
             await expect(register.activateExtension('unknown', ctx)).rejects.toThrow("Extension with id 'unknown' not found.");
         });
 
         it('is idempotent when activating already active extension or deactivating inactive extension', async () => {
             const ext: FrontendExtension = {
                 origin: 'builtin',
-                manifest: baseManifest as any,
+                manifest: baseManifest,
                 contributes: {
                     blocks: [],
                     toolbox: { kind: 'category', name: 'Servo', contents: [] },
@@ -144,7 +165,7 @@ describe('ExtensionRegister Unit Tests', () => {
             };
 
             register.registerExtension(ext);
-            const ctx = { workspace: mockWorkspace, Blockly: Blockly as any, services: {} as any };
+            const ctx = createCtx();
 
             await register.activateExtension('test-ext', ctx);
             // Second activation is a no-op returning true
@@ -162,8 +183,8 @@ describe('ExtensionRegister Unit Tests', () => {
         it('checks and gets library dependencies for language', () => {
             const ext: FrontendExtension = {
                 origin: 'builtin',
-                manifest: baseManifest as any,
-                contributes: { blocks: [], toolbox: {} as any, generator: {} }
+                manifest: baseManifest,
+                contributes: { blocks: [], toolbox: emptyToolbox, generator: {} }
             };
 
             register.registerExtension(ext);
@@ -178,10 +199,10 @@ describe('ExtensionRegister Unit Tests', () => {
         it('registers block handlers into generator when updateLanguage is called', async () => {
             const ext: FrontendExtension = {
                 origin: 'builtin',
-                manifest: baseManifest as any,
+                manifest: baseManifest,
                 contributes: {
                     blocks: [],
-                    toolbox: {} as any,
+                    toolbox: emptyToolbox,
                     generator: {
                         arduino: {
                             servo_move: () => '// move\n'
@@ -191,22 +212,24 @@ describe('ExtensionRegister Unit Tests', () => {
             };
 
             register.registerExtension(ext);
-            const ctx = { workspace: mockWorkspace, Blockly: Blockly as any, services: {} as any };
+            const ctx = createCtx();
             await register.activateExtension('test-ext', ctx);
 
             register.updateLanguage('arduino');
-            expect(mockGenerator.registerBlockHandlers).toHaveBeenCalledWith(expect.objectContaining({
-                servo_move: expect.any(Function)
-            }));
+            expect(mockGenerator.registerBlockHandlers).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    servo_move: expect.any(Function)
+                })
+            );
         });
 
         it('throws ExtensionError on duplicate generator keys across active extensions', async () => {
             const ext1: FrontendExtension = {
                 origin: 'first-party',
-                manifest: { id: 'ext-1', name: 'Ext 1', version: '1.0.0' } as any,
+                manifest: { ...baseManifest, id: 'ext-1', name: 'Ext 1' },
                 contributes: {
                     blocks: [],
-                    toolbox: {} as any,
+                    toolbox: emptyToolbox,
                     generator: {
                         arduino: {
                             duplicate_key: () => '// key 1\n'
@@ -217,10 +240,10 @@ describe('ExtensionRegister Unit Tests', () => {
 
             const ext2: FrontendExtension = {
                 origin: 'first-party',
-                manifest: { id: 'ext-2', name: 'Ext 2', version: '1.0.0' } as any,
+                manifest: { ...baseManifest, id: 'ext-2', name: 'Ext 2' },
                 contributes: {
                     blocks: [],
-                    toolbox: {} as any,
+                    toolbox: emptyToolbox,
                     generator: {
                         arduino: {
                             duplicate_key: () => '// key 2\n'
@@ -232,7 +255,7 @@ describe('ExtensionRegister Unit Tests', () => {
             register.registerExtension(ext1);
             register.registerExtension(ext2);
 
-            const ctx = { workspace: mockWorkspace, Blockly: Blockly as any, services: {} as any };
+            const ctx = createCtx();
             await register.activateExtension('ext-1', ctx);
             await register.activateExtension('ext-2', ctx);
 
@@ -260,10 +283,10 @@ describe('ExtensionRegister Unit Tests', () => {
         it('applies layered fallback with English as baseline for partial translations', async () => {
             const ext: FrontendExtension = {
                 origin: 'first-party',
-                manifest: { id: 'ext-partial-i18n', name: 'Partial i18n', version: '1.0.0' } as any,
+                manifest: { ...baseManifest, id: 'ext-partial-i18n', name: 'Partial i18n' },
                 contributes: {
                     blocks: [],
-                    toolbox: {} as any,
+                    toolbox: emptyToolbox,
                     generator: {},
                     messages: {
                         en: {
@@ -278,13 +301,13 @@ describe('ExtensionRegister Unit Tests', () => {
             };
 
             register.registerExtension(ext);
-            const dummyBlockly: any = { Msg: {} };
-            const ctx = { workspace: mockWorkspace, Blockly: dummyBlockly, services: {} as any };
+            const dummyBlockly = { Msg: {} as Record<string, string> } as unknown as typeof Blockly;
+            const ctx = createCtx(dummyBlockly);
             await register.activateExtension('ext-partial-i18n', ctx);
 
             register.setLocale('de', dummyBlockly);
-            expect(dummyBlockly.Msg['KEY_ONE']).toBe('Eins (DE)');
-            expect(dummyBlockly.Msg['KEY_TWO']).toBe('Two (EN)');
+            expect(dummyBlockly.Msg.KEY_ONE).toBe('Eins (DE)');
+            expect(dummyBlockly.Msg.KEY_TWO).toBe('Two (EN)');
         });
 
         it('applies layered fallback with English as baseline when activated directly in non-English locale with partial translations', async () => {
@@ -295,10 +318,10 @@ describe('ExtensionRegister Unit Tests', () => {
 
             const ext: FrontendExtension = {
                 origin: 'first-party',
-                manifest: { id: 'ext-partial-i18n-2', name: 'Partial i18n 2', version: '1.0.0' } as any,
+                manifest: { ...baseManifest, id: 'ext-partial-i18n-2', name: 'Partial i18n 2' },
                 contributes: {
                     blocks: [],
-                    toolbox: {} as any,
+                    toolbox: emptyToolbox,
                     generator: {},
                     messages: {
                         en: {
@@ -313,21 +336,21 @@ describe('ExtensionRegister Unit Tests', () => {
             };
 
             deRegister.registerExtension(ext);
-            const dummyBlockly: any = { Msg: {} };
-            const ctx = { workspace: mockWorkspace, Blockly: dummyBlockly, services: {} as any };
+            const dummyBlockly = { Msg: {} as Record<string, string> } as unknown as typeof Blockly;
+            const ctx = createCtx(dummyBlockly);
             await deRegister.activateExtension('ext-partial-i18n-2', ctx);
 
-            expect(dummyBlockly.Msg['KEY_ONE']).toBe('Eins (DE)');
-            expect(dummyBlockly.Msg['KEY_TWO']).toBe('Two (EN)');
+            expect(dummyBlockly.Msg.KEY_ONE).toBe('Eins (DE)');
+            expect(dummyBlockly.Msg.KEY_TWO).toBe('Two (EN)');
         });
 
         it('protects against prototype pollution keys in contributes.messages', async () => {
             const ext: FrontendExtension = {
                 origin: 'first-party',
-                manifest: { id: 'ext-malicious', name: 'Malicious', version: '1.0.0' } as any,
+                manifest: { ...baseManifest, id: 'ext-malicious', name: 'Malicious' },
                 contributes: {
                     blocks: [],
-                    toolbox: {} as any,
+                    toolbox: emptyToolbox,
                     generator: {},
                     messages: {
                         en: JSON.parse('{"__proto__": {"polluted": true}, "SAFE_KEY": "Safe"}')
@@ -336,13 +359,13 @@ describe('ExtensionRegister Unit Tests', () => {
             };
 
             register.registerExtension(ext);
-            const dummyBlockly: any = { Msg: {} };
-            const ctx = { workspace: mockWorkspace, Blockly: dummyBlockly, services: {} as any };
+            const dummyBlockly = { Msg: {} as Record<string, string> } as unknown as typeof Blockly;
+            const ctx = createCtx(dummyBlockly);
             await register.activateExtension('ext-malicious', ctx);
 
             register.setLocale('en', dummyBlockly);
-            expect((Object.prototype as any).polluted).toBeUndefined();
-            expect(dummyBlockly.Msg['SAFE_KEY']).toBe('Safe');
+            expect((Object.prototype as { polluted?: boolean }).polluted).toBeUndefined();
+            expect(dummyBlockly.Msg.SAFE_KEY).toBe('Safe');
         });
     });
 });

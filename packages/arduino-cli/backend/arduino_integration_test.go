@@ -1,4 +1,5 @@
 //go:build integration
+
 package backend
 
 import (
@@ -10,7 +11,7 @@ import (
 // can be booted up in-memory and respond to a Version request without mocking.
 func TestArduinoService_Integration_Initialization(t *testing.T) {
 	service := NewArduinoService()
-	
+
 	err := service.Init()
 	if err != nil {
 		t.Fatalf("Failed to initialize real ArduinoService: %v", err)
@@ -20,7 +21,7 @@ func TestArduinoService_Integration_Initialization(t *testing.T) {
 	if version == "" || version == "unknown" {
 		t.Errorf("Expected valid version from real Arduino CLI daemon, got: %s", version)
 	}
-	
+
 	t.Logf("Successfully communicated with real Arduino CLI Daemon. Version: %s", version)
 }
 
@@ -29,7 +30,7 @@ func TestArduinoService_Integration_Initialization(t *testing.T) {
 // but it should not error.
 func TestArduinoService_Integration_ListBoards(t *testing.T) {
 	service := NewArduinoService()
-	
+
 	err := service.Init()
 	if err != nil {
 		t.Fatalf("Failed to initialize real ArduinoService: %v", err)
@@ -47,7 +48,7 @@ func TestArduinoService_Integration_ListBoards(t *testing.T) {
 }
 
 // TestArduinoService_Integration_CompileCode_InvalidFQBN verifies that attempting
-// to compile code with a completely invalid FQBN is correctly caught by the 
+// to compile code with a completely invalid FQBN is correctly caught by the
 // real Arduino CLI daemon before compilation starts.
 func TestArduinoService_Integration_CompileCode_InvalidFQBN(t *testing.T) {
 	service := NewArduinoService()

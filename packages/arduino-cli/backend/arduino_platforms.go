@@ -27,14 +27,15 @@ func (s *ArduinoService) ListPlatforms() ([]*rpc.PlatformSummary, error) {
 type dummyPlatformInstallServer struct {
 	rpc.ArduinoCoreService_PlatformInstallServer
 }
+
 func (dummyPlatformInstallServer) Send(*rpc.PlatformInstallResponse) error { return nil }
-func (dummyPlatformInstallServer) Context() context.Context { return context.Background() }
+func (dummyPlatformInstallServer) Context() context.Context                { return context.Background() }
 
 func (s *ArduinoService) InstallPlatform(platformID string) error {
 	if err := s.ensureInit(); err != nil {
 		return err
 	}
-	
+
 	parts := strings.Split(platformID, ":")
 	pkg := parts[0]
 	arch := ""
@@ -62,8 +63,9 @@ func (s *ArduinoService) InstallPlatform(platformID string) error {
 type dummyPlatformUninstallServer struct {
 	rpc.ArduinoCoreService_PlatformUninstallServer
 }
+
 func (dummyPlatformUninstallServer) Send(*rpc.PlatformUninstallResponse) error { return nil }
-func (dummyPlatformUninstallServer) Context() context.Context { return context.Background() }
+func (dummyPlatformUninstallServer) Context() context.Context                  { return context.Background() }
 
 func (s *ArduinoService) UninstallPlatform(platformID string) error {
 	if err := s.ensureInit(); err != nil {
@@ -88,9 +90,9 @@ func (s *ArduinoService) UninstallPlatform(platformID string) error {
 type dummyPlatformUpgradeServer struct {
 	rpc.ArduinoCoreService_PlatformUpgradeServer
 }
-func (dummyPlatformUpgradeServer) Send(*rpc.PlatformUpgradeResponse) error { return nil }
-func (dummyPlatformUpgradeServer) Context() context.Context { return context.Background() }
 
+func (dummyPlatformUpgradeServer) Send(*rpc.PlatformUpgradeResponse) error { return nil }
+func (dummyPlatformUpgradeServer) Context() context.Context                { return context.Background() }
 
 func (s *ArduinoService) UpgradeAllPlatforms() error {
 	if err := s.ensureInit(); err != nil {

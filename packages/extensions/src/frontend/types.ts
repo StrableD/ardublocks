@@ -10,4 +10,3 @@ export type FrontendExtensionMetadata = ExtensionCatalogEntry;
  * Fully instantiated frontend extension combining its catalog metadata and runtime code contributions.
  */
 export type FrontendExtension = FrontendExtensionMetadata & Extension;
-

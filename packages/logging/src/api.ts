@@ -19,4 +19,3 @@ export interface LogEntry {
     /** Additional contextual metadata attached to the log event. */
     meta?: Record<string, unknown>;
 }
-

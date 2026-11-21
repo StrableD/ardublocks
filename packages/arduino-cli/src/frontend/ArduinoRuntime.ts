@@ -1,4 +1,4 @@
-import type { Board, Port, SerialOptions, SerialDataCallback } from '../types';
+import type { Board, Port, SerialDataCallback, SerialOptions } from '../types';
 import { ArduinoClient, type ArduinoClientOptions } from './ArduinoClient';
 
 /** The options for the {@link ArduinoRuntime} constructor.*/
@@ -19,15 +19,17 @@ export class ArduinoRuntime {
     }
 
     async init(options: SerialOptions): Promise<void> {
-        if (this.options !== undefined) this.options.serialOptions = options;
-        else this.options = { serialOptions: options };
+        if (this.options !== undefined) {
+            this.options.serialOptions = options;
+        } else {
+            this.options = { serialOptions: options };
+        }
         return await this.client.init(options);
     }
 
     async isReady(): Promise<boolean> {
         return await this.client.isReady();
     }
-
 
     async listBoards() {
         return await this.client.listBoards();
@@ -46,12 +48,14 @@ export class ArduinoRuntime {
     }
 
     onSerialDataRecieved(callback: SerialDataCallback) {
-        this.client.onSerialDataRecieved(callback)
+        this.client.onSerialDataRecieved(callback);
     }
 
     async openSerial(options?: SerialOptions) {
-        if (this.options !== undefined) this.options.serialOptions = options;
-        return await this.client.openSerial( options);
+        if (this.options !== undefined) {
+            this.options.serialOptions = options;
+        }
+        return await this.client.openSerial(options);
     }
 
     async closeSerial() {

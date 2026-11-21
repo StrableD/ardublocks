@@ -1,7 +1,8 @@
-import { describe, expect, it, beforeEach } from 'vitest';
-import { ExtensionClient } from '../../src/frontend/ExtensionClient.js';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { MockWailsIPCBridge } from '../../../../tests/harness/ipc-bridge.js';
 import { VirtualExtensionServer } from '../../../../tests/harness/virtual-extension-server.js';
+import { ExtensionClient } from '../../src/frontend/ExtensionClient.js';
+import type { FrontendExtension } from '../../src/frontend/types.js';
 import { defineExtension } from '../../src/sdk.js';
 
 describe('ExtensionClient Integration (Virtual Harness)', () => {
@@ -19,7 +20,7 @@ describe('ExtensionClient Integration (Virtual Harness)', () => {
         const list = await client.list();
         expect(list.length).toBeGreaterThanOrEqual(5);
 
-        const ids = list.map((e: any) => e.manifest.id);
+        const ids = list.map(e => e.manifest.id);
         expect(ids).toContain('logic');
         expect(ids).toContain('loops');
         expect(ids).toContain('math');
@@ -54,10 +55,10 @@ describe('ExtensionClient Integration (Virtual Harness)', () => {
             }
         });
 
-        virtualServer.addExtension(customEntry, customModule as any);
+        virtualServer.addExtension(customEntry, customModule as unknown as FrontendExtension);
 
         const list = await client.list();
-        const found = list.find((e: any) => e.manifest.id === 'custom-sensor');
+        const found = list.find(e => e.manifest.id === 'custom-sensor');
         expect(found).toBeDefined();
         expect(found.manifest.name).toBe('Custom Sensor Extension');
     });

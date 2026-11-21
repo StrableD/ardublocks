@@ -1,4 +1,4 @@
-export { ExtensionRuntime } from './ExtensionRuntime';
-export { ExtensionRegister } from './register';
-export type { ExtensionService } from './ExtensionService';
 export type { ExtensionClient } from './ExtensionClient';
+export { ExtensionRuntime } from './ExtensionRuntime';
+export type { ExtensionService } from './ExtensionService';
+export { ExtensionRegister } from './register';

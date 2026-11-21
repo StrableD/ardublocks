@@ -3,7 +3,7 @@ import type { DeviceService } from '@ardublocks/devices/frontend';
 import type * as Blockly from 'blockly';
 import type { ForBlock } from './generators';
 
-export { PinType, type DevicePin } from '@ardublocks/devices';
+export { type DevicePin, PinType } from '@ardublocks/devices';
 
 /**
  * Execution context provided to an extension upon activation.
@@ -174,4 +174,3 @@ export function defineBlocks(blocks: BlockDefinitionsFactory): BlockDefinitionsF
 export function defineBlocks(blocks: BlockDefinitionsInput | BlockDefinitionsFactory) {
     return blocks;
 }
-

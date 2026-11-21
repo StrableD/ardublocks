@@ -147,7 +147,7 @@ func TestExtensionService_Install_ZipSlipSecurity(t *testing.T) {
 
 	// Create a zip with illegal path traversal
 	zipBytes := createTestZip(t, map[string][]byte{
-		"manifest.json":     []byte(`{"id":"evil","name":"Evil","version":"1.0","manifestVersion":1,"license":"MIT","entry":"index.js"}`),
+		"manifest.json":      []byte(`{"id":"evil","name":"Evil","version":"1.0","manifestVersion":1,"license":"MIT","entry":"index.js"}`),
 		"../escape_root.txt": []byte("malicious payload"),
 	})
 

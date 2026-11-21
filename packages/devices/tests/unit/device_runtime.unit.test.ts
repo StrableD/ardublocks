@@ -1,5 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import * as DeviceCatalogService from '../../src/bindings/ardublocks/packages/devices/backend/devicecatalogservice.js';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@wailsio/runtime', () => ({
     Call: {
@@ -7,10 +6,10 @@ vi.mock('@wailsio/runtime', () => ({
     },
     CancellablePromise: Promise,
     Create: {
-        Nullable: (fn: any) => (val: any) => val ? fn(val) : null,
-        Array: (fn: any) => (val: any) => Array.isArray(val) ? val.map(fn) : [],
-        Map: (k: any, v: any) => (val: any) => val ? val : {},
-        Any: (val: any) => val
+        Nullable: (fn: (v: unknown) => unknown) => (val: unknown) => (val ? fn(val) : null),
+        Array: (fn: (v: unknown) => unknown) => (val: unknown) => (Array.isArray(val) ? val.map(fn) : []),
+        Map: (_k: unknown, _v: unknown) => (val: unknown) => (val ? val : {}),
+        Any: (val: unknown) => val
     }
 }));
 
@@ -49,7 +48,7 @@ describe('DeviceRuntime Unit Tests', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         runtime = new DeviceRuntime();
-        (runtime as any).client = {
+        (runtime as unknown as { client: { list: () => Promise<Device[]>; getByFqbn: () => Promise<Device | null> } }).client = {
             list: vi.fn().mockResolvedValue(mockDevices),
             getByFqbn: vi.fn().mockResolvedValue(null)
         };

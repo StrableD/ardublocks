@@ -1,6 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type * as Blockly from 'blockly';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ExtensionRuntimeOptions } from '../../src/frontend/ExtensionRuntime';
 import { ExtensionRuntime } from '../../src/frontend/ExtensionRuntime';
 import type { CodeGenerator } from '../../src/generators';
+import type { CodingLanguage } from '../../src/manifest';
+import type { ExtensionContext } from '../../src/sdk';
 
 describe('ExtensionRuntime Unit Tests', () => {
     let runtime: ExtensionRuntime;
@@ -20,6 +24,16 @@ describe('ExtensionRuntime Unit Tests', () => {
         }
     ];
 
+    const getInitOptions = (generator: Partial<CodeGenerator>): ExtensionRuntimeOptions => ({
+        generators: {
+            arduino: generator as CodeGenerator
+        } as unknown as Record<CodingLanguage, CodeGenerator>,
+        services: {
+            arduino: {} as unknown as ExtensionContext['services']['arduino'],
+            device: {} as unknown as ExtensionContext['services']['device']
+        }
+    });
+
     beforeEach(() => {
         runtime = new ExtensionRuntime();
         mockGenerator = {
@@ -28,7 +42,7 @@ describe('ExtensionRuntime Unit Tests', () => {
             workspaceToCode: vi.fn().mockReturnValue('void setup() {}')
         };
         // Mock client.list
-        (runtime as any).client = {
+        (runtime as unknown as { client: { list: () => Promise<unknown> } }).client = {
             list: vi.fn().mockResolvedValue(mockExtMeta)
         };
     });
@@ -36,17 +50,11 @@ describe('ExtensionRuntime Unit Tests', () => {
     it('throws errors if methods are called before init()', async () => {
         await expect(runtime.listExtensionMetadata()).rejects.toThrow('ExtensionRuntime not properly initialized yet!');
         expect(runtime.getActiveLanguage()).toBe('arduino');
-        expect(() => runtime.generateCode({} as any)).toThrow('ExtensionRuntime not properly initialized yet!');
+        expect(() => runtime.generateCode({} as unknown as Blockly.WorkspaceSvg)).toThrow('ExtensionRuntime not properly initialized yet!');
     });
 
     it('initializes runtime, loads metadata, and supports queries', async () => {
-        await runtime.init({
-            generators: { arduino: mockGenerator as CodeGenerator } as any,
-            services: {
-                arduino: {} as any,
-                device: {} as any
-            }
-        });
+        await runtime.init(getInitOptions(mockGenerator));
 
         const list = await runtime.listExtensionMetadata();
         expect(list).toHaveLength(1);
@@ -57,10 +65,7 @@ describe('ExtensionRuntime Unit Tests', () => {
     });
 
     it('unloads extension from register', async () => {
-        await runtime.init({
-            generators: { arduino: mockGenerator as CodeGenerator } as any,
-            services: { arduino: {} as any, device: {} as any }
-        });
+        await runtime.init(getInitOptions(mockGenerator));
 
         await runtime.unloadExtension('ext-core');
         const meta = await runtime.getExtensionMetadata('ext-core');
@@ -68,12 +73,9 @@ describe('ExtensionRuntime Unit Tests', () => {
     });
 
     it('generates code for active language', async () => {
-        await runtime.init({
-            generators: { arduino: mockGenerator as CodeGenerator } as any,
-            services: { arduino: {} as any, device: {} as any }
-        });
+        await runtime.init(getInitOptions(mockGenerator));
 
-        const mockWorkspace = {} as any;
+        const mockWorkspace = {} as unknown as Blockly.WorkspaceSvg;
         const code = runtime.generateCode(mockWorkspace);
 
         expect(code).toBe('void setup() {}');
@@ -81,11 +83,8 @@ describe('ExtensionRuntime Unit Tests', () => {
     });
 
     it('throws error when updating to unsupported language', async () => {
-        await runtime.init({
-            generators: { arduino: mockGenerator as CodeGenerator } as any,
-            services: { arduino: {} as any, device: {} as any }
-        });
+        await runtime.init(getInitOptions(mockGenerator));
 
-        await expect(runtime.updateLanguage('python' as any)).rejects.toThrow('Unsupported coding language');
+        await expect(runtime.updateLanguage('python' as unknown as CodingLanguage)).rejects.toThrow('Unsupported coding language');
     });
 });

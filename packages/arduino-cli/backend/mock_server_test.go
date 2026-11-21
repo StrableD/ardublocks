@@ -11,23 +11,23 @@ import (
 type mockArduinoCoreServer struct {
 	rpc.UnimplementedArduinoCoreServiceServer
 
-	createFunc          func(ctx context.Context, req *rpc.CreateRequest) (*rpc.CreateResponse, error)
-	versionFunc         func(ctx context.Context, req *rpc.VersionRequest) (*rpc.VersionResponse, error)
-	boardListFunc       func(ctx context.Context, req *rpc.BoardListRequest) (*rpc.BoardListResponse, error)
-	boardListAllFunc    func(ctx context.Context, req *rpc.BoardListAllRequest) (*rpc.BoardListAllResponse, error)
-	compileFunc         func(req *rpc.CompileRequest, srv rpc.ArduinoCoreService_CompileServer) error
-	uploadFunc          func(req *rpc.UploadRequest, srv rpc.ArduinoCoreService_UploadServer) error
-	monitorFunc         func(stream rpc.ArduinoCoreService_MonitorServer) error
-	libraryListFunc     func(ctx context.Context, req *rpc.LibraryListRequest) (*rpc.LibraryListResponse, error)
-	libraryInstallFunc  func(req *rpc.LibraryInstallRequest, srv rpc.ArduinoCoreService_LibraryInstallServer) error
-	libraryUninstallFunc func(req *rpc.LibraryUninstallRequest, srv rpc.ArduinoCoreService_LibraryUninstallServer) error
+	createFunc            func(ctx context.Context, req *rpc.CreateRequest) (*rpc.CreateResponse, error)
+	versionFunc           func(ctx context.Context, req *rpc.VersionRequest) (*rpc.VersionResponse, error)
+	boardListFunc         func(ctx context.Context, req *rpc.BoardListRequest) (*rpc.BoardListResponse, error)
+	boardListAllFunc      func(ctx context.Context, req *rpc.BoardListAllRequest) (*rpc.BoardListAllResponse, error)
+	compileFunc           func(req *rpc.CompileRequest, srv rpc.ArduinoCoreService_CompileServer) error
+	uploadFunc            func(req *rpc.UploadRequest, srv rpc.ArduinoCoreService_UploadServer) error
+	monitorFunc           func(stream rpc.ArduinoCoreService_MonitorServer) error
+	libraryListFunc       func(ctx context.Context, req *rpc.LibraryListRequest) (*rpc.LibraryListResponse, error)
+	libraryInstallFunc    func(req *rpc.LibraryInstallRequest, srv rpc.ArduinoCoreService_LibraryInstallServer) error
+	libraryUninstallFunc  func(req *rpc.LibraryUninstallRequest, srv rpc.ArduinoCoreService_LibraryUninstallServer) error
 	libraryUpgradeAllFunc func(req *rpc.LibraryUpgradeAllRequest, srv rpc.ArduinoCoreService_LibraryUpgradeAllServer) error
-	platformSearchFunc  func(ctx context.Context, req *rpc.PlatformSearchRequest) (*rpc.PlatformSearchResponse, error)
-	platformInstallFunc func(req *rpc.PlatformInstallRequest, srv rpc.ArduinoCoreService_PlatformInstallServer) error
+	platformSearchFunc    func(ctx context.Context, req *rpc.PlatformSearchRequest) (*rpc.PlatformSearchResponse, error)
+	platformInstallFunc   func(req *rpc.PlatformInstallRequest, srv rpc.ArduinoCoreService_PlatformInstallServer) error
 	platformUninstallFunc func(req *rpc.PlatformUninstallRequest, srv rpc.ArduinoCoreService_PlatformUninstallServer) error
-	platformUpgradeFunc func(req *rpc.PlatformUpgradeRequest, srv rpc.ArduinoCoreService_PlatformUpgradeServer) error
-	updateIndexFunc     func(req *rpc.UpdateIndexRequest, srv rpc.ArduinoCoreService_UpdateIndexServer) error
-	initFunc            func(req *rpc.InitRequest, srv rpc.ArduinoCoreService_InitServer) error
+	platformUpgradeFunc   func(req *rpc.PlatformUpgradeRequest, srv rpc.ArduinoCoreService_PlatformUpgradeServer) error
+	updateIndexFunc       func(req *rpc.UpdateIndexRequest, srv rpc.ArduinoCoreService_UpdateIndexServer) error
+	initFunc              func(req *rpc.InitRequest, srv rpc.ArduinoCoreService_InitServer) error
 }
 
 func (m *mockArduinoCoreServer) Init(req *rpc.InitRequest, srv rpc.ArduinoCoreService_InitServer) error {
