@@ -135,6 +135,7 @@ tasks:
 
   lint:
     internal: true
+    deps: [build:ui]
     cmds:
       - npm run lint
       - go vet ardublocks/apps/ardublocks/... ardublocks/packages/...
