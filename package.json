@@ -8,10 +8,7 @@
     "main": "dist/main.js",
     "private": true,
     "type": "module",
-    "workspaces": [
-        "./packages/*",
-        "./apps/*"
-    ],
+    "workspaces": ["./packages/*", "./apps/*"],
     "scripts": {
         "build": "npm run build --workspace @ardublocks/ui",
         "test:unit": "vitest run --project=app-unit",
@@ -23,18 +20,12 @@
         "test:devices": "vitest run --project=devices",
         "test:e2e": "playwright test --config apps/ardublocks/playwright.config.ts",
         "test:coverage": "vitest run --coverage",
-        "lint": "biome lint",
+        "lint": "biome check",
+        "lint:ci": "biome ci",
         "lint:fix": "biome check --write",
         "format": "biome format --write"
     },
-    "keywords": [
-        "arduino",
-        "blockly",
-        "scratch",
-        "visual-programming",
-        "electronics",
-        "education"
-    ],
+    "keywords": ["arduino", "blockly", "scratch", "visual-programming", "electronics", "education"],
     "contributors": [
         {
             "name": "StrableD",

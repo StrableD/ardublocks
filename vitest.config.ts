@@ -1,8 +1,8 @@
-import { defineConfig } from 'vitest/config';
-import { resolve } from 'path';
-import sharedConfig from './vitest.shared.ts';
+import { resolve } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { svelteTesting } from '@testing-library/svelte/vite';
+import { defineConfig } from 'vitest/config';
+import sharedConfig from './vitest.shared.ts';
 
 const sveltePlugins = [
     svelte({
@@ -36,9 +36,7 @@ export default defineConfig({
                     globals: true,
                     environment: 'jsdom',
                     include: ['packages/**/*.unit.test.ts', 'apps/**/*.unit.test.ts'],
-                    setupFiles: [
-                        'packages/ui/vitest-setup.ts'
-                    ],
+                    setupFiles: ['packages/ui/vitest-setup.ts'],
                     server: {
                         deps: {
                             inline: inlineDeps
@@ -54,11 +52,7 @@ export default defineConfig({
                 test: {
                     name: 'app-integration',
                     environment: 'jsdom',
-                    include: [
-                        'packages/**/*.integration.test.ts',
-                        'tests/integration/frontend/**/*.integration.test.ts',
-                        'tests/integration/ipc_services.integration.test.ts'
-                    ],
+                    include: ['packages/**/*.integration.test.ts', 'tests/integration/frontend/**/*.integration.test.ts', 'tests/integration/ipc_services.integration.test.ts'],
                     setupFiles: ['packages/ui/vitest-integration-setup.ts'],
                     server: {
                         deps: {
@@ -76,10 +70,7 @@ export default defineConfig({
                     name: 'extensions',
                     globals: true,
                     environment: 'jsdom',
-                    include: [
-                        'tests/unit/extensions/**/*.test.ts',
-                        'tests/integration/extensions/**/*.test.ts'
-                    ],
+                    include: ['tests/unit/extensions/**/*.test.ts', 'tests/integration/extensions/**/*.test.ts'],
                     setupFiles: ['packages/ui/vitest-setup.ts'],
                     server: {
                         deps: {

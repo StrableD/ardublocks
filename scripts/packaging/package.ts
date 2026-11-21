@@ -141,6 +141,7 @@ export async function buildReleasePlan(options?: ReleasePlanBuildOptions): Promi
 
     for (const entry of plan) {
         if (dryRun) {
+            // biome-ignore lint/suspicious/noConsole: CLI packaging dry-run output
             console.log(`[dry-run] ${entry.artifactName} -> ${entry.outputPath}`);
             continue;
         }

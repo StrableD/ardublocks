@@ -34,15 +34,5 @@
         { "vendorId": "4292", "productId": "60000" },
         { "vendorId": "1659", "productId": "8963" }
     ],
-    "capabilities": [
-        "digitalRead",
-        "digitalWrite",
-        "pinMode",
-        "analogRead",
-        "analogWrite",
-        "time_delay",
-        "time_delay_microseconds",
-        "time_millis",
-        "time_micros"
-    ]
+    "capabilities": ["digitalRead", "digitalWrite", "pinMode", "analogRead", "analogWrite", "time_delay", "time_delay_microseconds", "time_millis", "time_micros"]
 }
