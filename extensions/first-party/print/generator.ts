@@ -1,9 +1,9 @@
-import type { Block } from 'blockly';
 import type { CodeGenerator } from '@ardublocks/extensions/generators';
 import { Order } from '@ardublocks/extensions/generators/builtin';
+import type { Block } from 'blockly';
 import { PrintNames } from './names';
 
-const printPrint = function (block: Block, generator: CodeGenerator): string {
+const printPrint = (block: Block, generator: CodeGenerator): string => {
     const target = block.getFieldValue('TARGET') || 'Serial';
     const valueCode = generator.valueToCode(block, 'VALUE', Order.UNARY_POSTFIX);
     const fieldValue = block.getFieldValue('VALUE');
@@ -16,7 +16,7 @@ const printPrint = function (block: Block, generator: CodeGenerator): string {
     return `${target}.print(${value});\n`;
 };
 
-const printPrintln = function (block: Block, generator: CodeGenerator): string {
+const printPrintln = (block: Block, generator: CodeGenerator): string => {
     const target = block.getFieldValue('TARGET') || 'Serial';
     const valueCode = generator.valueToCode(block, 'VALUE', Order.UNARY_POSTFIX);
     const fieldValue = block.getFieldValue('VALUE');
@@ -32,7 +32,7 @@ const printPrintln = function (block: Block, generator: CodeGenerator): string {
     return `${target}.println();\n`;
 };
 
-const printWrite = function (block: Block, generator: CodeGenerator): string {
+const printWrite = (block: Block, generator: CodeGenerator): string => {
     const target = block.getFieldValue('TARGET') || 'Serial';
     const valueCode = generator.valueToCode(block, 'VALUE', Order.UNARY_POSTFIX);
     const fieldValue = block.getFieldValue('VALUE');

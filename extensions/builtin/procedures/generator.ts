@@ -4,6 +4,25 @@ import type { Block } from 'blockly';
 import { guessTypeFromValue } from '../variables/generator'; //TODO: Is this the best way or should the extension be completly self contained? I.e. better type system
 import { ProcedureNames } from './names';
 
+interface TypedVariableModel {
+    arduinoType?: string;
+    getType?: () => string;
+}
+
+function getVariableType(varModel: unknown): string {
+    const model = varModel as TypedVariableModel | null | undefined;
+    if (model?.arduinoType) {
+        return model.arduinoType;
+    }
+    if (model?.getType) {
+        const type = model.getType();
+        if (type) {
+            return type;
+        }
+    }
+    return 'int';
+}
+
 function prepareProcedureBlock(block: Block, generator: ArduinoGenerator) {
     const funcName = generator.getProcedureName(block.getFieldValue('NAME'));
     let statement_fix = '';
@@ -34,7 +53,10 @@ function prepareProcedureBlock(block: Block, generator: ArduinoGenerator) {
         returnValue = generator.valueToCode(block, 'RETURN', Order.NONE);
         if (returnBlock?.getVarModels().length) {
             const variable = returnBlock?.getVarModels().find(v => v.getName() === returnValue);
-            if (variable && (variable as any).getType?.()) returnType = (variable as any).getType?.();
+            const varType = getVariableType(variable);
+            if (varType !== 'int') {
+                returnType = varType;
+            }
         } else if (returnValue) {
             returnType = guessTypeFromValue(returnValue);
         }
@@ -52,13 +74,8 @@ function prepareProcedureBlock(block: Block, generator: ArduinoGenerator) {
     const variables = block.getVarModels(); //DISCUSSION: Should we try to implement local/dev variables for the function?
     for (let i = 0; i < variables.length; i++) {
         const varModel = variables[i];
-        let varType = 'int';
-        if ((varModel as any).arduinoType) {
-            varType = (varModel as any).arduinoType;
-        } else if ((varModel as any).getType?.()) {
-            varType = (varModel as any).getType();
-        }
-        args[i] = varType + ' ' + generator.getVariableName(varModel.getId());
+        const varType = getVariableType(varModel);
+        args[i] = `${varType} ${generator.getVariableName(varModel.getId())}`;
     }
 
     return {

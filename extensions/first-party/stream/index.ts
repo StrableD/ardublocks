@@ -1,7 +1,7 @@
 import { defineExtension, type ExtensionContext } from '@ardublocks/extensions/sdk';
-import { stream as blocks, activate as blockActivate } from './blocks';
-import { streamToolbox as toolbox } from './toolbox';
+import { activate as blockActivate, stream as blocks } from './blocks';
 import { stream as generator } from './generator';
+import { streamToolbox as toolbox } from './toolbox';
 
 const activate = (ctx: ExtensionContext) => {
     blockActivate(ctx);

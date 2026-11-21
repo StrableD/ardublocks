@@ -27,18 +27,32 @@ const controlsWhileUntil = (block: Block, generator: ArduinoGenerator) => {
     return code;
 };
 
+interface TypedVariableModel {
+    arduinoType?: string;
+    getType?: () => string;
+}
+
+function getVariableType(varModel: unknown): string {
+    const model = varModel as TypedVariableModel | null | undefined;
+    if (model?.arduinoType) {
+        return model.arduinoType;
+    }
+    if (model?.getType) {
+        const type = model.getType();
+        if (type) {
+            return type;
+        }
+    }
+    return 'int';
+}
+
 const controlsFor = (block: Block, generator: ArduinoGenerator) => {
     const variableId = block.getFieldValue('VAR');
     const variable = generator.getVariableName(variableId);
-    
+
     // Retrieve the inferred variable type
     const varModel = block.workspace.getVariableMap().getVariableById(variableId);
-    let varType = 'int';
-    if (varModel && (varModel as any).arduinoType) {
-        varType = (varModel as any).arduinoType;
-    } else if (varModel && (varModel as any).getType?.()) {
-        varType = (varModel as any).getType();
-    }
+    const varType = getVariableType(varModel);
     const from = generator.valueToCode(block, 'FROM', Order.NONE);
     const to = generator.valueToCode(block, 'TO', Order.NONE);
     const by = generator.valueToCode(block, 'BY', Order.NONE);
@@ -50,19 +64,14 @@ const controlsFor = (block: Block, generator: ArduinoGenerator) => {
 const controlsForEach = (block: Block, generator: ArduinoGenerator) => {
     const variableId = block.getFieldValue('VAR');
     const variable = generator.getVariableName(variableId);
-    
+
     // Retrieve the inferred variable type
     const varModel = block.workspace.getVariableMap().getVariableById(variableId);
-    let varType = 'int';
-    if (varModel && (varModel as any).arduinoType) {
-        varType = (varModel as any).arduinoType;
-    } else if (varModel && (varModel as any).getType?.()) {
-        varType = (varModel as any).getType();
-    }
+    const varType = getVariableType(varModel);
     const list = generator.valueToCode(block, 'LIST', Order.NONE);
     const branch = generator.statementToCode(block, 'DO');
     const itemVar = generator.nameDB_ ? generator.nameDB_.getDistinctName('item', 'VARIABLE') : '_item';
-    generator._definitions['initializer_list'] = `#if defined(__AVR__)
+    generator._definitions.initializer_list = `#if defined(__AVR__)
 #include <stddef.h>
 namespace std {
   template<class E>

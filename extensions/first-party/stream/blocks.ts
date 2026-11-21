@@ -157,17 +157,7 @@ const readStringBlock = {
     helpUrl: ''
 };
 
-export const stream = defineBlocks([
-    setTimeoutBlock,
-    availableBlock,
-    readBlock,
-    peekBlock,
-    flushBlock,
-    parseIntBlock,
-    parseFloatBlock,
-    findBlock,
-    readStringBlock
-]);
+export const stream = defineBlocks([setTimeoutBlock, availableBlock, readBlock, peekBlock, flushBlock, parseIntBlock, parseFloatBlock, findBlock, readStringBlock]);
 
 /**
  * Activates dynamic block definitions for Stream if needed.

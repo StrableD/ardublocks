@@ -1,4 +1,4 @@
-import type { CodeGenerator, BlockWithReturn } from '@ardublocks/extensions/generators';
+import type { BlockWithReturn, CodeGenerator } from '@ardublocks/extensions/generators';
 import { Order } from '@ardublocks/extensions/generators/builtin';
 import type { Block } from 'blockly';
 import { TimeNames } from './names';

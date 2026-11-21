@@ -22,8 +22,10 @@ const listsRepeat = (block: Block, generator: ArduinoGenerator): BlockWithReturn
     const element = generator.valueToCode(block, 'ITEM', Order.NONE);
     const repeatCount = generator.valueToCode(block, 'NUM', Order.NONE);
 
-    let count = parseInt(repeatCount);
-    if (isNaN(count)) count = 1;
+    let count = parseInt(repeatCount, 10);
+    if (Number.isNaN(count)) {
+        count = 1;
+    }
     const elements = new Array(count).fill(element);
     const code = `{${elements.join(', ')}}`;
     return [code, Order.ATOMIC];

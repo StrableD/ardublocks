@@ -1,7 +1,7 @@
 import { defineExtension, type ExtensionContext } from '@ardublocks/extensions/sdk';
-import { serial as blocks, activate as blockActivate } from './blocks';
-import { serialToolbox as toolbox } from './toolbox';
+import { activate as blockActivate, serial as blocks } from './blocks';
 import { serial as generator } from './generator';
+import { serialToolbox as toolbox } from './toolbox';
 
 const activate = (ctx: ExtensionContext) => {
     blockActivate(ctx);
