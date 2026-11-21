@@ -1,15 +1,15 @@
 <script lang="ts">
-    import { listExtensions } from '$lib/api/clients';
-    import type { FrontendExtensionMetadata } from '@/features/extensions/frontend/types';
-    import InstallButton from './InstallButton.svelte';
+import type { FrontendExtensionMetadata } from '@/features/extensions/frontend/types';
+import { listExtensions } from '$lib/api/clients';
+import InstallButton from './InstallButton.svelte';
 
-    const extensions: FrontendExtensionMetadata[] = $state([]);
+const extensions: FrontendExtensionMetadata[] = $state([]);
 
-    const loadExtensions = async () => {
-        await listExtensions().then(list => extensions.push(...list));
-    };
+const loadExtensions = async () => {
+    await listExtensions().then(list => extensions.push(...list));
+};
 
-    const props = $props();
+const props = $props();
 </script>
 
 {#snippet listEntry(entry: FrontendExtensionMetadata)}

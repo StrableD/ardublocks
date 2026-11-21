@@ -1,13 +1,13 @@
 <script lang="ts">
-    import { addListener } from '$lib/api/clients';
+import { addListener } from '$lib/api/clients';
 
-    let code = $state('');
+let code = $state('');
 
-    const updateCode = async (newCode: string) => {
-        code = newCode;
-    };
+const updateCode = async (newCode: string) => {
+    code = newCode;
+};
 
-    addListener(updateCode);
+addListener(updateCode);
 </script>
 
 <div>

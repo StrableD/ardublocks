@@ -1,8 +1,8 @@
 <script module>
-    const InstallStates = {
-        INSTALLED: 0,
-        UNINSTALLED: 1
-    };
+const InstallStates = {
+    INSTALLED: 0,
+    UNINSTALLED: 1
+};
 </script>
 
 <script lang="ts">
