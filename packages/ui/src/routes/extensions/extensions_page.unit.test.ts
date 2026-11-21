@@ -1,5 +1,6 @@
-import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { logger } from '@ardublocks/logging/frontend';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ExtensionsPage from './+page.svelte';
 
 const mockExtensionsList = [
@@ -95,7 +96,7 @@ describe('Extensions Gallery Page (+page.svelte)', () => {
 
     it('handles activation failure gracefully without crashing and leaves card inactive', async () => {
         mockGui.extensions.activate.mockRejectedValueOnce(new Error('Network failure'));
-        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        const loggerErrorSpy = vi.spyOn(logger, 'error').mockImplementation(() => {});
 
         render(ExtensionsPage);
 
@@ -108,17 +109,15 @@ describe('Extensions Gallery Page (+page.svelte)', () => {
 
         expect(mockGui.extensions.activate).toHaveBeenCalledWith('ext-oled-display');
         expect(screen.getByRole('button', { name: /Activate/i })).toBeTruthy();
-        expect(consoleErrorSpy).toHaveBeenCalled();
-        consoleErrorSpy.mockRestore();
+        expect(loggerErrorSpy).toHaveBeenCalled();
+        loggerErrorSpy.mockRestore();
     });
 
     it('sorts non-builtin extensions before builtin extensions so builtins are at the bottom', async () => {
         render(ExtensionsPage);
 
         await vi.waitFor(() => {
-            const titles = Array.from(document.querySelectorAll('[data-slot="card-title"]')).map((el) =>
-                el.textContent?.trim()
-            );
+            const titles = Array.from(document.querySelectorAll('[data-slot="card-title"]')).map(el => el.textContent?.trim());
             expect(titles.length).toBeGreaterThanOrEqual(2);
             // OLED Display (first-party) must come before Core Builtin Blocks (builtin)
             expect(titles[0]).toBe('OLED Display');

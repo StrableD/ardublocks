@@ -1,10 +1,10 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
-import LanguageSelect from './LanguageSelect.svelte';
-import { settings } from '../../settings.svelte';
-import * as runtime from '$lib/paraglide/runtime';
-import * as m from '$lib/paraglide/messages';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BlockGui } from '$lib/controller/BlockGui';
+import * as m from '$lib/paraglide/messages';
+import * as runtime from '$lib/paraglide/runtime';
+import { settings } from '../../settings.svelte';
+import LanguageSelect from './LanguageSelect.svelte';
 
 describe('LanguageSelect.svelte Component', () => {
     beforeEach(() => {
@@ -29,7 +29,7 @@ describe('LanguageSelect.svelte Component', () => {
     it('updates settings and calls setLocale with reload: false on language change', async () => {
         const setLocaleSpy = vi.spyOn(runtime, 'setLocale').mockImplementation(() => {});
         const mockGui = { setLocale: vi.fn() };
-        (BlockGui as any).instance = mockGui;
+        (BlockGui as unknown as { instance?: unknown }).instance = mockGui;
 
         const { getByRole } = render(LanguageSelect, { props: { id: 'lang-select' } });
 

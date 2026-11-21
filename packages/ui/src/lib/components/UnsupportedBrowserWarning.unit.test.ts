@@ -1,5 +1,5 @@
-import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { describe, expect, it, vi } from 'vitest';
 import UnsupportedBrowserWarning from './UnsupportedBrowserWarning.svelte';
 
 describe('UnsupportedBrowserWarning.svelte Component', () => {
@@ -11,7 +11,6 @@ describe('UnsupportedBrowserWarning.svelte Component', () => {
                 onUnderstood
             }
         });
-
 
         expect(screen.getByText('Warning: Unsupported Browser Detected')).toBeTruthy();
         expect(screen.getByText(/This browser is not supported/i)).toBeTruthy();

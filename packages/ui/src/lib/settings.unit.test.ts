@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { settings } from './settings.svelte';
 
 describe('SettingsStore Unit Tests', () => {
@@ -43,8 +43,11 @@ describe('SettingsStore Unit Tests', () => {
         let parsed = null;
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (raw) parsed = JSON.parse(raw);
+            if (raw) {
+                parsed = JSON.parse(raw);
+            }
         } catch (e) {
+            // biome-ignore lint/suspicious/noConsole: Testing console.error invocation
             console.error('Error parsing storage', e);
         }
 

@@ -1,8 +1,8 @@
-import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import MainPage from './+page.svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { selectedDevice, selectedPort } from '$lib/stores/projectStore';
 import { Device } from '../../../devices/src/types';
+import MainPage from './+page.svelte';
 
 const mockGui = {
     workspace: {

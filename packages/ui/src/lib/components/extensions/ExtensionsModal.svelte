@@ -1,91 +1,100 @@
 <script lang="ts">
-    import * as Dialog from '$lib/components/ui/dialog/index.js';
-    import type { BlockGui } from '$lib/controller/BlockGui';
-    import type { Extension } from '$lib/components/extensions/extension';
-    import ExtensionCard from '$lib/components/extensions/ExtensionCard.svelte';
-    import * as m from '$lib/paraglide/messages.js';
+import { logger } from '@ardublocks/logging/frontend';
+import ExtensionCard from '$lib/components/extensions/ExtensionCard.svelte';
+import type { Extension } from '$lib/components/extensions/extension';
+import * as Dialog from '$lib/components/ui/dialog/index.js';
+import type { BlockGui } from '$lib/controller/BlockGui';
+import * as m from '$lib/paraglide/messages.js';
 
-    interface ExtensionItem extends Extension {
-        isActive: boolean;
-        isBuiltin: boolean;
+interface ExtensionItem extends Extension {
+    isActive: boolean;
+    isBuiltin: boolean;
+}
+
+let { open = $bindable<boolean>(false) } = $props();
+
+let gui = $state<BlockGui | undefined>(undefined);
+let extensionList = $state<ExtensionItem[]>([]);
+let isLoading = $state(true);
+let scrollContainer = $state<HTMLDivElement | undefined>(undefined);
+
+async function loadExtensions() {
+    if (!gui) {
+        return;
     }
-
-    let { open = $bindable<boolean>(false) } = $props();
-
-    let gui = $state<BlockGui | undefined>(undefined);
-    let extensionList = $state<ExtensionItem[]>([]);
-    let isLoading = $state(true);
-    let scrollContainer = $state<HTMLDivElement | undefined>(undefined);
-
-    async function loadExtensions() {
-        if (!gui) return;
-        if (extensionList.length === 0) isLoading = true;
-        const available = await gui.extensions.list();
-        extensionList = available
-            .map((ext) => ({
-                id: ext.manifest.id,
-                name: ext.manifest.name,
-                description: ext.manifest.description,
-                author: ext.manifest.authors?.join(', ') || 'Unknown',
-                version: ext.manifest.version,
-                repository: ext.manifest.repository,
-                type: ext.origin,
-                isActive: gui?.extensions.isActive(ext.manifest.id) ?? false,
-                isBuiltin: ext.origin === 'builtin'
-            }))
-            .sort((a, b) => {
-                if (a.isBuiltin !== b.isBuiltin) {
-                    return a.isBuiltin ? 1 : -1;
-                }
-                return a.name.localeCompare(b.name);
-            });
-        isLoading = false;
+    if (extensionList.length === 0) {
+        isLoading = true;
     }
-
-    $effect(() => {
-        if (open && !gui) {
-            async function initializeBlockGui() {
-                const { BlockGui } = await import('$lib/controller/BlockGui');
-                gui = await BlockGui.init();
-                await loadExtensions();
+    const available = await gui.extensions.list();
+    extensionList = available
+        .map(ext => ({
+            id: ext.manifest.id,
+            name: ext.manifest.name,
+            description: ext.manifest.description,
+            author: ext.manifest.authors?.join(', ') || 'Unknown',
+            version: ext.manifest.version,
+            repository: ext.manifest.repository,
+            type: ext.origin,
+            isActive: gui?.extensions.isActive(ext.manifest.id) ?? false,
+            isBuiltin: ext.origin === 'builtin'
+        }))
+        .sort((a, b) => {
+            if (a.isBuiltin !== b.isBuiltin) {
+                return a.isBuiltin ? 1 : -1;
             }
+            return a.name.localeCompare(b.name);
+        });
+    isLoading = false;
+}
 
-            initializeBlockGui();
+$effect(() => {
+    if (open && !gui) {
+        async function initializeBlockGui() {
+            const { BlockGui } = await import('$lib/controller/BlockGui');
+            gui = await BlockGui.init();
+            await loadExtensions();
         }
-    });
 
-    function syncExtensionState(id: string) {
-        const savedScroll = scrollContainer?.scrollTop;
-        const ext = extensionList.find((item) => item.id === id);
-        if (ext && gui) {
-            ext.isActive = gui.extensions.isActive(id);
-        }
-        if (savedScroll !== undefined && scrollContainer && scrollContainer.scrollTop !== savedScroll) {
-            scrollContainer.scrollTop = savedScroll;
-        }
+        initializeBlockGui();
     }
+});
 
-    async function handleActivate(id: string) {
-        if (!gui) return;
-        try {
-            await gui.extensions.activate(id);
-        } catch (err) {
-            console.error(`Failed to activate extension ${id}:`, err);
-        } finally {
-            syncExtensionState(id);
-        }
+function syncExtensionState(id: string) {
+    const savedScroll = scrollContainer?.scrollTop;
+    const ext = extensionList.find(item => item.id === id);
+    if (ext && gui) {
+        ext.isActive = gui.extensions.isActive(id);
     }
+    if (savedScroll !== undefined && scrollContainer && scrollContainer.scrollTop !== savedScroll) {
+        scrollContainer.scrollTop = savedScroll;
+    }
+}
 
-    async function handleDeactivate(id: string) {
-        if (!gui) return;
-        try {
-            await gui.extensions.deactivate(id);
-        } catch (err) {
-            console.error(`Failed to deactivate extension ${id}:`, err);
-        } finally {
-            syncExtensionState(id);
-        }
+async function handleActivate(id: string) {
+    if (!gui) {
+        return;
     }
+    try {
+        await gui.extensions.activate(id);
+    } catch (err) {
+        logger.error(`Failed to activate extension ${id}:`, { error: err });
+    } finally {
+        syncExtensionState(id);
+    }
+}
+
+async function handleDeactivate(id: string) {
+    if (!gui) {
+        return;
+    }
+    try {
+        await gui.extensions.deactivate(id);
+    } catch (err) {
+        logger.error(`Failed to deactivate extension ${id}:`, { error: err });
+    } finally {
+        syncExtensionState(id);
+    }
+}
 </script>
 
 <Dialog.Root bind:open={open}>

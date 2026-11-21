@@ -6,38 +6,38 @@
   or load an existing project file, with overwrite warnings for unsaved changes.
 -->
 <script lang="ts">
-    import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
-    import * as Dialog from '$lib/components/ui/dialog/index.js';
-    import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-    import * as m from '$lib/paraglide/messages.js';
+import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
+import * as Dialog from '$lib/components/ui/dialog/index.js';
+import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
+import * as m from '$lib/paraglide/messages.js';
 
-    /**
-     * Properties accepted by the FileDropdown component.
-     */
-    interface FileProps {
-        /** Indicates whether there are unsaved workspace modifications. */
-        unsavedChanges: boolean;
-        /** Callback invoked when a new project should be created. */
-        onNewProject: () => void;
-        /** Callback invoked when the user saves the project. */
-        onSaveProject: () => void;
-        /** Callback invoked when the user loads a project file. */
-        onLoadProject: () => void;
+/**
+ * Properties accepted by the FileDropdown component.
+ */
+interface FileProps {
+    /** Indicates whether there are unsaved workspace modifications. */
+    unsavedChanges: boolean;
+    /** Callback invoked when a new project should be created. */
+    onNewProject: () => void;
+    /** Callback invoked when the user saves the project. */
+    onSaveProject: () => void;
+    /** Callback invoked when the user loads a project file. */
+    onLoadProject: () => void;
+}
+let data: FileProps = $props();
+
+let showOverwritingDialog = $state(false);
+
+/**
+ * Handles new project initiation, checking for unsaved changes before proceeding.
+ */
+function handleNewProject() {
+    if (data.unsavedChanges) {
+        showOverwritingDialog = true;
+    } else {
+        data.onNewProject();
     }
-    let data: FileProps = $props();
-
-    let showOverwritingDialog = $state(false);
-
-    /**
-     * Handles new project initiation, checking for unsaved changes before proceeding.
-     */
-    function handleNewProject() {
-        if (data.unsavedChanges) {
-            showOverwritingDialog = true;
-        } else {
-            data.onNewProject();
-        }
-    }
+}
 </script>
 
 

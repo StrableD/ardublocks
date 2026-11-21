@@ -3,8 +3,8 @@
  */
 
 import * as Blockly from 'blockly';
-import * as En from 'blockly/msg/en';
 import * as De from 'blockly/msg/de';
+import * as En from 'blockly/msg/en';
 
 const localeMap: Record<string, unknown> = {
     en: En,

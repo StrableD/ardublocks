@@ -6,21 +6,21 @@
   offering options to dismiss the warning or be reminded next time.
 -->
 <script lang="ts">
-	import * as AlertDialog from "$lib/components/ui/alert-dialog/index.js";
-	import { Button, buttonVariants } from "$lib/components/ui/button/index.js";
-	import { TriangleAlert } from "@lucide/svelte";
-	import * as m from "$lib/paraglide/messages.js";
+import { TriangleAlert } from '@lucide/svelte';
+import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
+import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
+import * as m from '$lib/paraglide/messages.js';
 
-    /**
-     * Properties accepted by the UnsupportedBrowserWarning component.
-     */
-    interface DialogProps {
-        /** Callback invoked when the user acknowledges the unsupported browser warning. */
-        onUnderstood: () => void;
-    }
-    let data: DialogProps = $props();
+/**
+ * Properties accepted by the UnsupportedBrowserWarning component.
+ */
+interface DialogProps {
+    /** Callback invoked when the user acknowledges the unsupported browser warning. */
+    onUnderstood: () => void;
+}
+let data: DialogProps = $props();
 
-	let open = $state(true);
+let open = $state(true);
 </script>
 
 

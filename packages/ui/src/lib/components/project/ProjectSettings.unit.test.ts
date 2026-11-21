@@ -1,8 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import ProjectSettings from './ProjectSettings.svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { projectTitle, selectedDevice, selectedPort } from '../../stores/projectStore';
-import { get } from 'svelte/store';
+import ProjectSettings from './ProjectSettings.svelte';
 
 describe('ProjectSettings.svelte Component', () => {
     beforeEach(() => {

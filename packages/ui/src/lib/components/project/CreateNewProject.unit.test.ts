@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/svelte';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import CreateNewProject from './CreateNewProject.svelte';
 
 describe('CreateNewProject.svelte Component', () => {

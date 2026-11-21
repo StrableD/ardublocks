@@ -2,7 +2,7 @@
  * @fileoverview Type definitions for extension UI representations and cards.
  */
 
-import type { ExtensionOrigin } from "@ardublocks/extensions";
+import type { ExtensionOrigin } from '@ardublocks/extensions';
 
 /**
  * Presentation data structure representing an extension within the UI list and card components.
