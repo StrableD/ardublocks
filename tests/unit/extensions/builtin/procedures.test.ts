@@ -2,6 +2,7 @@ import { createExtensionTester, type ExtensionTester } from '@tests/shared/exten
 import * as Blockly from 'blockly';
 import proceduresExtension from '@/extensions/builtin/procedures';
 import { ProcedureNames } from '@/extensions/builtin/procedures/names';
+import { proceduresToolbox, registerProcedureToolbox } from '@/extensions/builtin/procedures/toolbox';
 
 describe('Procedures Extension', () => {
     let tester: ExtensionTester;
@@ -130,5 +131,79 @@ describe('Procedures Extension', () => {
 
         const callCode = tester.generateWorkspaceCode();
         expect(callCode).not.toContain('disabledProc()');
+    });
+
+    it('7. Generates procedure with return value and type inference', () => {
+        const defBlock = tester.createBlockWithFields(ProcedureNames.PROCEDURE_DEFINITION, { NAME: 'calcVal' });
+        defBlock.appendValueInput('RETURN');
+
+        const valBlock = tester.createBlockWithFields('test_value', { VAL: '123' });
+        tester.connectValueInput(defBlock, 'RETURN', valBlock);
+
+        const code = tester.generateWorkspaceCode();
+        expect(code).toContain('int calcVal() {');
+        expect(code).toContain('return test_val();');
+    });
+
+    it('8. Handles STATEMENT_PREFIX, STATEMENT_SUFFIX, and INFINITE_LOOP_TRAP', () => {
+        tester.generator.STATEMENT_PREFIX = '/* prefix %1 */\n';
+        tester.generator.STATEMENT_SUFFIX = '/* suffix %1 */\n';
+        tester.generator.INFINITE_LOOP_TRAP = '/* trap %1 */\n';
+
+        const defBlock = tester.createBlockWithFields(ProcedureNames.PROCEDURE_DEFINITION, { NAME: 'hookProc' });
+        const stmt = tester.createBlock('test_statement');
+        tester.connectStatement(defBlock, 'STACK', stmt);
+
+        const code = tester.generateWorkspaceCode();
+        expect(code).toContain('/* prefix');
+        expect(code).toContain('/* suffix');
+        expect(code).toContain('/* trap');
+
+        tester.generator.STATEMENT_PREFIX = '';
+        tester.generator.STATEMENT_SUFFIX = '';
+        tester.generator.INFINITE_LOOP_TRAP = '';
+    });
+
+    it('9. Formats typed parameters with arduinoType and getType models', () => {
+        const defBlock = tester.createBlockWithFields(ProcedureNames.PROCEDURE_DEFINITION, { NAME: 'typedProc' });
+        defBlock.getVarModels = vi.fn().mockReturnValue([
+            { getId: () => 'fVar', getName: () => 'fVar', getType: () => 'float', arduinoType: 'float' },
+            { getId: () => 'bVar', getName: () => 'bVar', getType: () => 'bool' },
+            { getId: () => 'iVar', getName: () => 'iVar', getType: () => '' }
+        ]);
+
+        const code = tester.generateWorkspaceCode();
+        expect(code).toContain('void typedProc(float fVar, bool bVar, int iVar) {');
+    });
+
+    it('10. Registers and executes procedure toolbox flyout callback', () => {
+        const mockCallbacks = new Map<string, (ws: unknown) => unknown[]>();
+        const mockWorkspace = {
+            getToolboxCategoryCallback: (name: string) => mockCallbacks.get(name),
+            registerToolboxCategoryCallback: (name: string, fn: (ws: unknown) => unknown[]) => mockCallbacks.set(name, fn),
+            getProcedureMap: () => ({
+                getProcedures: () => [
+                    {
+                        getName: () => 'proc1',
+                        getParameters: () => [{ getName: () => 'arg1' }]
+                    }
+                ]
+            })
+        } as unknown as Blockly.WorkspaceSvg;
+
+        registerProcedureToolbox(mockWorkspace);
+
+        expect(proceduresToolbox.kind).toBe('category');
+        expect(proceduresToolbox.custom).toBe('PROCEDURE_FLYOUT');
+
+        const callback = mockWorkspace.getToolboxCategoryCallback('PROCEDURE_FLYOUT');
+        expect(callback).toBeDefined();
+
+        if (callback) {
+            const blocks = callback(mockWorkspace) as Array<{ type: string }>;
+            expect(blocks).toHaveLength(2);
+            expect(blocks[0].type).toBe(ProcedureNames.PROCEDURE_DEFINITION);
+            expect(blocks[1].type).toBe(ProcedureNames.PROCEDURE_CALL);
+        }
     });
 });

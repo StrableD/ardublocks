@@ -9,6 +9,7 @@ includes:
 tasks:
   build:ui:
     internal: true
+    run: once
     cmds:
       - npm run build --workspace @ardublocks/ui
 

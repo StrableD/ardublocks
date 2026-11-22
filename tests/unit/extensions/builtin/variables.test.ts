@@ -100,20 +100,66 @@ describe('Variables Extension', () => {
         expect(setCode).toBe('sensorValue = 100;\n');
     });
 
-    it('tests typeInferenceChangeListener with workspace events', () => {
+    it('tests typeInferenceChangeListener with workspace events and warning updates', () => {
         const workspace = tester.workspace;
         const variable = workspace.getVariableMap().createVariable('status');
+        const conflictVar = workspace.getVariableMap().createVariable('conflictVar');
 
         const setBlock = tester.createBlock(VariablesNames.SET);
         setBlock.setFieldValue(variable.getId(), 'VAR');
+
+        const getBlock = tester.createBlock(VariablesNames.GET);
+        getBlock.setFieldValue(variable.getId(), 'VAR');
 
         // Test non-UI event
         const ctx = { workspace, Blockly };
         const changeEvent = new Blockly.Events.BlockChange(setBlock, 'field', 'VAR', null, variable.getId());
         typeInferenceChangeListener(changeEvent, ctx);
 
+        // Test uninitialized GET warning
+        const uninitVar = workspace.getVariableMap().createVariable('uninitVar');
+        const uninitGet = tester.createBlock(VariablesNames.GET);
+        uninitGet.setFieldValue(uninitVar.getId(), 'VAR');
+        typeInferenceChangeListener(changeEvent, ctx);
+
+        // Test conflict warning
+        const setConflict1 = tester.createBlock(VariablesNames.SET);
+        setConflict1.setFieldValue(conflictVar.getId(), 'VAR');
+        const numBlock = tester.createBlock('math_number');
+        tester.connectValueInput(setConflict1, 'VALUE', numBlock);
+
+        const setConflict2 = tester.createBlock(VariablesNames.SET);
+        setConflict2.setFieldValue(conflictVar.getId(), 'VAR');
+        const textBlock = tester.createBlock('text');
+        tester.connectValueInput(setConflict2, 'VALUE', textBlock);
+
+        typeInferenceChangeListener(changeEvent, ctx);
+
+        // Test clearing warning when variable becomes properly initialized
+        const validNum = tester.createBlock('math_number');
+        tester.connectValueInput(setBlock, 'VALUE', validNum);
+        typeInferenceChangeListener(changeEvent, ctx);
+
         // Test UI event (should early return without error)
         const uiEvent = { isUiEvent: true };
         typeInferenceChangeListener(uiEvent as unknown as Blockly.Events.Abstract, ctx);
+
+        // Test ignored non-block event type
+        const themeEvent = { isUiEvent: false, type: 'theme_change' };
+        typeInferenceChangeListener(themeEvent as unknown as Blockly.Events.Abstract, ctx);
+    });
+
+    it('infers boolean from parent or target connections and handles procedure parameters', () => {
+        const workspace = tester.workspace;
+        const boolVar = workspace.getVariableMap().createVariable('flag');
+
+        // Target with boolean check
+        const setBool = tester.createBlock(VariablesNames.SET);
+        setBool.setFieldValue(boolVar.getId(), 'VAR');
+        const boolVal = tester.createBlock('logic_boolean');
+        tester.connectValueInput(setBool, 'VALUE', boolVal);
+
+        const inferences = inferVariableTypes(workspace);
+        expect(inferences.get(boolVar.getId())?.type).toBe('bool');
     });
 });

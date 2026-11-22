@@ -8,6 +8,8 @@ vi.mock('../../src/bindings/ardublocks/packages/logging/backend/loggingservice',
     Log: vi.fn().mockResolvedValue(undefined)
 }));
 
+import { FrontendError, type FrontendErrorCode } from '../../src/frontend/errors';
+import { LoggingClient } from '../../src/frontend/LoggingClient';
 import { LoggingRuntime } from '../../src/frontend/LoggingRuntime';
 
 describe('LoggingRuntime Unit Tests', () => {
@@ -62,5 +64,101 @@ describe('LoggingRuntime Unit Tests', () => {
 
         expect(consoleInfoSpy).toHaveBeenCalledWith('[Logging] Dev mode message', undefined);
         consoleInfoSpy.mockRestore();
+    });
+
+    it('instantiates and verifies FrontendError class properties', () => {
+        const err = new FrontendError('CUSTOM_ERR' as unknown as FrontendErrorCode, 'Something failed in frontend');
+        expect(err).toBeInstanceOf(Error);
+        expect(err.name).toBe('FrontendError');
+        expect(err.code).toBe('CUSTOM_ERR');
+        expect(err.message).toBe('Something failed in frontend');
+    });
+
+    it('LoggingClient serializes complex metadata including nested errors with cause and arrays', async () => {
+        const client = new LoggingClient();
+        const rootCause = new Error('Database timeout');
+        const nestedError = new Error('Query failed', { cause: rootCause });
+
+        await client.error('Failure with cause', {
+            err: nestedError,
+            tags: ['db', 'io'],
+            details: { attempts: 3, raw: 42 }
+        });
+
+        expect(LoggingService.Log).toHaveBeenCalledWith(
+            expect.objectContaining({
+                message: 'Failure with cause',
+                meta: expect.objectContaining({
+                    err: expect.objectContaining({
+                        message: 'Query failed',
+                        cause: expect.objectContaining({ message: 'Database timeout' })
+                    }),
+                    tags: ['db', 'io'],
+                    details: { attempts: 3, raw: 42 }
+                })
+            })
+        );
+    });
+
+    it('LoggingClient handles unhandledrejection with Error, object, and primitive types', () => {
+        const client = new LoggingClient();
+        client.setupGlobalHandlers();
+
+        // 1. Error instance
+        const errorReason = new Error('Promise error');
+        window.dispatchEvent(
+            new PromiseRejectionEvent('unhandledrejection', {
+                promise: Promise.resolve(),
+                reason: errorReason
+            })
+        );
+
+        // 2. Object literal reason
+        window.dispatchEvent(
+            new PromiseRejectionEvent('unhandledrejection', {
+                promise: Promise.resolve(),
+                reason: { code: 500, detail: 'Internal Server Error' }
+            })
+        );
+
+        // 3. Primitive number reason
+        window.dispatchEvent(
+            new PromiseRejectionEvent('unhandledrejection', {
+                promise: Promise.resolve(),
+                reason: 404
+            })
+        );
+
+        expect(LoggingService.Log).toHaveBeenCalledWith(
+            expect.objectContaining({
+                message: 'Unhandled Promise Rejection',
+                meta: expect.objectContaining({
+                    reason: expect.objectContaining({ message: 'Promise error' })
+                })
+            })
+        );
+        expect(LoggingService.Log).toHaveBeenCalledWith(
+            expect.objectContaining({
+                message: 'Unhandled Promise Rejection',
+                meta: { reason: { code: 500, detail: 'Internal Server Error' } }
+            })
+        );
+        expect(LoggingService.Log).toHaveBeenCalledWith(
+            expect.objectContaining({
+                message: 'Unhandled Promise Rejection',
+                meta: { reason: { message: '404' } }
+            })
+        );
+    });
+
+    it('LoggingClient prints dev console output when in development mode', async () => {
+        const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+        (window as unknown as { __ARDUBLOCKS_ENV__?: Record<string, string> }).__ARDUBLOCKS_ENV__ = { NODE_ENV: 'development' };
+
+        const client = new LoggingClient();
+        await client.error('Remote dev error message', { flag: true });
+
+        expect(consoleErrorSpy).toHaveBeenCalledWith('[Remote] Remote dev error message', { flag: true });
+        consoleErrorSpy.mockRestore();
     });
 });

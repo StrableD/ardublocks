@@ -122,6 +122,93 @@ describe('Lists Extension', () => {
         expect(code).toBe('myList[0]');
     });
 
+    it('lists_getIndex combinations for FIRST, LAST, FROM_START, FROM_END, and RANDOM', () => {
+        const list = () => tester.createBlockWithFields('test_value', { VAL: 'myList' });
+        const at = () => tester.createBlockWithFields('test_value', { VAL: '2' });
+
+        // FIRST + GET_REMOVE
+        const b1 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'GET_REMOVE', WHERE: 'FIRST' });
+        tester.connectValueInput(b1, 'VALUE', list());
+        expect(tester.generateBlockCode(b1)[0]).toBe('popFirst(myList)');
+        expect(tester.generator._customFunctions.popFirst).toBeDefined();
+
+        // FIRST + REMOVE
+        const b2 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'REMOVE', WHERE: 'FIRST' });
+        tester.connectValueInput(b2, 'VALUE', list());
+        expect(tester.generateBlockCode(b2)).toBe('removeFirst(myList);\n');
+        expect(tester.generator._customFunctions.removeFirst).toBeDefined();
+
+        // LAST + GET
+        const b3 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'GET', WHERE: 'LAST' });
+        tester.connectValueInput(b3, 'VALUE', list());
+        expect(tester.generateBlockCode(b3)[0]).toBe('myList[sizeof(myList) / sizeof(myList[0]) - 1]');
+
+        // LAST + GET_REMOVE
+        const b4 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'GET_REMOVE', WHERE: 'LAST' });
+        tester.connectValueInput(b4, 'VALUE', list());
+        expect(tester.generateBlockCode(b4)[0]).toBe('popLast(myList)');
+        expect(tester.generator._customFunctions.popLast).toBeDefined();
+
+        // LAST + REMOVE
+        const b5 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'REMOVE', WHERE: 'LAST' });
+        tester.connectValueInput(b5, 'VALUE', list());
+        expect(tester.generateBlockCode(b5)).toBe('removeLast(myList);\n');
+        expect(tester.generator._customFunctions.removeLast).toBeDefined();
+
+        // FROM_START + GET
+        const b6 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'GET', WHERE: 'FROM_START' });
+        tester.connectValueInput(b6, 'VALUE', list());
+        tester.connectValueInput(b6, 'AT', at());
+        expect(tester.generateBlockCode(b6)[0]).toBe('myList[2]');
+
+        // FROM_START + GET_REMOVE
+        const b7 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'GET_REMOVE', WHERE: 'FROM_START' });
+        tester.connectValueInput(b7, 'VALUE', list());
+        tester.connectValueInput(b7, 'AT', at());
+        expect(tester.generateBlockCode(b7)[0]).toBe('popAt(myList, 2)');
+        expect(tester.generator._customFunctions.popAt).toBeDefined();
+
+        // FROM_END + GET
+        const b8 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'GET', WHERE: 'FROM_END' });
+        tester.connectValueInput(b8, 'VALUE', list());
+        tester.connectValueInput(b8, 'AT', at());
+        expect(tester.generateBlockCode(b8)[0]).toBe('myList[sizeof(myList) / sizeof(myList[0]) - 1 - 2]');
+
+        // FROM_END + GET_REMOVE
+        const b9 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'GET_REMOVE', WHERE: 'FROM_END' });
+        tester.connectValueInput(b9, 'VALUE', list());
+        tester.connectValueInput(b9, 'AT', at());
+        expect(tester.generateBlockCode(b9)[0]).toBe('popFromEnd(myList, 2)');
+        expect(tester.generator._customFunctions.popFromEnd).toBeDefined();
+
+        // FROM_END + REMOVE
+        const b10 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'REMOVE', WHERE: 'FROM_END' });
+        tester.connectValueInput(b10, 'VALUE', list());
+        tester.connectValueInput(b10, 'AT', at());
+        expect(tester.generateBlockCode(b10)).toBe('removeFromEnd(myList, 2);\n');
+        expect(tester.generator._customFunctions.removeFromEnd).toBeDefined();
+
+        // RANDOM + GET
+        const b11 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'GET', WHERE: 'RANDOM' });
+        tester.connectValueInput(b11, 'VALUE', list());
+        expect(tester.generateBlockCode(b11)[0]).toBe('myList[getRandomItem(myList, false)]');
+
+        // RANDOM + GET_REMOVE
+        const b12 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'GET_REMOVE', WHERE: 'RANDOM' });
+        tester.connectValueInput(b12, 'VALUE', list());
+        expect(tester.generateBlockCode(b12)[0]).toBe('myList[getRandomItem(myList, true)]');
+
+        // RANDOM + REMOVE
+        const b13 = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'REMOVE', WHERE: 'RANDOM' });
+        tester.connectValueInput(b13, 'VALUE', list());
+        expect(tester.generateBlockCode(b13)).toBe('myList[getRandomItem(myList, true)];\n');
+
+        // Invalid combination throws
+        const bInvalid = tester.createBlock(ListsNames.GET_INDEX);
+        vi.spyOn(bInvalid, 'getFieldValue').mockReturnValue('UNKNOWN');
+        expect(() => tester.generateBlockCode(bInvalid)).toThrow('Unhandled combination of mode and where');
+    });
+
     it('lists_getIndex REMOVE FROM_START', () => {
         const block = tester.createBlockWithFields(ListsNames.GET_INDEX, { MODE: 'REMOVE', WHERE: 'FROM_START' });
         const list = tester.createBlockWithFields('test_value', { VAL: 'myList' });
@@ -133,6 +220,36 @@ describe('Lists Extension', () => {
         // It returns a string not an array if it's REMOVE
         expect(code).toBe('removeAt(myList, 2);\n');
         expect(tester.generator._customFunctions.removeAt).toBeDefined();
+    });
+
+    it('lists_setIndex combinations for FIRST, LAST, and invalid modes', () => {
+        const list = () => tester.createBlockWithFields('test_value', { VAL: 'myList' });
+        const to = () => tester.createBlockWithFields('test_value', { VAL: '99' });
+
+        // FIRST + SET
+        const b1 = tester.createBlockWithFields(ListsNames.SET_INDEX, { MODE: 'SET', WHERE: 'FIRST' });
+        tester.connectValueInput(b1, 'LIST', list());
+        tester.connectValueInput(b1, 'TO', to());
+        expect(tester.generateBlockCode(b1)).toBe('myList[0] = 99;\n');
+
+        // FIRST + INSERT
+        const b2 = tester.createBlockWithFields(ListsNames.SET_INDEX, { MODE: 'INSERT', WHERE: 'FIRST' });
+        tester.connectValueInput(b2, 'LIST', list());
+        tester.connectValueInput(b2, 'TO', to());
+        expect(tester.generateBlockCode(b2)).toBe('insertAtBeginning(myList, 99);\n');
+        expect(tester.generator._customFunctions.insertAtBeginning).toBeDefined();
+
+        // LAST + INSERT
+        const b3 = tester.createBlockWithFields(ListsNames.SET_INDEX, { MODE: 'INSERT', WHERE: 'LAST' });
+        tester.connectValueInput(b3, 'LIST', list());
+        tester.connectValueInput(b3, 'TO', to());
+        expect(tester.generateBlockCode(b3)).toBe('insertAtEnd(myList, 99);\n');
+        expect(tester.generator._customFunctions.insertAtEnd).toBeDefined();
+
+        // Invalid combination throws
+        const bInvalid = tester.createBlock(ListsNames.SET_INDEX);
+        vi.spyOn(bInvalid, 'getFieldValue').mockReturnValue('UNKNOWN');
+        expect(() => tester.generateBlockCode(bInvalid)).toThrow('Unhandled combination of mode and where');
     });
 
     it('lists_setIndex SET LAST', () => {
