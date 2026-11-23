@@ -29,7 +29,69 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        versions: ["7.*"]
     # Group dependencies to reduce PR noise
+    groups:
+      frontend-dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "npm"
+    directory: "/packages/ui"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "-"
+    commit-message:
+      prefix: "build(deps-ui)"
+      include: "scope"
+    labels:
+      - "type: dependencies"
+      - "scope: frontend"
+    assignees:
+      - "Ronjar"
+    reviewers:
+      - "Ronjar"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        versions: ["7.*"]
+    groups:
+      frontend-dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "npm"
+    directory: "/apps/playground"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Etc/UTC"
+    open-pull-requests-limit: 10
+    pull-request-branch-name:
+      separator: "-"
+    commit-message:
+      prefix: "build(deps-ui)"
+      include: "scope"
+    labels:
+      - "type: dependencies"
+      - "scope: frontend"
+    assignees:
+      - "Ronjar"
+    reviewers:
+      - "Ronjar"
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "typescript"
+        versions: ["7.*"]
     groups:
       frontend-dependencies:
         patterns:
