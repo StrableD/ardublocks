@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ArduinoClient } from '../../src/frontend/ArduinoClient';
 import type { Transport } from '@ardublocks/link/frontend/api';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as ArduinoService from '../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js';
+import { ArduinoClient } from '../../src/frontend/ArduinoClient';
 
 // Mock the wails backend methods
 vi.mock('../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js', () => ({
@@ -9,7 +9,7 @@ vi.mock('../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservi
     InstallPlatform: vi.fn(),
     UninstallPlatform: vi.fn(),
     UpgradeAllPlatforms: vi.fn(),
-    ArePlatformsUpgradable: vi.fn(),
+    ArePlatformsUpgradable: vi.fn()
 }));
 
 describe('ArduinoClient Platform Management', () => {
@@ -20,14 +20,14 @@ describe('ArduinoClient Platform Management', () => {
         vi.clearAllMocks();
         transport = {
             send: vi.fn(),
-            onMessage: vi.fn(),
+            onMessage: vi.fn()
         } as unknown as Transport;
         client = new ArduinoClient(transport, { runtime: 'electron' });
     });
 
     it('should list platforms via wails backend', async () => {
         const mockPlatforms = [{ id: 'arduino:avr', installed: '1.8.6' }];
-        vi.mocked(ArduinoService.ListPlatforms).mockResolvedValue(mockPlatforms as any);
+        vi.mocked(ArduinoService.ListPlatforms).mockResolvedValue(mockPlatforms as unknown as Awaited<ReturnType<typeof ArduinoService.ListPlatforms>>);
 
         const platforms = await client.listPlatforms();
         expect(ArduinoService.ListPlatforms).toHaveBeenCalled();

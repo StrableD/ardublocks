@@ -6,111 +6,120 @@
   to browse descriptions, view repository links, and activate or deactivate extensions in their project.
 -->
 <script lang="ts">
-	import { onMount } from "svelte";
-	import { ArrowLeft } from "@lucide/svelte";
-	import type { BlockGui } from "$lib/controller/BlockGui";
-	import type { Extension } from "$lib/components/extensions/extension";
-	import ExtensionCard from "$lib/components/extensions/ExtensionCard.svelte";
-	import * as m from "$lib/paraglide/messages.js";
+import { logger } from '@ardublocks/logging/frontend';
+import { ArrowLeft } from '@lucide/svelte';
+import { onMount } from 'svelte';
+import ExtensionCard from '$lib/components/extensions/ExtensionCard.svelte';
+import type { Extension } from '$lib/components/extensions/extension';
+import type { BlockGui } from '$lib/controller/BlockGui';
+import * as m from '$lib/paraglide/messages.js';
 
-	/**
-	 * Internal view model representing an extension item with active and builtin flags.
-	 */
-	interface ExtensionItem extends Extension {
-		/** Whether the extension is currently active in the workspace. */
-		isActive: boolean;
-		/** Whether the extension is a core builtin extension. */
-		isBuiltin: boolean;
-	}
+/**
+ * Internal view model representing an extension item with active and builtin flags.
+ */
+interface ExtensionItem extends Extension {
+    /** Whether the extension is currently active in the workspace. */
+    isActive: boolean;
+    /** Whether the extension is a core builtin extension. */
+    isBuiltin: boolean;
+}
 
-	let gui = $state<BlockGui | undefined>(undefined);
-	let extensionList = $state<ExtensionItem[]>([]);
-	let isLoading = $state(true);
-	let scrollContainer = $state<HTMLDivElement | undefined>(undefined);
+let gui = $state<BlockGui | undefined>(undefined);
+let extensionList = $state<ExtensionItem[]>([]);
+let isLoading = $state(true);
+let scrollContainer = $state<HTMLDivElement | undefined>(undefined);
 
-	/**
-	 * Fetches metadata for all registered extensions and builds the presentation list.
-	 */
-	async function loadExtensions() {
-		if (!gui) return;
-		if (extensionList.length === 0) isLoading = true;
-		const available = await gui.extensions.list();
-		extensionList = available
-			.map((ext) => ({
-				id: ext.manifest.id,
-				name: ext.manifest.name,
-				description: ext.manifest.description,
-				author: ext.manifest.authors?.join(", ") || "Unknown",
-				version: ext.manifest.version,
-				repository: ext.manifest.repository,
-				type: ext.origin,
-				isActive: gui?.extensions.isActive(ext.manifest.id) ?? false,
-				isBuiltin: ext.origin === "builtin",
-			}))
-			.sort((a, b) => {
-				if (a.isBuiltin !== b.isBuiltin) {
-					return a.isBuiltin ? 1 : -1;
-				}
-				return a.name.localeCompare(b.name);
-			});
-		isLoading = false;
-	}
+/**
+ * Fetches metadata for all registered extensions and builds the presentation list.
+ */
+async function loadExtensions() {
+    if (!gui) {
+        return;
+    }
+    if (extensionList.length === 0) {
+        isLoading = true;
+    }
+    const available = await gui.extensions.list();
+    extensionList = available
+        .map(ext => ({
+            id: ext.manifest.id,
+            name: ext.manifest.name,
+            description: ext.manifest.description,
+            author: ext.manifest.authors?.join(', ') || 'Unknown',
+            version: ext.manifest.version,
+            repository: ext.manifest.repository,
+            type: ext.origin,
+            isActive: gui?.extensions.isActive(ext.manifest.id) ?? false,
+            isBuiltin: ext.origin === 'builtin'
+        }))
+        .sort((a, b) => {
+            if (a.isBuiltin !== b.isBuiltin) {
+                return a.isBuiltin ? 1 : -1;
+            }
+            return a.name.localeCompare(b.name);
+        });
+    isLoading = false;
+}
 
-	/**
-	 * Initializes BlockGui and queries extension status on mount.
-	 */
-	onMount(() => {
-		async function initializeBlockGui() {
-			const { BlockGui } = await import("$lib/controller/BlockGui");
-			gui = await BlockGui.init();
-			await loadExtensions();
-		}
+/**
+ * Initializes BlockGui and queries extension status on mount.
+ */
+onMount(() => {
+    async function initializeBlockGui() {
+        const { BlockGui } = await import('$lib/controller/BlockGui');
+        gui = await BlockGui.init();
+        await loadExtensions();
+    }
 
-		initializeBlockGui();
-	});
+    initializeBlockGui();
+});
 
-	function syncExtensionState(id: string) {
-		const savedScroll = scrollContainer?.scrollTop;
-		const ext = extensionList.find((item) => item.id === id);
-		if (ext && gui) {
-			ext.isActive = gui.extensions.isActive(id);
-		}
-		if (savedScroll !== undefined && scrollContainer && scrollContainer.scrollTop !== savedScroll) {
-			scrollContainer.scrollTop = savedScroll;
-		}
-	}
+function syncExtensionState(id: string) {
+    const savedScroll = scrollContainer?.scrollTop;
+    const ext = extensionList.find(item => item.id === id);
+    if (ext && gui) {
+        ext.isActive = gui.extensions.isActive(id);
+    }
+    if (savedScroll !== undefined && scrollContainer && scrollContainer.scrollTop !== savedScroll) {
+        scrollContainer.scrollTop = savedScroll;
+    }
+}
 
-	/**
-	 * Activates an extension and refreshes the list view.
-	 *
-	 * @param id - Extension identifier.
-	 */
-	async function handleActivate(id: string) {
-		if (!gui) return;
-		try {
-			await gui.extensions.activate(id);
-		} catch (err) {
-			console.error(`Failed to activate extension ${id}:`, err);
-		} finally {
-			syncExtensionState(id);
-		}
-	}
+/**
+ * Activates an extension and refreshes the list view.
+ *
+ * @param id - Extension identifier.
+ */
+async function handleActivate(id: string) {
+    if (!gui) {
+        return;
+    }
+    try {
+        await gui.extensions.activate(id);
+    } catch (err) {
+        logger.error(`Failed to activate extension ${id}`, { error: String(err) });
+    } finally {
+        syncExtensionState(id);
+    }
+}
 
-	/**
-	 * Deactivates an extension and refreshes the list view.
-	 *
-	 * @param id - Extension identifier.
-	 */
-	async function handleDeactivate(id: string) {
-		if (!gui) return;
-		try {
-			await gui.extensions.deactivate(id);
-		} catch (err) {
-			console.error(`Failed to deactivate extension ${id}:`, err);
-		} finally {
-			syncExtensionState(id);
-		}
-	}
+/**
+ * Deactivates an extension and refreshes the list view.
+ *
+ * @param id - Extension identifier.
+ */
+async function handleDeactivate(id: string) {
+    if (!gui) {
+        return;
+    }
+    try {
+        await gui.extensions.deactivate(id);
+    } catch (err) {
+        logger.error(`Failed to deactivate extension ${id}`, { error: String(err) });
+    } finally {
+        syncExtensionState(id);
+    }
+}
 </script>
 
 

@@ -1,7 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { createTestEnvironment, type TestEnvironment } from '../harness';
-import { LoggingClient } from '../../packages/logging/src/frontend/LoggingClient';
 import { LogLevel } from '@ardublocks/logging';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { LoggingClient } from '../../packages/logging/src/frontend/LoggingClient';
+import { createTestEnvironment, type TestEnvironment } from '../harness';
 
 describe('Cross-Boundary IPC & Backend Services Integration', () => {
     let env: TestEnvironment;
@@ -127,7 +127,7 @@ describe('Cross-Boundary IPC & Backend Services Integration', () => {
 
         it('should reload extension catalog via IPC', async () => {
             const extRuntime = await env.createExtensionRuntime();
-            await (extRuntime as any).client.reload();
+            await extRuntime.client.reload();
 
             const reloadCalls = env.bridge.getCallsForMethod(1397107374); // Reload
             expect(reloadCalls).toHaveLength(1);
@@ -155,7 +155,10 @@ describe('Cross-Boundary IPC & Backend Services Integration', () => {
     describe('Asynchronous Wails Event Subscriptions', () => {
         it('should deliver backend events to registered listeners', async () => {
             const receivedEvents: string[] = [];
-            const unsubscribe = (window as any).wails.Events.On('serial-data', (event: any) => {
+            const win = window as unknown as {
+                wails: { Events: { On: (ev: string, cb: (e: { data: string }) => void) => () => void } };
+            };
+            const unsubscribe = win.wails.Events.On('serial-data', event => {
                 receivedEvents.push(event.data);
             });
 

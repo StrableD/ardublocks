@@ -1,7 +1,7 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ArduinoClient } from '../../src/frontend/ArduinoClient';
 import type { Transport } from '@ardublocks/link/frontend/api';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as ArduinoService from '../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js';
+import { ArduinoClient } from '../../src/frontend/ArduinoClient';
 
 // Mock the wails backend methods
 vi.mock('../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js', () => ({
@@ -9,7 +9,7 @@ vi.mock('../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservi
     InstallLibrary: vi.fn(),
     UninstallLibrary: vi.fn(),
     UpgradeAllLibraries: vi.fn(),
-    AreLibrariesUpgradable: vi.fn(),
+    AreLibrariesUpgradable: vi.fn()
 }));
 
 describe('ArduinoClient Library Management', () => {
@@ -20,14 +20,14 @@ describe('ArduinoClient Library Management', () => {
         vi.clearAllMocks();
         transport = {
             send: vi.fn(),
-            onMessage: vi.fn(),
+            onMessage: vi.fn()
         } as unknown as Transport;
         client = new ArduinoClient(transport, { runtime: 'electron' });
     });
 
     it('should list libraries via wails backend', async () => {
         const mockLibraries = [{ name: 'Servo', version: '1.1.8' }];
-        vi.mocked(ArduinoService.ListLibraries).mockResolvedValue(mockLibraries as any);
+        vi.mocked(ArduinoService.ListLibraries).mockResolvedValue(mockLibraries as unknown as Awaited<ReturnType<typeof ArduinoService.ListLibraries>>);
 
         const libs = await client.listLibraries();
         expect(ArduinoService.ListLibraries).toHaveBeenCalled();

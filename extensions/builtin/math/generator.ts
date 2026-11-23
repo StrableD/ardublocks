@@ -323,10 +323,7 @@ const mathOnList = (block: Block, generator: ArduinoGenerator): BlockWithReturn 
         return ['0', Order.UNARY_POSTFIX];
     }
 
-    const functionName = generator.provideFunction_(
-        operation.functionName,
-        operation.template(generator.FUNCTION_NAME_PLACEHOLDER_)
-    );
+    const functionName = generator.provideFunction_(operation.functionName, operation.template(generator.FUNCTION_NAME_PLACEHOLDER_));
     const code = `${functionName}(${list})`;
     return [code, Order.UNARY_POSTFIX];
 };

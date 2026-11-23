@@ -1,3 +1,1 @@
-import type { Service } from '@ardublocks/link/frontend/api';
-
-export interface ExtensionService extends Service {}
+export type ExtensionService = Record<string, unknown>;

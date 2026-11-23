@@ -1,8 +1,8 @@
-import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
-import printExtension from '@/extensions/first-party/print';
-import { PrintNames } from '@/extensions/first-party/print/names';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
 import eventsExtension from '@/extensions/builtin/events';
 import { EventNames } from '@/extensions/builtin/events/names';
+import printExtension from '@/extensions/first-party/print';
+import { PrintNames } from '@/extensions/first-party/print/names';
 
 describe('Print Extension', () => {
     let tester: ExtensionTester;
@@ -69,4 +69,3 @@ describe('Print Extension', () => {
         });
     });
 });
-

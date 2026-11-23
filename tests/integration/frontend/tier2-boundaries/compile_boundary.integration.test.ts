@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 
 describe('Tier 2: Code Compilation Boundary & Corner Cases E2E', () => {
@@ -17,9 +17,7 @@ void setup() {
 void loop() {}
 `;
 
-        await expect(arduino.compileCode(invalidSketch, { fqbn: 'arduino:avr:uno' })).rejects.toThrow(
-            "Compilation error: 'undeclared_function' was not declared in this scope"
-        );
+        await expect(arduino.compileCode(invalidSketch, { fqbn: 'arduino:avr:uno' })).rejects.toThrow("Compilation error: 'undeclared_function' was not declared in this scope");
     });
 
     it('TC2.8: should fail compilation with missing header message when library is not installed', async () => {
@@ -41,9 +39,9 @@ void loop() {}
         const sketch = 'void setup() {} void loop() {}';
 
         // arduino:samd is not installed by default in test environment
-        await expect(
-            arduino.compileCode(sketch, { fqbn: 'arduino:samd:mkr1000', name: 'Arduino MKR1000' })
-        ).rejects.toThrow("Platform 'arduino:samd' is not installed for board 'arduino:samd:mkr1000'");
+        await expect(arduino.compileCode(sketch, { fqbn: 'arduino:samd:mkr1000', name: 'Arduino MKR1000' })).rejects.toThrow(
+            "Platform 'arduino:samd' is not installed for board 'arduino:samd:mkr1000'"
+        );
     });
 
     it('TC2.10: should compile completely empty sketch without crashing', async () => {
@@ -59,7 +57,7 @@ void loop() {}
         const unicodeSketch = `
 void setup() {
   Serial.begin(9600);
-  Serial.println("Hello, 🌍 World! Привет! \t\r\n \\ ' \"");
+  Serial.println("Hello, 🌍 World! Привет! \t\r\n \\ ' "");
 }
 void loop() {}
 `;
@@ -72,8 +70,6 @@ void loop() {}
         const arduino = await env.createArduinoRuntime();
         const sketch = 'void setup() {} void loop() {}';
 
-        await expect(arduino.compileCode(sketch, { fqbn: '', name: 'Invalid Board' })).rejects.toThrow(
-            'Target board FQBN is required for compilation'
-        );
+        await expect(arduino.compileCode(sketch, { fqbn: '', name: 'Invalid Board' })).rejects.toThrow('Target board FQBN is required for compilation');
     });
 });

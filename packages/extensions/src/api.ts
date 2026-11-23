@@ -16,10 +16,9 @@ export const ExtensionApi = {
         reload: { method: Method.POST } as ApiRoute<void, void>,
         /** Fetches the bundled JavaScript source code for a specific extension by its identifier. */
         bundle: { method: Method.GET } as ApiRoute<{ id: string }, string>,
-        install: { method: Method.POST } as ApiRoute<{ source: string, type: 'local' | 'zip' | 'git' }, void>,
+        install: { method: Method.POST } as ApiRoute<{ source: string; type: 'local' | 'zip' | 'git' }, void>,
         uninstall: { method: Method.POST } as ApiRoute<{ id: string }, void>
     }
 } satisfies ApiMap;
 
 export type ExtensionApi = typeof ExtensionApi;
-

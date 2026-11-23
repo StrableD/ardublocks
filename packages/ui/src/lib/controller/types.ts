@@ -2,8 +2,8 @@
  * @fileoverview Type definitions and interfaces for the Block GUI controller layer.
  */
 
-import type { CodingLanguage } from "@ardublocks/extensions";
-import * as Blockly from 'blockly';
+import type { CodingLanguage } from '@ardublocks/extensions';
+import type * as Blockly from 'blockly';
 
 /**
  * Custom dialog/interaction callback handlers passed into Blockly.
@@ -43,4 +43,3 @@ export type Theme = 'light' | 'dark';
  * Serialized workspace JSON state representation.
  */
 export type WorkspaceState = Record<string, unknown>;
-

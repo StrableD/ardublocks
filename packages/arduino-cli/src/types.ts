@@ -6,8 +6,8 @@ import type { Board, BoardInfo } from './bindings/ardublocks/packages/arduino-cl
 
 export type { Board, BoardInfo };
 export type Port = { address?: string; port?: string; protocol?: string };
-export type Library = any;
-export type Platform = any;
+export type Library = Record<string, unknown>;
+export type Platform = Record<string, unknown>;
 
 /**
  * Options for serial communication.
@@ -18,8 +18,6 @@ export interface SerialOptions {
     /** The baud rate for the serial communication. */
     baudRate?: number;
 }
-
-
 
 /**
  * Request types for the Init endpoint.
@@ -91,7 +89,7 @@ export interface UpdateBaudRateRequest {
 }
 
 /** Response type for initialization. */
-export type InitResponse = void;
+export type InitResponse = undefined;
 
 /** Response type indicating readiness status. */
 export type IsReadyResponse = boolean;
@@ -106,22 +104,22 @@ export type ListBoardsResponse = BoardInfo[];
 export type CompileResponse = string;
 
 /** Response payload for the sketch upload endpoint. */
-export type UploadResponse = void;
+export type UploadResponse = undefined;
 
 /** Response payload for opening a serial monitor connection. */
-export type OpenSerialResponse = void;
+export type OpenSerialResponse = undefined;
 
 /** Response payload for closing the active serial monitor connection. */
-export type CloseSerialResponse = void;
+export type CloseSerialResponse = undefined;
 
 /** Response payload for transmitting serial data. */
-export type SendSerialResponse = void;
+export type SendSerialResponse = undefined;
 
 /** Response indicating whether a serial connection is currently open. */
 export type IsSerialOpenResponse = boolean;
 
 /** Response payload for updating the serial monitor baud rate. */
-export type UpdateBaudRateResponse = void;
+export type UpdateBaudRateResponse = undefined;
 
 /**
  * Event emitted when new incoming data is received from the active serial port.

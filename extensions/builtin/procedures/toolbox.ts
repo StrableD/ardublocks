@@ -29,7 +29,7 @@ const procedureFlyoutCallback = (workspace: WorkspaceSvg) => {
 
 export const registerProcedureToolbox = (workspace: WorkspaceSvg) => {
     try {
-        if (!workspace.getToolboxCategoryCallback || !workspace.getToolboxCategoryCallback('PROCEDURE_FLYOUT')) {
+        if (!workspace.getToolboxCategoryCallback?.('PROCEDURE_FLYOUT')) {
             workspace.registerToolboxCategoryCallback('PROCEDURE_FLYOUT', procedureFlyoutCallback);
         }
     } catch {

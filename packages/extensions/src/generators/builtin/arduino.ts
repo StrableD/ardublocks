@@ -2,6 +2,10 @@ import { logger } from '@ardublocks/logging/frontend';
 import * as Blockly from 'blockly';
 import { CodeGenerator, type ForBlock } from '../types';
 
+interface ArduinoVariableModel extends Blockly.VariableModel {
+    arduinoType?: string;
+}
+
 const RESERVED_WORDS =
     // https://en.cppreference.com/w/cpp/keyword
     'alignas,alignof,and,and_eq,asm,atomic_cancel,atomic_commit,' +
@@ -128,7 +132,7 @@ class ArduinoGenerator extends CodeGenerator {
         // }
 
         const variables = Blockly.Variables.allUsedVarModels(workspace);
-        
+
         // Find variables that are bound to local scopes (procedures or loops)
         const localVariables = new Set<string>();
         const allBlocks = workspace.getAllBlocks(false);
@@ -148,7 +152,7 @@ class ArduinoGenerator extends CodeGenerator {
                 continue;
             }
 
-            const varType = (variables[i] as any).arduinoType || variables[i].getType() || 'int';
+            const varType = (variables[i] as ArduinoVariableModel).arduinoType || variables[i].getType() || 'int';
             const typeLower = variables[i].getType().toLowerCase();
             if (typeLower === 'array') {
                 // TODO: support list variable (maybe own type of variable with own VariableModel subclass?) with types
@@ -195,7 +199,7 @@ class ArduinoGenerator extends CodeGenerator {
             logger.warn('Code generation had code outside of a function!', { code });
             // Inject orphaned code into setup
             const setupCode = this._customFunctions.setup;
-            this._customFunctions.setup = setupCode.replace('}\n', this.prefixLines(code, this.INDENT) + '}\n');
+            this._customFunctions.setup = setupCode.replace('}\n', `${this.prefixLines(code, this.INDENT)}}\n`);
         }
 
         if (!this._customFunctions.loop) {
@@ -245,10 +249,8 @@ class ArduinoGenerator extends CodeGenerator {
      * @returns Quoted and escaped C/C++ string literal.
      */
     quote(string: string) {
-        string = string.replace(/\\/g, '\\\\')
-                       .replace(/\n/g, '\\n')
-                       .replace(/"/g, '\\"');
-        return '"' + string + '"';
+        string = string.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/"/g, '\\"');
+        return `"${string}"`;
     }
 
     /**

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 
 describe('Tier 1: Code Compilation Feature Coverage (Happy Path E2E)', () => {

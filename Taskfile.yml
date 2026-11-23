@@ -9,6 +9,7 @@ includes:
 tasks:
   build:ui:
     internal: true
+    run: once
     cmds:
       - npm run build --workspace @ardublocks/ui
 
@@ -135,17 +136,16 @@ tasks:
 
   lint:
     internal: true
+    deps: [build:ui]
     cmds:
-      - cmd: npm run lint
-        ignore_error: true
+      - npm run lint
+      - go vet ardublocks/apps/ardublocks/... ardublocks/packages/...
 
   typecheck:
     internal: true
     cmds:
-      - cmd: npm --workspace @ardublocks/ui run check
-        ignore_error: true
-      - cmd: npx tsc --noEmit -p tsconfig.json
-        ignore_error: true
+      - npm --workspace @ardublocks/ui run check
+      - npx tsc --noEmit -p tsconfig.json
 
   check:
     desc: "Run linting and type checking across project"

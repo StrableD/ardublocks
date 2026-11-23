@@ -1,10 +1,10 @@
-import type { Block } from 'blockly';
 import type { CodeGenerator } from '@ardublocks/extensions/generators';
 import { Order } from '@ardublocks/extensions/generators/builtin';
+import type { Block } from 'blockly';
 import { StepperNames } from './names';
 
-const stepperInit = function (block: Block, generator: CodeGenerator): string {
-    generator._includes['stepper'] = '#include <Stepper.h>';
+const stepperInit = (block: Block, generator: CodeGenerator): string => {
+    generator._includes.stepper = '#include <Stepper.h>';
     const varName = block.getFieldValue('VAR') || 'myStepper';
 
     const steps = generator.valueToCode(block, 'STEPS', Order.UNARY_POSTFIX) || '200';
@@ -29,8 +29,8 @@ const stepperInit = function (block: Block, generator: CodeGenerator): string {
     return '';
 };
 
-const stepperSetSpeed = function (block: Block, generator: CodeGenerator): string {
-    generator._includes['stepper'] = '#include <Stepper.h>';
+const stepperSetSpeed = (block: Block, generator: CodeGenerator): string => {
+    generator._includes.stepper = '#include <Stepper.h>';
     const varName = block.getFieldValue('VAR') || 'myStepper';
 
     const speedCode = generator.valueToCode(block, 'SPEED', Order.UNARY_POSTFIX);
@@ -40,8 +40,8 @@ const stepperSetSpeed = function (block: Block, generator: CodeGenerator): strin
     return `${varName}.setSpeed(${speed});\n`;
 };
 
-const stepperStep = function (block: Block, generator: CodeGenerator): string {
-    generator._includes['stepper'] = '#include <Stepper.h>';
+const stepperStep = (block: Block, generator: CodeGenerator): string => {
+    generator._includes.stepper = '#include <Stepper.h>';
     const varName = block.getFieldValue('VAR') || 'myStepper';
 
     const stepsCode = generator.valueToCode(block, 'STEPS', Order.UNARY_POSTFIX);

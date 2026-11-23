@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ArduinoClient } from '../../src/frontend/ArduinoClient';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as ArduinoService from '../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js';
+import { ArduinoClient } from '../../src/frontend/ArduinoClient';
 
 // Mock the wails bindings
 vi.mock('../../src/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js', () => ({
@@ -14,7 +14,7 @@ describe('ArduinoClient Integration (Electron Wails Flow)', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         // Create client with 'electron' runtime to trigger the Wails flow
-        client = new ArduinoClient({} as any, { runtime: 'electron' });
+        client = new ArduinoClient(undefined, { runtime: 'electron' });
     });
 
     it('should call Wails ArduinoService.Init() when init() is invoked', async () => {

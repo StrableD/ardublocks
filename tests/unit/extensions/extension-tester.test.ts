@@ -1,10 +1,11 @@
 /**
  * @vitest-environment jsdom
  */
-import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
-import { defineExtension, defineBlocks } from '@ardublocks/extensions/sdk';
-import { Order } from '@ardublocks/extensions/generators/builtin';
+
 import { PinType } from '@ardublocks/devices';
+import { Order } from '@ardublocks/extensions/generators/builtin';
+import { defineBlocks, defineExtension } from '@ardublocks/extensions/sdk';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
 
 describe('ExtensionTester Framework', () => {
     let tester: ExtensionTester;
@@ -82,7 +83,7 @@ describe('ExtensionTester Framework', () => {
                 toolbox: { kind: 'block', type: 'test_stmt' },
                 generator: {
                     arduino: {
-                        test_val: (block) => [String(block.getFieldValue('NUM')), Order.ATOMIC],
+                        test_val: block => [String(block.getFieldValue('NUM')), Order.ATOMIC],
                         test_stmt: (block, gen) => `doStmt(${gen.valueToCode(block, 'VAL', Order.ATOMIC)});\n`
                     }
                 }
@@ -102,16 +103,12 @@ describe('ExtensionTester Framework', () => {
 
     it('configures custom pins for mock device service', () => {
         const customTester = createExtensionTester({
-            pins: [
-                { pinId: 'D10', type: [PinType.DIGITAL, PinType.PWM], label: 'Pin 10' }
-            ]
+            pins: [{ pinId: 'D10', type: [PinType.DIGITAL, PinType.PWM], label: 'Pin 10' }]
         });
 
         const device = customTester.context.services.device.getCurrentDevice();
         expect(device).toBeDefined();
-        expect(device?.getPins()).toEqual([
-            { pinId: 'D10', type: [PinType.DIGITAL, PinType.PWM], label: 'Pin 10' }
-        ]);
+        expect(device?.getPins()).toEqual([{ pinId: 'D10', type: [PinType.DIGITAL, PinType.PWM], label: 'Pin 10' }]);
 
         customTester.dispose();
     });
@@ -142,24 +139,33 @@ describe('ExtensionTester Framework', () => {
         expect(tester.getMutationXml(block)).toBeNull();
         expect(tester.getExtraState(block)).toBeNull();
 
+        interface BlockWithMutators extends Blockly.Block {
+            mutationToDom?: ReturnType<typeof vi.fn>;
+            domToMutation?: ReturnType<typeof vi.fn>;
+            saveExtraState?: ReturnType<typeof vi.fn>;
+            loadExtraState?: ReturnType<typeof vi.fn>;
+        }
+
+        const mockBlock = block as unknown as BlockWithMutators;
+
         // With mutation methods attached
         const mockDom = document.createElement('mutation');
         mockDom.setAttribute('items', '3');
-        (block as any).mutationToDom = vi.fn().mockReturnValue(mockDom);
-        (block as any).domToMutation = vi.fn();
+        mockBlock.mutationToDom = vi.fn().mockReturnValue(mockDom);
+        mockBlock.domToMutation = vi.fn();
 
         expect(tester.getMutationXml(block)).toBe(mockDom);
         tester.applyMutationXml(block, mockDom);
-        expect((block as any).domToMutation).toHaveBeenCalledWith(mockDom);
+        expect(mockBlock.domToMutation).toHaveBeenCalledWith(mockDom);
 
         // With extra state methods attached
         const mockState = { itemCount: 5 };
-        (block as any).saveExtraState = vi.fn().mockReturnValue(mockState);
-        (block as any).loadExtraState = vi.fn();
+        mockBlock.saveExtraState = vi.fn().mockReturnValue(mockState);
+        mockBlock.loadExtraState = vi.fn();
 
         expect(tester.getExtraState(block)).toEqual(mockState);
         tester.applyExtraState(block, mockState);
-        expect((block as any).loadExtraState).toHaveBeenCalledWith(mockState);
+        expect(mockBlock.loadExtraState).toHaveBeenCalledWith(mockState);
     });
 
     it('loads workspace from JSON serialization', async () => {
@@ -197,4 +203,3 @@ describe('ExtensionTester Framework', () => {
         expect(allBlocks[0].type).toBe('test_json_block');
     });
 });
-

@@ -1,4 +1,4 @@
-import { defineBlocks, type ExtensionContext, type DevicePin, PinType } from '@ardublocks/extensions/sdk';
+import { type DevicePin, defineBlocks, type ExtensionContext, type PinType } from '@ardublocks/extensions/sdk';
 import type { default as Blockly } from 'blockly';
 import { ServoNames } from './names';
 
@@ -22,9 +22,9 @@ function defineAttachBlock(ctx: ExtensionContext) {
             this.setTooltip('%{BKY_SERVO_ATTACH_TOOLTIP}');
 
             this.appendDummyInput()
-                .appendField(ctx.Blockly.Msg['SERVO_ATTACH_TITLE'] || 'Attach Servo')
+                .appendField(ctx.Blockly.Msg.SERVO_ATTACH_TITLE || 'Attach Servo')
                 .appendField(new ctx.Blockly.FieldTextInput('myServo'), 'VAR')
-                .appendField(ctx.Blockly.Msg['SERVO_ATTACH_TO_PIN'] || 'to pin')
+                .appendField(ctx.Blockly.Msg.SERVO_ATTACH_TO_PIN || 'to pin')
                 .appendField(new ctx.Blockly.FieldDropdown(getPinOptions.bind(null, ctx, undefined)), 'PIN');
             this.setPreviousStatement(true, null);
             this.setNextStatement(true, null);
@@ -109,12 +109,7 @@ const writeMicrosecondsBlock = {
     nextStatement: null
 };
 
-export const servo = defineBlocks([
-    writeBlock,
-    readBlock,
-    detachBlock,
-    writeMicrosecondsBlock
-]);
+export const servo = defineBlocks([writeBlock, readBlock, detachBlock, writeMicrosecondsBlock]);
 
 /**
  * Activates dynamic block definitions for Servo.

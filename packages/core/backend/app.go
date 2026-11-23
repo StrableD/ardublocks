@@ -12,12 +12,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/wailsapp/wails/v3/pkg/application"
-	"ardublocks/packages/ui"
-	logging "ardublocks/packages/logging/backend"
-	devices "ardublocks/packages/devices/backend"
 	arduino "ardublocks/packages/arduino-cli/backend"
+	devices "ardublocks/packages/devices/backend"
 	extensions "ardublocks/packages/extensions/backend"
+	logging "ardublocks/packages/logging/backend"
+	"ardublocks/packages/ui"
+	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
 func init() {
@@ -128,11 +128,11 @@ func CreateAppWithContext(ctx context.Context) *application.App {
 		app.Menu.Set(menu)
 
 		app.Window.NewWithOptions(application.WebviewWindowOptions{
-			Title: "Ardublocks",
-			Width:  1000,
-			Height: 618,
-			BackgroundColour: application.NewRGB(6, 7, 15),
-			URL:              "/",
+			Title:              "Ardublocks",
+			Width:              1000,
+			Height:             618,
+			BackgroundColour:   application.NewRGB(6, 7, 15),
+			URL:                "/",
 			UseApplicationMenu: true,
 		})
 	}

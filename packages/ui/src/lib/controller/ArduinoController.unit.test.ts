@@ -1,8 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import type { Board, Port } from '@ardublocks/arduino-cli';
+import type { ArduinoRuntime } from '@ardublocks/arduino-cli/frontend';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArduinoController } from './ArduinoController';
 import { EventBus } from './EventBus';
-import type { ArduinoRuntime } from '@ardublocks/arduino-cli/frontend';
-import type { Board, Port } from '@ardublocks/arduino-cli';
 
 describe('ArduinoController Unit Tests', () => {
     let mockRuntime: Partial<ArduinoRuntime>;
@@ -70,7 +70,7 @@ describe('ArduinoController Unit Tests', () => {
 
     describe('Compilation and Upload', () => {
         it('compiles code with target board', async () => {
-            const board: Board = { fqbn: 'arduino:avr:uno', name: 'Arduino Uno' } as any;
+            const board: Board = { fqbn: 'arduino:avr:uno', name: 'Arduino Uno' } as unknown as Board;
             const res = await controller.compile('void setup() {}', board);
 
             expect(res).toBe('/tmp/build/sketch.hex');
@@ -78,7 +78,7 @@ describe('ArduinoController Unit Tests', () => {
         });
 
         it('uploads compiled binary to board and port', async () => {
-            const boardWithPort: Board & Port = { fqbn: 'arduino:avr:uno', port: '/dev/ttyACM0' } as any;
+            const boardWithPort: Board & Port = { fqbn: 'arduino:avr:uno', port: '/dev/ttyACM0' } as unknown as Board & Port;
             await controller.upload('/tmp/build/sketch.hex', boardWithPort);
 
             expect(mockRuntime.uploadCode).toHaveBeenCalledWith('/tmp/build/sketch.hex', boardWithPort);

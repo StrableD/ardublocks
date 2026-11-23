@@ -1,7 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, beforeEach } from 'vitest';
-import ThemeToggle from './ThemeToggle.svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { settings } from '../../settings.svelte';
+import ThemeToggle from './ThemeToggle.svelte';
 
 describe('ThemeToggle.svelte Component', () => {
     beforeEach(() => {

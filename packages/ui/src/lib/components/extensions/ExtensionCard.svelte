@@ -1,32 +1,32 @@
 <script lang="ts">
-	import { Button } from "$lib/components/ui/button/index.js";
-	import * as Card from "$lib/components/ui/card/index.js";
-	import * as m from "$lib/paraglide/messages.js";
-	import type { Extension } from "./extension.ts";
+import { Button } from '$lib/components/ui/button/index.js';
+import * as Card from '$lib/components/ui/card/index.js';
+import * as m from '$lib/paraglide/messages.js';
+import type { Extension } from './extension.ts';
 
-    /**
-     * Props for the ExtensionCard component.
-     */
-    interface ExtensionProps {
-        /** The extension data to display. */
-        extension: Extension;
-        /** Indicates whether the extension is currently active. */
-        isActive: boolean;
-        /** Indicates whether the extension is a built-in extension (cannot be deactivated). */
-        isBuiltin: boolean;
-        /** Callback executed when the activate button is clicked. */
-        onActivate: (extensionId: string) => void;
-        /** Callback executed when the deactivate button is clicked. */
-        onDeactivate: (extensionId: string) => void;
-    }
-    let data: ExtensionProps = $props();
+/**
+ * Props for the ExtensionCard component.
+ */
+interface ExtensionProps {
+    /** The extension data to display. */
+    extension: Extension;
+    /** Indicates whether the extension is currently active. */
+    isActive: boolean;
+    /** Indicates whether the extension is a built-in extension (cannot be deactivated). */
+    isBuiltin: boolean;
+    /** Callback executed when the activate button is clicked. */
+    onActivate: (extensionId: string) => void;
+    /** Callback executed when the deactivate button is clicked. */
+    onDeactivate: (extensionId: string) => void;
+}
+let data: ExtensionProps = $props();
 
-    function handleActivate() {
-        data.onActivate(data.extension.id);
-    }
-    function handleDeactivate() {
-        data.onDeactivate(data.extension.id);
-    }
+function handleActivate() {
+    data.onActivate(data.extension.id);
+}
+function handleDeactivate() {
+    data.onDeactivate(data.extension.id);
+}
 </script>
 
 <Card.Root class="w-full flex flex-col justify-between">

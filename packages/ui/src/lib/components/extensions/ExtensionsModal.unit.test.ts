@@ -1,5 +1,5 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ExtensionsModal from './ExtensionsModal.svelte';
 
 const mockExtensionsList = [
@@ -57,9 +57,7 @@ describe('ExtensionsModal.svelte Component', () => {
         const { unmount } = render(ExtensionsModal, { props: { open: true } });
 
         await waitFor(() => {
-            const titles = Array.from(document.querySelectorAll('[data-slot="card-title"]')).map((el) =>
-                el.textContent?.trim()
-            );
+            const titles = Array.from(document.querySelectorAll('[data-slot="card-title"]')).map(el => el.textContent?.trim());
             expect(titles.length).toBeGreaterThanOrEqual(2);
             // Servo Motor (first-party) must be displayed before Math Blocks (builtin)
             expect(titles[0]).toBe('Servo Motor');

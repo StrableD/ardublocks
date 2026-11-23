@@ -111,15 +111,7 @@ const readBlock = {
     helpUrl: ''
 };
 
-export const wire = defineBlocks([
-    beginBlock,
-    requestFromBlock,
-    beginTransmissionBlock,
-    endTransmissionBlock,
-    writeBlock,
-    availableBlock,
-    readBlock
-]);
+export const wire = defineBlocks([beginBlock, requestFromBlock, beginTransmissionBlock, endTransmissionBlock, writeBlock, availableBlock, readBlock]);
 
 /**
  * Activates dynamic block definitions for Wire if needed.

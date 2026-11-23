@@ -1,9 +1,12 @@
 import { LogLevel } from '../api';
 // Using the Wails generated binding
 import { Log } from '../bindings/ardublocks/packages/logging/backend/loggingservice';
+import type * as $models from '../bindings/ardublocks/packages/logging/backend/models.js';
 
 function serializeValue(val: unknown): unknown {
-    if (val === undefined || val === null) return val;
+    if (val === undefined || val === null) {
+        return val;
+    }
     if (val instanceof Error) {
         return {
             name: val.name,
@@ -12,22 +15,25 @@ function serializeValue(val: unknown): unknown {
             cause: val.cause ? serializeValue(val.cause) : undefined
         };
     }
-    if (typeof val !== 'object') return val;
+    if (typeof val !== 'object') {
+        return val;
+    }
     if (Array.isArray(val)) {
         return val.map(serializeValue);
     }
     const res: Record<string, unknown> = {};
-    for (const [k, v] of Object.entries(val)) {
+    const record = val as Record<string, unknown>;
+    for (const [k, v] of Object.entries(record)) {
         res[k] = serializeValue(v);
     }
-    if ('message' in (val as any) && res.message === undefined) {
-        res.message = String((val as any).message);
+    if ('message' in record && res.message === undefined) {
+        res.message = String(record.message);
     }
-    if ('stack' in (val as any) && res.stack === undefined) {
-        res.stack = String((val as any).stack);
+    if ('stack' in record && res.stack === undefined) {
+        res.stack = String(record.stack);
     }
-    if ('name' in (val as any) && res.name === undefined) {
-        res.name = String((val as any).name);
+    if ('name' in record && res.name === undefined) {
+        res.name = String(record.name);
     }
     return res;
 }
@@ -39,33 +45,37 @@ function serializeValue(val: unknown): unknown {
 export class LoggingClient {
     private async remoteLog(level: LogLevel, message: string, meta?: Record<string, unknown>) {
         const serializedMeta = meta ? (serializeValue(meta) as Record<string, unknown>) : undefined;
-        // @ts-ignore
-        const isDev = typeof (globalThis as any).window !== 'undefined' && (globalThis as any).window.__ARDUBLOCKS_ENV__?.NODE_ENV === 'development';
+        const win = typeof window !== 'undefined' ? (window as unknown as { __ARDUBLOCKS_ENV__?: { NODE_ENV?: string } }) : undefined;
+        const isDev = win?.__ARDUBLOCKS_ENV__?.NODE_ENV === 'development';
         if (isDev) {
-            console[level as string as 'error' | 'warn' | 'info' | 'debug'](`[Remote] ${message}`, meta || '');
+            // biome-ignore lint/suspicious/noConsole: Dev console transport
+            console[level as 'error' | 'warn' | 'info' | 'debug'](`[Remote] ${message}`, meta || '');
         }
 
         try {
             // Wails binding call
-            await Log({ level: level as any, message, meta: serializedMeta });
+            await Log({ level: level as unknown as $models.LogLevel, message, meta: serializedMeta });
         } catch (err) {
+            // biome-ignore lint/suspicious/noConsole: Fallback when backend logging is unavailable
             console.error('Failed to send log to backend', err);
         }
     }
 
     setupGlobalHandlers() {
-        if (typeof (globalThis as any).window === 'undefined') return;
+        if (typeof window === 'undefined') {
+            return;
+        }
 
-        (globalThis as any).window.addEventListener('error', (event: any) => {
+        window.addEventListener('error', (event: ErrorEvent) => {
             this.error('Unhandled UI Exception', {
                 message: event.message,
                 stack: event.error?.stack || event.error?.message
             });
         });
 
-        (globalThis as any).window.addEventListener('unhandledrejection', (event: any) => {
+        window.addEventListener('unhandledrejection', (event: PromiseRejectionEvent) => {
             const reason = event.reason;
-            let reasonMeta: any;
+            let reasonMeta: Record<string, unknown>;
             if (reason instanceof Error) {
                 reasonMeta = {
                     name: reason.name,
@@ -75,7 +85,7 @@ export class LoggingClient {
             } else if (typeof reason === 'string') {
                 reasonMeta = { message: reason };
             } else if (typeof reason === 'object' && reason !== null) {
-                reasonMeta = serializeValue(reason);
+                reasonMeta = serializeValue(reason) as Record<string, unknown>;
             } else {
                 reasonMeta = { message: String(reason) };
             }

@@ -1,11 +1,17 @@
-import * as Blockly from 'blockly';
 import { arduinoGenerator } from '@ardublocks/extensions/generators/builtin';
+import * as Blockly from 'blockly';
 
 export interface BlockDescriptor {
     type: string;
-    fields?: Record<string, any>;
+    fields?: Record<string, string | number | boolean>;
     inputs?: Record<string, BlockDescriptor>;
     next?: BlockDescriptor;
+}
+
+interface WorkspaceWithToolbox extends Blockly.Workspace {
+    updateToolbox?(toolboxDef: unknown): void;
+    toolbox_?: unknown;
+    getToolbox?(): unknown;
 }
 
 /**
@@ -13,7 +19,7 @@ export interface BlockDescriptor {
  */
 export class VirtualWorkspace {
     private workspace: Blockly.Workspace;
-    private toolboxState: any = null;
+    private toolboxState: unknown = null;
 
     constructor() {
         this.workspace = new Blockly.Workspace();
@@ -22,20 +28,19 @@ export class VirtualWorkspace {
 
     private enhanceWorkspaceWithToolboxMethods(ws: Blockly.Workspace): void {
         const self = this;
-        (ws as any).updateToolbox = function (toolboxDef: any) {
+        const target = ws as unknown as WorkspaceWithToolbox;
+        target.updateToolbox = function (toolboxDef: unknown) {
             self.toolboxState = toolboxDef;
-            (this as any).toolbox_ = toolboxDef;
+            this.toolbox_ = toolboxDef;
         };
-        (ws as any).getToolbox = function () {
-            return self.toolboxState;
-        };
+        target.getToolbox = () => self.toolboxState;
     }
 
     public getWorkspace(): Blockly.Workspace {
         return this.workspace;
     }
 
-    public getToolboxState(): any {
+    public getToolboxState(): unknown {
         return this.toolboxState;
     }
 
@@ -56,7 +61,7 @@ export class VirtualWorkspace {
 
         if (rootDescriptor.fields) {
             for (const [fieldName, val] of Object.entries(rootDescriptor.fields)) {
-                root.setFieldValue(val, fieldName);
+                root.setFieldValue(String(val), fieldName);
             }
         }
 
@@ -64,7 +69,7 @@ export class VirtualWorkspace {
             for (const [inputName, inputDesc] of Object.entries(rootDescriptor.inputs)) {
                 const child = this.createBlockTree(inputDesc);
                 const input = root.getInput(inputName);
-                if (input && input.connection && child.outputConnection) {
+                if (input?.connection && child.outputConnection) {
                     input.connection.connect(child.outputConnection);
                 }
             }
@@ -84,7 +89,7 @@ export class VirtualWorkspace {
      * Generates Arduino C++ code from current workspace blocks.
      */
     public generateArduinoCode(): string {
-        return arduinoGenerator.workspaceToCode(this.workspace as any);
+        return arduinoGenerator.workspaceToCode(this.workspace as unknown as Blockly.WorkspaceSvg);
     }
 
     /**

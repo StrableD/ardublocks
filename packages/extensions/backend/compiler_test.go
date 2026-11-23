@@ -543,5 +543,3 @@ func TestBuildAndValidateAllRepoExtensions(t *testing.T) {
 		t.Logf("Tested %d extensions (expected 17)", count)
 	}
 }
-
-

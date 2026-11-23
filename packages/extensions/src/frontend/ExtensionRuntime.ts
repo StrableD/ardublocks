@@ -4,6 +4,7 @@ import type { CodingLanguage } from '../manifest';
 import type { Extension, ExtensionContext } from '../sdk';
 import { ExtensionClient } from './ExtensionClient';
 import { ExtensionRegister } from './register';
+import type { FrontendExtensionMetadata } from './types';
 
 function unwrapExtensionModule(module: unknown): Extension {
     let candidate = module as Record<string, unknown> | undefined;
@@ -33,20 +34,28 @@ export class ExtensionRuntime {
     }
 
     public async loadExtensionMetadata() {
-        if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined) {
+            throw Error('ExtensionRuntime not properly initialized yet!');
+        }
         const register = this.register;
 
         const extensions = await this.client.list();
-        extensions.forEach((extension: any) => register.registerExtensionMetadata(extension));
+        extensions.forEach(extension => {
+            register.registerExtensionMetadata(extension as unknown as FrontendExtensionMetadata);
+        });
     }
 
     async loadExtension(id: string) {
-        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined) {
+            throw new Error('ExtensionRuntime not properly initialized yet!');
+        }
 
         const metadata = this.register.getExtensionMetadata(id);
-        if (metadata === undefined) throw Error(`Extension with id '${id}' not found.`);
+        if (metadata === undefined) {
+            throw Error(`Extension with id '${id}' not found.`);
+        }
 
-        let extensionModule: any;
+        let extensionModule: unknown;
         let extensionUrl: string | undefined;
 
         try {
@@ -84,31 +93,41 @@ export class ExtensionRuntime {
     }
 
     async unloadExtension(id: string) {
-        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined) {
+            throw new Error('ExtensionRuntime not properly initialized yet!');
+        }
 
         this.register.unregisterExtension(id);
     }
 
     async listExtensionMetadata() {
-        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined) {
+            throw new Error('ExtensionRuntime not properly initialized yet!');
+        }
 
         return this.register.listExtensionMetadata();
     }
 
     async getExtensionMetadata(id: string) {
-        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined) {
+            throw new Error('ExtensionRuntime not properly initialized yet!');
+        }
 
         return this.register.getExtensionMetadata(id);
     }
 
     hasLibraries(id: string) {
-        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined) {
+            throw new Error('ExtensionRuntime not properly initialized yet!');
+        }
 
         return this.register.hasLibraries(id, this.activeLanguage);
     }
 
     getLibraries(id: string) {
-        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined) {
+            throw new Error('ExtensionRuntime not properly initialized yet!');
+        }
 
         return this.register.getLibraries(id, this.activeLanguage) || [];
     }
@@ -126,10 +145,13 @@ export class ExtensionRuntime {
     }
 
     async activateExtension(id: string, workspace?: Blockly.WorkspaceSvg) {
-        if (this.register === undefined || this.options === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined || this.options === undefined) {
+            throw Error('ExtensionRuntime not properly initialized yet!');
+        }
 
         try {
-            const effectiveBlockly = this.options.blockly || (typeof globalThis !== 'undefined' && (globalThis as any).Blockly) || Blockly;
+            const globalBlockly = typeof globalThis !== 'undefined' ? (globalThis as unknown as { Blockly?: typeof Blockly }).Blockly : undefined;
+            const effectiveBlockly = this.options.blockly || globalBlockly || Blockly;
             await this.register.activateExtension(id, {
                 workspace: workspace as Blockly.WorkspaceSvg,
                 Blockly: effectiveBlockly,
@@ -142,10 +164,13 @@ export class ExtensionRuntime {
     }
 
     async deactivateExtension(id: string, workspace?: Blockly.WorkspaceSvg) {
-        if (this.register === undefined || this.options === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined || this.options === undefined) {
+            throw Error('ExtensionRuntime not properly initialized yet!');
+        }
 
         try {
-            const effectiveBlockly = this.options.blockly || (typeof globalThis !== 'undefined' && (globalThis as any).Blockly) || Blockly;
+            const globalBlockly = typeof globalThis !== 'undefined' ? (globalThis as unknown as { Blockly?: typeof Blockly }).Blockly : undefined;
+            const effectiveBlockly = this.options.blockly || globalBlockly || Blockly;
             await this.register.deactivateExtension(id, {
                 workspace: workspace as Blockly.WorkspaceSvg,
                 Blockly: effectiveBlockly,
@@ -162,9 +187,13 @@ export class ExtensionRuntime {
     }
 
     async updateLanguage(language: CodingLanguage) {
-        if (this.register === undefined || this.options === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined || this.options === undefined) {
+            throw Error('ExtensionRuntime not properly initialized yet!');
+        }
 
-        if (this.options.generators[language] === undefined) throw new Error('Unsupported coding language');
+        if (this.options.generators[language] === undefined) {
+            throw new Error('Unsupported coding language');
+        }
 
         try {
             this.register.updateLanguage(language);
@@ -175,18 +204,25 @@ export class ExtensionRuntime {
     }
 
     generateCode(workspace: Blockly.WorkspaceSvg) {
-        if (this.register === undefined) throw new Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined) {
+            throw new Error('ExtensionRuntime not properly initialized yet!');
+        }
         return this.register.generateCode(this.activeLanguage, workspace);
     }
 
     refreshToolbox(workspace: Blockly.WorkspaceSvg) {
-        if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
+        if (this.register === undefined) {
+            throw Error('ExtensionRuntime not properly initialized yet!');
+        }
         this.register.refreshToolbox(workspace);
     }
 
     setLocale(locale: string, workspace?: Blockly.WorkspaceSvg) {
-        if (this.register === undefined) throw Error('ExtensionRuntime not properly initialized yet!');
-        const effectiveBlockly = this.options?.blockly || (typeof globalThis !== 'undefined' && (globalThis as any).Blockly) || Blockly;
+        if (this.register === undefined) {
+            throw Error('ExtensionRuntime not properly initialized yet!');
+        }
+        const globalBlockly = typeof globalThis !== 'undefined' ? (globalThis as unknown as { Blockly?: typeof Blockly }).Blockly : undefined;
+        const effectiveBlockly = this.options?.blockly || globalBlockly || Blockly;
         this.register.setLocale(locale, effectiveBlockly);
         if (workspace) {
             this.refreshToolbox(workspace);
@@ -203,4 +239,3 @@ export interface ExtensionRuntimeOptions {
     blockly?: typeof Blockly;
     services: ExtensionContext['services'];
 }
-

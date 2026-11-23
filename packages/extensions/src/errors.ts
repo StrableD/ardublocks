@@ -45,4 +45,3 @@ export class ExtensionError extends Error {
         this.code = code;
     }
 }
-

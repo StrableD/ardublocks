@@ -11,15 +11,13 @@ export type DeviceRuntimeOptions = Record<string, unknown>;
 export class DeviceRuntime {
     protected client: DeviceClient;
     private registry: DeviceRegistry;
-    private options?: DeviceRuntimeOptions;
 
     constructor() {
         this.client = new DeviceClient();
         this.registry = new DeviceRegistry();
     }
 
-    async init(options: DeviceRuntimeOptions): Promise<void> {
-        this.options = options;
+    async init(_options?: DeviceRuntimeOptions): Promise<void> {
         return await this.loadDevices();
     }
 

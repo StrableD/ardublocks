@@ -1,6 +1,6 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import type * as Blockly from 'blockly';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestEnvironment, type TestEnvironment } from '../../../harness';
-import * as Blockly from 'blockly';
 
 describe('Tier 1: Extension Feature Coverage (Happy Path E2E)', () => {
     let env: TestEnvironment;
@@ -49,7 +49,7 @@ describe('Tier 1: Extension Feature Coverage (Happy Path E2E)', () => {
         const requiredLibs = extRuntime.getLibraries('servo');
         expect(requiredLibs).toEqual([{ name: 'Servo', version: '1.2.1' }]);
 
-        await extRuntime.activateExtension('servo', env.workspace.getWorkspace() as any);
+        await extRuntime.activateExtension('servo', env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg);
 
         expect(extRuntime.isExtensionActive('servo')).toBe(true);
 
@@ -60,10 +60,10 @@ describe('Tier 1: Extension Feature Coverage (Happy Path E2E)', () => {
 
     it('TC1.4: should inject extension toolbox category and define custom blocks into workspace', async () => {
         const extRuntime = await env.createExtensionRuntime();
-        const workspace = env.workspace.getWorkspace();
+        const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
         await extRuntime.loadExtension('io');
-        await extRuntime.activateExtension('io', workspace as any);
+        await extRuntime.activateExtension('io', workspace);
 
         expect(extRuntime.isExtensionActive('io')).toBe(true);
 
@@ -72,19 +72,19 @@ describe('Tier 1: Extension Feature Coverage (Happy Path E2E)', () => {
         expect(block).toBeDefined();
         expect(block.type).toBe('digital_write');
 
-        const code = extRuntime.generateCode(workspace as any);
+        const code = extRuntime.generateCode(workspace);
         expect(typeof code).toBe('string');
     });
 
     it('TC1.5: should deactivate extension, remove toolbox entries and update active status', async () => {
         const extRuntime = await env.createExtensionRuntime();
-        const workspace = env.workspace.getWorkspace();
+        const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
         await extRuntime.loadExtension('io');
-        await extRuntime.activateExtension('io', workspace as any);
+        await extRuntime.activateExtension('io', workspace);
         expect(extRuntime.isExtensionActive('io')).toBe(true);
 
-        await extRuntime.deactivateExtension('io', workspace as any);
+        await extRuntime.deactivateExtension('io', workspace);
         expect(extRuntime.isExtensionActive('io')).toBe(false);
     });
 
@@ -94,7 +94,7 @@ describe('Tier 1: Extension Feature Coverage (Happy Path E2E)', () => {
         expect(extRuntime.getActiveLanguage()).toBe('arduino');
 
         await extRuntime.loadExtension('logic');
-        await extRuntime.activateExtension('logic', env.workspace.getWorkspace() as any);
+        await extRuntime.activateExtension('logic', env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg);
 
         // Update language to arduino (supported)
         await extRuntime.updateLanguage('arduino');

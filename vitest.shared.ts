@@ -17,9 +17,15 @@ export default defineConfig({
                 '**/vitest*.ts',
                 '**/node_modules/**',
                 '**/.svelte-kit/**',
+                '**/build/**',
                 '**/dist/**',
+                '**/bindings/**',
+                '**/paraglide/**',
+                '**/src/test/**',
+                '**/svelte.config.js',
                 '**/*.json',
-                '**/src/routes/**'
+                '**/src/routes/**',
+                '**/src/lib/components/ui/**'
             ]
         }
     }

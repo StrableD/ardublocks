@@ -111,17 +111,19 @@ export class ExtensionRegister {
      * @param b - Target Blockly instance containing Msg.
      */
     private applyExtensionMessages(ext: Extension, locale: string, b: typeof Blockly) {
-        if (!ext.contributes?.messages || !b?.Msg) return;
+        if (!ext.contributes?.messages || !b?.Msg) {
+            return;
+        }
 
         // Apply English baseline first if present
-        if (ext.contributes.messages['en']) {
-            this.safeAssignMessages(b.Msg, ext.contributes.messages['en']);
+        if (ext.contributes.messages.en) {
+            this.safeAssignMessages(b.Msg, ext.contributes.messages.en);
         }
 
         // Layer requested locale messages on top
         if (locale !== 'en' && ext.contributes.messages[locale]) {
             this.safeAssignMessages(b.Msg, ext.contributes.messages[locale]);
-        } else if (!ext.contributes.messages['en']) {
+        } else if (!ext.contributes.messages.en) {
             const fallback = ext.contributes.messages[locale] || Object.values(ext.contributes.messages)[0];
             if (fallback) {
                 this.safeAssignMessages(b.Msg, fallback);
@@ -135,7 +137,9 @@ export class ExtensionRegister {
      */
     private safeAssignMessages(target: Record<string, string>, source: Record<string, string>) {
         for (const [key, val] of Object.entries(source)) {
-            if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue;
+            if (key === '__proto__' || key === 'constructor' || key === 'prototype') {
+                continue;
+            }
             if (typeof val === 'string') {
                 target[key] = val;
             }
@@ -144,8 +148,12 @@ export class ExtensionRegister {
 
     async activateExtension(id: string, ctx: ExtensionContext) {
         const extension = this.getExtension(id);
-        if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
-        if (this.activeExtensions.includes(id)) return true;
+        if (extension === undefined) {
+            throw Error(`Extension with id '${id}' not found.`);
+        }
+        if (this.activeExtensions.includes(id)) {
+            return true;
+        }
         try {
             await extension.activate?.(ctx);
 
@@ -163,8 +171,12 @@ export class ExtensionRegister {
 
     async deactivateExtension(id: string, ctx: ExtensionContext) {
         const extension = this.getExtension(id);
-        if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
-        if (!this.activeExtensions.includes(id)) return true;
+        if (extension === undefined) {
+            throw Error(`Extension with id '${id}' not found.`);
+        }
+        if (!this.activeExtensions.includes(id)) {
+            return true;
+        }
         try {
             await extension.deactivate?.(ctx);
 
@@ -180,19 +192,25 @@ export class ExtensionRegister {
 
     hasLibraries(id: string, language: string) {
         const extension = this.getExtension(id);
-        if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
+        if (extension === undefined) {
+            throw Error(`Extension with id '${id}' not found.`);
+        }
         return extension.manifest.libraries?.[language] !== undefined;
     }
 
     getLibraries(id: string, language: string) {
         const extension = this.getExtension(id);
-        if (extension === undefined) throw Error(`Extension with id '${id}' not found.`);
+        if (extension === undefined) {
+            throw Error(`Extension with id '${id}' not found.`);
+        }
         return extension.manifest.libraries?.[language];
     }
 
     updateLanguage(language: string) {
         const generator = this.generators[language];
-        if (generator === undefined) throw new Error(`No generator found for language ${language}`);
+        if (generator === undefined) {
+            throw new Error(`No generator found for language ${language}`);
+        }
 
         const handlers = this.activeExtensions
             .map(id => this.getExtension(id))
@@ -208,7 +226,9 @@ export class ExtensionRegister {
     }
 
     generateCode(language: string, workspace: Blockly.WorkspaceSvg) {
-        if (this.generators[language] === undefined) throw new Error(`No generator found for language ${language}`);
+        if (this.generators[language] === undefined) {
+            throw new Error(`No generator found for language ${language}`);
+        }
         return this.generators[language].workspaceToCode(workspace);
     }
 
@@ -216,11 +236,9 @@ export class ExtensionRegister {
      * Collects all active Blockly instances across module, context, and global environments.
      */
     private getBlocklyInstances(custom?: typeof Blockly): (typeof Blockly)[] {
-        return [
-            Blockly,
-            custom,
-            typeof globalThis !== 'undefined' ? (globalThis as { Blockly?: typeof Blockly }).Blockly : undefined
-        ].filter((b): b is typeof Blockly => Boolean(b));
+        return [Blockly, custom, typeof globalThis !== 'undefined' ? (globalThis as { Blockly?: typeof Blockly }).Blockly : undefined].filter((b): b is typeof Blockly =>
+            Boolean(b)
+        );
     }
 
     /**
@@ -251,7 +269,9 @@ export class ExtensionRegister {
     }
 
     private updateToolbox(workspace?: Blockly.WorkspaceSvg): void {
-        if (!workspace) return;
+        if (!workspace) {
+            return;
+        }
         workspace.updateToolbox({
             kind: 'categoryToolbox',
             contents: this.toolboxContent

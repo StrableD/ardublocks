@@ -1,9 +1,8 @@
 /**
  * Enumeration of frontend error codes.
  */
-export enum FrontendErrorCode {
-    //TODO: @Ronjar Here you can define some error codes you would like to have for the frontend (or should we have a error class for every feature?)
-}
+export enum FrontendErrorCode {}
+//TODO: @Ronjar Here you can define some error codes you would like to have for the frontend (or should we have a error class for every feature?)
 
 /**
  * Base error class for errors originating within the frontend application.
@@ -24,4 +23,3 @@ export class FrontendError extends Error {
         this.code = code;
     }
 }
-

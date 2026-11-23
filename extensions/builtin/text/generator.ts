@@ -157,4 +157,3 @@ export const text = {
     [TextNames.INDEX_OF]: textIndexOf,
     [TextNames.CHAR_AT]: textCharAt
 } satisfies ForBlock;
-

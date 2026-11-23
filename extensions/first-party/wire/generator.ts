@@ -1,10 +1,10 @@
-import type { Block } from 'blockly';
 import type { BlockWithReturn, CodeGenerator } from '@ardublocks/extensions/generators';
 import { Order } from '@ardublocks/extensions/generators/builtin';
+import type { Block } from 'blockly';
 import { WireNames } from './names';
 
-const wireBegin = function (block: Block, generator: CodeGenerator): string {
-    generator._includes['wire'] = '#include <Wire.h>';
+const wireBegin = (block: Block, generator: CodeGenerator): string => {
+    generator._includes.wire = '#include <Wire.h>';
     const addressCode = block.getInput('ADDRESS') ? generator.valueToCode(block, 'ADDRESS', Order.UNARY_POSTFIX) : '';
     const fieldValue = block.getFieldValue('ADDRESS');
     const address = addressCode || (fieldValue !== null && fieldValue !== undefined ? fieldValue.trim() : '');
@@ -15,7 +15,7 @@ const wireBegin = function (block: Block, generator: CodeGenerator): string {
     return 'Wire.begin();\n';
 };
 
-const wireRequestFrom = function (block: Block, generator: CodeGenerator): BlockWithReturn {
+const wireRequestFrom = (block: Block, generator: CodeGenerator): BlockWithReturn => {
     const addressCode = block.getInput('ADDRESS') ? generator.valueToCode(block, 'ADDRESS', Order.UNARY_POSTFIX) : '';
     const addressField = block.getFieldValue('ADDRESS');
     const address = addressCode || addressField || '0';
@@ -27,7 +27,7 @@ const wireRequestFrom = function (block: Block, generator: CodeGenerator): Block
     return [`Wire.requestFrom(${address}, ${quantity})`, Order.UNARY_POSTFIX];
 };
 
-const wireBeginTransmission = function (block: Block, generator: CodeGenerator): string {
+const wireBeginTransmission = (block: Block, generator: CodeGenerator): string => {
     const addressCode = block.getInput('ADDRESS') ? generator.valueToCode(block, 'ADDRESS', Order.UNARY_POSTFIX) : '';
     const addressField = block.getFieldValue('ADDRESS');
     const address = addressCode || addressField || '0';
@@ -35,7 +35,7 @@ const wireBeginTransmission = function (block: Block, generator: CodeGenerator):
     return `Wire.beginTransmission(${address});\n`;
 };
 
-const wireEndTransmission = function (block: Block, _generator: CodeGenerator): string {
+const wireEndTransmission = (block: Block, _generator: CodeGenerator): string => {
     const stop = block.getFieldValue('STOP');
     if (stop === 'FALSE' || stop === false) {
         return 'Wire.endTransmission(false);\n';
@@ -43,7 +43,7 @@ const wireEndTransmission = function (block: Block, _generator: CodeGenerator): 
     return 'Wire.endTransmission();\n';
 };
 
-const wireWrite = function (block: Block, generator: CodeGenerator): string {
+const wireWrite = (block: Block, generator: CodeGenerator): string => {
     const valueCode = block.getInput('VALUE') ? generator.valueToCode(block, 'VALUE', Order.UNARY_POSTFIX) : '';
     const valueField = block.getFieldValue('VALUE');
     const value = valueCode || (valueField !== null && valueField !== undefined ? generator.quote(valueField) : '0');
@@ -51,14 +51,9 @@ const wireWrite = function (block: Block, generator: CodeGenerator): string {
     return `Wire.write(${value});\n`;
 };
 
+const wireAvailable = (_block: Block, _generator: CodeGenerator): BlockWithReturn => ['Wire.available()', Order.UNARY_POSTFIX];
 
-const wireAvailable = function (_block: Block, _generator: CodeGenerator): BlockWithReturn {
-    return ['Wire.available()', Order.UNARY_POSTFIX];
-};
-
-const wireRead = function (_block: Block, _generator: CodeGenerator): BlockWithReturn {
-    return ['Wire.read()', Order.UNARY_POSTFIX];
-};
+const wireRead = (_block: Block, _generator: CodeGenerator): BlockWithReturn => ['Wire.read()', Order.UNARY_POSTFIX];
 
 export const wire = {
     [WireNames.BEGIN]: wireBegin,

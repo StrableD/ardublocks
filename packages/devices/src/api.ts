@@ -1,7 +1,7 @@
 import { type ApiMap, type ApiRoute, Method } from '@ardublocks/link';
 import type { Device } from './types';
 
-/**  
+/**
  * Defines the API contract and routes for querying device catalogs and board definitions.
  *
  * @see {@link ApiMap}

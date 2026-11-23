@@ -1,7 +1,7 @@
 import type { BlockWithReturn } from '@ardublocks/extensions/generators';
 import type { ArduinoGenerator } from '@ardublocks/extensions/generators/builtin';
 import { Order } from '@ardublocks/extensions/generators/builtin';
-import { defineBlocks } from '@ardublocks/extensions/sdk';
+import { logger } from '@ardublocks/logging/frontend';
 import type { Block } from 'blockly';
 import { VariablesNames } from './names';
 import { inferVariableTypes } from './typeInference';
@@ -48,10 +48,10 @@ const variablesSet = (block: Block, generator: ArduinoGenerator) => {
     const variableId = block.getFieldValue('VAR');
     const variable = generator.getVariableName(variableId);
     const value = generator.valueToCode(block, 'VALUE', Order.NONE);
-    
+
     const inferences = inferVariableTypes(block.workspace);
     const inference = inferences.get(variableId);
-    
+
     // If not uninitialized and not conflict, use the inferred type.
     // Otherwise fallback to guessing from value code (or default 'int' if empty/unrecognized).
     let type = 'int';
@@ -61,9 +61,11 @@ const variablesSet = (block: Block, generator: ArduinoGenerator) => {
         type = guessTypeFromValue(value); // fallback
     }
 
-    const variableModel = block.workspace.getVariableMap().getVariableById(variableId);
-    if (!variableModel) {
-        console.warn(`Variable model not found for variable ${variable}`);
+    const variableModel = block.workspace.getVariableMap().getVariableById(variableId) as (Blockly.VariableModel & { arduinoType?: string }) | null;
+    if (variableModel) {
+        variableModel.arduinoType = type;
+    } else {
+        logger.warn(`Variable model not found for variable ${variable}`);
     }
     const code = `${variable} = ${value};\n`;
     return code;

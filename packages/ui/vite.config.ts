@@ -1,11 +1,11 @@
+import { join, resolve } from 'node:path';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
-import { join, resolve } from 'path';
+import wails from '@wailsio/runtime/plugins/vite';
 import { defineConfig, normalizePath } from 'vite';
 import { viteStaticCopy } from 'vite-plugin-static-copy';
-import wails from '@wailsio/runtime/plugins/vite';
 
-const rootDir = resolve(import.meta.dirname, "../../");
+const rootDir = resolve(import.meta.dirname, '../../');
 
 export default defineConfig({
     plugins: [
@@ -40,7 +40,7 @@ export default defineConfig({
             '/api': {
                 target: 'http://127.0.0.1:8080',
                 changeOrigin: true,
-                configure: (proxy) => {
+                configure: proxy => {
                     proxy.on('error', (_err, _req, res) => {
                         if ('headersSent' in res && !res.headersSent && 'writeHead' in res) {
                             res.writeHead(502, { 'Content-Type': 'application/json' });
@@ -57,15 +57,7 @@ export default defineConfig({
         alias: {
             blockly: resolve(rootDir, 'node_modules', 'blockly')
         },
-        dedupe: [
-            'blockly',
-            'codemirror',
-            '@codemirror/state',
-            '@codemirror/view',
-            '@codemirror/language',
-            '@codemirror/theme-one-dark',
-            '@codemirror/lang-cpp'
-        ]
+        dedupe: ['blockly', 'codemirror', '@codemirror/state', '@codemirror/view', '@codemirror/language', '@codemirror/theme-one-dark', '@codemirror/lang-cpp']
     },
     optimizeDeps: {
         include: [

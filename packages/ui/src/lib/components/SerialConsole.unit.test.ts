@@ -1,7 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import SerialConsole from './SerialConsole.svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setupTestEnvironment } from '../../test/setup';
+import SerialConsole from './SerialConsole.svelte';
 
 describe('SerialConsole.svelte Component', () => {
     beforeEach(() => {
@@ -58,7 +58,6 @@ describe('SerialConsole.svelte Component', () => {
             }
         });
 
-
         const input = screen.getByRole('textbox') as HTMLInputElement;
         await fireEvent.input(input, { target: { value: 'LED_ON' } });
 
@@ -108,57 +107,57 @@ describe('SerialConsole.svelte Component', () => {
         expect(screen.getByText(/Incoming sensor telemetry: 23.5C/i)).toBeTruthy();
     });
 
-	it('clears log buffer when component.clear() is called', async () => {
-		const sendSerialData = vi.fn();
-		const onUpdateBaudRate = vi.fn();
+    it('clears log buffer when component.clear() is called', async () => {
+        const sendSerialData = vi.fn();
+        const onUpdateBaudRate = vi.fn();
 
-		const { component } = render(SerialConsole, {
-			props: {
-				isSerialAvailable: true,
-				sendSerialData,
-				onUpdateBaudRate,
-				log: ['Message 1\n', 'Message 2\n']
-			}
-		});
+        const { component } = render(SerialConsole, {
+            props: {
+                isSerialAvailable: true,
+                sendSerialData,
+                onUpdateBaudRate,
+                log: ['Message 1\n', 'Message 2\n']
+            }
+        });
 
-		expect(screen.getByText(/Message 1/i)).toBeTruthy();
+        expect(screen.getByText(/Message 1/i)).toBeTruthy();
 
-		await component.clear();
-		await fireEvent.animationEnd(document.body);
+        await component.clear();
+        await fireEvent.animationEnd(document.body);
 
-		expect(screen.queryByText(/Message 1/i)).toBeNull();
-	});
+        expect(screen.queryByText(/Message 1/i)).toBeNull();
+    });
 
-	it('sends non-trivial UTF characters and non-UTF/invalid surrogate characters correctly', async () => {
-		const sendSerialData = vi.fn();
-		const onUpdateBaudRate = vi.fn();
+    it('sends non-trivial UTF characters and non-UTF/invalid surrogate characters correctly', async () => {
+        const sendSerialData = vi.fn();
+        const onUpdateBaudRate = vi.fn();
 
-		render(SerialConsole, {
-			props: {
-				isSerialAvailable: true,
-				sendSerialData,
-				onUpdateBaudRate,
-				log: []
-			}
-		});
+        render(SerialConsole, {
+            props: {
+                isSerialAvailable: true,
+                sendSerialData,
+                onUpdateBaudRate,
+                log: []
+            }
+        });
 
-		const input = screen.getByRole('textbox') as HTMLInputElement;
-		const submitBtn = screen.getByRole('button', { name: /Send/i });
+        const input = screen.getByRole('textbox') as HTMLInputElement;
+        const submitBtn = screen.getByRole('button', { name: /Send/i });
 
-		// Non-trivial UTF-8 (Emojis, CJK)
-		const complexUtf = 'Hello 👋 世界';
-		await fireEvent.input(input, { target: { value: complexUtf } });
-		await fireEvent.click(submitBtn);
-		
-		expect(sendSerialData).toHaveBeenCalledWith(complexUtf);
-		expect(screen.getByText(new RegExp(`> ${complexUtf}`, 'i'))).toBeTruthy();
+        // Non-trivial UTF-8 (Emojis, CJK)
+        const complexUtf = 'Hello 👋 世界';
+        await fireEvent.input(input, { target: { value: complexUtf } });
+        await fireEvent.click(submitBtn);
 
-		// Non-UTF / Invalid UTF-16 surrogates or extended ASCII
-		const invalidUtf = 'Invalid \uD800 char \xFF';
-		await fireEvent.input(input, { target: { value: invalidUtf } });
-		await fireEvent.click(submitBtn);
-		
-		expect(sendSerialData).toHaveBeenCalledWith(invalidUtf);
-		// Note: The UI might render the replacement char or raw bytes, but we just verify it was emitted properly
-	});
+        expect(sendSerialData).toHaveBeenCalledWith(complexUtf);
+        expect(screen.getByText(new RegExp(`> ${complexUtf}`, 'i'))).toBeTruthy();
+
+        // Non-UTF / Invalid UTF-16 surrogates or extended ASCII
+        const invalidUtf = 'Invalid \uD800 char \xFF';
+        await fireEvent.input(input, { target: { value: invalidUtf } });
+        await fireEvent.click(submitBtn);
+
+        expect(sendSerialData).toHaveBeenCalledWith(invalidUtf);
+        // Note: The UI might render the replacement char or raw bytes, but we just verify it was emitted properly
+    });
 });

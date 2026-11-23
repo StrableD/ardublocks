@@ -1,34 +1,28 @@
-import type { Block } from 'blockly';
 import type { BlockWithReturn, CodeGenerator } from '@ardublocks/extensions/generators';
 import { Order } from '@ardublocks/extensions/generators/builtin';
+import type { Block } from 'blockly';
 import { SerialNames } from './names';
 
-const serialBegin = function (block: Block, generator: CodeGenerator) {
+const serialBegin = (block: Block, generator: CodeGenerator) => {
     const baudRate = generator.valueToCode(block, 'BAUD_RATE', Order.UNARY_POSTFIX) || '9600';
     const code = `Serial.begin(${baudRate});\n`;
     return code;
 };
 
-const serialEnd = function (_block: Block, _generator: CodeGenerator) {
-    return 'Serial.end();\n';
-};
+const serialEnd = (_block: Block, _generator: CodeGenerator) => 'Serial.end();\n';
 
-const serialPeek = function (_block: Block, _generator: CodeGenerator): BlockWithReturn {
-    return ['Serial.peek()', Order.UNARY_POSTFIX];
-};
+const serialPeek = (_block: Block, _generator: CodeGenerator): BlockWithReturn => ['Serial.peek()', Order.UNARY_POSTFIX];
 
-const serialFlush = function (_block: Block, _generator: CodeGenerator) {
-    return 'Serial.flush();\n';
-};
+const serialFlush = (_block: Block, _generator: CodeGenerator) => 'Serial.flush();\n';
 
-const serialWrite = function (block: Block, generator: CodeGenerator) {
+const serialWrite = (block: Block, generator: CodeGenerator) => {
     const hasInput = Boolean(block.getInput('VALUE'));
     const message = (hasInput ? generator.valueToCode(block, 'VALUE', Order.UNARY_POSTFIX) : '') || generator.quote(block.getFieldValue('VALUE') || '0');
     const code = `Serial.write(${message});\n`;
     return code;
 };
 
-const serialAvailable = function (block: Block, _generator: CodeGenerator): BlockWithReturn | null {
+const serialAvailable = (block: Block, _generator: CodeGenerator): BlockWithReturn | null => {
     const type = block.getFieldValue('TYPE');
 
     switch (type) {
@@ -43,7 +37,7 @@ const serialAvailable = function (block: Block, _generator: CodeGenerator): Bloc
     }
 };
 
-const serialPrint = function (block: Block, generator: CodeGenerator) {
+const serialPrint = (block: Block, generator: CodeGenerator) => {
     const hasInput = Boolean(block.getInput('VALUE'));
     const valueCode = hasInput ? generator.valueToCode(block, 'VALUE', Order.UNARY_POSTFIX) : '';
     const fieldValue = block.getFieldValue('VALUE');
@@ -54,8 +48,7 @@ const serialPrint = function (block: Block, generator: CodeGenerator) {
     return code;
 };
 
-
-const serialRead = function (block: Block, generator: CodeGenerator): BlockWithReturn | string {
+const serialRead = (block: Block, generator: CodeGenerator): BlockWithReturn | string => {
     const type = block.getFieldValue('TYPE');
 
     if (type === 'INT') {
@@ -81,7 +74,7 @@ const serialRead = function (block: Block, generator: CodeGenerator): BlockWithR
     return ['Serial.read()', Order.UNARY_POSTFIX];
 };
 
-const serialParse = function (block: Block, _generator: CodeGenerator): BlockWithReturn {
+const serialParse = (block: Block, _generator: CodeGenerator): BlockWithReturn => {
     const type = block.getFieldValue('TYPE');
     if (type === 'FLOAT') {
         return ['Serial.parseFloat()', Order.UNARY_POSTFIX];
@@ -89,7 +82,7 @@ const serialParse = function (block: Block, _generator: CodeGenerator): BlockWit
     return ['Serial.parseInt()', Order.UNARY_POSTFIX];
 };
 
-const serialFind = function (block: Block, generator: CodeGenerator): BlockWithReturn {
+const serialFind = (block: Block, generator: CodeGenerator): BlockWithReturn => {
     const target = block.getFieldValue('TARGET') || '';
     const until = block.getFieldValue('UNTIL');
     const terminator = block.getFieldValue('TERMINATOR');
@@ -112,4 +105,3 @@ export const serial = {
     [SerialNames.PARSE]: serialParse,
     [SerialNames.FIND]: serialFind
 };
-

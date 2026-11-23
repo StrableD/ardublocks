@@ -78,7 +78,9 @@ function registerDefGetMixin(ctx: ExtensionContext) {
             },
 
             destroy: function (this: ProcedureDef) {
-                if (this.isInsertionMarker()) return;
+                if (this.isInsertionMarker()) {
+                    return;
+                }
                 this.workspace.getProcedureMap().delete(this.getProcedureModel().getId());
             }
         };
@@ -111,9 +113,13 @@ function registerDefVarMixin(ctx: ExtensionContext) {
                 const oldVar = this.workspace.getVariableMap().getVariableById(oldId);
                 const model = this.getProcedureModel();
                 const index = model.getParameters().findIndex(param => (param as ObservableParameterModel).getVariableModel() === oldVar);
-                if (index === -1) return;
+                if (index === -1) {
+                    return;
+                }
                 const newVar = this.workspace.getVariableMap().getVariableById(newId);
-                if (!newVar) return;
+                if (!newVar) {
+                    return;
+                }
                 const oldParam = model.getParameter(index);
                 oldParam.setName(newVar.getName());
             },
@@ -169,13 +175,19 @@ function registerDefUpdateShapeMixin(ctx: ExtensionContext) {
 
         _updateMutator: function (this: ProcedureDef) {
             const mutator = this.getIcon(Blockly.icons.MutatorIcon.TYPE);
-            if (!mutator?.bubbleIsVisible()) return;
+            if (!mutator?.bubbleIsVisible()) {
+                return;
+            }
 
             const mutatorWorkspace = this.mutator.getWorkspace();
-            if (!mutatorWorkspace) return;
+            if (!mutatorWorkspace) {
+                return;
+            }
             for (const param of this.getProcedureModel().getParameters()) {
                 const block = mutatorWorkspace.getBlockById(param.getId());
-                if (!block) continue;
+                if (!block) {
+                    continue;
+                }
                 if (block.getFieldValue('NAME') !== param.getName()) {
                     block.setFieldValue(param.getName(), 'NAME');
                 }
@@ -183,7 +195,9 @@ function registerDefUpdateShapeMixin(ctx: ExtensionContext) {
         },
 
         _setStatements: function (this: ProcedureDef, hasStatements: boolean) {
-            if (this._hasStatements === hasStatements) return;
+            if (this._hasStatements === hasStatements) {
+                return;
+            }
 
             if (hasStatements) {
                 this.appendStatementInput('STACK').appendField('do');
@@ -268,7 +282,9 @@ function registerDefMutator(ctx: ExtensionContext) {
         domToMutation: function (this: ProcedureDef, xmlElement: Element) {
             for (let i = 0; i < xmlElement.childNodes.length; i++) {
                 const node = xmlElement.childNodes[i];
-                if (node.nodeName.toLowerCase() !== 'arg') continue;
+                if (node.nodeName.toLowerCase() !== 'arg') {
+                    continue;
+                }
                 const argElement = node as Element;
                 const varId = getElementAttributeOrThrow(argElement, 'varid');
                 const name = getElementAttributeOrThrow(argElement, 'name');
@@ -434,7 +450,9 @@ function registerDefContentMixin(ctx: ExtensionContext) {
     const Blockly = ctx.Blockly;
     const procedureDefContextMixin = {
         customContextMenu: function (this: ProcedureDef, options: Array<Blockly.ContextMenuRegistry.ContextMenuOption | Blockly.ContextMenuRegistry.LegacyContextMenuOption>) {
-            if (this.isInFlyout) return;
+            if (this.isInFlyout) {
+                return;
+            }
 
             const xmlMutation = Blockly.utils.xml.createElement('mutation');
             xmlMutation.setAttribute('name', this.getFieldValue('NAME'));
@@ -454,7 +472,9 @@ function registerDefContentMixin(ctx: ExtensionContext) {
                 callback: Blockly.ContextMenu.callbackFactory(this, xmlBlock) as () => void
             });
 
-            if (this.isCollapsed()) return;
+            if (this.isCollapsed()) {
+                return;
+            }
 
             for (const param of params) {
                 const argVar = (param as ObservableParameterModel).getVariableModel();
@@ -554,13 +574,19 @@ function registerCallerGetMixin(ctx: ExtensionContext) {
                     .getProcedureMap()
                     .getProcedures()
                     .find(proc => proc.getName() === name);
-                if (!model) return null;
+                if (!model) {
+                    return null;
+                }
 
                 const returnTypes = model.getReturnTypes();
-                if (!returnTypes) return null;
+                if (!returnTypes) {
+                    return null;
+                }
 
                 const hasMatchingParams = model.getParameters().every((param, idx) => param.getName() === params[idx]);
-                if (!hasMatchingParams) return null;
+                if (!hasMatchingParams) {
+                    return null;
+                }
 
                 return model;
             },
@@ -579,7 +605,9 @@ function registerCallerGetMixin(ctx: ExtensionContext) {
 
             getVarModels: function (this: ProcedureCall) {
                 const model = this.getProcedureModel();
-                if (!model) return [];
+                if (!model) {
+                    return [];
+                }
                 return model
                     .getParameters()
                     .map(param => (param as ObservableParameterModel).getVariableModel())
@@ -640,7 +668,9 @@ function registerCallerMutator(ctx: ExtensionContext) {
         mutationToDom: function (this: ProcedureCall) {
             const container = Blockly.utils.xml.createElement('mutation');
             const model = this.getProcedureModel();
-            if (!model) return container;
+            if (!model) {
+                return container;
+            }
 
             container.setAttribute('name', model.getName());
             for (const param of model.getParameters()) {
@@ -658,7 +688,9 @@ function registerCallerMutator(ctx: ExtensionContext) {
             for (const node of xmlElement.childNodes) {
                 if (node.nodeName.toLowerCase() === 'arg') {
                     const paramName = (node as Element).getAttribute('name');
-                    if (paramName) params.push(paramName);
+                    if (paramName) {
+                        params.push(paramName);
+                    }
                 }
             }
             this._deserialize(name, params);
@@ -685,7 +717,9 @@ function registerCallerMutator(ctx: ExtensionContext) {
 
         _deserialize: function (this: ProcedureCall, name: string, params: string[]) {
             this.setFieldValue(name, 'NAME');
-            if (!this._model) this._model = this._findProcedureModel(name, params);
+            if (!this._model) {
+                this._model = this._findProcedureModel(name, params);
+            }
             if (this.getProcedureModel()) {
                 this._initBlockWithProcedureModel();
             } else {
@@ -722,7 +756,9 @@ function registerCallerUpdateShapeMixin(ctx: ExtensionContext) {
         },
 
         doProcedureUpdate: function (this: ProcedureCall) {
-            if (!this.getProcedureModel() || this.isDeadOrDying()) return;
+            if (!this.getProcedureModel() || this.isDeadOrDying()) {
+                return;
+            }
             const id = this.getProcedureModel().getId();
             if (!this._getTargetWorkspace().getProcedureMap().has(id) && !this.isInFlyout) {
                 this.dispose(true);
@@ -757,7 +793,9 @@ function registerCallerUpdateShapeMixin(ctx: ExtensionContext) {
             for (const [idx, param] of this._prevParams.entries()) {
                 const target = this.getInputTargetBlock(`ARG${idx}`);
                 const previousParam = param as ObservableParameterModel;
-                if (target) this._argsMap.set(previousParam.getId(), target);
+                if (target) {
+                    this._argsMap.set(previousParam.getId(), target);
+                }
             }
         },
 
@@ -781,7 +819,9 @@ function registerCallerUpdateShapeMixin(ctx: ExtensionContext) {
 
         _addParamertersLabel: function (this: ProcedureCall) {
             const topRow = this.getInput('TOPROW');
-            if (!topRow) return;
+            if (!topRow) {
+                return;
+            }
             if (this.getProcedureModel().getParameters().length) {
                 if (!this.getField('WITH')) {
                     topRow.appendField('with', 'WITH');
@@ -808,7 +848,9 @@ function registerCallerUpdateShapeMixin(ctx: ExtensionContext) {
         _reattachBlocks: function (this: ProcedureCall) {
             const params = this.getProcedureModel().getParameters();
             for (const [idx, param] of params.entries()) {
-                if (!this._argsMap.has(param.getId())) continue;
+                if (!this._argsMap.has(param.getId())) {
+                    continue;
+                }
                 const input = this.getInput(`ARG${idx}`);
                 const connection = input?.connection;
                 const previousTarget = this._argsMap.get(param.getId());
@@ -842,15 +884,25 @@ function registerCallerOnChangeMixin(ctx: ExtensionContext) {
     const Blockly = ctx.Blockly;
     const procedureCallerOnChangeMixin = {
         onchange: function (this: ProcedureCall, event: Blockly.Events.Abstract) {
-            if (this.disposed || this.workspace.isFlyout) return;
-            if (event.type === Blockly.Events.BLOCK_MOVE) this._updateArgsMap();
-            if (event.type !== Blockly.Events.FINISHED_LOADING && !this._eventIsCreatingThisBlockDuringPaste(event)) return;
+            if (this.disposed || this.workspace.isFlyout) {
+                return;
+            }
+            if (event.type === Blockly.Events.BLOCK_MOVE) {
+                this._updateArgsMap();
+            }
+            if (event.type !== Blockly.Events.FINISHED_LOADING && !this._eventIsCreatingThisBlockDuringPaste(event)) {
+                return;
+            }
 
-            if (this.getProcedureModel()) return;
+            if (this.getProcedureModel()) {
+                return;
+            }
 
             const name = this.getFieldValue('NAME');
             let def = Blockly.Procedures.getDefinition(name, this.workspace);
-            if (!this._defMatches(def)) def = null;
+            if (!this._defMatches(def)) {
+                def = null;
+            }
             if (!def) {
                 Blockly.Events.setGroup(event.group || true);
                 this._model = this._createDef(this.getFieldValue('NAME'), this._paramsFromSerializedState);
@@ -908,7 +960,9 @@ function registerCallerContextMenuMixin(ctx: ExtensionContext) {
     const Blockly = ctx.Blockly;
     const procedureCallerContextMenuMixin = {
         customContextMenu: function (this: ProcedureCall, options: Array<Blockly.ContextMenuRegistry.ContextMenuOption | Blockly.ContextMenuRegistry.LegacyContextMenuOption>) {
-            if (!(this.workspace as Blockly.WorkspaceSvg).isMovable()) return;
+            if (!(this.workspace as Blockly.WorkspaceSvg).isMovable()) {
+                return;
+            }
 
             const name = this.getFieldValue('NAME');
             const workspace = this.workspace as Blockly.WorkspaceSvg;

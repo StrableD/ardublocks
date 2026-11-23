@@ -1,9 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WebClient } from '../../src/frontend/WebClient';
 
 describe('WebClient Unit Tests', () => {
-    let mockSerial: any;
-    let mockUsb: any;
+    let mockSerial: {
+        requestPort: ReturnType<typeof vi.fn>;
+        getPorts: ReturnType<typeof vi.fn>;
+    };
+    let mockUsb: Record<string, unknown>;
     let client: WebClient;
 
     beforeEach(() => {
@@ -69,6 +72,6 @@ describe('WebClient Unit Tests', () => {
     });
 
     it('throws error on uploadCode as not implemented yet', async () => {
-        await expect(client.uploadCode('/tmp/sketch.hex', {} as any)).rejects.toThrow('Upload functionality is not implemented yet.');
+        await expect(client.uploadCode('/tmp/sketch.hex', {} as unknown as { fqbn: string })).rejects.toThrow('Upload functionality is not implemented yet.');
     });
 });

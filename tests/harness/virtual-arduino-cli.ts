@@ -30,6 +30,34 @@ export interface VirtualPlatform {
     installed: boolean;
 }
 
+export interface BoardListItem {
+    port: string;
+    hardware_id: string;
+    protocol: string;
+    properties: Record<string, string>;
+    matching: Array<{ name: string; fqbn: string }>;
+}
+
+export interface InstalledDeviceItem {
+    name: string;
+    fqbn: string;
+}
+
+export interface PlatformListItem {
+    id: string;
+    installedVersion: string;
+    latestVersion: string;
+    name: string;
+    installed: boolean;
+}
+
+export interface LibraryListItem {
+    name: string;
+    version: string;
+    author: string;
+    sentence: string;
+}
+
 export interface VirtualBoardDef {
     name: string;
     fqbn: string;
@@ -182,10 +210,10 @@ export class VirtualArduinoCLI {
         return this.version;
     }
 
-    public async listBoards(): Promise<any[]> {
-        const result: any[] = [];
+    public async listBoards(): Promise<BoardListItem[]> {
+        const result: BoardListItem[] = [];
         for (const [_, port] of this.ports.entries()) {
-            const matching: any[] = [];
+            const matching: Array<{ name: string; fqbn: string }> = [];
             if (port.connectedBoard) {
                 matching.push({
                     name: port.connectedBoard.name,
@@ -203,7 +231,7 @@ export class VirtualArduinoCLI {
         return result;
     }
 
-    public async listInstalledDevices(): Promise<any[]> {
+    public async listInstalledDevices(): Promise<InstalledDeviceItem[]> {
         return this.installedBoards.map(board => ({
             name: board.name,
             fqbn: board.fqbn
@@ -214,14 +242,14 @@ export class VirtualArduinoCLI {
         if (code === undefined || code === null) {
             throw new Error('No sketch code provided for compilation');
         }
-        if (!board || !board.fqbn) {
+        if (!board?.fqbn) {
             throw new Error('Target board FQBN is required for compilation');
         }
 
         // Check if platform is installed
         const platformId = board.fqbn.split(':').slice(0, 2).join(':');
         const platform = this.platforms.get(platformId);
-        if (!platform || !platform.installed) {
+        if (!platform?.installed) {
             throw new Error(`Platform '${platformId}' is not installed for board '${board.fqbn}'`);
         }
 
@@ -242,13 +270,12 @@ export class VirtualArduinoCLI {
         // Validate library dependencies (#include <...>)
         const includeRegex = /#include\s+[<"]([^>"]+)[>"]/g;
         const builtInHeaders = ['Arduino.h', 'WiFi.h', 'SPI.h', 'Wire.h', 'EEPROM.h', 'SoftwareSerial.h', 'HID.h'];
-        let match;
-        while ((match = includeRegex.exec(code)) !== null) {
+        for (const match of code.matchAll(includeRegex)) {
             const header = match[1];
             if (!builtInHeaders.includes(header)) {
                 const libName = header.replace('.h', '');
                 const lib = this.libraries.get(libName) || Array.from(this.libraries.values()).find(l => l.headerFile === header);
-                if (!lib || !lib.installed) {
+                if (!lib?.installed) {
                     throw new Error(`Compilation error: ${header}: No such file or directory. Please install the required library.`);
                 }
             }
@@ -265,7 +292,7 @@ export class VirtualArduinoCLI {
         if (!sketchPath) {
             throw new Error('Sketch path is required for upload');
         }
-        if (!board || !board.fqbn) {
+        if (!board?.fqbn) {
             throw new Error('Board FQBN is required for upload');
         }
         if (!port) {
@@ -366,10 +393,10 @@ export class VirtualArduinoCLI {
         this.bridge.emit('serial-data', data);
     }
 
-    public async listPlatforms(): Promise<any[]> {
+    public async listPlatforms(): Promise<PlatformListItem[]> {
         return Array.from(this.platforms.values()).map(p => ({
             id: p.id,
-            installedVersion: p.installed ? p.installedVersion : '',
+            installedVersion: p.installed ? p.installedVersion || '' : '',
             latestVersion: p.latestVersion || '1.0.0',
             name: p.name,
             installed: p.installed
@@ -418,7 +445,7 @@ export class VirtualArduinoCLI {
         }
     }
 
-    public async listLibraries(): Promise<any[]> {
+    public async listLibraries(): Promise<LibraryListItem[]> {
         return Array.from(this.libraries.values())
             .filter(l => l.installed)
             .map(l => ({
@@ -441,7 +468,9 @@ export class VirtualArduinoCLI {
             this.libraries.set(libraryId, lib);
         } else {
             lib.installed = true;
-            if (version) lib.version = version;
+            if (version) {
+                lib.version = version;
+            }
         }
     }
 

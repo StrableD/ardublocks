@@ -49,4 +49,3 @@ export abstract class CodeGenerator extends BlocklyCodeGenerator implements Lang
     /** Escapes and quotes a string literal for target code output. */
     abstract quote(string: string): string;
 }
-

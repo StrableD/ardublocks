@@ -1,7 +1,7 @@
-import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
+import { Order } from '@ardublocks/extensions/generators/builtin';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
 import spiExtension from '@/extensions/first-party/spi';
 import { SPINames } from '@/extensions/first-party/spi/names';
-import { Order } from '@ardublocks/extensions/generators/builtin';
 
 describe('SPI Extension', () => {
     let tester: ExtensionTester;

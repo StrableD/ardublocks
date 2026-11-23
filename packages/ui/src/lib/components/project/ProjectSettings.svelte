@@ -5,184 +5,183 @@
   Header toolbar item and modal dialog for configuring project settings: project name, target microcontroller board, and serial port.
 -->
 <script lang="ts">
-    import * as InputGroup from '$lib/components/ui/input-group/index.js';
-    import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
-    import * as Dialog from '$lib/components/ui/dialog/index.js';
-    import * as Field from '$lib/components/ui/field/index.js';
-    import { Input } from '$lib/components/ui/input/index.js';
-    import { Settings } from '@lucide/svelte';
-    import { onMount } from 'svelte';
-    import { projectTitle, selectedLanguage, selectedDevice, selectedPort } from '$lib/stores/projectStore';
-    import { get } from 'svelte/store';
-    import type { Device } from '@ardublocks/devices';
-    import PortSelect from '../hardware/PortSelect.svelte';
-    import DeviceSelect from '../hardware/DeviceSelect.svelte';
-    import * as m from '$lib/paraglide/messages.js';
-    import type { BlockGui } from '$lib/controller/BlockGui';
+import type { Device } from '@ardublocks/devices';
+import { logger } from '@ardublocks/logging/frontend';
+import { Settings } from '@lucide/svelte';
+import { onMount } from 'svelte';
+import { get } from 'svelte/store';
+import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
+import * as Dialog from '$lib/components/ui/dialog/index.js';
+import * as Field from '$lib/components/ui/field/index.js';
+import { Input } from '$lib/components/ui/input/index.js';
+import * as InputGroup from '$lib/components/ui/input-group/index.js';
+import type { BlockGui } from '$lib/controller/BlockGui';
+import * as m from '$lib/paraglide/messages.js';
+import { projectTitle, selectedDevice, selectedLanguage, selectedPort } from '$lib/stores/projectStore';
+import DeviceSelect from '../hardware/DeviceSelect.svelte';
+import PortSelect from '../hardware/PortSelect.svelte';
 
-    let projectName = $state('');
-    let language = $state('');
-    let device = $state<Device | undefined>();
-    let port = $state<string | undefined>();
+let projectName = $state('');
+let language = $state('');
+let device = $state<Device | undefined>();
+let port = $state<string | undefined>();
 
-    let gui = $state<BlockGui | undefined>(undefined);
+let gui = $state<BlockGui | undefined>(undefined);
 
-    let openProjectSettings = $state(false);
+let openProjectSettings = $state(false);
 
-    let ports = $state<Map<string, Device | undefined>>(new Map());
-    let portsMap = $state<Map<string, string | undefined>>(new Map());
-    let devices = $state<Device[]>([]);
-    let selectedDeviceIndex = $state(-1);
-    let isLoadingDevices = $state(false);
-    let isLoadingPorts = $state(false);
+let ports = $state<Map<string, Device | undefined>>(new Map());
+let portsMap = $state<Map<string, string | undefined>>(new Map());
+let devices = $state<Device[]>([]);
+let selectedDeviceIndex = $state(-1);
+let isLoadingDevices = $state(false);
+let isLoadingPorts = $state(false);
 
-    /**
-     * Initializes component state from project stores and initializes the BlockGui controller.
-     */
-    onMount(() => {
-        projectName = get(projectTitle);
-        language = get(selectedLanguage) ?? '';
-        device = get(selectedDevice);
-        port = get(selectedPort);
-        if (port) {
-            portsMap.set(port, port);
+/**
+ * Initializes component state from project stores and initializes the BlockGui controller.
+ */
+onMount(() => {
+    projectName = get(projectTitle);
+    language = get(selectedLanguage) ?? '';
+    device = get(selectedDevice);
+    port = get(selectedPort);
+    if (port) {
+        portsMap.set(port, port);
+    }
+
+    async function initializeBlockGui() {
+        const { BlockGui } = await import('$lib/controller/BlockGui');
+        gui = await BlockGui.init();
+        await Promise.all([loadDevices(), loadPorts()]);
+    }
+
+    initializeBlockGui();
+});
+
+/**
+ * Synchronizes the selected Device object when the device dropdown index changes.
+ */
+$effect(() => {
+    if (selectedDeviceIndex >= 0 && selectedDeviceIndex < devices.length) {
+        const selected = devices[selectedDeviceIndex];
+        if (device?.getFQBN() !== selected.getFQBN()) {
+            device = selected;
         }
+    } else if (selectedDeviceIndex === -1) {
+        device = undefined;
+    }
+});
 
-        async function initializeBlockGui() {
-            const { BlockGui } = await import('$lib/controller/BlockGui');
-            gui = await BlockGui.init();
-            await Promise.all([
-                loadDevices(),
-                loadPorts()
-            ]);
+/**
+ * Synchronizes the dropdown index when the active Device object changes.
+ */
+$effect(() => {
+    if (device && devices.length > 0) {
+        const index = devices.findIndex(d => d.getFQBN() === device?.getFQBN());
+        if (index !== selectedDeviceIndex) {
+            selectedDeviceIndex = index;
         }
+    } else {
+        selectedDeviceIndex = -1;
+    }
+});
 
-        initializeBlockGui();
-    });
+/**
+ * Persists updated project configuration into global Svelte stores and closes the modal.
+ */
+function handleSave() {
+    projectTitle.set(projectName);
+    selectedLanguage.set('arduino'); // For now, only Arduino is supported
+    selectedDevice.set(device);
+    if (device && gui) {
+        gui.device.setCurrentDevice(device.getFQBN());
+    }
+    selectedPort.set(port);
+    openProjectSettings = false;
+}
 
-    /**
-     * Synchronizes the selected Device object when the device dropdown index changes.
-     */
-    $effect(() => {
-        if (selectedDeviceIndex >= 0 && selectedDeviceIndex < devices.length) {
-            const selected = devices[selectedDeviceIndex];
-            if (device?.getFQBN() !== selected.getFQBN()) {
-                device = selected;
+/**
+ * Loads available platform devices from Arduino runtime.
+ */
+async function loadDevices() {
+    if (!gui) {
+        const { BlockGui } = await import('$lib/controller/BlockGui');
+        gui = await BlockGui.init();
+    }
+    isLoadingDevices = true;
+    try {
+        devices = await gui.device.listAvailableDevices();
+    } catch (err) {
+        logger.warn('Could not load devices:', { error: err });
+    } finally {
+        isLoadingDevices = false;
+    }
+}
+
+/**
+ * Retrieves a list of available serial ports from connected boards.
+ */
+async function loadPorts() {
+    if (!gui) {
+        const { BlockGui } = await import('$lib/controller/BlockGui');
+        gui = await BlockGui.init();
+    }
+    isLoadingPorts = true;
+    try {
+        const availablePorts = (await gui?.device.listConnectedDevices(true)) || [];
+        const portList: [string, Device | undefined][] = [];
+        for (const item of availablePorts) {
+            const portName = item.board?.port;
+            if (portName) {
+                portList.push([portName, item.device]);
             }
-        } else if (selectedDeviceIndex === -1) {
-            device = undefined;
         }
-    });
+        ports = new Map<string, Device | undefined>(portList);
 
-    /**
-     * Synchronizes the dropdown index when the active Device object changes.
-     */
-    $effect(() => {
-        if (device && devices.length > 0) {
-            const index = devices.findIndex(d => d.getFQBN() === device?.getFQBN());
-            if (index !== selectedDeviceIndex) {
-                selectedDeviceIndex = index;
-            }
-        } else {
-            selectedDeviceIndex = -1;
+        const newMap = new Map(portList.map(p => [p[0], p[1]?.getName() || p[0]]));
+        if (port && !newMap.has(port)) {
+            newMap.set(port, port);
         }
-    });
+        portsMap = newMap;
+    } catch (err) {
+        logger.warn('Could not load ports:', { error: err });
+    } finally {
+        isLoadingPorts = false;
+    }
+}
 
-    /**
-     * Persists updated project configuration into global Svelte stores and closes the modal.
-     */
-    function handleSave() {
-        projectTitle.set(projectName);
-        selectedLanguage.set('arduino'); // For now, only Arduino is supported
-        selectedDevice.set(device);
-        if (device && gui) {
-            gui.device.setCurrentDevice(device.getFQBN());
-        }
-        selectedPort.set(port);
-        openProjectSettings = false;
+/**
+ * Updates port selection and auto-selects matching board device definition.
+ *
+ * @param newPort - The newly selected serial port identifier.
+ */
+function handlePortChange(newPort: string) {
+    port = newPort;
+    const matched = ports.get(newPort);
+    if (matched) {
+        device = matched;
+    }
+}
+
+/**
+ * Opens the project settings dialog and populates available devices and ports in background if needed.
+ */
+async function openSettings() {
+    openProjectSettings = true;
+    projectName = get(projectTitle);
+    device = get(selectedDevice);
+    port = get(selectedPort);
+    if (port && !portsMap.has(port)) {
+        portsMap.set(port, port);
     }
 
-    /**
-     * Loads available platform devices from Arduino runtime.
-     */
-    async function loadDevices() {
-        if (!gui) {
-            const { BlockGui } = await import('$lib/controller/BlockGui');
-            gui = await BlockGui.init();
-        }
-        isLoadingDevices = true;
-        try {
-            devices = await gui.device.listAvailableDevices();
-        } catch (err) {
-            console.warn("Could not load devices:", err);
-        } finally {
-            isLoadingDevices = false;
-        }
+    if (devices.length === 0) {
+        void loadDevices();
     }
-
-    /**
-     * Retrieves a list of available serial ports from connected boards.
-     */
-    async function loadPorts() {
-        if (!gui) {
-            const { BlockGui } = await import('$lib/controller/BlockGui');
-            gui = await BlockGui.init();
-        }
-        isLoadingPorts = true;
-        try {
-            const availablePorts = (await gui?.device.listConnectedDevices(true)) || [];
-            const portList = availablePorts
-                .filter(item => item.board?.port != null)
-                .map((item): [string, Device | undefined] => [item.board.port!, item.device]);
-            ports = new Map<string, Device | undefined>(portList);
-
-            const newMap = new Map(portList.map(p => [
-                p[0],
-                p[1]?.getName() || p[0]
-            ]));
-            if (port && !newMap.has(port)) {
-                newMap.set(port, port);
-            }
-            portsMap = newMap;
-        } catch (err) {
-            console.warn("Could not load ports:", err);
-        } finally {
-            isLoadingPorts = false;
-        }
+    if (portsMap.size === 0) {
+        void loadPorts();
     }
-
-    /**
-     * Updates port selection and auto-selects matching board device definition.
-     *
-     * @param newPort - The newly selected serial port identifier.
-     */
-    function handlePortChange(newPort: string) {
-        port = newPort;
-        const matched = ports.get(newPort);
-        if (matched) {
-            device = matched;
-        }
-    }
-
-    /**
-     * Opens the project settings dialog and populates available devices and ports in background if needed.
-     */
-    async function openSettings() {
-        openProjectSettings = true;
-        projectName = get(projectTitle);
-        device = get(selectedDevice);
-        port = get(selectedPort);
-        if (port && !portsMap.has(port)) {
-            portsMap.set(port, port);
-        }
-
-        if (devices.length === 0) {
-            void loadDevices();
-        }
-        if (portsMap.size === 0) {
-            void loadPorts();
-        }
-    }
+}
 </script>
 
 

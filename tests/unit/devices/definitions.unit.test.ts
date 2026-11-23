@@ -1,6 +1,6 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'fs';
-import { join, resolve } from 'path';
 
 interface PinDefinition {
     pinId: string | number;
@@ -73,10 +73,7 @@ describe('Device Definitions Domain Validation', () => {
             expect(def.pins.length).toBeGreaterThan(0);
 
             for (const pin of def.pins) {
-                expect(
-                    typeof pin.pinId === 'string' || typeof pin.pinId === 'number',
-                    `${file}: pinId must be string or number`
-                ).toBe(true);
+                expect(typeof pin.pinId === 'string' || typeof pin.pinId === 'number', `${file}: pinId must be string or number`).toBe(true);
                 expect(Array.isArray(pin.type), `${file}: pin.type must be array`).toBe(true);
                 expect(pin.type.length).toBeGreaterThan(0);
                 expect(pin.label, `${file}: pin.label must be non-empty string`).toBeTypeOf('string');

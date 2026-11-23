@@ -1,9 +1,7 @@
-import { describe, it, expect, beforeEach } from 'vitest';
 import { get } from 'svelte/store';
-import { projectTitle, selectedLanguage, selectedDevice, selectedPort } from './projectStore';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { Device } from '../../../../devices/src/types';
-
-
+import { projectTitle, selectedDevice, selectedLanguage, selectedPort } from './projectStore';
 
 describe('projectStore Unit Tests', () => {
     beforeEach(() => {

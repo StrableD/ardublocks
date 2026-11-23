@@ -1,5 +1,5 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ExtensionTester } from '@tests/shared/extension-tester';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import logicExtension from '@/extensions/builtin/logic';
 import { LogicNames } from '@/extensions/builtin/logic/names';
 
@@ -53,7 +53,7 @@ describe('Builtin Extension: Logic', () => {
             const b = tester.createBlockWithFields(LogicNames.BOOLEAN, { BOOL: 'FALSE' });
             tester.connectValueInput(block, 'A', a);
             tester.connectValueInput(block, 'B', b);
-            
+
             const code = tester.generator.blockToCode(block) as [string, number];
             expect(code[0]).toBe('true > false');
         });
@@ -70,7 +70,7 @@ describe('Builtin Extension: Logic', () => {
             const block = tester.createBlockWithFields(LogicNames.OPERATION, { OP: 'OR' });
             const a = tester.createBlockWithFields(LogicNames.BOOLEAN, { BOOL: 'TRUE' });
             tester.connectValueInput(block, 'A', a);
-            
+
             const code = tester.generator.blockToCode(block) as [string, number];
             expect(code[0]).toBe('true || false');
         });
@@ -81,7 +81,7 @@ describe('Builtin Extension: Logic', () => {
             const block = tester.createBlock(LogicNames.NEGATE);
             const a = tester.createBlockWithFields(LogicNames.BOOLEAN, { BOOL: 'TRUE' });
             tester.connectValueInput(block, 'BOOL', a);
-            
+
             const code = tester.generator.blockToCode(block) as [string, number];
             expect(code[0]).toBe('!true');
         });
@@ -100,7 +100,7 @@ describe('Builtin Extension: Logic', () => {
             const block = tester.createBlock(LogicNames.TERNARY);
             const cond = tester.createBlockWithFields(LogicNames.BOOLEAN, { BOOL: 'TRUE' });
             tester.connectValueInput(block, 'IF', cond);
-            
+
             const code = tester.generator.blockToCode(block) as [string, number];
             expect(code[0]).toBe('true ? false : false');
         });
@@ -112,16 +112,16 @@ describe('Builtin Extension: Logic', () => {
             const code = tester.generator.blockToCode(block) as string;
             expect(code).toBe('if (false) {\n}\n');
         });
-        
+
         it('generates if statement with condition', () => {
             const block = tester.createBlock(LogicNames.IF);
             const cond = tester.createBlockWithFields(LogicNames.BOOLEAN, { BOOL: 'TRUE' });
             tester.connectValueInput(block, 'IF0', cond);
-            
+
             const code = tester.generator.blockToCode(block) as string;
             expect(code).toBe('if (true) {\n}\n');
         });
-        
+
         // Edge cases like mutators for else-if and else are harder to test manually without mutator triggers,
         // but we test the basic code generation behavior here.
     });

@@ -1,10 +1,11 @@
-import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
-import serialExtension from '@/extensions/first-party/serial';
-import { SerialNames } from '@/extensions/first-party/serial/names';
-import eventsExtension from '@/extensions/builtin/events';
-import { EventNames } from '@/extensions/builtin/events/names';
 import { Order } from '@ardublocks/extensions/generators/builtin';
 import { defineBlocks } from '@ardublocks/extensions/sdk';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
+import type * as Blockly from 'blockly';
+import eventsExtension from '@/extensions/builtin/events';
+import { EventNames } from '@/extensions/builtin/events/names';
+import serialExtension from '@/extensions/first-party/serial';
+import { SerialNames } from '@/extensions/first-party/serial/names';
 
 describe('Serial Extension', () => {
     let tester: ExtensionTester;
@@ -72,17 +73,20 @@ describe('Serial Extension', () => {
                 output: 'Number'
             };
 
-            await tester.activateExtension({
-                contributes: {
-                    blocks: defineBlocks([baudBlockDef]),
-                    toolbox: { kind: 'block', type: 'baud_num' },
-                    generator: {
-                        arduino: {
-                            baud_num: (b: any) => [String(b.getFieldValue('NUM')), Order.ATOMIC]
+            await tester.activateExtension(
+                {
+                    contributes: {
+                        blocks: defineBlocks([baudBlockDef]),
+                        toolbox: { kind: 'block', type: 'baud_num' },
+                        generator: {
+                            arduino: {
+                                baud_num: (b: Blockly.Block) => [String(b.getFieldValue('NUM')), Order.ATOMIC]
+                            }
                         }
                     }
-                }
-            }, 'test.baud');
+                },
+                'test.baud'
+            );
 
             const beginBlock = tester.createBlock(SerialNames.BEGIN);
             const numBlock = tester.createBlockWithFields('baud_num', { NUM: 115200 });
@@ -172,7 +176,6 @@ describe('Serial Extension', () => {
             findUntilBlock.setFieldValue('\\n', 'TERMINATOR');
             expect(tester.generateBlockCode(findUntilBlock)).toEqual(['Serial.findUntil("OK", "\\\\n")', 1]);
         });
-
     });
 
     describe('Workflow & Workspace Code Generation and Compilation', () => {
@@ -194,4 +197,3 @@ describe('Serial Extension', () => {
         });
     });
 });
-

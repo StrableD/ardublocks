@@ -1,7 +1,7 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/svelte';
-import { describe, it, expect } from 'vitest';
-import DeviceSelect from './DeviceSelect.svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { describe, expect, it } from 'vitest';
 import { Device } from '../../../../../devices/src/types';
+import DeviceSelect from './DeviceSelect.svelte';
 
 describe('DeviceSelect.svelte Component', () => {
     const uno = Device.fromJson({
@@ -67,37 +67,37 @@ describe('DeviceSelect.svelte Component', () => {
         expect(screen.getByText('Arduino Uno')).toBeTruthy();
     });
 
-	it('handles empty devices list gracefully', () => {
-		render(DeviceSelect, {
-			props: {
-				devices: [],
-				selectedDevice: -1
-			}
-		});
+    it('handles empty devices list gracefully', () => {
+        render(DeviceSelect, {
+            props: {
+                devices: [],
+                selectedDevice: -1
+            }
+        });
 
-		expect(screen.getByText(/Select device/i)).toBeTruthy();
-	});
+        expect(screen.getByText(/Select device/i)).toBeTruthy();
+    });
 
-	it('renders dropdown options in the correct order when clicked', async () => {
-		const { getByRole, getAllByRole } = render(DeviceSelect, {
-			props: {
-				devices: [uno, mega],
-				selectedDevice: -1
-			}
-		});
+    it('renders dropdown options in the correct order when clicked', async () => {
+        const { getByRole } = render(DeviceSelect, {
+            props: {
+                devices: [uno, mega],
+                selectedDevice: -1
+            }
+        });
 
-		const trigger = getByRole('button', { name: /Select device/i });
-		await fireEvent.keyDown(trigger, { key: 'Enter', code: 'Enter' });
+        const trigger = getByRole('button', { name: /Select device/i });
+        await fireEvent.keyDown(trigger, { key: 'Enter', code: 'Enter' });
 
-		// Bits-ui renders content in a portal or inline, usually as 'option'
-		await waitFor(() => {
-			const options = screen.getAllByRole('option');
-			expect(options).toHaveLength(2);
-			expect(options[0].textContent).toContain('Arduino Uno');
-			expect(options[1].textContent).toContain('Arduino Mega 2560');
-		});
+        // Bits-ui renders content in a portal or inline, usually as 'option'
+        await waitFor(() => {
+            const options = screen.getAllByRole('option');
+            expect(options).toHaveLength(2);
+            expect(options[0].textContent).toContain('Arduino Uno');
+            expect(options[1].textContent).toContain('Arduino Mega 2560');
+        });
 
-		// Close dropdown to prevent lingering async body-scroll-lock cleanups
-		await fireEvent.keyDown(trigger, { key: 'Escape', code: 'Escape' });
-	});
+        // Close dropdown to prevent lingering async body-scroll-lock cleanups
+        await fireEvent.keyDown(trigger, { key: 'Escape', code: 'Escape' });
+    });
 });
