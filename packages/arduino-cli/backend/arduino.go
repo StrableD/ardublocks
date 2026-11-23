@@ -147,6 +147,8 @@ func (s *ArduinoService) GetVersion() string {
 	return resp.Version
 }
 
+var systemPortScanner = scanSystemSerialPorts
+
 func (s *ArduinoService) ListBoards() ([]BoardInfo, error) {
 	if err := s.ensureInit(); err != nil {
 		return nil, err
@@ -193,7 +195,7 @@ func (s *ArduinoService) ListBoards() ([]BoardInfo, error) {
 	}
 
 	// Merge native OS system serial ports
-	systemPorts := scanSystemSerialPorts()
+	systemPorts := systemPortScanner()
 	for _, sysBoard := range systemPorts {
 		if sysBoard.Port == nil || *sysBoard.Port == "" {
 			continue
