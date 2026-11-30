@@ -1,7 +1,7 @@
 <script lang="ts">
 import type { Device } from '@ardublocks/devices';
-import * as Select from '$lib/components/ui/select/index.js';
-import * as m from '$lib/paraglide/messages.js';
+import * as Select from '#lib/components/ui/select/index.js';
+import * as m from '#lib/paraglide/messages.js';
 
 /**
  * Props for the DeviceSelect component.

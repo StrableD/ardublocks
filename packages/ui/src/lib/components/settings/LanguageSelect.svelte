@@ -6,9 +6,9 @@
   updating the Paraglide i18n runtime and persisting the preference to app settings.
 -->
 <script lang="ts">
-import * as Select from '$lib/components/ui/select/index.js';
-import { locales, setLocale } from '$lib/paraglide/runtime';
-import { settings } from '$lib/settings.svelte';
+import * as Select from '#lib/components/ui/select/index.js';
+import { locales, setLocale } from '#lib/paraglide/runtime.js';
+import { settings } from '#lib/settings.svelte.ts';
 
 type SupportedLocale = (typeof locales)[number];
 
@@ -34,7 +34,7 @@ async function setLanguage(newLanguage: string) {
     settings.value.language = newLanguage;
     setLocale(newLanguage as SupportedLocale, { reload: false });
     try {
-        const { BlockGui } = await import('$lib/controller/BlockGui');
+        const { BlockGui } = await import('#lib/controller/BlockGui.ts');
         const gui = BlockGui.getInstance();
         if (gui) {
             gui.setLocale(newLanguage);

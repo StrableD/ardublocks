@@ -5,12 +5,12 @@
   Dialog modal prompting the user for project initialization parameters when creating a fresh project.
 -->
 <script lang="ts">
-import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
-import * as Dialog from '$lib/components/ui/dialog/index.js';
-import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-import * as Field from '$lib/components/ui/field/index.js';
-import { Input } from '$lib/components/ui/input/index.js';
-import * as m from '$lib/paraglide/messages.js';
+import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+import * as Dialog from '#lib/components/ui/dialog/index.js';
+import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+import * as Field from '#lib/components/ui/field/index.js';
+import { Input } from '#lib/components/ui/input/index.js';
+import * as m from '#lib/paraglide/messages.js';
 
 /**
  * Properties accepted by the CreateNewProject dialog component.

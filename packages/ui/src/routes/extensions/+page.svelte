@@ -9,10 +9,10 @@
 import { logger } from '@ardublocks/logging/frontend';
 import { ArrowLeft } from '@lucide/svelte';
 import { onMount } from 'svelte';
-import ExtensionCard from '$lib/components/extensions/ExtensionCard.svelte';
-import type { Extension } from '$lib/components/extensions/extension';
-import type { BlockGui } from '$lib/controller/BlockGui';
-import * as m from '$lib/paraglide/messages.js';
+import ExtensionCard from '#lib/components/extensions/ExtensionCard.svelte';
+import type { Extension } from '#lib/components/extensions/extension.ts';
+import type { BlockGui } from '#lib/controller/BlockGui.ts';
+import * as m from '#lib/paraglide/messages.js';
 
 /**
  * Internal view model representing an extension item with active and builtin flags.
@@ -66,7 +66,7 @@ async function loadExtensions() {
  */
 onMount(() => {
     async function initializeBlockGui() {
-        const { BlockGui } = await import('$lib/controller/BlockGui');
+        const { BlockGui } = await import('#lib/controller/BlockGui.ts');
         gui = await BlockGui.init();
         await loadExtensions();
     }

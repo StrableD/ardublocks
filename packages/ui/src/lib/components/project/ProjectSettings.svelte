@@ -10,14 +10,14 @@ import { logger } from '@ardublocks/logging/frontend';
 import { Settings } from '@lucide/svelte';
 import { onMount } from 'svelte';
 import { get } from 'svelte/store';
-import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
-import * as Dialog from '$lib/components/ui/dialog/index.js';
-import * as Field from '$lib/components/ui/field/index.js';
-import { Input } from '$lib/components/ui/input/index.js';
-import * as InputGroup from '$lib/components/ui/input-group/index.js';
-import type { BlockGui } from '$lib/controller/BlockGui';
-import * as m from '$lib/paraglide/messages.js';
-import { projectTitle, selectedDevice, selectedLanguage, selectedPort } from '$lib/stores/projectStore';
+import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+import * as Dialog from '#lib/components/ui/dialog/index.js';
+import * as Field from '#lib/components/ui/field/index.js';
+import { Input } from '#lib/components/ui/input/index.js';
+import * as InputGroup from '#lib/components/ui/input-group/index.js';
+import type { BlockGui } from '#lib/controller/BlockGui.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { projectTitle, selectedDevice, selectedLanguage, selectedPort } from '#lib/stores/projectStore.ts';
 import DeviceSelect from '../hardware/DeviceSelect.svelte';
 import PortSelect from '../hardware/PortSelect.svelte';
 
@@ -50,7 +50,7 @@ onMount(() => {
     }
 
     async function initializeBlockGui() {
-        const { BlockGui } = await import('$lib/controller/BlockGui');
+        const { BlockGui } = await import('#lib/controller/BlockGui.ts');
         gui = await BlockGui.init();
         await Promise.all([loadDevices(), loadPorts()]);
     }
@@ -105,7 +105,7 @@ function handleSave() {
  */
 async function loadDevices() {
     if (!gui) {
-        const { BlockGui } = await import('$lib/controller/BlockGui');
+        const { BlockGui } = await import('#lib/controller/BlockGui.ts');
         gui = await BlockGui.init();
     }
     isLoadingDevices = true;
@@ -123,7 +123,7 @@ async function loadDevices() {
  */
 async function loadPorts() {
     if (!gui) {
-        const { BlockGui } = await import('$lib/controller/BlockGui');
+        const { BlockGui } = await import('#lib/controller/BlockGui.ts');
         gui = await BlockGui.init();
     }
     isLoadingPorts = true;

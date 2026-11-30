@@ -5,9 +5,9 @@
   Slide-out drawer panel enabling configuration of global application preferences like interface language and dark mode.
 -->
 <script lang="ts">
-import { Label } from '$lib/components/ui/label/index.js';
-import * as Sheet from '$lib/components/ui/sheet/index.js';
-import * as m from '$lib/paraglide/messages.js';
+import { Label } from '#lib/components/ui/label/index.js';
+import * as Sheet from '#lib/components/ui/sheet/index.js';
+import * as m from '#lib/paraglide/messages.js';
 
 import LanguageSelect from './LanguageSelect.svelte';
 import ThemeToggle from './ThemeToggle.svelte';

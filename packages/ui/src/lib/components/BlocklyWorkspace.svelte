@@ -3,8 +3,8 @@ import { Puzzle } from '@lucide/svelte';
 import * as Blockly from 'blockly';
 import { mode } from 'mode-watcher';
 import { onMount } from 'svelte';
-import ExtensionsModal from '$lib/components/extensions/ExtensionsModal.svelte';
-import * as m from '$lib/paraglide/messages.js';
+import ExtensionsModal from '#lib/components/extensions/ExtensionsModal.svelte';
+import * as m from '#lib/paraglide/messages.js';
 
 /**
  * Props for the BlocklyWorkspace component.
@@ -50,7 +50,7 @@ onMount(() => {
 $effect(() => {
     const activeTheme = mode.current ?? 'dark';
     if (mounted) {
-        import('$lib/controller/theme').then(({ lightTheme, darkTheme }) => {
+        import('#lib/controller/theme.ts').then(({ lightTheme, darkTheme }) => {
             const mainWorkspace = Blockly.getMainWorkspace();
             if (mainWorkspace instanceof Blockly.WorkspaceSvg) {
                 mainWorkspace.setTheme(activeTheme === 'dark' ? darkTheme : lightTheme);

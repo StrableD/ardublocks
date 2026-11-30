@@ -7,9 +7,9 @@
 -->
 <script lang="ts">
 import { TriangleAlert } from '@lucide/svelte';
-import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
-import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
-import * as m from '$lib/paraglide/messages.js';
+import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
+import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+import * as m from '#lib/paraglide/messages.js';
 
 /**
  * Properties accepted by the UnsupportedBrowserWarning component.

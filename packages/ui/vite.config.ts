@@ -1,4 +1,5 @@
 import { join, resolve } from 'node:path';
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
 import tailwindcss from '@tailwindcss/vite';
 import wails from '@wailsio/runtime/plugins/vite';
@@ -19,7 +20,19 @@ export default defineConfig({
             ]
         }),
         tailwindcss(),
-        sveltekit(),
+        sveltekit({
+            compilerOptions: {
+                runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
+            },
+
+            adapter: adapter({
+                pages: 'build',
+                assets: 'build',
+                fallback: 'index.html',
+                strict: false
+            }),
+            paths: { relative: true }
+        }),
         wails('../../apps/ardublocks/frontend/bindings'),
         {
             name: 'wails-custom-js-fallback',
