@@ -1,28 +1,20 @@
-<!--
-  @component
-  Layout
-  
-  Root layout component for ArduBlocks GUI, initializing the BlockGui subsystem,
-  configuring global environment variables, syncing settings and language preferences,
-  and handling global file operations (save/load project).
--->
 <script lang="ts">
 import type { CodingLanguage } from '@ardublocks/extensions/';
 import { logger } from '@ardublocks/logging/frontend';
-import * as m from '$lib/paraglide/messages.js';
-import { getLocale, isLocale, setLocale } from '$lib/paraglide/runtime';
+import * as m from '#lib/paraglide/messages.js';
+import { getLocale, isLocale, setLocale } from '#lib/paraglide/runtime.js';
 import './layout.css';
 import { Settings } from '@lucide/svelte';
 import { ModeWatcher } from 'mode-watcher';
 import { onMount } from 'svelte';
-import { browser } from '$app/environment';
-import favicon from '$lib/assets/favicon.svg';
-import FileDropdown from '$lib/components/project/FileDropdown.svelte';
-import ProjectSettings from '$lib/components/project/ProjectSettings.svelte';
-import SettingsSheet from '$lib/components/settings/SettingsSheet.svelte';
-import { Button } from '$lib/components/ui/button';
-import { settings } from '$lib/settings.svelte';
-import { selectedDevice, selectedLanguage } from '$lib/stores/projectStore.js';
+import favicon from '#lib/assets/favicon.svg';
+import FileDropdown from '#lib/components/project/FileDropdown.svelte';
+import ProjectSettings from '#lib/components/project/ProjectSettings.svelte';
+import SettingsSheet from '#lib/components/settings/SettingsSheet.svelte';
+import { Button } from '#lib/components/ui/button/index.ts';
+import { settings } from '#lib/settings.svelte.ts';
+import { selectedDevice, selectedLanguage } from '#lib/stores/projectStore.js';
+import { browser } from '$app/env';
 
 if (browser) {
     (
@@ -50,7 +42,7 @@ onMount(async () => {
     if (!browser) {
         return;
     }
-    const { BlockGui } = await import('$lib/controller/BlockGui');
+    const { BlockGui } = await import('#lib/controller/BlockGui.ts');
     const gui = await BlockGui.init();
     gui.setLocale(settings.value.language);
     isAppReady = true;
@@ -91,7 +83,7 @@ interface WindowWithFilePicker extends Window {
 }
 
 async function applyProjectData(projectData: ProjectData) {
-    const { BlockGui } = await import('$lib/controller/BlockGui');
+    const { BlockGui } = await import('#lib/controller/BlockGui.ts');
     const gui = await BlockGui.init();
 
     if (projectData.workspace) {
@@ -119,7 +111,7 @@ async function applyProjectData(projectData: ProjectData) {
  */
 async function saveProject() {
     try {
-        const { BlockGui } = await import('$lib/controller/BlockGui');
+        const { BlockGui } = await import('#lib/controller/BlockGui.ts');
         const gui = await BlockGui.init();
         let workspaceState: Record<string, unknown> = {};
         try {
@@ -168,7 +160,10 @@ async function saveProject() {
                     types: [
                         {
                             description: 'Ardublocks Project (*.ab)',
-                            accept: { 'application/vnd.ardublocks+json': ['.ab'], 'application/json': ['.ab'] }
+                            accept: {
+                                'application/vnd.ardublocks+json': ['.ab'],
+                                'application/json': ['.ab']
+                            }
                         }
                     ]
                 });
@@ -307,7 +302,14 @@ async function loadProject() {
 }
 </script>
 
-
+<!--
+  @component
+  Layout
+  
+  Root layout component for ArduBlocks GUI, initializing the BlockGui subsystem,
+  configuring global environment variables, syncing settings and language preferences,
+  and handling global file operations (save/load project).
+-->
 <ModeWatcher />
 <svelte:head><link rel="icon" href={favicon} /></svelte:head>
 
@@ -320,7 +322,7 @@ async function loadProject() {
 				<FileDropdown
 					unsavedChanges={true}
 					onNewProject={() => {
-						import("$lib/controller/BlockGui").then(({ BlockGui }) => {
+						import("#lib/controller/BlockGui.ts").then(({ BlockGui }) => {
 							BlockGui.init().then((gui) => {
 								gui.workspace.loadState({});
 								$selectedDevice = undefined;
@@ -335,12 +337,12 @@ async function loadProject() {
 
 			<ProjectSettings />
 
-			<Button
-				variant="outline"
-				size="icon-lg"
-				onclick={() => (settingsOpen = true)}><Settings /></Button
-			>
-		</header>
+      <Button
+        variant="outline"
+        size="icon-lg"
+        onclick={() => settingsOpen = true}
+      ><Settings /></Button>
+    </header>
 
 		<SettingsSheet bind:open={settingsOpen} />
 		<main class="flex-1 min-h-0 overflow-hidden px-4 pb-4">

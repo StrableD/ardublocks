@@ -1,11 +1,11 @@
 <script lang="ts">
 import { tick } from 'svelte';
-import { Button } from '$lib/components/ui/button/index.js';
-import * as Card from '$lib/components/ui/card/index.js';
-import * as InputGroup from '$lib/components/ui/input-group/index.js';
-import * as Select from '$lib/components/ui/select/index.js';
-import * as m from '$lib/paraglide/messages.js';
-import { cn } from '$lib/utils.js';
+import { Button } from '#lib/components/ui/button/index.js';
+import * as Card from '#lib/components/ui/card/index.js';
+import * as InputGroup from '#lib/components/ui/input-group/index.js';
+import * as Select from '#lib/components/ui/select/index.js';
+import * as m from '#lib/paraglide/messages.js';
+import { cn } from '#lib/utils.js';
 
 /**
  * Props for the SerialConsole component.

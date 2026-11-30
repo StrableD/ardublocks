@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLFieldsetAttributes } from 'svelte/elements';
-import { cn, type WithElementRef } from '$lib/utils.js';
+import { cn, type WithElementRef } from '#lib/utils.js';
 
 let { ref = $bindable(null), class: className, children, ...restProps }: WithElementRef<HTMLFieldsetAttributes> = $props();
 </script>

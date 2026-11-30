@@ -6,8 +6,11 @@ import sharedConfig from './vitest.shared.ts';
 
 const sveltePlugins = [
     svelte({
-        configFile: resolve(import.meta.dirname, 'packages/ui/svelte.config.js'),
-        compilerOptions: { dev: true }
+        configFile: false,
+        compilerOptions: {
+            dev: true,
+            runes: ({ filename }) => (filename.split(/[/\\]/).includes('node_modules') ? undefined : true)
+        }
     }),
     svelteTesting()
 ];

@@ -1,7 +1,7 @@
 <script lang="ts">
 import { untrack } from 'svelte';
-import * as Select from '$lib/components/ui/select/index.js';
-import * as m from '$lib/paraglide/messages.js';
+import * as Select from '#lib/components/ui/select/index.js';
+import * as m from '#lib/paraglide/messages.js';
 
 /**
  * Props for the PortSelect component.

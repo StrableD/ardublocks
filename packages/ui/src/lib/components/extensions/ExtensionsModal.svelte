@@ -1,10 +1,10 @@
 <script lang="ts">
 import { logger } from '@ardublocks/logging/frontend';
-import ExtensionCard from '$lib/components/extensions/ExtensionCard.svelte';
-import type { Extension } from '$lib/components/extensions/extension';
-import * as Dialog from '$lib/components/ui/dialog/index.js';
-import type { BlockGui } from '$lib/controller/BlockGui';
-import * as m from '$lib/paraglide/messages.js';
+import ExtensionCard from '#lib/components/extensions/ExtensionCard.svelte';
+import type { Extension } from '#lib/components/extensions/extension.ts';
+import * as Dialog from '#lib/components/ui/dialog/index.js';
+import type { BlockGui } from '#lib/controller/BlockGui.ts';
+import * as m from '#lib/paraglide/messages.js';
 
 interface ExtensionItem extends Extension {
     isActive: boolean;
@@ -50,7 +50,7 @@ async function loadExtensions() {
 $effect(() => {
     if (open && !gui) {
         async function initializeBlockGui() {
-            const { BlockGui } = await import('$lib/controller/BlockGui');
+            const { BlockGui } = await import('#lib/controller/BlockGui.ts');
             gui = await BlockGui.init();
             await loadExtensions();
         }

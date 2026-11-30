@@ -6,10 +6,10 @@
   or load an existing project file, with overwrite warnings for unsaved changes.
 -->
 <script lang="ts">
-import { Button, buttonVariants } from '$lib/components/ui/button/index.js';
-import * as Dialog from '$lib/components/ui/dialog/index.js';
-import * as DropdownMenu from '$lib/components/ui/dropdown-menu/index.js';
-import * as m from '$lib/paraglide/messages.js';
+import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
+import * as Dialog from '#lib/components/ui/dialog/index.js';
+import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+import * as m from '#lib/paraglide/messages.js';
 
 /**
  * Properties accepted by the FileDropdown component.

@@ -7,8 +7,8 @@
 -->
 <script lang="ts">
 import { mode, setMode } from 'mode-watcher';
-import { Switch } from '$lib/components/ui/switch/index.js';
-import { settings } from '$lib/settings.svelte';
+import { Switch } from '#lib/components/ui/switch/index.js';
+import { settings } from '#lib/settings.svelte.ts';
 
 /**
  * Allowed theme mode values.

@@ -40,7 +40,7 @@ const mockGui = {
     }
 };
 
-vi.mock('$lib/controller/BlockGui', () => ({
+vi.mock('#lib/controller/BlockGui.ts', () => ({
     BlockGui: {
         init: vi.fn().mockResolvedValue(mockGui)
     }

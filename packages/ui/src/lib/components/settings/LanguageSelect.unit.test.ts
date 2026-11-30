@@ -1,8 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { BlockGui } from '$lib/controller/BlockGui';
-import * as m from '$lib/paraglide/messages';
-import * as runtime from '$lib/paraglide/runtime';
+import { BlockGui } from '#lib/controller/BlockGui.ts';
+import * as m from '#lib/paraglide/messages.js';
+import * as runtime from '#lib/paraglide/runtime.js';
 import { settings } from '../../settings.svelte';
 import LanguageSelect from './LanguageSelect.svelte';
 

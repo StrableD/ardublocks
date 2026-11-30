@@ -10,18 +10,18 @@ import type { Board, Port } from '@ardublocks/arduino-cli';
 import { logger } from '@ardublocks/logging/frontend';
 import { mode } from 'mode-watcher';
 import { onMount } from 'svelte';
-import BlocklyWorkspace from '$lib/components/BlocklyWorkspace.svelte';
-import CodeEditor from '$lib/components/code/CodeEditor.svelte';
-import CompileRunButtons from '$lib/components/code/CompileRunButtons.svelte';
-import Prompt from '$lib/components/Prompt.svelte';
-import SerialConsole from '$lib/components/SerialConsole.svelte';
-import UnsupportedBrowserWarning from '$lib/components/UnsupportedBrowserWarning.svelte';
-import * as Card from '$lib/components/ui/card/index.js';
-import * as Resizable from '$lib/components/ui/resizable/index.js';
-import type { BlockGui } from '$lib/controller/BlockGui';
-import * as m from '$lib/paraglide/messages.js';
-import { settings } from '$lib/settings.svelte';
-import { selectedDevice, selectedPort } from '$lib/stores/projectStore.js';
+import BlocklyWorkspace from '#lib/components/BlocklyWorkspace.svelte';
+import CodeEditor from '#lib/components/code/CodeEditor.svelte';
+import CompileRunButtons from '#lib/components/code/CompileRunButtons.svelte';
+import Prompt from '#lib/components/Prompt.svelte';
+import SerialConsole from '#lib/components/SerialConsole.svelte';
+import UnsupportedBrowserWarning from '#lib/components/UnsupportedBrowserWarning.svelte';
+import * as Card from '#lib/components/ui/card/index.js';
+import * as Resizable from '#lib/components/ui/resizable/index.js';
+import type { BlockGui } from '#lib/controller/BlockGui.ts';
+import * as m from '#lib/paraglide/messages.js';
+import { settings } from '#lib/settings.svelte.ts';
+import { selectedDevice, selectedPort } from '#lib/stores/projectStore.js';
 
 let gui: BlockGui | undefined;
 let blocklyDiv = $state<HTMLDivElement | undefined>(undefined);
@@ -41,7 +41,7 @@ onMount(() => {
     let unsubscribe: (() => void) | undefined;
 
     async function initializeBlockGui() {
-        const { BlockGui } = await import('$lib/controller/BlockGui');
+        const { BlockGui } = await import('#lib/controller/BlockGui.ts');
         gui = await BlockGui.init();
 
         if (blocklyDiv) {
