@@ -5,6 +5,7 @@ The frontend visual programming interface for ArduBlocks, built with **Svelte 5*
 ## Architecture & Overview
 
 The ArduBlocks GUI is structured around a centralized controller layer (`BlockGui` facade) that coordinates:
+
 - **Blockly Visual Canvas**: Custom Blockly workspace using the Zelos renderer, with customized light and dark theme palettes.
 - **Real-Time Code Generation**: Continuous synchronization from visual blocks to C++/Arduino source code using CodeMirror syntax highlighting.
 - **Hardware Integration**: Target board detection, FQBN selection, and serial port connection management via WebUSB / WebSerial or Electron backend IPC.
@@ -73,4 +74,3 @@ npm run build
 ```
 
 The production output is generated using `@sveltejs/adapter-static` for seamless embedding in both Web servers and the Electron desktop application shell.
-

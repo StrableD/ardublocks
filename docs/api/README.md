@@ -9,6 +9,7 @@ ArduBlocks uses **Wails v3** native service bindings for communication between t
 Backend capabilities are implemented as Go services registered with `application.NewService()` in `packages/core/backend/app.go`:
 
 1. **Service Registration (Go)**:
+
    ```go
    app := application.New(application.Options{
        Services: []application.Service{
@@ -25,6 +26,7 @@ Backend capabilities are implemented as Go services registered with `application
    `apps/ardublocks/frontend/bindings/ardublocks/packages/...`
 3. **Frontend Invocations**:
    Frontend controllers import the typed bindings directly without manual HTTP or IPC plumbing:
+
    ```ts
    import * as ArduinoService from '@/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js';
 
@@ -36,7 +38,9 @@ Backend capabilities are implemented as Go services registered with `application
 ## 🔌 Core Backend Services
 
 ### 1. ArduinoService (`packages/arduino-cli/backend`)
+
 Handles compilation, uploading, board discovery, platform management, and serial communication.
+
 - `Init() error`: Verifies or initializes the local `arduino-cli` binary.
 - `GetVersion() (string, error)`: Returns `arduino-cli` version.
 - `ListBoards() ([]Board, error)`: Detects attached development boards via serial/USB.
@@ -49,18 +53,24 @@ Handles compilation, uploading, board discovery, platform management, and serial
 - `SendSerial(data string) error`: Sends text data over serial port.
 
 ### 2. DeviceCatalogService (`packages/devices/backend`)
+
 Serves built-in hardware definitions for AVR, ESP32, and ESP8266 architectures.
+
 - `ListAll() []Device`: Returns all loaded device definitions from `devices/builtin/`.
 - `GetDeviceByFqbn(fqbn string) *Device`: Finds board metadata and pinout by FQBN string.
 
 ### 3. ExtensionService (`packages/extensions/backend`)
+
 Manages extension discovery and dynamically compiles TypeScript extension bundles on demand.
+
 - `List() []ExtensionCatalogEntry`: Returns discovered extensions from `extensions/builtin/` and `extensions/first-party/`.
 - `GetBundle(id string) (string, bool)`: Returns compiled JavaScript bundle for an extension.
 - `Reload() error`: Re-indexes extensions directory.
 
 ### 4. LoggingService (`packages/logging/backend`)
+
 Streams structured application events from the frontend to the backend logger.
+
 - `Log(entry LogEntry) error`: Writes frontend log entry (with level, timestamp, correlation metadata) to backend log outputs.
 
 ---
@@ -70,6 +80,7 @@ Streams structured application events from the frontend to the backend logger.
 ArduBlocks can be built and deployed as a headless web application via Wails v3 Server Build mode (`-tags server`).
 
 ### Building and Running
+
 ```bash
 # Build the standalone server binary
 task build:web
@@ -83,15 +94,18 @@ task run:docker PORT=8080
 ```
 
 ### Host and Port Configuration
+
 The server binds using `application.ServerOptions` configured in `packages/core/backend/app.go`:
+
 - **Default Host**: `0.0.0.0` (accessible across network and container boundaries)
 - **Default Port**: `8080`
 
 Override with environment variables:
-| Environment Variable | Fallback Variable | Default | Description |
-|---|---|---|---|
-| `HOST` | `WAILS_SERVER_HOST` | `0.0.0.0` | IP interface / hostname to bind |
-| `PORT` | `WAILS_SERVER_PORT` | `8080` | TCP port to listen on |
+
+| Environment Variable | Fallback Variable   | Default   | Description                     |
+| -------------------- | ------------------- | --------- | ------------------------------- |
+| `HOST`               | `WAILS_SERVER_HOST` | `0.0.0.0` | IP interface / hostname to bind |
+| `PORT`               | `WAILS_SERVER_PORT` | `8080`    | TCP port to listen on           |
 
 ```bash
 # Example: bind to localhost only on custom port 3000
@@ -99,6 +113,7 @@ PORT=3000 HOST=127.0.0.1 ./apps/ardublocks/bin/ardublocks-server
 ```
 
 ### Runtime Behavior & Endpoints
+
 1. **Startup Banner**: Prints structured log `Ardublocks web server listening host=... port=... url=http://...:port`.
 2. **Headless Execution**: Bypasses OS window and desktop menu creation, allowing execution on headless servers and minimal Docker containers without X11 or Wayland display servers.
 3. **Asset Serving**: Serves the embedded Svelte 5 single-page application at `/`.

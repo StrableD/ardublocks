@@ -33,7 +33,8 @@ describe('LanguageSelect.svelte Component', () => {
 
         const { getByRole } = render(LanguageSelect, { props: { id: 'lang-select' } });
 
-        const trigger = getByRole('button', { name: /English/i });
+        const trigger = getByRole('combobox');
+        expect(trigger.textContent).toMatch(/English/i);
         await fireEvent.keyDown(trigger, { key: 'Enter', code: 'Enter' });
 
         await waitFor(() => {
