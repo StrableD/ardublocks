@@ -39,24 +39,24 @@
     "license": "Apache-2.0",
     "dependencies": {
         "@wailsio/runtime": "^3.1.0",
-        "blockly": "^13.3.0"
+        "blockly": "^13.5.0"
     },
     "devDependencies": {
         "@biomejs/biome": "^2.5.5",
-        "@blockly/block-shareable-procedures": "^13.2.0",
-        "@microsoft/tsdoc": "^0.16.0",
+        "@blockly/block-shareable-procedures": "^13.5.0",
+        "@microsoft/tsdoc": "^0.17.1",
         "@octokit/core": "^7.0.6",
         "@octokit/plugin-rest-endpoint-methods": "^17.0.0",
-        "@playwright/test": "^1.49.0",
+        "@playwright/test": "^1.65.1",
         "@types/jsdom": "^30.0.0",
-        "@types/node": "^26.1.1",
-        "@types/w3c-web-serial": "^1.0.8",
+        "@types/node": "^26.6.6",
+        "@types/w3c-web-serial": "^1.0.9",
         "@types/w3c-web-usb": "^1.0.14",
         "@vitest/coverage-v8": "^4.1.11",
         "@vitest/ui": "^4.1.10",
         "fast-glob": "^3.3.3",
-        "globals": "^17.7.0",
-        "tsx": "^4.23.1",
+        "globals": "^17.14.0",
+        "tsx": "^4.23.15",
         "typescript": "^6.0.3",
         "vitest": "^4.1.10"
     },

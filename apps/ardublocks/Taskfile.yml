@@ -1,97 +1,97 @@
-version: '3'
+version: "3"
 
 vars:
-  APP_NAME: "ardublocks"
-  BIN_DIR: "bin"
-  PACKAGE_MANAGER: '{{.PACKAGE_MANAGER | default "npm"}}'
-  VITE_PORT: '{{.WAILS_VITE_PORT | default 9245}}'
-  GOOS: '{{.GOOS | default OS}}'
-  GOARCH: '{{.GOARCH | default ARCH}}'
-  OS_NAME: '{{if eq .GOOS "darwin"}}macos{{else if eq .GOOS "windows"}}windows{{else}}linux{{end}}'
-  ARCH_NAME: '{{if eq .GOARCH "amd64"}}x86_64{{else if eq .GOARCH "386"}}x86{{else}}{{.GOARCH}}{{end}}'
-  TARGET_SUFFIX: '{{.OS_NAME}}-{{.ARCH_NAME}}'
+    APP_NAME: "ardublocks"
+    BIN_DIR: "bin"
+    PACKAGE_MANAGER: '{{.PACKAGE_MANAGER | default "npm"}}'
+    VITE_PORT: "{{.WAILS_VITE_PORT | default 9245}}"
+    GOOS: "{{.GOOS | default OS}}"
+    GOARCH: "{{.GOARCH | default ARCH}}"
+    OS_NAME: '{{if eq .GOOS "darwin"}}macos{{else if eq .GOOS "windows"}}windows{{else}}linux{{end}}'
+    ARCH_NAME: '{{if eq .GOARCH "amd64"}}x86_64{{else if eq .GOARCH "386"}}x86{{else}}{{.GOARCH}}{{end}}'
+    TARGET_SUFFIX: "{{.OS_NAME}}-{{.ARCH_NAME}}"
 
 includes:
-  common: ./build/Taskfile.yml
-  windows: ./build/windows/Taskfile.yml
-  darwin: ./build/darwin/Taskfile.yml
-  linux: ./build/linux/Taskfile.yml
-  ios: ./build/ios/Taskfile.yml
-  android: ./build/android/Taskfile.yml
+    common: ./build/Taskfile.yml
+    windows: ./build/windows/Taskfile.yml
+    darwin: ./build/darwin/Taskfile.yml
+    linux: ./build/linux/Taskfile.yml
+    ios: ./build/ios/Taskfile.yml
+    android: ./build/android/Taskfile.yml
 
 tasks:
-  install:frontend:deps:
-    summary: Install frontend dependencies
-    cmds:
-      - echo "Dependencies are managed at the monorepo root."
+    install:frontend:deps:
+        summary: Install frontend dependencies
+        cmds:
+            - echo "Dependencies are managed at the monorepo root."
 
-  dev:frontend:
-    summary: Runs the frontend UI in dev mode
-    cmds:
-      - npm run dev --workspace @ardublocks/ui -- --port {{.VITE_PORT}} --strictPort
-    dir: ../..
+    dev:frontend:
+        summary: Runs the frontend UI in dev mode
+        cmds:
+            - npm run dev --workspace @ardublocks/ui -- --port {{.VITE_PORT}} --strictPort
+        dir: ../..
 
-  build:frontend:
-    summary: Builds the frontend UI
-    cmds:
-      - npm run build --workspace @ardublocks/ui
-    dir: ../..
+    build:frontend:
+        summary: Builds the frontend UI
+        cmds:
+            - npm run build --workspace @ardublocks/ui
+        dir: ../..
 
-  build:
-    summary: Builds the application
-    cmds:
-      - task: "{{.GOOS}}:build"
+    build:
+        summary: Builds the application
+        cmds:
+            - task: "{{.GOOS}}:build"
 
-  package:
-    summary: Packages a production build of the application
-    cmds:
-      - task: "{{.GOOS}}:package"
+    package:
+        summary: Packages a production build of the application
+        cmds:
+            - task: "{{.GOOS}}:package"
 
-  run:
-    summary: Runs the application
-    cmds:
-      - cmd: |
-          if [ -n "$FRONTEND_DEVSERVER_URL" ]; then
-            echo "Waiting for frontend dev server at $FRONTEND_DEVSERVER_URL..."
-            count=0
-            while ! wails3 tool checkport -u "$FRONTEND_DEVSERVER_URL" >/dev/null 2>&1; do
-              sleep 0.5
-              count=$((count + 1))
-              if [ "$count" -ge 60 ]; then
-                echo "Warning: timeout waiting for frontend dev server"
-                break
-              fi
-            done
-            echo "Frontend dev server is ready!"
-          fi
-      - task: "{{.GOOS}}:run"
+    run:
+        summary: Runs the application
+        cmds:
+            - cmd: |
+                  if [ -n "$FRONTEND_DEVSERVER_URL" ]; then
+                    echo "Waiting for frontend dev server at $FRONTEND_DEVSERVER_URL..."
+                    count=0
+                    while ! wails3 tool checkport -u "$FRONTEND_DEVSERVER_URL" >/dev/null 2>&1; do
+                      sleep 0.5
+                      count=$((count + 1))
+                      if [ "$count" -ge 60 ]; then
+                        echo "Warning: timeout waiting for frontend dev server"
+                        break
+                      fi
+                    done
+                    echo "Frontend dev server is ready!"
+                  fi
+            - task: "{{.GOOS}}:run"
 
-  dev:
-    summary: Runs the application in development mode
-    cmds:
-      - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
+    dev:
+        summary: Runs the application in development mode
+        cmds:
+            - wails3 dev -config ./build/config.yml -port {{.VITE_PORT}}
 
-  setup:docker:
-    summary: Builds Docker image for cross-compilation (~800MB download)
-    cmds:
-      - task: common:setup:docker
+    setup:docker:
+        summary: Builds Docker image for cross-compilation (~800MB download)
+        cmds:
+            - task: common:setup:docker
 
-  build:server:
-    summary: Builds the application in server mode (no GUI, HTTP server only)
-    cmds:
-      - task: common:build:server
+    build:server:
+        summary: Builds the application in server mode (no GUI, HTTP server only)
+        cmds:
+            - task: common:build:server
 
-  run:server:
-    summary: Runs the application in server mode
-    cmds:
-      - task: common:run:server
+    run:server:
+        summary: Runs the application in server mode
+        cmds:
+            - task: common:run:server
 
-  build:docker:
-    summary: Builds a Docker image for server mode deployment
-    cmds:
-      - task: common:build:docker
+    build:docker:
+        summary: Builds a Docker image for server mode deployment
+        cmds:
+            - task: common:build:docker
 
-  run:docker:
-    summary: Builds and runs the Docker image
-    cmds:
-      - task: common:run:docker
+    run:docker:
+        summary: Builds and runs the Docker image
+        cmds:
+            - task: common:run:docker

@@ -86,7 +86,8 @@ describe('DeviceSelect.svelte Component', () => {
             }
         });
 
-        const trigger = getByRole('button', { name: /Select device/i });
+        const trigger = getByRole('combobox');
+        expect(trigger.textContent).toMatch(/Select device/i);
         await fireEvent.keyDown(trigger, { key: 'Enter', code: 'Enter' });
 
         // Bits-ui renders content in a portal or inline, usually as 'option'

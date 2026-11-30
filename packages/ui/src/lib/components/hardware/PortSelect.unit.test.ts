@@ -71,7 +71,8 @@ describe('PortSelect.svelte Component', () => {
             }
         });
 
-        const trigger = getByRole('button', { name: /Select port/i });
+        const trigger = getByRole('combobox');
+        expect(trigger.textContent).toMatch(/Select port/i);
         await fireEvent.keyDown(trigger, { key: 'Enter', code: 'Enter' });
 
         await waitFor(() => {

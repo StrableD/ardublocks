@@ -1,269 +1,319 @@
 version: 2
 
 updates:
-  # =========================================================================
-  # Frontend / Svelte / UI (npm workspaces covering root, packages, & apps)
-  # =========================================================================
-  - package-ecosystem: "npm"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
-    pull-request-branch-name:
-      separator: "-"
-    commit-message:
-      prefix: "build(deps-ui)"
-      include: "scope"
-    labels:
-      - "type: dependencies"
-      - "scope: frontend"
-    # Frontend assigned and reviewed by Ronjar
-    assignees:
-      - "Ronjar"
-    reviewers:
-      - "Ronjar"
-    # Ignore major version bumps for grouped dependencies (handle in dedicated migration PRs)
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-    # Group dependencies to reduce PR noise
-    groups:
-      frontend-dependencies:
-        patterns:
-          - "*"
+    # =========================================================================
+    # Frontend / Svelte / UI (npm workspaces covering root, packages, & apps)
+    # =========================================================================
+    - package-ecosystem: "npm"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "06:00"
+          timezone: "Etc/UTC"
+      open-pull-requests-limit: 10
+      pull-request-branch-name:
+          separator: "-"
+      commit-message:
+          prefix: "build(deps-ui)"
+          include: "scope"
+      labels:
+          - "type: dependencies"
+          - "scope: frontend"
+      # Frontend assigned and reviewed by Ronjar
+      assignees:
+          - "Ronjar"
+      reviewers:
+          - "Ronjar"
+      # Ignore major version bumps for grouped dependencies (handle in dedicated migration PRs)
+      ignore:
+          - dependency-name: "*"
+            update-types: [ "version-update:semver-major" ]
+          - dependency-name: "typescript"
+            versions: [ "7.*" ]
+      # Group dependencies to reduce PR noise
+      groups:
+          frontend-dependencies:
+              patterns:
+                  - "*"
 
-  # =========================================================================
-  # Backend / Go: apps/ardublocks
-  # =========================================================================
-  - package-ecosystem: "gomod"
-    directory: "/apps/ardublocks"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
-    pull-request-branch-name:
-      separator: "-"
-    commit-message:
-      prefix: "build(deps-go)"
-      include: "scope"
-    labels:
-      - "type: dependencies"
-      - "scope: backend"
-    # Backend assigned and reviewed by StrableD
-    assignees:
-      - "StrableD"
-    reviewers:
-      - "StrableD"
-    # Ignore major version bumps and nightly pre-releases
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "*"
-        versions: ["*-nightly*"]
-    groups:
-      backend-dependencies:
-        patterns:
-          - "*"
+    - package-ecosystem: "npm"
+      directory: "/packages/ui"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "06:00"
+          timezone: "Etc/UTC"
+      open-pull-requests-limit: 10
+      pull-request-branch-name:
+          separator: "-"
+      commit-message:
+          prefix: "build(deps-ui)"
+          include: "scope"
+      labels:
+          - "type: dependencies"
+          - "scope: frontend"
+      assignees:
+          - "Ronjar"
+      reviewers:
+          - "Ronjar"
+      ignore:
+          - dependency-name: "*"
+            update-types: [ "version-update:semver-major" ]
+          - dependency-name: "typescript"
+            versions: [ "7.*" ]
+      groups:
+          frontend-dependencies:
+              patterns:
+                  - "*"
 
-  # =========================================================================
-  # Backend / Go: packages/arduino-cli
-  # =========================================================================
-  - package-ecosystem: "gomod"
-    directory: "/packages/arduino-cli"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
-    pull-request-branch-name:
-      separator: "-"
-    commit-message:
-      prefix: "build(deps-go)"
-      include: "scope"
-    labels:
-      - "type: dependencies"
-      - "scope: backend"
-    assignees:
-      - "StrableD"
-    reviewers:
-      - "StrableD"
-    # Ignore major version bumps and nightly pre-releases
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "*"
-        versions: ["*-nightly*"]
-    groups:
-      backend-dependencies:
-        patterns:
-          - "*"
+    - package-ecosystem: "npm"
+      directory: "/apps/playground"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "06:00"
+          timezone: "Etc/UTC"
+      open-pull-requests-limit: 10
+      pull-request-branch-name:
+          separator: "-"
+      commit-message:
+          prefix: "build(deps-ui)"
+          include: "scope"
+      labels:
+          - "type: dependencies"
+          - "scope: frontend"
+      assignees:
+          - "Ronjar"
+      reviewers:
+          - "Ronjar"
+      ignore:
+          - dependency-name: "*"
+            update-types: [ "version-update:semver-major" ]
+          - dependency-name: "typescript"
+            versions: [ "7.*" ]
+      groups:
+          frontend-dependencies:
+              patterns:
+                  - "*"
 
-  # =========================================================================
-  # Backend / Go: packages/core
-  # =========================================================================
-  - package-ecosystem: "gomod"
-    directory: "/packages/core"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
-    pull-request-branch-name:
-      separator: "-"
-    commit-message:
-      prefix: "build(deps-go)"
-      include: "scope"
-    labels:
-      - "type: dependencies"
-      - "scope: backend"
-    assignees:
-      - "StrableD"
-    reviewers:
-      - "StrableD"
-    # Ignore major version bumps and nightly pre-releases
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "*"
-        versions: ["*-nightly*"]
-    groups:
-      backend-dependencies:
-        patterns:
-          - "*"
+    # =========================================================================
+    # Backend / Go: apps/ardublocks
+    # =========================================================================
+    - package-ecosystem: "gomod"
+      directory: "/apps/ardublocks"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "06:00"
+          timezone: "Etc/UTC"
+      open-pull-requests-limit: 10
+      pull-request-branch-name:
+          separator: "-"
+      commit-message:
+          prefix: "build(deps-go)"
+          include: "scope"
+      labels:
+          - "type: dependencies"
+          - "scope: backend"
+      # Backend assigned and reviewed by StrableD
+      assignees:
+          - "StrableD"
+      reviewers:
+          - "StrableD"
+      # Ignore major version bumps
+      ignore:
+          - dependency-name: "*"
+            update-types: [ "version-update:semver-major" ]
+      groups:
+          backend-dependencies:
+              patterns:
+                  - "*"
 
-  # =========================================================================
-  # Backend / Go: packages/extensions
-  # =========================================================================
-  - package-ecosystem: "gomod"
-    directory: "/packages/extensions"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
-    pull-request-branch-name:
-      separator: "-"
-    commit-message:
-      prefix: "build(deps-go)"
-      include: "scope"
-    labels:
-      - "type: dependencies"
-      - "scope: backend"
-    assignees:
-      - "StrableD"
-    reviewers:
-      - "StrableD"
-    # Ignore major version bumps and nightly pre-releases
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "*"
-        versions: ["*-nightly*"]
-    groups:
-      backend-dependencies:
-        patterns:
-          - "*"
+    # =========================================================================
+    # Backend / Go: packages/arduino-cli
+    # =========================================================================
+    - package-ecosystem: "gomod"
+      directory: "/packages/arduino-cli"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "06:00"
+          timezone: "Etc/UTC"
+      open-pull-requests-limit: 10
+      pull-request-branch-name:
+          separator: "-"
+      commit-message:
+          prefix: "build(deps-go)"
+          include: "scope"
+      labels:
+          - "type: dependencies"
+          - "scope: backend"
+      assignees:
+          - "StrableD"
+      reviewers:
+          - "StrableD"
+      # Ignore major version bumps
+      ignore:
+          - dependency-name: "*"
+            update-types: [ "version-update:semver-major" ]
+      groups:
+          backend-dependencies:
+              patterns:
+                  - "*"
 
-  # =========================================================================
-  # Backend / Go: packages/devices
-  # =========================================================================
-  - package-ecosystem: "gomod"
-    directory: "/packages/devices"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
-    pull-request-branch-name:
-      separator: "-"
-    commit-message:
-      prefix: "build(deps-go)"
-      include: "scope"
-    labels:
-      - "type: dependencies"
-      - "scope: backend"
-    assignees:
-      - "StrableD"
-    reviewers:
-      - "StrableD"
-    # Ignore major version bumps and nightly pre-releases
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "*"
-        versions: ["*-nightly*"]
-    groups:
-      backend-dependencies:
-        patterns:
-          - "*"
+    # =========================================================================
+    # Backend / Go: packages/core
+    # =========================================================================
+    - package-ecosystem: "gomod"
+      directory: "/packages/core"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "06:00"
+          timezone: "Etc/UTC"
+      open-pull-requests-limit: 10
+      pull-request-branch-name:
+          separator: "-"
+      commit-message:
+          prefix: "build(deps-go)"
+          include: "scope"
+      labels:
+          - "type: dependencies"
+          - "scope: backend"
+      assignees:
+          - "StrableD"
+      reviewers:
+          - "StrableD"
+      # Ignore major version bumps
+      ignore:
+          - dependency-name: "*"
+            update-types: [ "version-update:semver-major" ]
+      groups:
+          backend-dependencies:
+              patterns:
+                  - "*"
 
-  # =========================================================================
-  # Backend / Go: packages/logging
-  # =========================================================================
-  - package-ecosystem: "gomod"
-    directory: "/packages/logging"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
-    pull-request-branch-name:
-      separator: "-"
-    commit-message:
-      prefix: "build(deps-go)"
-      include: "scope"
-    labels:
-      - "type: dependencies"
-      - "scope: backend"
-    assignees:
-      - "StrableD"
-    reviewers:
-      - "StrableD"
-    # Ignore major version bumps and nightly pre-releases
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "*"
-        versions: ["*-nightly*"]
-    groups:
-      backend-dependencies:
-        patterns:
-          - "*"
+    # =========================================================================
+    # Backend / Go: packages/extensions
+    # =========================================================================
+    - package-ecosystem: "gomod"
+      directory: "/packages/extensions"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "06:00"
+          timezone: "Etc/UTC"
+      open-pull-requests-limit: 10
+      pull-request-branch-name:
+          separator: "-"
+      commit-message:
+          prefix: "build(deps-go)"
+          include: "scope"
+      labels:
+          - "type: dependencies"
+          - "scope: backend"
+      assignees:
+          - "StrableD"
+      reviewers:
+          - "StrableD"
+      # Ignore major version bumps
+      ignore:
+          - dependency-name: "*"
+            update-types: [ "version-update:semver-major" ]
+      groups:
+          backend-dependencies:
+              patterns:
+                  - "*"
 
-  # =========================================================================
-  # CI / GitHub Actions Workflows
-  # =========================================================================
-  - package-ecosystem: "github-actions"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
-      timezone: "Etc/UTC"
-    open-pull-requests-limit: 10
-    pull-request-branch-name:
-      separator: "-"
-    commit-message:
-      prefix: "build(deps-ci)"
-      include: "scope"
-    labels:
-      - "type: dependencies"
-      - "scope: ci"
-    assignees:
-      - "StrableD"
-    reviewers:
-      - "StrableD"
-    groups:
-      actions-dependencies:
-        patterns:
-          - "*"
+    # =========================================================================
+    # Backend / Go: packages/devices
+    # =========================================================================
+    - package-ecosystem: "gomod"
+      directory: "/packages/devices"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "06:00"
+          timezone: "Etc/UTC"
+      open-pull-requests-limit: 10
+      pull-request-branch-name:
+          separator: "-"
+      commit-message:
+          prefix: "build(deps-go)"
+          include: "scope"
+      labels:
+          - "type: dependencies"
+          - "scope: backend"
+      assignees:
+          - "StrableD"
+      reviewers:
+          - "StrableD"
+      # Ignore major version bumps
+      ignore:
+          - dependency-name: "*"
+            update-types: [ "version-update:semver-major" ]
+      groups:
+          backend-dependencies:
+              patterns:
+                  - "*"
+
+    # =========================================================================
+    # Backend / Go: packages/logging
+    # =========================================================================
+    - package-ecosystem: "gomod"
+      directory: "/packages/logging"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "06:00"
+          timezone: "Etc/UTC"
+      open-pull-requests-limit: 10
+      pull-request-branch-name:
+          separator: "-"
+      commit-message:
+          prefix: "build(deps-go)"
+          include: "scope"
+      labels:
+          - "type: dependencies"
+          - "scope: backend"
+      assignees:
+          - "StrableD"
+      reviewers:
+          - "StrableD"
+      # Ignore major version bumps
+      ignore:
+          - dependency-name: "*"
+            update-types: [ "version-update:semver-major" ]
+      groups:
+          backend-dependencies:
+              patterns:
+                  - "*"
+
+    # =========================================================================
+    # CI / GitHub Actions Workflows
+    # =========================================================================
+    - package-ecosystem: "github-actions"
+      directory: "/"
+      schedule:
+          interval: "weekly"
+          day: "monday"
+          time: "06:00"
+          timezone: "Etc/UTC"
+      open-pull-requests-limit: 10
+      pull-request-branch-name:
+          separator: "-"
+      commit-message:
+          prefix: "build(deps-ci)"
+          include: "scope"
+      labels:
+          - "type: dependencies"
+          - "scope: ci"
+      assignees:
+          - "StrableD"
+      reviewers:
+          - "StrableD"
+      groups:
+          actions-dependencies:
+              patterns:
+                  - "*"
