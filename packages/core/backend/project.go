@@ -84,13 +84,51 @@ func ValidateProjectContent(content []byte) (*ArdublocksProject, error) {
 	return &proj, nil
 }
 
+// validateProjectPath ensures direct path operations are blocked in server mode
+// and confined to ARDUBLOCKS_PROJECTS_DIR when configured.
+func validateProjectPath(p string) (string, error) {
+	if isServer {
+		return "", errors.New("direct filesystem path access is disabled in server mode")
+	}
+	if p == "" {
+		return "", errors.New("project path cannot be empty")
+	}
+	clean := filepath.Clean(p)
+	if baseDir := strings.TrimSpace(os.Getenv("ARDUBLOCKS_PROJECTS_DIR")); baseDir != "" {
+		absBase, err := filepath.Abs(baseDir)
+		if err != nil {
+			return "", fmt.Errorf("invalid projects base dir: %w", err)
+		}
+		if resolvedBase, err := filepath.EvalSymlinks(absBase); err == nil {
+			absBase = resolvedBase
+		}
+		absTarget, err := filepath.Abs(clean)
+		if err != nil {
+			return "", fmt.Errorf("invalid project path: %w", err)
+		}
+		parentDir := filepath.Dir(absTarget)
+		if resolvedParent, err := filepath.EvalSymlinks(parentDir); err == nil {
+			absTarget = filepath.Join(resolvedParent, filepath.Base(absTarget))
+		}
+		rel, err := filepath.Rel(absBase, absTarget)
+		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return "", fmt.Errorf("project path %q escapes allowed directory", p)
+		}
+	}
+	return clean, nil
+}
+
 // SaveProjectToPath validates and writes the project file to the specified target path.
 func (s *ProjectService) SaveProjectToPath(targetPath string, content string) (*ProjectSaveResult, error) {
+	cleanPath, err := validateProjectPath(targetPath)
+	if err != nil {
+		return nil, err
+	}
 	if _, err := ValidateProjectContent([]byte(content)); err != nil {
 		return nil, fmt.Errorf("invalid project content: %w", err)
 	}
 
-	targetPath = EnsureProjectExtension(targetPath)
+	targetPath = EnsureProjectExtension(cleanPath)
 
 	if err := os.MkdirAll(filepath.Dir(targetPath), 0755); err != nil {
 		return nil, fmt.Errorf("failed to create directory: %w", err)
@@ -109,11 +147,15 @@ func (s *ProjectService) SaveProjectToPath(targetPath string, content string) (*
 
 // LoadProjectFromPath validates extension, reads file, parses and returns the project data.
 func (s *ProjectService) LoadProjectFromPath(chosen string) (*ProjectLoadResult, error) {
-	if !HasValidProjectExtension(chosen) {
+	cleanPath, err := validateProjectPath(chosen)
+	if err != nil {
+		return nil, err
+	}
+	if !HasValidProjectExtension(cleanPath) {
 		return nil, errors.New("invalid file type: only .ab files are supported")
 	}
 
-	data, err := os.ReadFile(chosen)
+	data, err := os.ReadFile(cleanPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read file: %w", err)
 	}
@@ -124,7 +166,7 @@ func (s *ProjectService) LoadProjectFromPath(chosen string) (*ProjectLoadResult,
 
 	return &ProjectLoadResult{
 		Success: true,
-		Path:    chosen,
+		Path:    cleanPath,
 		Content: string(data),
 		Message: "Project loaded successfully",
 	}, nil

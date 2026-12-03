@@ -21,7 +21,10 @@ export default defineConfig({
             name: 'web',
             use: {
                 ...devices['Desktop Chrome'],
-                baseURL: 'http://localhost:8080'
+                baseURL: 'http://localhost:8080',
+                extraHTTPHeaders: {
+                    'X-Ardublocks-Token': 'e2e-test-token'
+                }
             }
         }
     ],
@@ -30,6 +33,9 @@ export default defineConfig({
         cwd: resolve(import.meta.dirname, '../..'),
         port: 8080,
         reuseExistingServer: !process.env.CI,
-        timeout: 120 * 1000
+        timeout: 120 * 1000,
+        env: {
+            ARDUBLOCKS_SERVER_TOKEN: 'e2e-test-token'
+        }
     }
 });

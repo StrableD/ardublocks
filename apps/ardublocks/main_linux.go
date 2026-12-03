@@ -7,6 +7,7 @@ package main
 */
 import "C"
 import (
+	"log/slog"
 	"os"
 	"os/exec"
 	"unsafe"
@@ -29,6 +30,7 @@ func ensureWebKitSandboxCompatibility() {
 
 	cmd := exec.Command("bwrap", "--ro-bind", "/", "/", "--dev", "/dev", "true")
 	if err := cmd.Run(); err != nil {
+		slog.Warn("WebKit Bubblewrap sandbox unavailable; disabling WebKit sandbox (lesser isolation for untrusted content)", "error", err)
 		setEnv("WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS", "1")
 	}
 }

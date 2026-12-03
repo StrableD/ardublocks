@@ -112,6 +112,8 @@ GEMINI.md
 !README.md
 !CHANGELOG.md
 !LICENSE.md
+!SECURITY.md
+.npmrc.local
 .agents/
 test-results/
 playwright-report/

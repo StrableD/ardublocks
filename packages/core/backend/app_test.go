@@ -59,15 +59,24 @@ func TestAssetMiddleware(t *testing.T) {
 		t.Errorf("Expected bundle body, got '%s'", recExt.Body.String())
 	}
 
-	// Test 4: Valid extension bundle OPTIONS
+	// Test 4: Valid extension bundle OPTIONS with allowed vs disallowed Origin
 	reqExtOptions := httptest.NewRequest(http.MethodOptions, "/extensions/test-ext/index.js", nil)
+	reqExtOptions.Header.Set("Origin", "http://localhost:5173")
 	recExtOptions := httptest.NewRecorder()
 	handler.ServeHTTP(recExtOptions, reqExtOptions)
 	if recExtOptions.Code != http.StatusOK {
 		t.Errorf("Expected 200 for OPTIONS, got %d", recExtOptions.Code)
 	}
-	if recExtOptions.Header().Get("Access-Control-Allow-Origin") != "*" {
-		t.Errorf("Expected Access-Control-Allow-Origin: *")
+	if recExtOptions.Header().Get("Access-Control-Allow-Origin") != "http://localhost:5173" {
+		t.Errorf("Expected Access-Control-Allow-Origin: http://localhost:5173, got %q", recExtOptions.Header().Get("Access-Control-Allow-Origin"))
+	}
+
+	reqExtEvil := httptest.NewRequest(http.MethodOptions, "/extensions/test-ext/index.js", nil)
+	reqExtEvil.Header.Set("Origin", "https://evil.example")
+	recExtEvil := httptest.NewRecorder()
+	handler.ServeHTTP(recExtEvil, reqExtEvil)
+	if recExtEvil.Header().Get("Access-Control-Allow-Origin") != "" {
+		t.Errorf("Expected empty Access-Control-Allow-Origin for untrusted origin, got %q", recExtEvil.Header().Get("Access-Control-Allow-Origin"))
 	}
 
 	// Test 5: Fallback for unhandled path
@@ -128,5 +137,54 @@ func TestCreateApp_EnvOptions(t *testing.T) {
 	app2 := CreateAppWithContext(ctx)
 	if app2 == nil {
 		t.Fatalf("Expected valid app instance with WAILS_SERVER_HOST and WAILS_SERVER_PORT")
+	}
+}
+
+func TestResolveServerAddress_DefaultLocalhost(t *testing.T) {
+	t.Setenv("HOST", "")
+	t.Setenv("WAILS_SERVER_HOST", "")
+	t.Setenv("PORT", "")
+	t.Setenv("WAILS_SERVER_PORT", "")
+
+	host, port := resolveServerAddress()
+	if host != "127.0.0.1" {
+		t.Errorf("Expected default host 127.0.0.1, got %q", host)
+	}
+	if port != 8080 {
+		t.Errorf("Expected default port 8080, got %d", port)
+	}
+}
+
+func TestServerAuthMiddleware(t *testing.T) {
+	protected := ServerAuthMiddleware("secret-token", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+
+	// Unauthenticated request rejected
+	req := httptest.NewRequest(http.MethodGet, "/", nil)
+	rec := httptest.NewRecorder()
+	protected.ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Errorf("Expected 401 without token, got %d", rec.Code)
+	}
+
+	// Bearer token accepted
+	reqBearer := httptest.NewRequest(http.MethodGet, "/", nil)
+	reqBearer.Header.Set("Authorization", "Bearer secret-token")
+	recBearer := httptest.NewRecorder()
+	protected.ServeHTTP(recBearer, reqBearer)
+	if recBearer.Code != http.StatusOK {
+		t.Errorf("Expected 200 with bearer token, got %d", recBearer.Code)
+	}
+
+	// Query token accepted and sets HttpOnly cookie
+	reqQuery := httptest.NewRequest(http.MethodGet, "/?token=secret-token", nil)
+	recQuery := httptest.NewRecorder()
+	protected.ServeHTTP(recQuery, reqQuery)
+	if recQuery.Code != http.StatusOK {
+		t.Errorf("Expected 200 with query token, got %d", recQuery.Code)
+	}
+	if len(recQuery.Result().Cookies()) == 0 {
+		t.Errorf("Expected auth cookie to be set")
 	}
 }

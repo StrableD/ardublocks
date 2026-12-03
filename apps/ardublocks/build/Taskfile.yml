@@ -141,9 +141,9 @@ tasks:
         # If bundled Puppertino exists, prefer it. Otherwise, try to fetch, but don't fail build on error.
         if [ ! -f frontend/public/puppertino/puppertino.css ]; then
           echo "No bundled Puppertino found. Attempting to fetch from GitHub..."
-          if curl -fsSL https://raw.githubusercontent.com/codedgar/Puppertino/main/dist/css/full.css -o frontend/public/puppertino/puppertino.css; then
-            curl -fsSL https://raw.githubusercontent.com/codedgar/Puppertino/main/LICENSE -o frontend/public/puppertino/LICENSE || true
-            echo "Puppertino CSS downloaded to frontend/public/puppertino/puppertino.css"
+          if curl -fsSL https://raw.githubusercontent.com/codedgar/Puppertino/main/dist/css/full.css -o frontend/public/puppertino/puppertino.css && \
+             curl -fsSL https://raw.githubusercontent.com/codedgar/Puppertino/main/LICENSE -o frontend/public/puppertino/LICENSE; then
+            echo "Puppertino CSS and LICENSE downloaded to frontend/public/puppertino/"
           else
             echo "Warning: Could not fetch Puppertino CSS. Proceeding without download since template may bundle it."
           fi
