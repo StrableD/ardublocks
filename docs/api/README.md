@@ -10,28 +10,28 @@ Backend capabilities are implemented as Go services registered with `application
 
 1. **Service Registration (Go)**:
 
-   ```go
-   app := application.New(application.Options{
-       Services: []application.Service{
-           application.NewService(logging.NewLoggingService()),
-           application.NewService(devices.NewDeviceCatalogService()),
-           application.NewService(arduino.NewArduinoService()),
-           application.NewService(extensionService),
-       },
-       // ...
-   })
-   ```
+    ```go
+    app := application.New(application.Options{
+        Services: []application.Service{
+            application.NewService(logging.NewLoggingService()),
+            application.NewService(devices.NewDeviceCatalogService()),
+            application.NewService(arduino.NewArduinoService()),
+            application.NewService(extensionService),
+        },
+        // ...
+    })
+    ```
 2. **Auto-Generated TypeScript Bindings**:
    Wails analyzes registered services during `task dev:desktop` or `wails3 generate` and outputs TypeScript modules into:
    `apps/ardublocks/frontend/bindings/ardublocks/packages/...`
 3. **Frontend Invocations**:
    Frontend controllers import the typed bindings directly without manual HTTP or IPC plumbing:
 
-   ```ts
-   import * as ArduinoService from '@/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js';
+    ```ts
+    import * as ArduinoService from '@/bindings/ardublocks/packages/arduino-cli/backend/arduinoservice.js';
 
-   const version = await ArduinoService.GetVersion();
-   ```
+    const version = await ArduinoService.GetVersion();
+    ```
 
 ---
 
