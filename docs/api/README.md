@@ -97,15 +97,18 @@ task run:docker PORT=8080
 
 The server binds using `application.ServerOptions` configured in `packages/core/backend/app.go`:
 
-- **Default Host**: `0.0.0.0` (accessible across network and container boundaries)
+- **Default Host**: `127.0.0.1` (localhost-only by default; set `HOST=0.0.0.0` explicitly for container/LAN exposure)
 - **Default Port**: `8080`
+- **Authentication**: Server mode requires a token (`ARDUBLOCKS_SERVER_TOKEN`, or a random token generated and logged at startup).
 
 Override with environment variables:
 
-| Environment Variable | Fallback Variable   | Default   | Description                     |
-| -------------------- | ------------------- | --------- | ------------------------------- |
-| `HOST`               | `WAILS_SERVER_HOST` | `0.0.0.0` | IP interface / hostname to bind |
-| `PORT`               | `WAILS_SERVER_PORT` | `8080`    | TCP port to listen on           |
+| Environment Variable        | Fallback Variable   | Default     | Description                                               |
+| --------------------------- | ------------------- | ----------- | --------------------------------------------------------- |
+| `HOST`                      | `WAILS_SERVER_HOST` | `127.0.0.1` | IP interface / hostname to bind                           |
+| `PORT`                      | `WAILS_SERVER_PORT` | `8080`      | TCP port to listen on                                     |
+| `ARDUBLOCKS_SERVER_TOKEN`   | —                   | random      | Bearer/query/cookie token for server mode                 |
+| `ARDUBLOCKS_ALLOWED_ORIGIN` | —                   | —           | Optional extra CORS origin for `/extensions/:id/index.js` |
 
 ```bash
 # Example: bind to localhost only on custom port 3000
