@@ -119,8 +119,15 @@ jobs:
               with:
                   node-version: 24
 
+            - name: Install Linux WebKit/GTK Dependencies
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
+
             - name: Run govulncheck
               run: |
+                  mkdir -p packages/ui/build
+                  touch packages/ui/build/.keep
                   go install golang.org/x/vuln/cmd/govulncheck@latest
                   for mod in apps/ardublocks packages/arduino-cli packages/core packages/devices packages/extensions packages/logging packages/ui; do
                     govulncheck -C "$mod" ./...
