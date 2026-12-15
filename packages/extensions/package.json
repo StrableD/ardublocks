@@ -29,7 +29,7 @@
     "devDependencies": {
         "@ardublocks/arduino-cli": "",
         "@ardublocks/devices": "",
-        "blockly": "^13.5.0"
+        "blockly": "^13.5.1"
     },
     "scripts": {
         "test": "vitest run"
