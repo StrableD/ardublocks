@@ -1,0 +1,19 @@
+ArduBlocks
+Copyright 2024-2026 ArduBlocks Contributors
+
+Core source code in apps/ and packages/ is licensed under the Mozilla Public
+License 2.0 (MPL-2.0). See LICENSE.
+
+Builtin and first-party extensions (extensions/) and device definitions
+(devices/) are licensed under the MIT License.
+
+Compiled binary distributions include and link github.com/arduino/arduino-cli
+(licensed under GNU General Public License v3.0, see COPYING). Consequently,
+compiled ArduBlocks binaries are distributed under the terms of the GPL-3.0.
+Corresponding source code is available at:
+https://github.com/StrableD/ardublocks
+
+Key third-party components include:
+- arduino-cli (https://github.com/arduino/arduino-cli) — GPL-3.0
+- Google Blockly (https://github.com/google/blockly) — Apache-2.0
+- Wails v3 (https://github.com/wailsapp/wails) — MIT
