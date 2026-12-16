@@ -3,6 +3,9 @@
     "private": true,
     "version": "0.0.1",
     "type": "module",
+    "exports": {
+        "./theme": "./src/lib/controller/theme.ts"
+    },
     "scripts": {
         "dev": "vite dev",
         "prebuild": "paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide",

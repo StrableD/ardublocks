@@ -146,6 +146,7 @@ tasks:
         deps: [ build:ui ]
         cmds:
             - npm --workspace @ardublocks/ui run check
+            - npm --workspace playground run check
             - npx tsc --noEmit -p tsconfig.json
 
     check:

@@ -1,15 +1,15 @@
 <script lang="ts">
-import type { FrontendExtensionMetadata } from '@/features/extensions/frontend/types';
-import { listExtensions } from '$lib/api/clients';
+import type { FrontendExtensionMetadata } from '@ardublocks/extensions/frontend';
+import { listExtensions } from '#lib/api/clients.js';
 import InstallButton from './InstallButton.svelte';
 
-const extensions: FrontendExtensionMetadata[] = $state([]);
+let extensions = $state<FrontendExtensionMetadata[]>([]);
 
 const loadExtensions = async () => {
-    await listExtensions().then(list => extensions.push(...list));
+    extensions = await listExtensions();
 };
 
-const props = $props();
+const props: Record<string, unknown> = $props();
 </script>
 
 {#snippet listEntry(entry: FrontendExtensionMetadata)}
@@ -17,7 +17,7 @@ const props = $props();
         <h2>{entry.manifest.name}</h2>
         <h4>{entry.manifest.id} – {entry.origin} – {entry.manifest.version}</h4>
         <p>{entry.manifest.description}</p>
-        <InstallButton extension={entry}></InstallButton>
+        <InstallButton extension={entry} />
     </div>
 {/snippet}
 

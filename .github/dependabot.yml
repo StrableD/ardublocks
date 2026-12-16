@@ -20,11 +20,11 @@ updates:
       labels:
           - "type: dependencies"
           - "scope: frontend"
-      # Frontend assigned and reviewed by Ronjar
+      # Frontend assigned and reviewed by StrableD
       assignees:
-          - "Ronjar"
+          - "StrableD"
       reviewers:
-          - "Ronjar"
+          - "StrableD"
       # Ignore major version bumps for grouped dependencies (handle in dedicated migration PRs)
       ignore:
           - dependency-name: "*"
@@ -54,9 +54,9 @@ updates:
           - "type: dependencies"
           - "scope: frontend"
       assignees:
-          - "Ronjar"
+          - "StrableD"
       reviewers:
-          - "Ronjar"
+          - "StrableD"
       ignore:
           - dependency-name: "*"
             update-types: [ "version-update:semver-major" ]
@@ -84,9 +84,9 @@ updates:
           - "type: dependencies"
           - "scope: frontend"
       assignees:
-          - "Ronjar"
+          - "StrableD"
       reviewers:
-          - "Ronjar"
+          - "StrableD"
       ignore:
           - dependency-name: "*"
             update-types: [ "version-update:semver-major" ]
