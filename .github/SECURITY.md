@@ -25,7 +25,7 @@ To help us triage and resolve the issue quickly, please provide:
 
 - A clear description of the vulnerability and its potential impact.
 - Step-by-step reproduction instructions or a proof-of-concept (PoC).
-- Relevant environment details (OS, Node.js version, browser / Electron version).
+- Relevant environment details (OS, Go/Node.js version, browser / Wails WebView).
 - Any proposed remediation or patch if you have developed one.
 
 ### Response Timeline

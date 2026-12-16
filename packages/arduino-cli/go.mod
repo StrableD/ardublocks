@@ -6,7 +6,7 @@ require (
 	github.com/arduino/arduino-cli v1.6.0
 	github.com/wailsapp/wails/v3 v3.1.0
 	go.bug.st/serial v1.8.0
-	google.golang.org/grpc v1.85.1
+	google.golang.org/grpc v1.86.0
 )
 
 require (

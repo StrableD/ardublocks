@@ -7,14 +7,23 @@ includes:
         internal: true
 
 tasks:
+    deps:npm:
+        internal: true
+        status:
+            - test -d node_modules/blockly
+        cmds:
+            - npm ci
+
     build:ui:
         internal: true
         run: once
+        deps: [ deps:npm ]
         cmds:
             - npm run build --workspace @ardublocks/ui
 
     bundle:assets:
         internal: true
+        deps: [ deps:npm ]
         sources:
             - devices/**/*
             - extensions/**/*

@@ -39,13 +39,23 @@ func main() {
 
 func bundleAllExtensions(targetBase string) error {
 	categories := []string{"builtin", "first-party"}
-	sdkPath, err := filepath.Abs("packages/extensions/src/sdk.ts")
-	if err != nil {
-		return err
+	aliasTargets := map[string]string{
+		"@ardublocks/extensions/sdk":                "packages/extensions/src/sdk.ts",
+		"@ardublocks/extensions/generators/builtin": "packages/extensions/src/generators/builtin/index.ts",
+		"@ardublocks/devices":                       "packages/devices/src/index.ts",
+		"@ardublocks/devices/frontend":              "packages/devices/src/frontend/index.ts",
+		"@ardublocks/logging":                       "packages/logging/src/index.ts",
+		"@ardublocks/logging/frontend":              "packages/logging/src/frontend/index.ts",
+		"@ardublocks/arduino-cli":                   "packages/arduino-cli/src/index.ts",
+		"@ardublocks/arduino-cli/frontend":          "packages/arduino-cli/src/frontend/index.ts",
 	}
-	genPath, err := filepath.Abs("packages/extensions/src/generators/builtin/index.ts")
-	if err != nil {
-		return err
+	aliases := make(map[string]string, len(aliasTargets))
+	for pkg, relPath := range aliasTargets {
+		absPath, err := filepath.Abs(relPath)
+		if err != nil {
+			return err
+		}
+		aliases[pkg] = absPath
 	}
 	nodeModulesPath, err := filepath.Abs("node_modules")
 	if err != nil {
@@ -93,10 +103,7 @@ func bundleAllExtensions(targetBase string) error {
 				MinifyIdentifiers: true,
 				MinifySyntax:      true,
 				NodePaths:         []string{nodeModulesPath},
-				Alias: map[string]string{
-					"@ardublocks/extensions/sdk":                sdkPath,
-					"@ardublocks/extensions/generators/builtin": genPath,
-				},
+				Alias:             aliases,
 			}
 
 			res := api.Build(opts)
