@@ -45,7 +45,7 @@
             "url": "https://github.com/Ronjar"
         }
     ],
-    "license": "Apache-2.0",
+    "license": "MPL-2.0",
     "dependencies": {
         "@wailsio/runtime": "^3.1.0",
         "blockly": "^13.3.0"
