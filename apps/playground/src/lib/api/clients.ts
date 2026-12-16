@@ -86,5 +86,5 @@ function updateCode() {
 }
 
 export const compile = (code: string, fqbn: string) => {
-    return arduino.compileCode(code, { fqbn });
+    return arduino.compileCode(code, { fqbn, name: fqbn });
 };

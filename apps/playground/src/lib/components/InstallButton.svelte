@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { FrontendExtensionMetadata } from '@ardublocks/extensions/frontend';
-import { installExtension, uninstallExtension } from '$lib/api/clients';
+import { installExtension, uninstallExtension } from '#lib/api/clients.js';
 
 const InstallStates = {
     INSTALLED: 0,

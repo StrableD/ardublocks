@@ -1,5 +1,5 @@
 <script lang="ts">
-import { addListener } from '$lib/api/clients';
+import { addListener } from '#lib/api/clients.js';
 
 let code = $state('');
 

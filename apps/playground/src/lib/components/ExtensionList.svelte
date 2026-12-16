@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { FrontendExtensionMetadata } from '@ardublocks/extensions/frontend';
-import { listExtensions } from '$lib/api/clients';
+import { listExtensions } from '#lib/api/clients.js';
 import InstallButton from './InstallButton.svelte';
 
 let extensions = $state<FrontendExtensionMetadata[]>([]);

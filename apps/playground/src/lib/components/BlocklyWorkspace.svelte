@@ -2,7 +2,7 @@
 import { lightTheme } from '@ardublocks/ui/theme';
 import * as Blockly from 'blockly';
 import { onMount } from 'svelte';
-import { init, installExtension, listExtensions } from '$lib/api/clients';
+import { init, installExtension, listExtensions } from '#lib/api/clients.js';
 
 let workspaceHost: HTMLDivElement | undefined;
 
