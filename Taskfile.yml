@@ -143,12 +143,23 @@ tasks:
         desc: "Run all test suites (unit, integration, extensions, devices, stress, e2e)"
         deps: [ test:unit, test:integration, test:extensions, test:devices, test:stress:backend, test:e2e ]
 
+    version:verify:
+        desc: "Verify application version consistency across build manifests"
+        cmds:
+            - go test ./scripts/version
+            - go run ./scripts/version verify
+
+    version:set:
+        desc: "Update application version across config.yml and build manifests"
+        cmds:
+            - go run ./scripts/version set "{{.VERSION}}"
+
     lint:
         internal: true
         deps: [ build:ui ]
         cmds:
             - npm run lint
-            - go vet ardublocks/apps/ardublocks/... ardublocks/packages/...
+            - go vet ardublocks/apps/ardublocks/... ardublocks/packages/... ardublocks/scripts/version/...
 
     typecheck:
         internal: true
@@ -160,7 +171,7 @@ tasks:
 
     check:
         desc: "Run linting and type checking across project"
-        deps: [ lint, typecheck ]
+        deps: [ lint, typecheck, version:verify ]
 
     test:coverage:backend:
         internal: true
