@@ -1,0 +1,43 @@
+name: Feature request
+description: Suggest an enhancement or new capability for ArduBlocks
+title: "[Feature]: "
+type: Feature
+body:
+    - type: textarea
+      id: summary
+      attributes:
+          label: Summary
+          description: A clear and concise summary of the proposed feature or improvement.
+      validations:
+          required: true
+    - type: textarea
+      id: problem
+      attributes:
+          label: Problem Statement
+          description: What problem or limitation does this address?
+      validations:
+          required: true
+    - type: textarea
+      id: solution
+      attributes:
+          label: Proposed Solution
+          description: How should the feature work?
+    - type: checkboxes
+      id: area
+      attributes:
+          label: Affected Area
+          options:
+              - label: Blockly Blocks & Generators
+              - label: Device Support (Boards, Pinouts, FQBNs)
+              - label: Extension System / Manifests
+              - label: Compiler & Upload Pipeline (`arduino-cli`)
+              - label: Serial Monitor & Web Serial
+              - label: Frontend UI / UX / CodeMirror
+              - label: Desktop App (Wails)
+              - label: Web Server Platform
+              - label: Documentation
+    - type: textarea
+      id: context
+      attributes:
+          label: Alternatives & Additional Context
+          description: Any alternative approaches, mockups, or example Arduino C++ code.
