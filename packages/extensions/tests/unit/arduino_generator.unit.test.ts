@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { arduinoGenerator, Order } from '../../src/generators/builtin/arduino';
 
 describe('arduinoGenerator Unit Tests', () => {
@@ -53,9 +53,9 @@ describe('arduinoGenerator Unit Tests', () => {
         });
 
         it('includes headers, global definitions, and custom functions in proper order', () => {
-            arduinoGenerator._includes['servo'] = '#include <Servo.h>';
-            arduinoGenerator._definitions['myServo'] = 'Servo myServo;';
-            arduinoGenerator._customFunctions['myHelper'] = 'void blink() {\n  digitalWrite(13, HIGH);\n}';
+            arduinoGenerator._includes.servo = '#include <Servo.h>';
+            arduinoGenerator._definitions.myServo = 'Servo myServo;';
+            arduinoGenerator._customFunctions.myHelper = 'void blink() {\n  digitalWrite(13, HIGH);\n}';
 
             const output = arduinoGenerator.finish('');
 
@@ -77,7 +77,7 @@ describe('arduinoGenerator Unit Tests', () => {
         });
 
         it('resets internal state after finish is called', () => {
-            arduinoGenerator._includes['test'] = '#include <Test.h>';
+            arduinoGenerator._includes.test = '#include <Test.h>';
             arduinoGenerator.finish('');
 
             expect(Object.keys(arduinoGenerator._includes)).toHaveLength(0);
@@ -93,10 +93,10 @@ describe('arduinoGenerator Unit Tests', () => {
                 custom_block: handler
             });
 
-            expect(arduinoGenerator.forBlock['custom_block']).toBe(handler);
+            expect(arduinoGenerator.forBlock.custom_block).toBe(handler);
 
             arduinoGenerator.clearBlockHandlers();
-            expect(arduinoGenerator.forBlock['custom_block']).toBeUndefined();
+            expect(arduinoGenerator.forBlock.custom_block).toBeUndefined();
         });
     });
 });

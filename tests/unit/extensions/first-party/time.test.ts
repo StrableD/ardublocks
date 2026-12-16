@@ -1,8 +1,9 @@
-import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
-import timeExtension from '@/extensions/first-party/time';
-import { TimeNames } from '@/extensions/first-party/time/names';
 import { Order } from '@ardublocks/extensions/generators/builtin';
 import { defineBlocks } from '@ardublocks/extensions/sdk';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
+import type * as Blockly from 'blockly';
+import timeExtension from '@/extensions/first-party/time';
+import { TimeNames } from '@/extensions/first-party/time/names';
 
 describe('Time Extension', () => {
     let tester: ExtensionTester;
@@ -82,7 +83,7 @@ describe('Time Extension', () => {
                     toolbox: { kind: 'block', type: 'math_number_dummy' },
                     generator: {
                         arduino: {
-                            math_number_dummy: (b: any) => [String(b.getFieldValue('NUM')), Order.UNARY_POSTFIX]
+                            math_number_dummy: (b: Blockly.Block) => [String(b.getFieldValue('NUM')), Order.UNARY_POSTFIX]
                         }
                     }
                 }
@@ -100,7 +101,7 @@ describe('Time Extension', () => {
 
     describe('Workflow & Workspace Code Generation', () => {
         it('generates full sketch containing delay statement', () => {
-            const delayBlock = tester.createBlock(TimeNames.DELAY);
+            tester.createBlock(TimeNames.DELAY);
 
             const workspaceCode = tester.generateWorkspaceCode();
             expect(workspaceCode).toContain('delay(0);');

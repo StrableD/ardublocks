@@ -1,20 +1,19 @@
 <script lang="ts">
-	import CodeMirror from "svelte-codemirror-editor";
-	import { cpp } from "@codemirror/lang-cpp";
-	import { oneDark } from "@codemirror/theme-one-dark";
-	import { mode } from "mode-watcher";
+import { cpp } from '@codemirror/lang-cpp';
+import { oneDark } from '@codemirror/theme-one-dark';
+import { mode } from 'mode-watcher';
+import CodeMirror from 'svelte-codemirror-editor';
 
-    /**
-     * Props for the CodeEditor component.
-     */
-    interface CodeEditorProps {
-        /** The programming language of the code (e.g. 'cpp'). */
-		language: string;
-        /** The code string to display in the editor. */
-		code: string;
-	}
-	let { code = $bindable(), language}: CodeEditorProps = $props();
-
+/**
+ * Props for the CodeEditor component.
+ */
+interface CodeEditorProps {
+    /** The programming language of the code (e.g. 'cpp'). */
+    language: string;
+    /** The code string to display in the editor. */
+    code: string;
+}
+let { code = $bindable(), language }: CodeEditorProps = $props();
 </script>
 
 <div

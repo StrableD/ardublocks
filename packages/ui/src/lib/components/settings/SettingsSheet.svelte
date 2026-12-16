@@ -5,22 +5,22 @@
   Slide-out drawer panel enabling configuration of global application preferences like interface language and dark mode.
 -->
 <script lang="ts">
-    import * as Sheet from '$lib/components/ui/sheet/index.js';
-    import { Label } from '$lib/components/ui/label/index.js';
-    import * as m from '$lib/paraglide/messages.js';
+import { Label } from '#lib/components/ui/label/index.js';
+import * as Sheet from '#lib/components/ui/sheet/index.js';
+import * as m from '#lib/paraglide/messages.js';
 
-    import LanguageSelect from './LanguageSelect.svelte';
-    import ThemeToggle from './ThemeToggle.svelte';
+import LanguageSelect from './LanguageSelect.svelte';
+import ThemeToggle from './ThemeToggle.svelte';
 
-    /**
-     * Properties accepted by the SettingsSheet component.
-     */
-    interface SettingsSheetProps {
-        /** Bindable boolean controlling the open state of the side drawer. */
-        open?: boolean;
-    }
+/**
+ * Properties accepted by the SettingsSheet component.
+ */
+interface SettingsSheetProps {
+    /** Bindable boolean controlling the open state of the side drawer. */
+    open?: boolean;
+}
 
-    let { open = $bindable<boolean>() }: SettingsSheetProps = $props();
+let { open = $bindable<boolean>() }: SettingsSheetProps = $props();
 </script>
 
 

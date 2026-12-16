@@ -2,10 +2,11 @@
  * @fileoverview Controller managing extension lifecycle, including block loading, toolbox synchronization, library dependencies, and activation state.
  */
 
-import type { ExtensionRuntime, ExtensionClient } from "@ardublocks/extensions/frontend";
-import type { WorkspaceController } from './WorkspaceController';
+import type { ArduinoRuntime } from '@ardublocks/arduino-cli/frontend';
+import type { ExtensionClient, ExtensionRuntime } from '@ardublocks/extensions/frontend';
+import { logger } from '@ardublocks/logging/frontend';
 import type { EventBus } from './EventBus';
-import type { ArduinoRuntime } from "@ardublocks/arduino-cli/frontend";
+import type { WorkspaceController } from './WorkspaceController';
 
 /**
  * Controller for managing extensions, their loading states, and necessary libraries.
@@ -84,7 +85,7 @@ export class ExtensionController {
             try {
                 await this.arduinoRuntime.installLibrary(library.name, library.version);
             } catch (e) {
-                console.warn(`Failed to install library ${library.name} for extension ${id}:`, e);
+                logger.warn(`Failed to install library ${library.name} for extension ${id}:`, { error: e });
             }
         }
         await this.runtime.activateExtension(id, this.workspace.current);
@@ -189,7 +190,7 @@ export class ExtensionController {
                         await this.load(extension.manifest.id, options);
                     }
                 } catch (e) {
-                    console.warn(`Failed to load/activate extension ${extension.manifest.id}:`, e);
+                    logger.warn(`Failed to load/activate extension ${extension.manifest.id}:`, { error: e });
                 }
             })
         );

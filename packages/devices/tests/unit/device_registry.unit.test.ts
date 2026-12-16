@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import DeviceRegistry from '../../src/frontend/DeviceRegistry';
 import { Device } from '../../src/types';
 
@@ -25,9 +25,7 @@ describe('DeviceRegistry Unit Tests', () => {
         manufacturer: 'Arduino',
         pins: [],
         capabilities: ['digital', 'analog'],
-        vendors: [
-            { vendorId: '0x0403', productId: '0x6001' }
-        ]
+        vendors: [{ vendorId: '0x0403', productId: '0x6001' }]
     };
 
     beforeEach(() => {

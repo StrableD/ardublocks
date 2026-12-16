@@ -4,16 +4,16 @@
  */
 
 declare global {
-	/**
-	 * SvelteKit application namespace for custom error, locals, and page data interfaces.
-	 */
-	namespace App {
-		// interface Error {}
-		// interface Locals {}
-		// interface PageData {}
-		// interface PageState {}
-		// interface Platform {}
-	}
+    /**
+     * SvelteKit application namespace for custom error, locals, and page data interfaces.
+     */
+    namespace App {
+        // interface Error {}
+        // interface Locals {}
+        // interface PageData {}
+        // interface PageState {}
+        // interface Platform {}
+    }
 }
 
 export {};

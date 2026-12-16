@@ -139,6 +139,10 @@ func TestArduinoService_ListBoards(t *testing.T) {
 			},
 		}
 
+		oldScanner := systemPortScanner
+		systemPortScanner = func() []BoardInfo { return nil }
+		defer func() { systemPortScanner = oldScanner }()
+
 		service := &ArduinoService{srv: mockSrv, instance: &rpc.Instance{Id: 1}}
 		boards, err := service.ListBoards()
 		if err != nil {
@@ -179,6 +183,10 @@ func TestArduinoService_ListBoards(t *testing.T) {
 				return nil, errors.New("discovery daemon crashed")
 			},
 		}
+		oldScanner := systemPortScanner
+		systemPortScanner = func() []BoardInfo { return nil }
+		defer func() { systemPortScanner = oldScanner }()
+
 		service := &ArduinoService{srv: mockSrv, instance: &rpc.Instance{Id: 1}}
 		boards, err := service.ListBoards()
 		if err != nil {

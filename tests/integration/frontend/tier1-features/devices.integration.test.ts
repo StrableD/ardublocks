@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestEnvironment, type TestEnvironment } from '../../../harness';
 import { DeviceController } from '../../../packages/ui/src/lib/controller/DeviceController';
 import { EventBus } from '../../../packages/ui/src/lib/controller/EventBus';

@@ -1,8 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import ProjectSettings from './ProjectSettings.svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { projectTitle, selectedDevice, selectedPort } from '../../stores/projectStore';
-import { get } from 'svelte/store';
+import ProjectSettings from './ProjectSettings.svelte';
 
 describe('ProjectSettings.svelte Component', () => {
     beforeEach(() => {
@@ -30,5 +29,24 @@ describe('ProjectSettings.svelte Component', () => {
 
         expect(screen.getByText('Project Settings')).toBeTruthy();
         expect(screen.getByRole('button', { name: /Save/i })).toBeTruthy();
+    });
+
+    it('centers dialog without subpixel translate or zoom transform classes', async () => {
+        const { unmount } = render(ProjectSettings);
+
+        const settingsBtn = screen.getByRole('button');
+        await fireEvent.click(settingsBtn);
+
+        const dialog = document.querySelector('[data-slot="dialog-content"]');
+        expect(dialog).toBeTruthy();
+        expect(dialog?.className).toContain('inset-0');
+        expect(dialog?.className).toContain('m-auto');
+        expect(dialog?.className).toContain('h-fit');
+        expect(dialog?.className).not.toContain('-translate-x-1/2');
+        expect(dialog?.className).not.toContain('-translate-y-1/2');
+        expect(dialog?.className).not.toContain('zoom-in-95');
+        expect(dialog?.className).not.toContain('zoom-out-95');
+
+        unmount();
     });
 });

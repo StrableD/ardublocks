@@ -1,7 +1,7 @@
-import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
+import { Order } from '@ardublocks/extensions/generators/builtin';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
 import streamExtension from '@/extensions/first-party/stream';
 import { StreamNames } from '@/extensions/first-party/stream/names';
-import { Order } from '@ardublocks/extensions/generators/builtin';
 
 describe('Stream Extension', () => {
     let tester: ExtensionTester;

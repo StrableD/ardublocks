@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { createExtensionTester, ExtensionTester } from '../../../shared/extension-tester';
-import textExtension from '@/extensions/builtin/text';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import mathExtension from '@/extensions/builtin/math';
-import variablesExtension from '@/extensions/builtin/variables';
-import { TextNames } from '@/extensions/builtin/text/names';
 import { MathNames } from '@/extensions/builtin/math/names';
+import textExtension from '@/extensions/builtin/text';
+import { TextNames } from '@/extensions/builtin/text/names';
+import variablesExtension from '@/extensions/builtin/variables';
+import { createExtensionTester, type ExtensionTester } from '../../../shared/extension-tester';
 
 describe('Text Extension', () => {
     let tester: ExtensionTester;
@@ -32,7 +32,7 @@ describe('Text Extension', () => {
     it('generates text_join with 0 items', () => {
         const block = tester.createBlock(TextNames.JOIN);
         tester.applyExtraState(block, { itemCount: 0 });
-        (block as any).itemCount_ = 0;
+        (block as unknown as { itemCount_?: number }).itemCount_ = 0;
 
         const [code] = tester.generateBlockCode(block) as [string, number];
         expect(code).toBe('String("")');
@@ -41,7 +41,7 @@ describe('Text Extension', () => {
     it('generates text_join with 1 item', () => {
         const block = tester.createBlock(TextNames.JOIN);
         tester.applyExtraState(block, { itemCount: 1 });
-        (block as any).itemCount_ = 1;
+        (block as unknown as { itemCount_?: number }).itemCount_ = 1;
 
         const textBlock = tester.createBlockWithFields(TextNames.TEXT, { TEXT: 'hello' });
         tester.connectValueInput(block, 'ADD0', textBlock);
@@ -53,7 +53,7 @@ describe('Text Extension', () => {
     it('generates text_join with 2 items', () => {
         const block = tester.createBlock(TextNames.JOIN);
         tester.applyExtraState(block, { itemCount: 2 });
-        (block as any).itemCount_ = 2;
+        (block as unknown as { itemCount_?: number }).itemCount_ = 2;
 
         const text0 = tester.createBlockWithFields(TextNames.TEXT, { TEXT: 'hello' });
         const text1 = tester.createBlockWithFields(TextNames.TEXT, { TEXT: ' world' });
@@ -67,7 +67,7 @@ describe('Text Extension', () => {
     it('generates text_join with 3 items', () => {
         const block = tester.createBlock(TextNames.JOIN);
         tester.applyExtraState(block, { itemCount: 3 });
-        (block as any).itemCount_ = 3;
+        (block as unknown as { itemCount_?: number }).itemCount_ = 3;
 
         const text0 = tester.createBlockWithFields(TextNames.TEXT, { TEXT: 'hello' });
         const text1 = tester.createBlockWithFields(TextNames.TEXT, { TEXT: ' ' });
@@ -83,10 +83,10 @@ describe('Text Extension', () => {
     it('generates text_append', () => {
         const workspace = tester.workspace;
         const variable = workspace.getVariableMap().createVariable('myStr', 'String');
-        
+
         const block = tester.createBlock(TextNames.APPEND);
         block.setFieldValue(variable.getId(), 'VAR');
-        
+
         const textBlock = tester.createBlockWithFields(TextNames.TEXT, { TEXT: ' world' });
         tester.connectValueInput(block, 'TEXT', textBlock);
 

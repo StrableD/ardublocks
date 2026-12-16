@@ -1,4 +1,4 @@
-import { defineBlocks, type ExtensionContext, type DevicePin, PinType } from '@ardublocks/extensions/sdk';
+import { type DevicePin, defineBlocks, type ExtensionContext, PinType } from '@ardublocks/extensions/sdk';
 import type { default as Blockly } from 'blockly';
 import { IONames } from './names';
 
@@ -13,7 +13,6 @@ function getPinOptions(ctx: ExtensionContext, type?: PinType): [string, string][
 
     return pins.map(pin => [pin.label || String(pin.pinId), String(pin.pinId)]);
 }
-
 
 type CommonIOBlock = Blockly.Block & {
     _pinType: PinType;
@@ -44,7 +43,9 @@ function defineDigitalReadBlock(ctx: ExtensionContext) {
             this.setTooltip('Reads the value from a specified digital pin.');
 
             const dropdown = new ctx.Blockly.FieldDropdown(this.getPinOptions.bind(this));
-            if (!dropdown) throw new Error('Dropdown field could not be created.');
+            if (!dropdown) {
+                throw new Error('Dropdown field could not be created.');
+            }
             this.appendDummyInput().appendField('read digital pin').appendField(dropdown, 'PIN');
             this.setOutput(true, 'Number');
         }
@@ -67,13 +68,17 @@ function defineDigitalWriteBlock(ctx: ExtensionContext) {
             this.setTooltip('Writes a HIGH or LOW value to a digital pin.');
 
             const pinDropdown = new ctx.Blockly.FieldDropdown(this.getPinOptions.bind(this));
-            if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
+            if (!pinDropdown) {
+                throw new Error('Pin dropdown field could not be created.');
+            }
 
             const valueDropdown = new ctx.Blockly.FieldDropdown([
                 ['HIGH', 'HIGH'],
                 ['LOW', 'LOW']
             ]);
-            if (!valueDropdown) throw new Error('Value dropdown field could not be created.');
+            if (!valueDropdown) {
+                throw new Error('Value dropdown field could not be created.');
+            }
 
             this.appendDummyInput().appendField('write digital pin').appendField(pinDropdown, 'PIN').appendField('to').appendField(valueDropdown, 'VALUE');
             this.setPreviousStatement(true, null);
@@ -99,14 +104,18 @@ function definePinModeBlock(ctx: ExtensionContext) {
             this.setTooltip('Sets the mode of a specified digital pin.');
 
             const pinDropdown = new ctx.Blockly.FieldDropdown(this.getPinOptions.bind(this));
-            if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
+            if (!pinDropdown) {
+                throw new Error('Pin dropdown field could not be created.');
+            }
 
             const modeDropdown = new ctx.Blockly.FieldDropdown([
                 ['INPUT', 'INPUT'],
                 ['OUTPUT', 'OUTPUT'],
                 ['INPUT_PULLUP', 'INPUT_PULLUP']
             ]);
-            if (!modeDropdown) throw new Error('Mode dropdown field could not be created.');
+            if (!modeDropdown) {
+                throw new Error('Mode dropdown field could not be created.');
+            }
 
             this.appendDummyInput().appendField('set pin').appendField(pinDropdown, 'PIN').appendField('mode to').appendField(modeDropdown, 'MODE');
             this.setPreviousStatement(true, null);
@@ -131,7 +140,9 @@ function defineAnalogReadBlock(ctx: ExtensionContext) {
             this.setTooltip('Reads the value from a specified analog pin.');
 
             const dropdown = new ctx.Blockly.FieldDropdown(this.getPinOptions.bind(this));
-            if (!dropdown) throw new Error('Dropdown field could not be created.');
+            if (!dropdown) {
+                throw new Error('Dropdown field could not be created.');
+            }
             this.appendDummyInput().appendField('read analog pin').appendField(dropdown, 'PIN');
             this.setOutput(true, 'Number');
         }
@@ -154,7 +165,9 @@ function defineAnalogWriteBlock(ctx: ExtensionContext) {
             this.setTooltip('Writes an analog value (PWM wave) to a pin.');
 
             const pinDropdown = new ctx.Blockly.FieldDropdown(this.getPinOptions.bind(this));
-            if (!pinDropdown) throw new Error('Pin dropdown field could not be created.');
+            if (!pinDropdown) {
+                throw new Error('Pin dropdown field could not be created.');
+            }
 
             this.appendDummyInput()
                 .appendField('write analog pin')

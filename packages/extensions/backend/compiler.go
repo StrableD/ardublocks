@@ -335,11 +335,13 @@ func buildESMBundle(entryPoint string, nodePaths []string) ([]byte, error) {
 // BuildAndValidateExtension resolves the extension entry point, builds a CJS bundle,
 // validates it in a sandboxed Goja VM, and builds an ESM bundle for frontend delivery.
 func BuildAndValidateExtension(ext *CatalogExtension) ([]byte, error) {
-	// If a pre-bundled ESM file exists (e.g. created by bundle:assets), load it directly
-	for _, cand := range []string{"bundle.js", "bundle.esm.js"} {
-		bundlePath := filepath.Join(ext.RootPath, cand)
-		if data, err := os.ReadFile(bundlePath); err == nil && len(data) > 0 {
-			return data, nil
+	// Only trust pre-bundled files without Goja validation for builtin/first-party extensions.
+	if ext.Origin == "builtin" || ext.Origin == "first-party" {
+		for _, cand := range []string{"bundle.js", "bundle.esm.js"} {
+			bundlePath := filepath.Join(ext.RootPath, cand)
+			if data, err := os.ReadFile(bundlePath); err == nil && len(data) > 0 {
+				return data, nil
+			}
 		}
 	}
 

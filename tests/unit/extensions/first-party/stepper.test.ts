@@ -1,4 +1,4 @@
-import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
 import stepperExtension from '@/extensions/first-party/stepper';
 import { StepperNames } from '@/extensions/first-party/stepper/names';
 

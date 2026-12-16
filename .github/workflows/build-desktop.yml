@@ -1,86 +1,87 @@
 name: Build Desktop
 
 on:
-  workflow_call:
-  workflow_dispatch:
+    workflow_call:
+    workflow_dispatch:
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    build:
+        strategy:
+            fail-fast: false
+            matrix:
+                os: [ ubuntu-latest, windows-latest, macos-latest ]
+        runs-on: ${{ matrix.os }}
 
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v7
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
 
-      - name: Setup Go
-        uses: actions/setup-go@v7
-        with:
-          go-version: '1.26'
-          cache-dependency-path: apps/ardublocks/go.sum
+            - name: Setup Go
+              uses: actions/setup-go@v7
+              with:
+                  go-version: "1.27"
+                  check-latest: true
+                  cache-dependency-path: apps/ardublocks/go.sum
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
+            - name: Setup Node.js
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
 
-      - name: Install System Dependencies (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev nsis nsis-pluginapi
+            - name: Install System Dependencies (Linux)
+              if: runner.os == 'Linux'
+              run: |
+                  sudo apt-get update
+                  sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev nsis nsis-pluginapi
 
-      - name: Setup NSIS (Windows)
-        if: runner.os == 'Windows'
-        run: |
-          if (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe") {
-            "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-          } else {
-            choco install nsis -y --no-progress
-            "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
-          }
+            - name: Setup NSIS (Windows)
+              if: runner.os == 'Windows'
+              run: |
+                  if (Test-Path "C:\Program Files (x86)\NSIS\makensis.exe") {
+                    "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+                  } else {
+                    choco install nsis -y --no-progress
+                    "C:\Program Files (x86)\NSIS" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+                  }
 
-      - name: Install Dependencies
-        run: npm ci
+            - name: Install Dependencies
+              run: npm ci
 
-      - name: Compile Paraglide Messages
-        run: npm --workspace @ardublocks/ui run prebuild
+            - name: Compile Paraglide Messages
+              run: npm --workspace @ardublocks/ui run prebuild
 
-      - name: Install Wails v3 CLI
-        run: go install github.com/wailsapp/wails/v3/cmd/wails3@latest
+            - name: Install Wails v3 CLI
+              run: go install github.com/wailsapp/wails/v3/cmd/wails3@latest
 
-      - name: Bundle Assets
-        run: go run scripts/bundle.go
+            - name: Bundle Assets
+              run: go run scripts/bundle.go
 
-      - name: Build and Package Desktop Application
-        shell: bash
-        run: |
-          if [ "${{ runner.os }}" = "Windows" ]; then
-            export PATH="/c/Program Files (x86)/NSIS:$PATH"
-            export CGO_ENABLED=0
-          else
-            export CGO_ENABLED=1
-          fi
-          cd apps/ardublocks
-          wails3 task package
+            - name: Build and Package Desktop Application
+              shell: bash
+              run: |
+                  if [ "${{ runner.os }}" = "Windows" ]; then
+                    export PATH="/c/Program Files (x86)/NSIS:$PATH"
+                    export CGO_ENABLED=0
+                  else
+                    export CGO_ENABLED=1
+                  fi
+                  cd apps/ardublocks
+                  wails3 task package
 
-      - name: Prepare Desktop Artifacts
-        shell: bash
-        run: |
-          mkdir -p dist-artifacts
-          find apps/ardublocks/bin -maxdepth 1 -type f -name "ardublocks-*" -exec cp {} dist-artifacts/ \; 2>/dev/null || true
+            - name: Prepare Desktop Artifacts
+              shell: bash
+              run: |
+                  mkdir -p dist-artifacts
+                  find apps/ardublocks/bin -maxdepth 1 -type f -name "ardublocks-*" -exec cp {} dist-artifacts/ \; 2>/dev/null || true
 
-          if [ "${{ runner.os }}" = "macOS" ] && [ -d "apps/ardublocks/bin/ardublocks.app" ]; then
-            (cd apps/ardublocks/bin && zip -r ../../../dist-artifacts/ardublocks-macos-app.zip ardublocks.app) || true
-          fi
+                  if [ "${{ runner.os }}" = "macOS" ] && [ -d "apps/ardublocks/bin/ardublocks.app" ]; then
+                    (cd apps/ardublocks/bin && zip -r ../../../dist-artifacts/ardublocks-macos-app.zip ardublocks.app) || true
+                  fi
 
-      - name: Upload Desktop Artifacts
-        uses: actions/upload-artifact@v7
-        with:
-          name: desktop-artifacts-${{ matrix.os }}
-          path: dist-artifacts/*
-          if-no-files-found: error
-          retention-days: 1
+            - name: Upload Desktop Artifacts
+              uses: actions/upload-artifact@v7
+              with:
+                  name: desktop-artifacts-${{ matrix.os }}
+                  path: dist-artifacts/*
+                  if-no-files-found: error
+                  retention-days: 1

@@ -1,0 +1,31 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+    "root": false,
+    "extends": "//",
+    "linter": {
+        "rules": {
+            "performance": {
+                "noDynamicNamespaceImportAccess": "off"
+            }
+        }
+    },
+    "overrides": [
+        {
+            "includes": ["*.svelte", "**/*.svelte", "*.svelte.js", "*.svelte.ts", "**/*.svelte.js", "**/*.svelte.ts", "**/*.ts"],
+            "javascript": {
+                "globals": []
+            },
+            "linter": {
+                "rules": {
+                    "performance": {
+                        "noDynamicNamespaceImportAccess": "off"
+                    },
+                    "correctness": {
+                        "noInnerDeclarations": "off",
+                        "noSelfAssign": "off"
+                    }
+                }
+            }
+        }
+    ]
+}

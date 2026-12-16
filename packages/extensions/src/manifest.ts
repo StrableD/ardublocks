@@ -97,4 +97,3 @@ export interface CatalogExtension {
  * Public extension catalog entry exposed over API endpoints to the frontend.
  */
 export type ExtensionCatalogEntry = Pick<CatalogExtension, 'origin' | 'manifest'>;
-

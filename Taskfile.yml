@@ -1,183 +1,184 @@
-version: '3'
+version: "3"
 
 includes:
-  app:
-    taskfile: ./apps/ardublocks/Taskfile.yml
-    dir: ./apps/ardublocks
-    internal: true
+    app:
+        taskfile: ./apps/ardublocks/Taskfile.yml
+        dir: ./apps/ardublocks
+        internal: true
 
 tasks:
-  build:ui:
-    internal: true
-    cmds:
-      - npm run build --workspace @ardublocks/ui
+    build:ui:
+        internal: true
+        run: once
+        cmds:
+            - npm run build --workspace @ardublocks/ui
 
-  bundle:assets:
-    internal: true
-    sources:
-      - devices/**/*
-      - extensions/**/*
-    generates:
-      - apps/ardublocks/dist/devices/**/*
-      - apps/ardublocks/dist/extensions/**/*
-      - packages/devices/backend/embedded/devices/**/*
-      - packages/extensions/backend/embedded/extensions/**/*
-    cmds:
-      - go run scripts/bundle.go
+    bundle:assets:
+        internal: true
+        sources:
+            - devices/**/*
+            - extensions/**/*
+        generates:
+            - apps/ardublocks/dist/devices/**/*
+            - apps/ardublocks/dist/extensions/**/*
+            - packages/devices/backend/embedded/devices/**/*
+            - packages/extensions/backend/embedded/extensions/**/*
+        cmds:
+            - go run scripts/bundle.go
 
-  build:desktop:
-    desc: "Build the Desktop (Native) target"
-    deps: [bundle:assets]
-    cmds:
-      - task: app:build
+    build:desktop:
+        desc: "Build the Desktop (Native) target"
+        deps: [ bundle:assets ]
+        cmds:
+            - task: app:build
 
-  build:web:
-    desc: "Build the Web (Server) target"
-    deps: [bundle:assets]
-    cmds:
-      - task: app:build:server
+    build:web:
+        desc: "Build the Web (Server) target"
+        deps: [ bundle:assets ]
+        cmds:
+            - task: app:build:server
 
-  build:all:
-    desc: "Build all targets"
-    deps: [build:desktop, build:web]
+    build:all:
+        desc: "Build all targets"
+        deps: [ build:desktop, build:web ]
 
-  dev:desktop:
-    desc: "Run the Desktop application in live development mode (Hot Reload)"
-    deps: [bundle:assets]
-    cmds:
-      - task: app:dev
+    dev:desktop:
+        desc: "Run the Desktop application in live development mode (Hot Reload)"
+        deps: [ bundle:assets ]
+        cmds:
+            - task: app:dev
 
-  dev:web:
-    desc: "Run the Web server in live development mode (Hot Reload)"
-    deps: [bundle:assets]
-    cmds:
-      - task: app:run:server
-        vars:
-          DEV: "true"
+    dev:web:
+        desc: "Run the Web server in live development mode (Hot Reload)"
+        deps: [ bundle:assets ]
+        cmds:
+            - task: app:run:server
+              vars:
+                  DEV: "true"
 
-  package:desktop:
-    desc: "Build and package the Desktop application (Generates Installers/AppImages)"
-    deps: [bundle:assets]
-    cmds:
-      - task: app:package
+    package:desktop:
+        desc: "Build and package the Desktop application (Generates Installers/AppImages)"
+        deps: [ bundle:assets ]
+        cmds:
+            - task: app:package
 
-  package:web:
-    desc: "Package the Web (Server) target"
-    deps: [build:web]
-    cmds:
-      - echo "Web server binary has been built and is available at apps/ardublocks/bin/ardublocks-server"
+    package:web:
+        desc: "Package the Web (Server) target"
+        deps: [ build:web ]
+        cmds:
+            - echo "Web server binary has been built and is available at apps/ardublocks/bin/ardublocks-server"
 
-  run:desktop:
-    desc: "Run the Desktop application (Builds if needed)"
-    deps: [build:desktop]
-    cmds:
-      - task: app:run
+    run:desktop:
+        desc: "Run the Desktop application (Builds if needed)"
+        deps: [ build:desktop ]
+        cmds:
+            - task: app:run
 
-  run:web:
-    desc: "Run the Web server (Builds if needed)"
-    deps: [build:web]
-    cmds:
-      - task: app:run:server
+    run:web:
+        desc: "Run the Web server (Builds if needed)"
+        deps: [ build:web ]
+        cmds:
+            - task: app:run:server
 
-  test:unit:frontend:
-    internal: true
-    cmds:
-      - npm run test:unit
+    test:unit:frontend:
+        internal: true
+        cmds:
+            - npm run test:unit
 
-  test:unit:backend:
-    internal: true
-    deps: [build:ui]
-    cmds:
-      - go test ardublocks/packages/...
+    test:unit:backend:
+        internal: true
+        deps: [ build:ui ]
+        cmds:
+            - go test ardublocks/packages/...
 
-  test:unit:
-    desc: "Run all unit tests (Frontend + Backend)"
-    deps: [test:unit:frontend, test:unit:backend]
+    test:unit:
+        desc: "Run all unit tests (Frontend + Backend)"
+        deps: [ test:unit:frontend, test:unit:backend ]
 
-  test:integration:frontend:
-    internal: true
-    cmds:
-      - npm run test:integration
+    test:integration:frontend:
+        internal: true
+        cmds:
+            - npm run test:integration
 
-  test:integration:backend:
-    internal: true
-    deps: [build:ui]
-    cmds:
-      - go test -tags integration ardublocks/packages/...
+    test:integration:backend:
+        internal: true
+        deps: [ build:ui ]
+        cmds:
+            - go test -tags integration ardublocks/packages/...
 
-  test:integration:
-    desc: "Run all integration tests (Frontend + Backend)"
-    deps: [test:integration:frontend, test:integration:backend]
+    test:integration:
+        desc: "Run all integration tests (Frontend + Backend)"
+        deps: [ test:integration:frontend, test:integration:backend ]
 
-  test:extensions:
-    desc: "Run extensions domain tests"
-    cmds:
-      - npm run test:extensions
+    test:extensions:
+        desc: "Run extensions domain tests"
+        cmds:
+            - npm run test:extensions
 
-  test:devices:
-    desc: "Run devices domain schema & definition tests"
-    cmds:
-      - npm run test:devices
+    test:devices:
+        desc: "Run devices domain schema & definition tests"
+        cmds:
+            - npm run test:devices
 
-  test:stress:backend:
-    desc: "Run all Go backend concurrency and stress tests with race detector"
-    cmds:
-      - go test -race -tags stress ardublocks/packages/...
+    test:stress:backend:
+        desc: "Run all Go backend concurrency and stress tests with race detector"
+        cmds:
+            - go test -race -tags stress ardublocks/packages/...
 
-  test:e2e:
-    desc: "Run Playwright E2E tests"
-    cmds:
-      - npm run test:e2e
+    test:e2e:
+        desc: "Run Playwright E2E tests"
+        cmds:
+            - npm run test:e2e
 
-  test:all:
-    desc: "Run all test suites (unit, integration, extensions, devices, stress, e2e)"
-    deps: [test:unit, test:integration, test:extensions, test:devices, test:stress:backend, test:e2e]
+    test:all:
+        desc: "Run all test suites (unit, integration, extensions, devices, stress, e2e)"
+        deps: [ test:unit, test:integration, test:extensions, test:devices, test:stress:backend, test:e2e ]
 
-  lint:
-    internal: true
-    cmds:
-      - cmd: npm run lint
-        ignore_error: true
+    lint:
+        internal: true
+        deps: [ build:ui ]
+        cmds:
+            - npm run lint
+            - go vet ardublocks/apps/ardublocks/... ardublocks/packages/...
 
-  typecheck:
-    internal: true
-    cmds:
-      - cmd: npm --workspace @ardublocks/ui run check
-        ignore_error: true
-      - cmd: npx tsc --noEmit -p tsconfig.json
-        ignore_error: true
+    typecheck:
+        internal: true
+        deps: [ build:ui ]
+        cmds:
+            - npm --workspace @ardublocks/ui run check
+            - npm --workspace playground run check
+            - npx tsc --noEmit -p tsconfig.json
 
-  check:
-    desc: "Run linting and type checking across project"
-    deps: [lint, typecheck]
+    check:
+        desc: "Run linting and type checking across project"
+        deps: [ lint, typecheck ]
 
-  test:coverage:backend:
-    internal: true
-    deps: [build:ui]
-    cmds:
-      - go test -race -coverprofile=coverage-backend.out -covermode=atomic ardublocks/packages/...
-      - go tool cover -func=coverage-backend.out
+    test:coverage:backend:
+        internal: true
+        deps: [ build:ui ]
+        cmds:
+            - go test -race -coverprofile=coverage-backend.out -covermode=atomic ardublocks/packages/...
+            - go tool cover -func=coverage-backend.out
 
-  test:coverage:frontend:
-    internal: true
-    cmds:
-      - npm run test:coverage
+    test:coverage:frontend:
+        internal: true
+        cmds:
+            - npm run test:coverage
 
-  test:coverage:extensions:
-    internal: true
-    cmds:
-      - npm run test:coverage:extensions
+    test:coverage:extensions:
+        internal: true
+        cmds:
+            - npm run test:coverage:extensions
 
-  test:coverage:
-    desc: "Run all tests with coverage (Frontend + Backend)"
-    deps: [test:coverage:frontend, test:coverage:backend]
+    test:coverage:
+        desc: "Run all tests with coverage (Frontend + Backend)"
+        deps: [ test:coverage:frontend, test:coverage:backend ]
 
-  test:ci:
-    desc: "Run full automated CI pipeline (check & coverage across all domains)"
-    deps: [check, test:coverage]
+    test:ci:
+        desc: "Run full automated CI pipeline (check & coverage across all domains)"
+        deps: [ check, test:coverage ]
 
-  clean:
-    desc: "Remove all build outputs, temporary caches, and packaging artifacts"
-    cmds:
-      - rm -rf apps/ardublocks/bin apps/ardublocks/dist packages/ui/build packages/ui/.svelte-kit apps/ardublocks/build/linux/appimage/build .task apps/ardublocks/.task packages/devices/backend/embedded/devices/*/ packages/extensions/backend/embedded/extensions/*/
-
+    clean:
+        desc: "Remove all build outputs, temporary caches, and packaging artifacts"
+        cmds:
+            - rm -rf apps/ardublocks/bin apps/ardublocks/dist packages/ui/build packages/ui/.svelte-kit apps/ardublocks/build/linux/appimage/build .task apps/ardublocks/.task packages/devices/backend/embedded/devices/*/ packages/extensions/backend/embedded/extensions/*/

@@ -157,3 +157,26 @@ func TestProjectService_ServiceMethods(t *testing.T) {
 		t.Errorf("Expected loadRes.Cancelled to be true when dialog is unstarted")
 	}
 }
+
+func TestProjectService_PathConfinement(t *testing.T) {
+	baseDir := t.TempDir()
+	outsideDir := t.TempDir()
+	t.Setenv("ARDUBLOCKS_PROJECTS_DIR", baseDir)
+
+	service := NewProjectService()
+
+	// Path inside baseDir succeeds
+	inside := filepath.Join(baseDir, "valid.ab")
+	if err := service.WriteProjectFile(inside, `{"workspace":{}}`); err != nil {
+		t.Fatalf("Expected inside path to succeed, got: %v", err)
+	}
+
+	// Traversal escaping baseDir fails
+	escapePath := filepath.Join(baseDir, "..", filepath.Base(outsideDir), "evil.ab")
+	if err := service.WriteProjectFile(escapePath, `{"workspace":{}}`); err == nil {
+		t.Errorf("Expected traversal path to be rejected")
+	}
+	if _, err := service.ReadProjectFile(escapePath); err == nil {
+		t.Errorf("Expected traversal read to be rejected")
+	}
+}

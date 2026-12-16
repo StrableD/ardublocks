@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { DeviceClient } from '../../src/frontend/DeviceClient.js';
-import { Device } from '../../src/types.js';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { MockWailsIPCBridge } from '../../../../tests/harness/ipc-bridge.js';
 import { VirtualDeviceCatalog, type VirtualDeviceDefinition } from '../../../../tests/harness/virtual-device-catalog.js';
+import { DeviceClient } from '../../src/frontend/DeviceClient.js';
+import { Device } from '../../src/types.js';
 
 describe('Device Flow Integration (Virtual Harness)', () => {
     let bridge: MockWailsIPCBridge;
@@ -68,9 +68,7 @@ describe('Device Flow Integration (Virtual Harness)', () => {
             description: 'RP2040 microcontroller board',
             manufacturer: 'Raspberry Pi',
             architecture: 'rp2040',
-            pins: [
-                { name: 'GP25', type: 'digital', capabilities: ['digital', 'led'] }
-            ],
+            pins: [{ name: 'GP25', type: 'digital', capabilities: ['digital', 'led'] }],
             capabilities: ['serial', 'pwm', 'adc', 'i2c', 'spi'],
             vendors: [{ vendorId: '0x2E8A', productId: '0x0005' }]
         };

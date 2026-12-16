@@ -1,4 +1,4 @@
-import { vi, afterEach } from 'vitest';
+import { afterEach, vi } from 'vitest';
 import '@testing-library/svelte';
 
 afterEach(async () => {
@@ -6,10 +6,11 @@ afterEach(async () => {
     await new Promise(r => setTimeout(r, 100));
 });
 
-// Suppress repetitive Blockly block overwrite warnings during test extension activation
+// Suppress repetitive warnings during test lifecycle (Blockly overwrite & bits-ui dialog unmount derived_inert)
+// biome-ignore lint/suspicious/noConsole: Suppress repetitive test warning noise
 const originalWarn = console.warn;
-console.warn = (...args: any[]) => {
-    if (typeof args[0] === 'string' && args[0].includes('overwrites previous definition')) {
+console.warn = (...args: unknown[]) => {
+    if (typeof args[0] === 'string' && (args[0].includes('overwrites previous definition') || args[0].includes('derived_inert'))) {
         return;
     }
     originalWarn(...args);
@@ -27,14 +28,14 @@ vi.mock('@wailsio/runtime', () => ({
     },
     CancellablePromise: Promise,
     Create: {
-        Nullable: (fn: any) => (val: any) => val ? fn(val) : null,
-        Array: (fn: any) => (val: any) => Array.isArray(val) ? val.map(fn) : [],
-        Map: (k: any, v: any) => (val: any) => val ? val : {},
-        Any: (val: any) => val
+        Nullable: (fn: (v: unknown) => unknown) => (val: unknown) => (val ? fn(val) : null),
+        Array: (fn: (v: unknown) => unknown) => (val: unknown) => (Array.isArray(val) ? val.map(fn) : []),
+        Map: (_k: unknown, _v: unknown) => (val: unknown) => (val ? val : {}),
+        Any: (val: unknown) => val
     }
 }));
-import { setupTestEnvironment } from './src/test/setup';
 
+import { setupTestEnvironment } from './src/test/setup';
 
 if (typeof window !== 'undefined') {
     setupTestEnvironment();

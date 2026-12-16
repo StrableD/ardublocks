@@ -1,8 +1,8 @@
-import { describe, expect, it, beforeEach } from 'vitest';
-import { ArduinoClient } from '../../src/frontend/ArduinoClient.js';
-import type { Board } from '../../src/types.js';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { MockWailsIPCBridge } from '../../../../tests/harness/ipc-bridge.js';
 import { VirtualArduinoCLI } from '../../../../tests/harness/virtual-arduino-cli.js';
+import { ArduinoClient } from '../../src/frontend/ArduinoClient.js';
+import type { Board } from '../../src/types.js';
 
 describe('Arduino Compile Integration (Virtual Harness)', () => {
     let bridge: MockWailsIPCBridge;
@@ -37,30 +37,22 @@ describe('Arduino Compile Integration (Virtual Harness)', () => {
     });
 
     it('throws error when compiling for board with missing FQBN', async () => {
-        await expect(client.compileCode('void setup(){}', { name: 'Unknown' } as any))
-            .rejects
-            .toThrow('Target board FQBN is required for compilation');
+        await expect(client.compileCode('void setup(){}', { name: 'Unknown' } as unknown as Board)).rejects.toThrow('Target board FQBN is required for compilation');
     });
 
     it('throws error when compiling for uninstalled platform', async () => {
         const uninstalledBoard: Board = { name: 'Arduino MKR1000', fqbn: 'arduino:samd:mkr1000' };
-        await expect(client.compileCode('void setup(){}', uninstalledBoard))
-            .rejects
-            .toThrow("Platform 'arduino:samd' is not installed");
+        await expect(client.compileCode('void setup(){}', uninstalledBoard)).rejects.toThrow("Platform 'arduino:samd' is not installed");
     });
 
     it('propagates compiler syntax errors from backend', async () => {
         const invalidSketch = 'void setup() { SYNTAX_ERROR }';
-        await expect(client.compileCode(invalidSketch, unoBoard))
-            .rejects
-            .toThrow(/Compilation error/);
+        await expect(client.compileCode(invalidSketch, unoBoard)).rejects.toThrow(/Compilation error/);
     });
 
     it('fails when sketch includes missing/uninstalled library header', async () => {
         const sketchWithMissingLib = '#include <NonExistentLib.h>\nvoid setup(){}\nvoid loop(){}';
-        await expect(client.compileCode(sketchWithMissingLib, unoBoard))
-            .rejects
-            .toThrow(/NonExistentLib\.h: No such file or directory/);
+        await expect(client.compileCode(sketchWithMissingLib, unoBoard)).rejects.toThrow(/NonExistentLib\.h: No such file or directory/);
     });
 
     it('succeeds when sketch includes an installed library header', async () => {

@@ -1,43 +1,34 @@
-<script module>
-    const InstallStates = {
-        INSTALLED: 0,
-        UNINSTALLED: 1
-    };
-</script>
-
 <script lang="ts">
-    import { installExtension, uninstallExtension } from '$lib/api/clients';
+import type { FrontendExtensionMetadata } from '@ardublocks/extensions/frontend';
+import { installExtension, uninstallExtension } from '#lib/api/clients.js';
 
-    const { extension } = $props();
+const InstallStates = {
+    INSTALLED: 0,
+    UNINSTALLED: 1
+} as const;
 
-    let installState = $state(InstallStates.UNINSTALLED);
-    const install = async () => {
-        await installExtension(extension.manifest.id);
-        installState = InstallStates.INSTALLED;
-    };
+const { extension }: { extension: FrontendExtensionMetadata } = $props();
 
-    const uninstall = async () => {
-        await uninstallExtension(extension.manifest.id);
-        installState = InstallStates.UNINSTALLED;
-    };
+let installState = $state<number>(InstallStates.UNINSTALLED);
 
-    const getMethod = () => {
-        if (installState === InstallStates.UNINSTALLED) {
-            return install;
-        } else {
-            return uninstall;
-        }
-    };
+const install = async () => {
+    await installExtension(extension.manifest.id);
+    installState = InstallStates.INSTALLED;
+};
 
-    const getMessage = () => {
-        if (installState === InstallStates.UNINSTALLED) {
-            return 'Install';
-        } else {
-            return 'Uninstall';
-        }
-    };
+const uninstall = async () => {
+    await uninstallExtension(extension.manifest.id);
+    installState = InstallStates.UNINSTALLED;
+};
+
+const handleClick = () => {
+    if (installState === InstallStates.UNINSTALLED) {
+        return install();
+    }
+    return uninstall();
+};
 </script>
 
-<button onclick={getMethod()}> {getMessage()} </button>
-
-<style></style>
+<button onclick={handleClick}>
+    {installState === InstallStates.UNINSTALLED ? 'Install' : 'Uninstall'}
+</button>

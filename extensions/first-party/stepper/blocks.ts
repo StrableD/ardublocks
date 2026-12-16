@@ -1,4 +1,4 @@
-import { defineBlocks, type ExtensionContext, type DevicePin, PinType } from '@ardublocks/extensions/sdk';
+import { type DevicePin, defineBlocks, type ExtensionContext, type PinType } from '@ardublocks/extensions/sdk';
 import type { default as Blockly } from 'blockly';
 import { StepperNames } from './names';
 
@@ -84,14 +84,10 @@ const stepBlock = {
     nextStatement: null
 };
 
-export const stepper = defineBlocks([
-    setSpeedBlock,
-    stepBlock
-]);
+export const stepper = defineBlocks([setSpeedBlock, stepBlock]);
 
 export const activate = (ctx: ExtensionContext) => {
     ctx.Blockly.common.defineBlocks({
         [StepperNames.INIT]: defineInitBlock(ctx)
     });
 };
-

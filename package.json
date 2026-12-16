@@ -8,10 +8,7 @@
     "main": "dist/main.js",
     "private": true,
     "type": "module",
-    "workspaces": [
-        "./packages/*",
-        "./apps/*"
-    ],
+    "workspaces": ["./packages/*", "./apps/*"],
     "scripts": {
         "build": "npm run build --workspace @ardublocks/ui",
         "test:unit": "vitest run --project=app-unit",
@@ -23,18 +20,12 @@
         "test:devices": "vitest run --project=devices",
         "test:e2e": "playwright test --config apps/ardublocks/playwright.config.ts",
         "test:coverage": "vitest run --coverage",
-        "lint": "biome lint",
+        "lint": "biome check",
+        "lint:ci": "biome ci",
         "lint:fix": "biome check --write",
         "format": "biome format --write"
     },
-    "keywords": [
-        "arduino",
-        "blockly",
-        "scratch",
-        "visual-programming",
-        "electronics",
-        "education"
-    ],
+    "keywords": ["arduino", "blockly", "scratch", "visual-programming", "electronics", "education"],
     "contributors": [
         {
             "name": "StrableD",
@@ -48,24 +39,24 @@
     "license": "MPL-2.0",
     "dependencies": {
         "@wailsio/runtime": "^3.1.0",
-        "blockly": "^13.3.0"
+        "blockly": "^13.5.1"
     },
     "devDependencies": {
-        "@biomejs/biome": "^2.5.5",
-        "@blockly/block-shareable-procedures": "^13.2.0",
-        "@microsoft/tsdoc": "^0.16.0",
-        "@octokit/core": "^7.0.6",
+        "@biomejs/biome": "^2.6.10",
+        "@blockly/block-shareable-procedures": "^13.5.1",
+        "@microsoft/tsdoc": "^0.17.1",
+        "@octokit/core": "^7.0.8",
         "@octokit/plugin-rest-endpoint-methods": "^17.0.0",
-        "@playwright/test": "^1.49.0",
+        "@playwright/test": "^1.66.0",
         "@types/jsdom": "^30.0.0",
-        "@types/node": "^26.1.1",
-        "@types/w3c-web-serial": "^1.0.8",
+        "@types/node": "^26.6.6",
+        "@types/w3c-web-serial": "^1.0.9",
         "@types/w3c-web-usb": "^1.0.14",
-        "@vitest/coverage-v8": "^4.1.11",
+        "@vitest/coverage-v8": "^4.1.12",
         "@vitest/ui": "^4.1.10",
         "fast-glob": "^3.3.3",
-        "globals": "^17.7.0",
-        "tsx": "^4.23.1",
+        "globals": "^17.15.0",
+        "tsx": "^4.23.15",
         "typescript": "^6.0.3",
         "vitest": "^4.1.10"
     },

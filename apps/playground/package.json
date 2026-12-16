@@ -5,38 +5,39 @@
     "version": "0.0.1",
     "type": "module",
     "scripts": {
-        "dev": "concurrently \"vite dev\" \"cd ../../.. && npm run start:web:backend\"",
+        "dev": "concurrently \"vite dev\" \"cd ../.. && wails3 task dev:web\"",
         "build": "vite build",
         "preview": "vite preview",
         "prepare": "svelte-kit sync || echo ''",
         "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
         "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-        "lint": "prettier --check . && eslint .",
-        "format": "prettier --write ."
+        "lint": "biome lint",
+        "lint:fix": "biome lint --write",
+        "format": "biome format --write"
     },
     "dependencies": {
         "@ardublocks/arduino-cli": "",
         "@ardublocks/devices": "",
         "@ardublocks/extensions": "",
-        "blockly": "^13.3.0"
+        "@ardublocks/ui": "",
+        "@wailsio/runtime": "^3.1.0",
+        "blockly": "^13.5.1"
     },
     "devDependencies": {
-        "@eslint/js": "^10.0.1",
-        "@sveltejs/adapter-static": "^3.0.10",
-        "@sveltejs/kit": "^2.70.1",
-        "@sveltejs/vite-plugin-svelte": "^7.2.0",
-        "@types/node": "^22",
-        "concurrently": "^10.0.3",
-        "eslint": "^10.7.0",
-        "eslint-config-prettier": "^10.1.8",
-        "eslint-plugin-svelte": "^3.21.0",
-        "globals": "^17.7.0",
-        "prettier": "^3.9.5",
-        "prettier-plugin-svelte": "^4.1.0",
-        "svelte": "^5.56.6",
-        "svelte-check": "^4.7.3",
+        "@biomejs/biome": "^2.6.10",
+        "@sveltejs/adapter-static": "^4.0.0",
+        "@sveltejs/kit": "^3.4.1",
+        "@sveltejs/vite-plugin-svelte": "^7.3.3",
+        "@types/node": "^26.6.6",
+        "concurrently": "^10.1.0",
+        "svelte": "^5.60.2",
+        "svelte-check": "^4.7.9",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.64.0",
-        "vite": "^8.1.5"
+        "vite": "^8.4.2",
+        "vite-plugin-static-copy": "^4.1.1"
+    },
+    "imports": {
+        "#lib": "./src/lib/index.js",
+        "#lib/*": "./src/lib/*"
     }
 }

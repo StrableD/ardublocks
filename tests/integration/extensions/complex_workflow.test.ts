@@ -1,22 +1,22 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { ExtensionTester, createExtensionTester } from '@tests/shared/extension-tester';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import eventsExtension from '@/extensions/builtin/events';
-import variablesExtension from '@/extensions/builtin/variables';
-import ioExtension from '@/extensions/first-party/io';
-import serialExtension from '@/extensions/first-party/serial';
-import mathExtension from '@/extensions/builtin/math';
 import { EventNames } from '@/extensions/builtin/events/names';
-import { IONames } from '@/extensions/first-party/io/names';
-import { SerialNames } from '@/extensions/first-party/serial/names';
+import mathExtension from '@/extensions/builtin/math';
 import { MathNames } from '@/extensions/builtin/math/names';
+import variablesExtension from '@/extensions/builtin/variables';
 import { VariablesNames } from '@/extensions/builtin/variables/names';
+import ioExtension from '@/extensions/first-party/io';
+import { IONames } from '@/extensions/first-party/io/names';
+import serialExtension from '@/extensions/first-party/serial';
+import { SerialNames } from '@/extensions/first-party/serial/names';
 
 describe('Complex Workflow Integration Test', () => {
     let tester: ExtensionTester;
 
     beforeEach(async () => {
         tester = createExtensionTester();
-        
+
         await tester.activateExtension(eventsExtension, 'events');
         await tester.activateExtension(variablesExtension, 'variables');
         await tester.activateExtension(ioExtension, 'io');
@@ -36,23 +36,23 @@ describe('Complex Workflow Integration Test', () => {
     it('should successfully generate code for a complex program involving multiple extensions', () => {
         // Create Setup block
         const setupBlock = tester.createBlock(EventNames.SETUP);
-        
+
         // Setup: Serial.begin(9600)
         const serialBeginBlock = tester.createBlockWithFields(SerialNames.BEGIN, {
             BAUD: '9600'
         });
         tester.connectStatement(setupBlock, 'DO_SETUP', serialBeginBlock);
-        
+
         // Setup: pinMode(2, OUTPUT)
         const pinModeBlock = tester.createBlockWithFields(IONames.PIN_MODE, {
             PIN: '2',
             MODE: 'OUTPUT'
         });
         tester.connectNext(serialBeginBlock, pinModeBlock);
-        
+
         // Create Loop block
         const loopBlock = tester.createBlock(EventNames.LOOP);
-        
+
         // Loop: digitalWrite(2, HIGH)
         const digitalWriteBlock = tester.createBlockWithFields(IONames.DIGITAL_WRITE, {
             PIN: '2',
@@ -79,16 +79,16 @@ describe('Complex Workflow Integration Test', () => {
         const mathAddBlock = tester.createBlockWithFields(MathNames.ARITHMETIC, {
             OP: 'ADD'
         });
-        
+
         const varGetBlock = tester.createBlockWithFields(VariablesNames.GET, {
             VAR: sensorVar.getId()
         });
 
         const numBlock = tester.createBlockWithFields(MathNames.NUMBER, { NUM: '10' });
-        
+
         tester.connectValueInput(mathAddBlock, 'A', varGetBlock);
         tester.connectValueInput(mathAddBlock, 'B', numBlock);
-        
+
         // Loop: Serial.write(sensorValue + 10)
         const serialPrintBlock = tester.createBlockWithFields(SerialNames.WRITE, {});
         tester.connectValueInput(serialPrintBlock, 'VALUE', mathAddBlock);
@@ -96,12 +96,12 @@ describe('Complex Workflow Integration Test', () => {
 
         // Generate and verify code
         const code = tester.generateWorkspaceCode();
-        
+
         // Verify Setup
         expect(code).toContain('void setup() {');
         expect(code).toContain('Serial.begin(9600);');
         expect(code).toContain('pinMode(2, OUTPUT);');
-        
+
         // Verify Variables and Loop
         expect(code).toContain('int sensorValue;');
         expect(code).toContain('void loop() {');

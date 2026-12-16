@@ -1,7 +1,7 @@
-import { describe, expect, it, beforeEach } from 'vitest';
-import { ArduinoClient } from '../../src/frontend/ArduinoClient.js';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { MockWailsIPCBridge } from '../../../../tests/harness/ipc-bridge.js';
 import { VirtualArduinoCLI } from '../../../../tests/harness/virtual-arduino-cli.js';
+import { ArduinoClient } from '../../src/frontend/ArduinoClient.js';
 
 describe('Arduino Serial Communication Integration (Virtual Harness)', () => {
     let bridge: MockWailsIPCBridge;
@@ -27,17 +27,13 @@ describe('Arduino Serial Communication Integration (Virtual Harness)', () => {
     });
 
     it('rejects opening a non-existent serial port', async () => {
-        await expect(client.openSerial({ serialPort: '/dev/nonexistent', baudRate: 9600 }))
-            .rejects
-            .toThrow("Cannot open serial port '/dev/nonexistent': Port not found");
+        await expect(client.openSerial({ serialPort: '/dev/nonexistent', baudRate: 9600 })).rejects.toThrow("Cannot open serial port '/dev/nonexistent': Port not found");
     });
 
     it('rejects opening serial port when already open', async () => {
         await client.openSerial({ serialPort: '/dev/ttyACM0', baudRate: 9600 });
 
-        await expect(client.openSerial({ serialPort: 'COM3', baudRate: 9600 }))
-            .rejects
-            .toThrow('serial monitor is already open');
+        await expect(client.openSerial({ serialPort: 'COM3', baudRate: 9600 })).rejects.toThrow('serial monitor is already open');
 
         await client.closeSerial();
     });
@@ -66,9 +62,7 @@ describe('Arduino Serial Communication Integration (Virtual Harness)', () => {
     });
 
     it('rejects updating baud rate when serial monitor is closed', async () => {
-        await expect(client.updateBaudRate(115200))
-            .rejects
-            .toThrow('serial monitor is not open');
+        await expect(client.updateBaudRate(115200)).rejects.toThrow('serial monitor is not open');
     });
 
     it('subscribes to incoming serial data events and notifies listener', async () => {

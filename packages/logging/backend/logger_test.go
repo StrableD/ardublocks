@@ -203,8 +203,8 @@ func TestLoggingService_Log_Metadata(t *testing.T) {
 				Level:   LogWarn,
 				Message: "Unicode metadata",
 				Meta: map[string]interface{}{
-					"emoji": "🚀🔥",
-					"path":  "/dev/ttyUSB0; rm -rf /",
+					"emoji":  "🚀🔥",
+					"path":   "/dev/ttyUSB0; rm -rf /",
 					"quotes": `He said "hello" and \escaped\`,
 				},
 			},

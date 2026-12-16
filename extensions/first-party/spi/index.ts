@@ -1,7 +1,7 @@
 import { defineExtension, type ExtensionContext } from '@ardublocks/extensions/sdk';
-import { spi as blocks, activate as blockActivate } from './blocks';
-import { spiToolbox as toolbox } from './toolbox';
+import { activate as blockActivate, spi as blocks } from './blocks';
 import { spi as generator } from './generator';
+import { spiToolbox as toolbox } from './toolbox';
 
 const activate = (ctx: ExtensionContext) => {
     blockActivate(ctx);

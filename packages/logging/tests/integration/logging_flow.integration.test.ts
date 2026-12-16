@@ -1,6 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { LoggingClient } from '../../src/frontend/LoggingClient';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { LogLevel } from '../../src/api';
+import { LoggingClient } from '../../src/frontend/LoggingClient';
 
 // Mock the Wails bindings
 vi.mock('../../src/bindings/ardublocks/packages/logging/backend/loggingservice', () => ({
@@ -14,7 +14,7 @@ describe('Logging API Positive Flow Integration (Wails)', () => {
         const client = new LoggingClient();
 
         await expect(client.info('Test log message', { key: 'value' })).resolves.not.toThrow();
-        
+
         expect(Log).toHaveBeenCalledWith({
             level: LogLevel.INFO,
             message: 'Test log message',
@@ -49,9 +49,10 @@ describe('Logging API Edge Cases & Error Flows', () => {
     it('triggers a remote log on global window error', () => {
         client.setupGlobalHandlers();
 
-        const errorEvent = new Event('error') as any;
-        errorEvent.message = 'Test global error';
-        errorEvent.error = { stack: 'Test stack trace' };
+        const errorEvent = new ErrorEvent('error', {
+            message: 'Test global error',
+            error: { stack: 'Test stack trace' }
+        });
         window.dispatchEvent(errorEvent);
 
         expect(Log).toHaveBeenCalledWith({
@@ -65,8 +66,10 @@ describe('Logging API Edge Cases & Error Flows', () => {
     });
 
     it('triggers a remote log on unhandled promise rejection', () => {
-        const rejectionEvent = new Event('unhandledrejection') as any;
-        rejectionEvent.reason = 'Test reason';
+        const rejectionEvent = new PromiseRejectionEvent('unhandledrejection', {
+            promise: Promise.resolve(),
+            reason: 'Test reason'
+        });
         window.dispatchEvent(rejectionEvent);
 
         expect(Log).toHaveBeenCalledWith({
@@ -82,8 +85,8 @@ describe('Logging API Edge Cases & Error Flows', () => {
 
     it('sends an invalid/unknown LogLevel string without throwing', async () => {
         // We cast 'unknown_level' to LogLevel to test the edge case
-        await expect(client['remoteLog']('unknown_level' as LogLevel, 'Test unknown level')).resolves.not.toThrow();
-        
+        await expect(client.remoteLog('unknown_level' as LogLevel, 'Test unknown level')).resolves.not.toThrow();
+
         expect(Log).toHaveBeenCalledWith({
             level: 'unknown_level',
             message: 'Test unknown level',

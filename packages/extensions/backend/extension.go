@@ -7,6 +7,7 @@ import (
 	"io"
 	"io/fs"
 	"log/slog"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -39,17 +40,17 @@ type ExtensionLibraryDependency struct {
 }
 
 type ExtensionManifestV1 struct {
-	ManifestVersion int                                           `json:"manifestVersion"`
-	ID              string                                        `json:"id"`
-	Name            string                                        `json:"name"`
-	Version         string                                        `json:"version"`
-	License         string                                        `json:"license"`
-	Description     string                                        `json:"description,omitempty"`
-	Authors         []ExtensionAuthor                             `json:"authors,omitempty"`
-	Repository      string                                        `json:"repository,omitempty"`
-	Libraries       map[string][]ExtensionLibraryDependency       `json:"libraries,omitempty"`
-	Entry           string                                        `json:"entry"`
-	Contributions   ExtensionContribution                         `json:"contributions"`
+	ManifestVersion int                                     `json:"manifestVersion"`
+	ID              string                                  `json:"id"`
+	Name            string                                  `json:"name"`
+	Version         string                                  `json:"version"`
+	License         string                                  `json:"license"`
+	Description     string                                  `json:"description,omitempty"`
+	Authors         []ExtensionAuthor                       `json:"authors,omitempty"`
+	Repository      string                                  `json:"repository,omitempty"`
+	Libraries       map[string][]ExtensionLibraryDependency `json:"libraries,omitempty"`
+	Entry           string                                  `json:"entry"`
+	Contributions   ExtensionContribution                   `json:"contributions"`
 }
 
 type CatalogExtension struct {
@@ -317,6 +318,18 @@ func getThirdPartyExtensionsDir() (string, error) {
 	return filepath.Join(homeDir, ".ardublocks", "extensions"), nil
 }
 
+func validateGitSource(source string) error {
+	trimmed := strings.TrimSpace(source)
+	if trimmed == "" || strings.HasPrefix(trimmed, "-") {
+		return fmt.Errorf("invalid git source %q", source)
+	}
+	u, err := url.Parse(trimmed)
+	if err != nil || u.Scheme != "https" || u.Host == "" {
+		return fmt.Errorf("git extension source must be an https:// URL, got %q", source)
+	}
+	return nil
+}
+
 func (s *ExtensionService) Install(source string, installType string) error {
 	destDir, err := getThirdPartyExtensionsDir()
 	if err != nil {
@@ -335,7 +348,10 @@ func (s *ExtensionService) Install(source string, installType string) error {
 	var extractedDir string
 	switch strings.ToLower(installType) {
 	case "git":
-		cmd := exec.Command("git", "clone", "--depth", "1", source, tempDir)
+		if err := validateGitSource(source); err != nil {
+			return err
+		}
+		cmd := exec.Command("git", "clone", "--depth", "1", "--", source, tempDir)
 		if output, err := cmd.CombinedOutput(); err != nil {
 			return fmt.Errorf("git clone failed: %s (%w)", string(output), err)
 		}
@@ -429,6 +445,9 @@ func copyDir(src, dst string) error {
 		if err != nil {
 			return err
 		}
+		if info.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("symlinks are not allowed in extensions: %s", path)
+		}
 		relPath, err := filepath.Rel(src, path)
 		if err != nil {
 			return err
@@ -456,6 +475,9 @@ func unzip(src, dst string) error {
 	defer r.Close()
 
 	for _, f := range r.File {
+		if f.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("symlinks are not allowed in extension zip: %s", f.Name)
+		}
 		fpath := filepath.Join(dst, f.Name)
 		if !strings.HasPrefix(filepath.Clean(fpath), filepath.Clean(dst)+string(os.PathSeparator)) && filepath.Clean(fpath) != filepath.Clean(dst) {
 			return fmt.Errorf("illegal file path in zip: %s", fpath)

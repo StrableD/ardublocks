@@ -1,16 +1,12 @@
 {
-  "extends": "./tsconfig.base.json",
-  "compilerOptions": {
-    "rootDir": "./src",
-    "outDir": "dist",
-    "declaration": false,
-    "declarationMap": false,
-    "isolatedModules": true,
-    "noEmit": false,
-    "skipLibCheck": true,
-    "incremental": true,
-    "tsBuildInfoFile": ".tsbuildinfo"
-  },
-  "include": ["src/**/*.ts"],
-  "exclude": ["node_modules", "dist", "tests", "src/platform/frontend/gui", ".svelte-kit"]
+    "extends": "./tsconfig.base.json",
+    "files": [],
+    "references": [
+        { "path": "./packages/arduino-cli" },
+        { "path": "./packages/devices" },
+        { "path": "./packages/extensions" },
+        { "path": "./packages/logging" },
+        { "path": "./packages/ui" },
+        { "path": "./apps/playground" }
+    ]
 }

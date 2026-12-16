@@ -39,45 +39,53 @@ If you have always looked for an intuitive way to program Arduino microcontrolle
 - **npm**: `v10.x` or later
 - **Task**: [Taskfile runner](https://taskfile.dev/) (`go install github.com/go-task/task/v3/cmd/task@latest` or package manager)
 - **Linux Users**: Ensure your user account is in the `dialout` (or `uucp`) group to access serial ports:
-  ```bash
-  sudo usermod -a -G dialout $USER
-  ```
-  *(Log out and log back in for changes to take effect.)*
+
+    ```bash
+    sudo usermod -a -G dialout $USER
+    ```
+
+    _(Log out and log back in for changes to take effect.)_
 
 ### Setup
 
 1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/StrableD/ardublocks.git
-   cd ardublocks
-   ```
+
+    ```bash
+    git clone https://github.com/StrableD/ardublocks.git
+    cd ardublocks
+    ```
 2. **Install dependencies**:
-   ```bash
-   npm install
-   task bundle:assets
-   ```
+
+    ```bash
+    npm install
+    task bundle:assets
+    ```
 
 ### Running the Application
 
 - **Desktop Application (Wails Dev Mode with Hot Reload)**:
-  ```bash
-  task dev:desktop
-  ```
+
+    ```bash
+    task dev:desktop
+    ```
 - **Desktop Application (Native Build)**:
-  ```bash
-  task build:desktop
-  ```
+
+    ```bash
+    task build:desktop
+    ```
 - **Web Application Server (Live Development)**:
-  ```bash
-  task dev:web
-  ```
+
+    ```bash
+    task dev:web
+    ```
 - **Run Tests**:
-  ```bash
-  task test:unit
-  task test:integration
-  task test:coverage:backend
-  task test:ci
-  ```
+
+    ```bash
+    task test:unit
+    task test:integration
+    task test:coverage:backend
+    task test:ci
+    ```
 
 ---
 

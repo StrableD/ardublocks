@@ -1,7 +1,7 @@
 import { defineExtension, type ExtensionContext } from '@ardublocks/extensions/sdk';
-import { stepper as blocks, activate as blockActivate } from './blocks';
-import { stepperToolbox as toolbox } from './toolbox';
+import { activate as blockActivate, stepper as blocks } from './blocks';
 import { stepper as generator } from './generator';
+import { stepperToolbox as toolbox } from './toolbox';
 
 const activate = (ctx: ExtensionContext) => {
     blockActivate(ctx);

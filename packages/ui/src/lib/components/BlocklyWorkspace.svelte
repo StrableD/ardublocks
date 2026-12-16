@@ -1,61 +1,63 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
-    import * as Blockly from 'blockly';
-    import { mode } from 'mode-watcher';
-    import { Puzzle } from '@lucide/svelte';
-    import * as m from '$lib/paraglide/messages.js';
-    import ExtensionsModal from '$lib/components/extensions/ExtensionsModal.svelte';
+import { Puzzle } from '@lucide/svelte';
+import * as Blockly from 'blockly';
+import { mode } from 'mode-watcher';
+import { onMount } from 'svelte';
+import ExtensionsModal from '#lib/components/extensions/ExtensionsModal.svelte';
+import * as m from '#lib/paraglide/messages.js';
 
+/**
+ * Props for the BlocklyWorkspace component.
+ */
+interface WorkspaceProps {
     /**
-     * Props for the BlocklyWorkspace component.
+     * Optional bindable reference to the internal div element hosting the workspace.
      */
-    interface WorkspaceProps {
-        /**
-         * Optional bindable reference to the internal div element hosting the workspace.
-         */
-        blocklyDiv?: HTMLDivElement; 
+    blocklyDiv?: HTMLDivElement;
+}
+
+let { blocklyDiv = $bindable() }: WorkspaceProps = $props();
+
+let resizeObserver: ResizeObserver | undefined;
+let mounted = false;
+let extensionsOpen = $state(false);
+
+onMount(() => {
+    if (!blocklyDiv) {
+        return;
     }
-    
-    let { blocklyDiv = $bindable() }: WorkspaceProps = $props();
 
-    let resizeObserver: ResizeObserver | undefined;
-    let mounted = false;
-    let extensionsOpen = $state(false);
+    const resizeWorkspace = () => {
+        const mainWorkspace = Blockly.getMainWorkspace();
+        if (mainWorkspace instanceof Blockly.WorkspaceSvg) {
+            Blockly.svgResize(mainWorkspace);
+        }
+    };
 
-    onMount(() => {
-        if (!blocklyDiv) return;
+    resizeObserver = new ResizeObserver(() => {
+        resizeWorkspace();
+    });
 
-        const resizeWorkspace = () => {
+    resizeObserver.observe(blocklyDiv);
+    mounted = true;
+
+    return () => {
+        mounted = false;
+        resizeObserver?.disconnect();
+    };
+});
+
+$effect(() => {
+    const activeTheme = mode.current ?? 'dark';
+    if (mounted) {
+        import('#lib/controller/theme.ts').then(({ lightTheme, darkTheme }) => {
             const mainWorkspace = Blockly.getMainWorkspace();
             if (mainWorkspace instanceof Blockly.WorkspaceSvg) {
-                Blockly.svgResize(mainWorkspace);
+                mainWorkspace.setTheme(activeTheme === 'dark' ? darkTheme : lightTheme);
             }
-        };
-
-        resizeObserver = new ResizeObserver(() => {
-            resizeWorkspace();
         });
-
-        resizeObserver.observe(blocklyDiv);
-        mounted = true;
-
-        return () => {
-            mounted = false;
-            resizeObserver?.disconnect();
-        };
-    });
-
-    $effect(() => {
-        const activeTheme = mode.current ?? 'dark';
-        if (mounted) {
-            import('$lib/controller/theme').then(({ lightTheme, darkTheme }) => {
-                const mainWorkspace = Blockly.getMainWorkspace();
-                if (mainWorkspace instanceof Blockly.WorkspaceSvg) {
-                    mainWorkspace.setTheme(activeTheme === 'dark' ? darkTheme : lightTheme);
-                }
-            });
-        }
-    });
+    }
+});
 </script>
 
 <div class="workspace-shell relative h-full w-full min-h-[420px] overflow-hidden bg-background">

@@ -121,15 +121,7 @@ const usingInterruptBlock = {
     nextStatement: null
 };
 
-export const spi = defineBlocks([
-    beginBlock,
-    endBlock,
-    transferBlock,
-    setBitOrderBlock,
-    setClockDividerBlock,
-    setDataModeBlock,
-    usingInterruptBlock
-]);
+export const spi = defineBlocks([beginBlock, endBlock, transferBlock, setBitOrderBlock, setClockDividerBlock, setDataModeBlock, usingInterruptBlock]);
 
 /**
  * Activates dynamic block definitions for SPI if needed.

@@ -1,7 +1,7 @@
-import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import Prompt from './Prompt.svelte';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { setupTestEnvironment } from '../../test/setup';
+import Prompt from './Prompt.svelte';
 
 describe('Prompt.svelte Component', () => {
     beforeEach(() => {

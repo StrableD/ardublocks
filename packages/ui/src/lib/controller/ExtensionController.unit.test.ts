@@ -1,14 +1,29 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { ExtensionController } from './ExtensionController';
-import { EventBus } from './EventBus';
-import type { WorkspaceController } from './WorkspaceController';
-import type { ExtensionRuntime } from '@ardublocks/extensions/frontend';
 import type { ArduinoRuntime } from '@ardublocks/arduino-cli/frontend';
+import type { ExtensionRuntime } from '@ardublocks/extensions/frontend';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { EventBus } from './EventBus';
+import { ExtensionController } from './ExtensionController';
+import type { WorkspaceController } from './WorkspaceController';
 
 describe('ExtensionController Unit Tests', () => {
-    let mockRuntime: Partial<ExtensionRuntime>;
-    let mockArduinoRuntime: Partial<ArduinoRuntime>;
-    let mockWorkspace: Partial<WorkspaceController>;
+    let mockRuntime: {
+        loadExtension: ReturnType<typeof vi.fn>;
+        unloadExtension: ReturnType<typeof vi.fn>;
+        activateExtension: ReturnType<typeof vi.fn>;
+        deactivateExtension: ReturnType<typeof vi.fn>;
+        isExtensionLoaded: ReturnType<typeof vi.fn>;
+        isExtensionActive: ReturnType<typeof vi.fn>;
+        listExtensionMetadata: ReturnType<typeof vi.fn>;
+        getExtensionMetadata: ReturnType<typeof vi.fn>;
+        getLibraries: ReturnType<typeof vi.fn>;
+        refreshToolbox: ReturnType<typeof vi.fn>;
+    };
+    let mockArduinoRuntime: {
+        installLibrary: ReturnType<typeof vi.fn>;
+    };
+    let mockWorkspace: {
+        current?: unknown;
+    };
     let eventBus: EventBus;
     let controller: ExtensionController;
 
@@ -48,7 +63,7 @@ describe('ExtensionController Unit Tests', () => {
     beforeEach(() => {
         eventBus = new EventBus();
         mockWorkspace = {
-            current: {} as any
+            current: {}
         };
         mockArduinoRuntime = {
             installLibrary: vi.fn().mockResolvedValue(undefined)
@@ -66,16 +81,18 @@ describe('ExtensionController Unit Tests', () => {
                 return Promise.resolve(list.find(e => e.manifest.id === id));
             }),
             getLibraries: vi.fn().mockImplementation((id: string) => {
-                if (id === 'ext-servo') return [{ name: 'Servo', version: '1.2.0' }];
+                if (id === 'ext-servo') {
+                    return [{ name: 'Servo', version: '1.2.0' }];
+                }
                 return [];
             }),
             refreshToolbox: vi.fn()
         };
 
         controller = new ExtensionController(
-            mockRuntime as ExtensionRuntime,
-            mockArduinoRuntime as ArduinoRuntime,
-            mockWorkspace as WorkspaceController,
+            mockRuntime as unknown as ExtensionRuntime,
+            mockArduinoRuntime as unknown as ArduinoRuntime,
+            mockWorkspace as unknown as WorkspaceController,
             eventBus
         );
     });
@@ -126,7 +143,7 @@ describe('ExtensionController Unit Tests', () => {
 
     describe('Queries & Checks', () => {
         it('checks if extension is active', () => {
-            vi.mocked(mockRuntime.isExtensionActive!).mockReturnValueOnce(true);
+            mockRuntime.isExtensionActive.mockReturnValueOnce(true);
             expect(controller.isActive('ext-servo')).toBe(true);
         });
 

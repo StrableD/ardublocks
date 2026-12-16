@@ -147,7 +147,7 @@ func TestExtensionService_Install_ZipSlipSecurity(t *testing.T) {
 
 	// Create a zip with illegal path traversal
 	zipBytes := createTestZip(t, map[string][]byte{
-		"manifest.json":     []byte(`{"id":"evil","name":"Evil","version":"1.0","manifestVersion":1,"license":"MIT","entry":"index.js"}`),
+		"manifest.json":      []byte(`{"id":"evil","name":"Evil","version":"1.0","manifestVersion":1,"license":"MIT","entry":"index.js"}`),
 		"../escape_root.txt": []byte("malicious payload"),
 	})
 
@@ -232,4 +232,32 @@ func TestExtensionService_Uninstall(t *testing.T) {
 			t.Errorf("expected error when uninstalling non-existent extension")
 		}
 	})
+}
+
+func TestExtensionService_Install_Security(t *testing.T) {
+	thirdPartyDir := t.TempDir()
+	t.Setenv("ARDUBLOCKS_THIRD_PARTY_EXTENSIONS_DIR", thirdPartyDir)
+	service := NewExtensionService()
+
+	badSources := []string{
+		"--upload-pack=evil",
+		"-u evil",
+		"file:///etc/passwd",
+		"ext::sh -c id",
+		"http://insecure.example/repo.git",
+	}
+	for _, src := range badSources {
+		if err := service.Install(src, "git"); err == nil {
+			t.Errorf("expected git source %q to be rejected", src)
+		}
+	}
+
+	// Symlink in local directory must be rejected
+	srcDir := t.TempDir()
+	_ = os.WriteFile(filepath.Join(srcDir, "manifest.json"), []byte(`{"manifestVersion":1,"id":"sym-ext","name":"Sym","version":"1.0.0","license":"MIT","entry":"index.js"}`), 0644)
+	if err := os.Symlink("/etc/passwd", filepath.Join(srcDir, "leak.txt")); err == nil {
+		if err := service.Install(srcDir, "local"); err == nil {
+			t.Errorf("expected local extension containing symlink to be rejected")
+		}
+	}
 }

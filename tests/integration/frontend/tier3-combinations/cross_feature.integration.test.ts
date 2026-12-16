@@ -1,11 +1,11 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import type * as Blockly from 'blockly';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createTestEnvironment, type TestEnvironment } from '../../../harness';
-import { EventBus } from '../../../packages/ui/src/lib/controller/EventBus';
+import { LoggingClient } from '../../../packages/logging/src/frontend/LoggingClient';
 import { ArduinoController } from '../../../packages/ui/src/lib/controller/ArduinoController';
-import { DeviceController } from '../../../packages/ui/src/lib/controller/DeviceController';
+import { EventBus } from '../../../packages/ui/src/lib/controller/EventBus';
 import { ExtensionController } from '../../../packages/ui/src/lib/controller/ExtensionController';
 import { WorkspaceController } from '../../../packages/ui/src/lib/controller/WorkspaceController';
-import { LoggingClient } from '../../../packages/logging/src/frontend/LoggingClient';
 
 describe('Tier 3: Cross-Feature Combinations & State Interactions E2E', () => {
     let env: TestEnvironment;
@@ -17,15 +17,15 @@ describe('Tier 3: Cross-Feature Combinations & State Interactions E2E', () => {
     it('TC3.1: should activate IO extension, generate C++ code with digital write block, and compile successfully', async () => {
         const extRuntime = await env.createExtensionRuntime();
         const arduino = await env.createArduinoRuntime();
-        const workspace = env.workspace.getWorkspace();
+        const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
         await extRuntime.loadExtension('io');
-        await extRuntime.activateExtension('io', workspace as any);
+        await extRuntime.activateExtension('io', workspace);
 
         // Create a digital_write block on workspace
         env.workspace.newBlock('digital_write');
 
-        const generatedCode = extRuntime.generateCode(workspace as any);
+        const generatedCode = extRuntime.generateCode(workspace);
         expect(generatedCode).toContain('digitalWrite(13, HIGH);');
 
         const fullSketch = `
@@ -42,7 +42,7 @@ void loop() {}
     it('TC3.2: should activate Servo extension, install dependency library, compile servo sketch, and upload to device', async () => {
         const extRuntime = await env.createExtensionRuntime();
         const arduino = await env.createArduinoRuntime();
-        const workspace = env.workspace.getWorkspace();
+        const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
         // 1. Activate servo extension & install Servo library
         await extRuntime.loadExtension('servo');
@@ -50,11 +50,11 @@ void loop() {}
         for (const lib of requiredLibs) {
             await arduino.installLibrary(lib.name, lib.version);
         }
-        await extRuntime.activateExtension('servo', workspace as any);
+        await extRuntime.activateExtension('servo', workspace);
 
         // 2. Generate code with servo block
         env.workspace.newBlock('servo_attach');
-        const servoCode = extRuntime.generateCode(workspace as any);
+        const servoCode = extRuntime.generateCode(workspace);
 
         const sketch = `
 ${servoCode}
@@ -80,13 +80,17 @@ void loop() {}
 
         // 2. Discover connected board
         const connected = await arduino.listBoards();
-        const unoPort = connected.find(b => b.matching.some((m: any) => m.fqbn === uno?.getFQBN()));
+        const unoPort = connected.find(b => b.matching.some((m: { fqbn?: string }) => m.fqbn === uno?.getFQBN()));
         expect(unoPort).toBeDefined();
+
+        if (!uno || !unoPort) {
+            throw new Error('Expected uno and unoPort to be defined');
+        }
 
         // 3. Compile and upload
         const sketch = 'void setup() { pinMode(13, OUTPUT); } void loop() { digitalWrite(13, HIGH); }';
-        const buildPath = await arduino.compileCode(sketch, { fqbn: uno!.getFQBN(), name: uno!.getName() });
-        await arduino.uploadCode(buildPath, { fqbn: uno!.getFQBN(), address: unoPort!.port });
+        const buildPath = await arduino.compileCode(sketch, { fqbn: uno.getFQBN(), name: uno.getName() });
+        await arduino.uploadCode(buildPath, { fqbn: uno.getFQBN(), address: unoPort.port });
 
         expect(env.arduinoCLI.getUploadCount()).toBe(1);
     });
@@ -97,22 +101,29 @@ void loop() {}
 
         // Start on Uno
         const uno = await deviceRuntime.getDeviceByFqbn('arduino:avr:uno');
-        const unoBuild = await arduino.compileCode('void setup() {} void loop() {}', { fqbn: uno!.getFQBN() });
+        expect(uno).toBeDefined();
+        if (!uno) {
+            throw new Error('Expected uno to be defined');
+        }
+        const unoBuild = await arduino.compileCode('void setup() {} void loop() {}', { fqbn: uno.getFQBN() });
         expect(unoBuild).toBeDefined();
 
         // Switch to ESP32
         const esp32 = await deviceRuntime.getDeviceByFqbn('esp32:esp32:esp32');
         expect(esp32).toBeDefined();
+        if (!esp32) {
+            throw new Error('Expected esp32 to be defined');
+        }
 
         const esp32Sketch = `
 #include <WiFi.h>
 void setup() { Serial.begin(115200); }
 void loop() {}
 `;
-        const esp32Build = await arduino.compileCode(esp32Sketch, { fqbn: esp32!.getFQBN() });
+        const esp32Build = await arduino.compileCode(esp32Sketch, { fqbn: esp32.getFQBN() });
         expect(esp32Build).toBeDefined();
 
-        await arduino.uploadCode(esp32Build, { fqbn: esp32!.getFQBN(), address: 'COM3' });
+        await arduino.uploadCode(esp32Build, { fqbn: esp32.getFQBN(), address: 'COM3' });
         expect(env.arduinoCLI.getUploadCount()).toBe(1);
     });
 
@@ -166,13 +177,13 @@ void loop() {}
     it('TC3.7: should activate multiple extensions simultaneously (IO + Time) and generate combined code', async () => {
         const extRuntime = await env.createExtensionRuntime();
         const arduino = await env.createArduinoRuntime();
-        const workspace = env.workspace.getWorkspace();
+        const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
         await extRuntime.loadExtension('io');
-        await extRuntime.activateExtension('io', workspace as any);
+        await extRuntime.activateExtension('io', workspace);
 
         await extRuntime.loadExtension('time');
-        await extRuntime.activateExtension('time', workspace as any);
+        await extRuntime.activateExtension('time', workspace);
 
         expect(extRuntime.isExtensionActive('io')).toBe(true);
         expect(extRuntime.isExtensionActive('time')).toBe(true);
@@ -180,7 +191,7 @@ void loop() {}
         env.workspace.newBlock('digital_write');
         env.workspace.newBlock('time_delay');
 
-        const combinedCode = extRuntime.generateCode(workspace as any);
+        const combinedCode = extRuntime.generateCode(workspace);
         expect(combinedCode).toContain('digitalWrite(13, HIGH);');
         expect(combinedCode).toContain('delay(1000);');
 
@@ -196,16 +207,16 @@ void loop() {}
 
     it('TC3.8: should deactivate extension and ensure generator handles subsequent code generation without active extension handlers', async () => {
         const extRuntime = await env.createExtensionRuntime();
-        const workspace = env.workspace.getWorkspace();
+        const workspace = env.workspace.getWorkspace() as unknown as Blockly.WorkspaceSvg;
 
         await extRuntime.loadExtension('time');
-        await extRuntime.activateExtension('time', workspace as any);
+        await extRuntime.activateExtension('time', workspace);
         expect(extRuntime.isExtensionActive('time')).toBe(true);
 
-        await extRuntime.deactivateExtension('time', workspace as any);
+        await extRuntime.deactivateExtension('time', workspace);
         expect(extRuntime.isExtensionActive('time')).toBe(false);
 
-        const codeAfterDeactivate = extRuntime.generateCode(workspace as any);
+        const codeAfterDeactivate = extRuntime.generateCode(workspace);
         expect(codeAfterDeactivate).toBeDefined();
     });
 
@@ -217,8 +228,9 @@ void loop() {}
 
         try {
             await arduino.compileCode('undeclared_function();', { fqbn: 'arduino:avr:uno' });
-        } catch (err: any) {
-            await logger.error('Build failed', { error: err.message });
+        } catch (err: unknown) {
+            const errorMsg = err instanceof Error ? err.message : String(err);
+            await logger.error('Build failed', { error: errorMsg });
         }
 
         expect(env.logs).toHaveLength(2);
@@ -248,7 +260,7 @@ void loop() {}
     it('TC3.11: should coordinate full BlockGui controller orchestrator and propagate EventBus notifications', async () => {
         const eventBus = new EventBus();
         const arduinoRuntime = await env.createArduinoRuntime();
-        const deviceRuntime = await env.createDeviceRuntime();
+        await env.createDeviceRuntime();
         const extensionRuntime = await env.createExtensionRuntime();
 
         const emittedEvents: string[] = [];

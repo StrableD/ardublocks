@@ -5,10 +5,8 @@ export interface ExtensionClientOptions {
 }
 
 export class ExtensionClient {
-    constructor(_transport?: unknown, _options?: ExtensionClientOptions) {}
-
     async list() {
-        return (await ExtensionService.List()) as any;
+        return await ExtensionService.List();
     }
 
     async getBundle(id: string) {
@@ -20,18 +18,10 @@ export class ExtensionClient {
     }
 
     async install(source: string, type: 'local' | 'zip' | 'git' = 'local') {
-        if ((ExtensionService as any).Install) {
-            return await (ExtensionService as any).Install(source, type);
-        }
-        const { Call } = await import('@wailsio/runtime');
-        return await Call.ByName('ardublocks/packages/extensions/backend.ExtensionService.Install', source, type);
+        return await ExtensionService.Install(source, type);
     }
 
     async uninstall(id: string) {
-        if ((ExtensionService as any).Uninstall) {
-            return await (ExtensionService as any).Uninstall(id);
-        }
-        const { Call } = await import('@wailsio/runtime');
-        return await Call.ByName('ardublocks/packages/extensions/backend.ExtensionService.Uninstall', id);
+        return await ExtensionService.Uninstall(id);
     }
 }

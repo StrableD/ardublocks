@@ -1,7 +1,6 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { WorkspaceController } from './WorkspaceController';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { EventBus } from './EventBus';
-import * as Blockly from 'blockly';
+import { WorkspaceController } from './WorkspaceController';
 
 describe('WorkspaceController Unit Tests', () => {
     let eventBus: EventBus;

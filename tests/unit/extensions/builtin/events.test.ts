@@ -1,7 +1,7 @@
-import { createExtensionTester, ExtensionTester } from '@tests/shared/extension-tester';
+import { createExtensionTester, type ExtensionTester } from '@tests/shared/extension-tester';
+import * as Blockly from 'blockly';
 import eventsExtension from '@/extensions/builtin/events';
 import { EventNames } from '@/extensions/builtin/events/names';
-import * as Blockly from 'blockly';
 
 describe('Events Extension', () => {
     let tester: ExtensionTester;
@@ -9,7 +9,7 @@ describe('Events Extension', () => {
     beforeEach(async () => {
         tester = createExtensionTester();
         await tester.activateExtension(eventsExtension, 'events');
-        
+
         Blockly.defineBlocksWithJsonArray([
             {
                 type: 'test_statement',
@@ -19,15 +19,13 @@ describe('Events Extension', () => {
                 colour: 160
             }
         ]);
-        tester.generator.forBlock['test_statement'] = function() {
-            return 'test_stmt();\n';
-        };
+        tester.generator.forBlock.test_statement = () => 'test_stmt();\n';
     });
 
     afterEach(async () => {
         await tester.deactivateExtension('events');
         tester.dispose();
-        delete Blockly.Blocks['test_statement'];
+        delete Blockly.Blocks.test_statement;
     });
 
     it('should create setup block', () => {
@@ -40,7 +38,7 @@ describe('Events Extension', () => {
         const block = tester.createBlock(EventNames.SETUP);
         const stmt = tester.createBlock('test_statement');
         tester.connectStatement(block, 'DO_SETUP', stmt);
-        
+
         const code = tester.generateWorkspaceCode();
         expect(code).toContain('void setup() {');
         expect(code).toContain('test_stmt();');
@@ -56,7 +54,7 @@ describe('Events Extension', () => {
         const block = tester.createBlock(EventNames.LOOP);
         const stmt = tester.createBlock('test_statement');
         tester.connectStatement(block, 'LOOP_BODY', stmt);
-        
+
         const code = tester.generateWorkspaceCode();
         expect(code).toContain('void loop() {');
         expect(code).toContain('test_stmt();');
@@ -67,6 +65,6 @@ describe('Events Extension', () => {
         block.setDisabledReason(true, 'disabled');
         tester.generateWorkspaceCode();
         // No setup function should be added for disabled block
-        expect(tester.generator._customFunctions['setup']).toBeUndefined();
+        expect(tester.generator._customFunctions.setup).toBeUndefined();
     });
 });

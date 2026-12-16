@@ -1,6 +1,6 @@
 import { defineBlocks, type ExtensionContext } from '@ardublocks/extensions/sdk';
-import { SerialNames } from './names';
 import type * as Blockly from 'blockly';
+import { SerialNames } from './names';
 
 const begin = {
     type: SerialNames.BEGIN,
@@ -171,11 +171,11 @@ function defineReadBlock(ctx: ExtensionContext) {
                 const until = new ctx.Blockly.FieldCheckbox(undefined, validate);
                 input.appendField('until').appendField(until, 'UNTIL');
             }
-            if (newValue == 'INT') {
+            if (newValue === 'INT') {
                 this.setOutput(true, 'Number');
                 this.setPreviousStatement(false);
                 this.setNextStatement(false);
-            } else if (newValue == 'STRING') {
+            } else if (newValue === 'STRING') {
                 this.setOutput(true, 'Text');
                 this.setPreviousStatement(false);
                 this.setNextStatement(false);
@@ -235,14 +235,13 @@ function defineFindBlock(ctx: ExtensionContext) {
             }
             input.removeField('UNTIL_TEXT', true);
             input.removeField('TERMINATOR', true);
-            if (newValue == 'TRUE') {
+            if (newValue === 'TRUE') {
                 input.appendField('until', 'UNTIL_TEXT');
                 const terminator = new ctx.Blockly.FieldTextInput();
                 input.appendField(terminator, 'TERMINATOR');
             }
             return newValue;
         }
-
     };
     return find;
 }

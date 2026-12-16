@@ -1,5 +1,5 @@
-import { render, screen, fireEvent } from '@testing-library/svelte';
-import { describe, it, expect, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/svelte';
+import { describe, expect, it, vi } from 'vitest';
 import CompileRunButtons from './CompileRunButtons.svelte';
 
 describe('CompileRunButtons.svelte Component', () => {
@@ -13,7 +13,6 @@ describe('CompileRunButtons.svelte Component', () => {
                 onRun
             }
         });
-
 
         expect(screen.getByRole('button', { name: /Compile/i })).toBeTruthy();
         expect(screen.getByRole('button', { name: /Run/i })).toBeTruthy();

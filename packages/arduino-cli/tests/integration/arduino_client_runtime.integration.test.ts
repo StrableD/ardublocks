@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { ArduinoClient } from '../../src/frontend/ArduinoClient.js';
-import { ArduinoRuntime } from '../../src/frontend/ArduinoRuntime.js';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { MockWailsIPCBridge } from '../../../../tests/harness/ipc-bridge.js';
 import { VirtualArduinoCLI } from '../../../../tests/harness/virtual-arduino-cli.js';
+import { ArduinoClient } from '../../src/frontend/ArduinoClient.js';
+import { ArduinoRuntime } from '../../src/frontend/ArduinoRuntime.js';
 
 describe('ArduinoClient & ArduinoRuntime Operations (Virtual Harness)', () => {
     let bridge: MockWailsIPCBridge;
@@ -41,7 +41,7 @@ describe('ArduinoClient & ArduinoRuntime Operations (Virtual Harness)', () => {
 
         it('uploads code via runtime in Wails mode', async () => {
             const board = { name: 'Uno', fqbn: 'arduino:avr:uno', address: '/dev/ttyACM0' };
-            await runtime.uploadCode('/tmp/sketch.hex', board as any);
+            await runtime.uploadCode('/tmp/sketch.hex', board);
 
             expect(virtualCLI.getUploadCount()).toBe(1);
         });
@@ -78,14 +78,10 @@ describe('ArduinoClient & ArduinoRuntime Operations (Virtual Harness)', () => {
             expect(platforms.length).toBeGreaterThanOrEqual(2);
 
             await runtime.installPlatform('arduino:samd');
-            expect(await runtime.listPlatforms()).toEqual(
-                expect.arrayContaining([expect.objectContaining({ id: 'arduino:samd', installed: true })])
-            );
+            expect(await runtime.listPlatforms()).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'arduino:samd', installed: true })]));
 
             await runtime.uninstallPlatform('arduino:samd');
-            expect(await runtime.listPlatforms()).toEqual(
-                expect.arrayContaining([expect.objectContaining({ id: 'arduino:samd', installed: false })])
-            );
+            expect(await runtime.listPlatforms()).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'arduino:samd', installed: false })]));
 
             expect(await runtime.arePlatformsUpgradable()).toBe(false);
             await expect(runtime.upgradeAllPlatforms()).resolves.not.toThrow();
@@ -93,15 +89,15 @@ describe('ArduinoClient & ArduinoRuntime Operations (Virtual Harness)', () => {
 
         it('executes library management methods', async () => {
             const libs = await runtime.listLibraries();
-            expect(libs.some((l: any) => l.name === 'Servo')).toBe(true);
+            expect(libs.some(l => l.name === 'Servo')).toBe(true);
 
             await runtime.installLibrary('DHT_sensor_library', '1.4.4');
             const updatedLibs = await runtime.listLibraries();
-            expect(updatedLibs.some((l: any) => l.name === 'DHT_sensor_library')).toBe(true);
+            expect(updatedLibs.some(l => l.name === 'DHT_sensor_library')).toBe(true);
 
             await runtime.uninstallLibrary('DHT_sensor_library');
             const finalLibs = await runtime.listLibraries();
-            expect(finalLibs.some((l: any) => l.name === 'DHT_sensor_library')).toBe(false);
+            expect(finalLibs.some(l => l.name === 'DHT_sensor_library')).toBe(false);
         });
 
         it('executes board and device discovery', async () => {

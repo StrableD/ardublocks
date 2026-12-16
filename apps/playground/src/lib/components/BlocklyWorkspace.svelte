@@ -1,31 +1,31 @@
 <script lang="ts">
-    import { onMount } from 'svelte';
-    import * as Blockly from 'blockly';
-    import { init, installExtension, listExtensions } from '$lib/api/clients';
+import { lightTheme } from '@ardublocks/ui/theme';
+import * as Blockly from 'blockly';
+import { onMount } from 'svelte';
+import { init, installExtension, listExtensions } from '#lib/api/clients.js';
 
-    let workspaceHost: HTMLDivElement | undefined;
+let workspaceHost: HTMLDivElement | undefined;
 
-    onMount(async () => {
-        if (!workspaceHost) {
-            return;
-        }
+onMount(async () => {
+    if (!workspaceHost) {
+        return;
+    }
 
-        const { theme } = await import('@/platform/frontend/blockGui/theme');
-        const workspace = Blockly.inject(workspaceHost, {
-            toolbox: {
-                kind: 'categoryToolbox',
-                contents: []
-            },
-            renderer: 'zelos',
-            theme: theme,
-            sounds: false
-        });
-        init(workspace);
-        await listExtensions()
-        await installExtension("events");
+    const workspace = Blockly.inject(workspaceHost, {
+        toolbox: {
+            kind: 'categoryToolbox',
+            contents: []
+        },
+        renderer: 'zelos',
+        theme: lightTheme,
+        sounds: false
     });
+    await init(workspace);
+    await listExtensions();
+    await installExtension('events');
+});
 
-    const props = $props();
+const props: Record<string, unknown> = $props();
 </script>
 
 <div class="workspace-shell" {...props}>
@@ -56,7 +56,6 @@
         width: 100%;
     }
 
-    :global(.workspace-host svg[display='none']),
     :global(.workspace-host svg[display='none']) {
         display: none !important;
     }

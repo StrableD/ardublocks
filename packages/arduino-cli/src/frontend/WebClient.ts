@@ -6,7 +6,6 @@ import type { Board, Port, SerialDataCallback, SerialOptions } from '../types';
  */
 export class WebClient {
     private serialApi?: Serial;
-    private usbApi?: USB;
 
     private options: SerialOptions;
     private serialPort?: SerialPort;
@@ -15,7 +14,6 @@ export class WebClient {
 
     constructor(options: SerialOptions = { baudRate: 9600 }) {
         this.serialApi = typeof navigator !== 'undefined' ? navigator.serial : undefined;
-        this.usbApi = typeof navigator !== 'undefined' ? navigator.usb : undefined;
         this.options = options;
     }
 
@@ -64,7 +62,7 @@ export class WebClient {
         const textDecoder = new TextDecoder();
         this.serialPort.readable.pipeTo(
             new WritableStream({
-                write: (chunk) => {
+                write: chunk => {
                     const decoded = textDecoder.decode(chunk);
                     this.readCallback?.(decoded);
                 }
@@ -92,18 +90,14 @@ export class WebClient {
      * @param options - Configuration options such as baudRate.
      * @param callback - Optional callback invoked when data is received.
      */
-    async openSerialPort(
-        port: SerialPort,
-        options: SerialOptions,
-        callback?: SerialDataCallback
-    ): Promise<void> {
+    async openSerialPort(port: SerialPort, options: SerialOptions, callback?: SerialDataCallback): Promise<void> {
         this.ensureSerialSupported();
         try {
             this.options = options;
             if (callback !== undefined) {
                 this.readCallback = callback;
             }
-            await port.open(options);
+            await port.open({ ...options, baudRate: options.baudRate ?? 9600 });
             this.serialPort = port;
             this.setupReader();
         } catch (error) {
@@ -148,11 +142,7 @@ export class WebClient {
      */
     async isSerialPortOpen(): Promise<boolean> {
         this.ensureSerialSupported();
-        return (
-            this.serialPort !== undefined &&
-            this.serialPort.readable !== null &&
-            this.serialPort.writable !== null
-        );
+        return this.serialPort !== undefined && this.serialPort.readable !== null && this.serialPort.writable !== null;
     }
 
     /**

@@ -15,7 +15,6 @@ interface BufferedLog {
  */
 export class LoggingRuntime {
     protected client?: LoggingClient;
-    private options?: LoggingRuntimeOptions;
     private buffer: BufferedLog[] = [];
     private isInitializing = false;
 
@@ -26,10 +25,10 @@ export class LoggingRuntime {
     /**
      * Initializes the runtime by detecting the environment and loading the correct transport.
      */
-    async init(options: LoggingRuntimeOptions): Promise<void> {
-        this.options = options;
-
-        if (this.client || this.isInitializing) return;
+    async init(_options?: LoggingRuntimeOptions): Promise<void> {
+        if (this.client || this.isInitializing) {
+            return;
+        }
         this.isInitializing = true;
 
         try {
@@ -38,7 +37,7 @@ export class LoggingRuntime {
             await this.flushBuffer();
             this.client.setupGlobalHandlers();
         } catch (error) {
-            // eslint-disable-next-line no-console
+            // biome-ignore lint/suspicious/noConsole: Fallback during runtime init failure
             console.error('[LoggingRuntime] Initialization failed:', error);
         } finally {
             this.isInitializing = false;
@@ -62,15 +61,16 @@ export class LoggingRuntime {
     }
 
     private log(level: LogLevel, message: string, meta?: Record<string, unknown>): void {
-        const isDev = typeof (globalThis as any).window !== 'undefined' && (globalThis as any).window.__ARDUBLOCKS_ENV__?.NODE_ENV === 'development';
+        const win = typeof window !== 'undefined' ? (window as unknown as { __ARDUBLOCKS_ENV__?: { NODE_ENV?: string } }) : undefined;
+        const isDev = win?.__ARDUBLOCKS_ENV__?.NODE_ENV === 'development';
 
         if (isDev) {
-            // eslint-disable-next-line no-console
+            // biome-ignore lint/suspicious/noConsole: Dev console transport
             console[level](`[Logging] ${message}`, meta);
         }
         if (this.client) {
             this.client[level](message, meta).catch(error => {
-                // eslint-disable-next-line no-console
+                // biome-ignore lint/suspicious/noConsole: Fallback when remote backend logging fails
                 console.error('[LoggingRuntime] Logging to the backend failed:', error);
             });
         } else {
@@ -79,7 +79,9 @@ export class LoggingRuntime {
     }
 
     private async flushBuffer(): Promise<void> {
-        if (!this.client) return;
+        if (!this.client) {
+            return;
+        }
 
         const items = [...this.buffer];
         this.buffer = [];

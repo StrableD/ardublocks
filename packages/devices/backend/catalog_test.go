@@ -191,10 +191,10 @@ func TestDeviceCatalogService_MalformedJson(t *testing.T) {
 	tempDir := t.TempDir()
 
 	validDevice := Device{
-		Fqbn:        "arduino:avr:uno",
-		Name:        "Valid Uno",
-		Pins:        []DevicePin{},
-		Vendors:     []VendorInfo{},
+		Fqbn:         "arduino:avr:uno",
+		Name:         "Valid Uno",
+		Pins:         []DevicePin{},
+		Vendors:      []VendorInfo{},
 		Capabilities: []string{},
 	}
 	createDeviceDefinition(t, tempDir, validDevice)

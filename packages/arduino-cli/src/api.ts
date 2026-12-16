@@ -1,5 +1,4 @@
 import { type ApiMap, type ApiRoute, Method } from '@ardublocks/link';
-import type { Library, Platform } from './types';
 import type {
     Board,
     CloseSerialResponse,
@@ -9,9 +8,11 @@ import type {
     InitResponse,
     IsReadyResponse,
     IsSerialOpenResponse,
+    Library,
     ListBoardsResponse,
     OpenSerialRequest,
     OpenSerialResponse,
+    Platform,
     SendSerialRequest,
     SendSerialResponse,
     UpdateBaudRateRequest,
@@ -124,4 +125,3 @@ export const ArduinoApi = {
 } satisfies ApiMap;
 
 export type ArduinoApi = typeof ArduinoApi;
-

@@ -82,7 +82,7 @@ type dummyInitServer struct {
 }
 
 func (dummyInitServer) Send(*rpc.InitResponse) error { return nil }
-func (dummyInitServer) Context() context.Context            { return context.Background() }
+func (dummyInitServer) Context() context.Context     { return context.Background() }
 
 func (s *ArduinoService) Init() error {
 	s.initMu.Lock()
@@ -101,7 +101,7 @@ func (s *ArduinoService) Init() error {
 		return err
 	}
 
-	if err := s.srv.UpdateIndex(&rpc.UpdateIndexRequest{Instance: s.instance}, dummyUpdateIndexServer{}) ; err != nil {
+	if err := s.srv.UpdateIndex(&rpc.UpdateIndexRequest{Instance: s.instance}, dummyUpdateIndexServer{}); err != nil {
 		slog.Warn("Failed to update Arduino package index from network; proceeding offline with local packages", "error", err)
 	}
 	return nil
@@ -146,6 +146,8 @@ func (s *ArduinoService) GetVersion() string {
 	}
 	return resp.Version
 }
+
+var systemPortScanner = scanSystemSerialPorts
 
 func (s *ArduinoService) ListBoards() ([]BoardInfo, error) {
 	if err := s.ensureInit(); err != nil {
@@ -193,7 +195,7 @@ func (s *ArduinoService) ListBoards() ([]BoardInfo, error) {
 	}
 
 	// Merge native OS system serial ports
-	systemPorts := scanSystemSerialPorts()
+	systemPorts := systemPortScanner()
 	for _, sysBoard := range systemPorts {
 		if sysBoard.Port == nil || *sysBoard.Port == "" {
 			continue

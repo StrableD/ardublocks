@@ -1,38 +1,35 @@
 <script lang="ts">
-    import * as Select from '$lib/components/ui/select/index.js';
-    import * as m from '$lib/paraglide/messages.js';
+import { untrack } from 'svelte';
+import * as Select from '#lib/components/ui/select/index.js';
+import * as m from '#lib/paraglide/messages.js';
 
-    import { untrack } from 'svelte';
+/**
+ * Props for the PortSelect component.
+ */
+interface PortSelectProps {
+    /** Map of port IDs to their display names. */
+    ports: Map<string, string | undefined>;
+    /** Callback executed when a new port is selected. */
+    onPortChange?: (newPort: string) => void;
+    /** The ID of the initially selected port. */
+    initialPort?: string;
+}
+let { ports, initialPort, onPortChange }: PortSelectProps = $props();
 
-    /**
-     * Props for the PortSelect component.
-     */
-    interface PortSelectProps {
-        /** Map of port IDs to their display names. */
-        ports: Map<string, string | undefined>;
-        /** Callback executed when a new port is selected. */
-        onPortChange?: (newPort: string) => void;
-        /** The ID of the initially selected port. */
-        initialPort?: string;
+let selectedPort = $state<string | undefined>(untrack(() => initialPort));
+
+$effect(() => {
+    if (initialPort !== undefined && initialPort !== selectedPort) {
+        selectedPort = initialPort;
     }
-    let { ports, initialPort, onPortChange }: PortSelectProps = $props();
+});
 
-    let selectedPort = $state<string | undefined>(untrack(() => initialPort));
+function setPort(newPort: string) {
+    selectedPort = newPort;
+    onPortChange?.(newPort);
+}
 
-    $effect(() => {
-        if (initialPort !== undefined && initialPort !== selectedPort) {
-            selectedPort = initialPort;
-        }
-    });
-
-    function setPort(newPort: string) {
-        selectedPort = newPort;
-        onPortChange?.(newPort);
-    }
-
-    const triggerContent = $derived(
-        selectedPort ? (ports.get(selectedPort) ?? selectedPort) : m['hardware.select_port']()
-    );
+const triggerContent = $derived(selectedPort ? (ports.get(selectedPort) ?? selectedPort) : m['hardware.select_port']());
 </script>
 
 <Select.Root type="single" name="device" bind:value={selectedPort} onValueChange={setPort}>

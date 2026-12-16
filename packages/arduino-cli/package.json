@@ -22,7 +22,7 @@
         "@ardublocks/logging": ""
     },
     "devDependencies": {
-        "@types/w3c-web-serial": "^1.0.8",
+        "@types/w3c-web-serial": "^1.0.9",
         "@types/w3c-web-usb": "^1.0.14"
     },
     "scripts": {

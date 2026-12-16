@@ -378,7 +378,7 @@ func TestExtensionService_ShadowingPrevention(t *testing.T) {
 
 	// Now we force discovery of the third-party directory manually to simulate Reload flow
 	discovered := discoverExtensionsInDir(tempEnvDir, "third-party")
-	
+
 	validCatalog := service.catalog
 	newBundles := service.bundles
 	for _, ext := range discovered {
@@ -399,7 +399,7 @@ func TestExtensionService_ShadowingPrevention(t *testing.T) {
 	if service.catalog[0].Manifest.Name != "Safe Builtin Extension" {
 		t.Errorf("Builtin was overwritten in catalog by third-party!")
 	}
-	
+
 	bundle, _ := service.GetBundle("shadow-ext")
 	if string(bundle) != "safe bundle" {
 		t.Errorf("Builtin bundle was overwritten by third-party bundle!")

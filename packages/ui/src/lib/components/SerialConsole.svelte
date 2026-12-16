@@ -1,97 +1,105 @@
 <script lang="ts">
-    import { tick } from 'svelte';
-    import { cn } from '$lib/utils.js';
-    import { Button } from '$lib/components/ui/button/index.js';
-    import * as Card from '$lib/components/ui/card/index.js';
-    import * as Select from '$lib/components/ui/select/index.js';
-    import * as InputGroup from '$lib/components/ui/input-group/index.js';
-    import * as m from '$lib/paraglide/messages.js';
+import { tick } from 'svelte';
+import { Button } from '#lib/components/ui/button/index.js';
+import * as Card from '#lib/components/ui/card/index.js';
+import * as InputGroup from '#lib/components/ui/input-group/index.js';
+import * as Select from '#lib/components/ui/select/index.js';
+import * as m from '#lib/paraglide/messages.js';
+import { cn } from '#lib/utils.js';
 
-    /**
-     * Props for the SerialConsole component.
-     */
-    interface SerialConsoleProps {
-        /** Indicates whether the serial port is currently open and available. */
-        isSerialAvailable?: boolean;
-        /** Callback executed when the user sends data through the console. */
-        sendSerialData: (data: string) => void;
-        /** Callback executed when the selected baud rate changes. */
-        onUpdateBaudRate: (baudRate: number) => void;
-        /** The current array of log messages to display. */
-        log?: string[];
-        /** Optional CSS class to apply to the root card component. */
-        class?: string;
+/**
+ * Props for the SerialConsole component.
+ */
+interface SerialConsoleProps {
+    /** Indicates whether the serial port is currently open and available. */
+    isSerialAvailable?: boolean;
+    /** Callback executed when the user sends data through the console. */
+    sendSerialData: (data: string) => void;
+    /** Callback executed when the selected baud rate changes. */
+    onUpdateBaudRate: (baudRate: number) => void;
+    /** The current array of log messages to display. */
+    log?: string[];
+    /** Optional CSS class to apply to the root card component. */
+    class?: string;
+}
+
+let { isSerialAvailable = false, sendSerialData, onUpdateBaudRate, log = $bindable<string[]>([]), class: className }: SerialConsoleProps = $props();
+
+let inputValue = $state('');
+let logScrollContainer: HTMLDivElement | null = null;
+let stickToBottom = $state(true);
+let logText = $derived(log.join(''));
+
+function isNearBottom() {
+    if (!logScrollContainer) {
+        return true;
+    }
+    return logScrollContainer.scrollHeight - logScrollContainer.scrollTop - logScrollContainer.clientHeight < 16;
+}
+
+async function maybeScrollToBottom(force = false) {
+    if (!logScrollContainer) {
+        return;
+    }
+    await tick();
+    if (force || stickToBottom) {
+        logScrollContainer.scrollTop = logScrollContainer.scrollHeight;
+    }
+}
+
+function handleLogScroll() {
+    stickToBottom = isNearBottom();
+}
+
+/**
+ * Appends new text to the serial console log and handles auto-scrolling.
+ *
+ * @param text - The string to append to the log.
+ */
+export async function append(text: string) {
+    const shouldAutoScroll = isNearBottom();
+    if (text) {
+        log = [...log, text];
+    }
+    stickToBottom = shouldAutoScroll;
+    await maybeScrollToBottom(shouldAutoScroll);
+}
+
+/**
+ * Clears all contents from the serial console log.
+ */
+export async function clear() {
+    log = [];
+    stickToBottom = true;
+    await tick();
+    if (logScrollContainer) {
+        logScrollContainer.scrollTop = 0;
+    }
+}
+
+async function handleSubmit(event: Event) {
+    event.preventDefault();
+    if (!isSerialAvailable) {
+        return;
+    }
+    if (!inputValue) {
+        return;
     }
 
-    let { isSerialAvailable = false, sendSerialData, onUpdateBaudRate, log = $bindable<string[]>([]), class: className }: SerialConsoleProps = $props();
+    const value = inputValue;
+    const shouldAutoScroll = isNearBottom();
+    const needsNewline = logText.length > 0 && !logText.endsWith('\n');
 
-    let inputValue = $state('');
-    let logScrollContainer: HTMLDivElement | null = null;
-    let stickToBottom = $state(true);
-    let logText = $derived(log.join(''));
+    sendSerialData(value);
+    log = needsNewline ? [...log, '\n', `> ${value}\n`] : [...log, `> ${value}\n`];
+    inputValue = '';
 
-    function isNearBottom() {
-        if (!logScrollContainer) return true;
-        return logScrollContainer.scrollHeight - logScrollContainer.scrollTop - logScrollContainer.clientHeight < 16;
-    }
+    stickToBottom = shouldAutoScroll;
+    await maybeScrollToBottom(shouldAutoScroll);
+}
 
-    async function maybeScrollToBottom(force = false) {
-        if (!logScrollContainer) return;
-        await tick();
-        if (force || stickToBottom) {
-            logScrollContainer.scrollTop = logScrollContainer.scrollHeight;
-        }
-    }
-
-    function handleLogScroll() {
-        stickToBottom = isNearBottom();
-    }
-
-    /**
-     * Appends new text to the serial console log and handles auto-scrolling.
-     * 
-     * @param text - The string to append to the log.
-     */
-    export async function append(text: string) {
-        const shouldAutoScroll = isNearBottom();
-        if (text) {
-            log = [...log, text];
-        }
-        stickToBottom = shouldAutoScroll;
-        await maybeScrollToBottom(shouldAutoScroll);
-    }
-
-    /**
-     * Clears all contents from the serial console log.
-     */
-    export async function clear() {
-        log = [];
-        stickToBottom = true;
-        await tick();
-        if (logScrollContainer) {
-            logScrollContainer.scrollTop = 0;
-        }
-    }
-
-    async function handleSubmit(event: Event) {
-        event.preventDefault();
-        if (!isSerialAvailable) return;
-        if (!inputValue) return;
-
-        const value = inputValue;
-        const shouldAutoScroll = isNearBottom();
-        const needsNewline = logText.length > 0 && !logText.endsWith('\n');
-
-        sendSerialData(value);
-        log = needsNewline ? [...log, '\n', `> ${value}\n`] : [...log, `> ${value}\n`];
-        inputValue = '';
-
-        stickToBottom = shouldAutoScroll;
-        await maybeScrollToBottom(shouldAutoScroll);
-    }
-
-    const baudRates = [9600, 19200, 38400, 57600, 115200];
-    let baudRate = $state('115200');
+const baudRates = [9600, 19200, 38400, 57600, 115200];
+let baudRate = $state('115200');
 </script>
 
 <Card.Root class={cn('flex h-full min-h-0 w-full flex-col', className)} size="sm" aria-label={m['serial.monitor_title']()}>

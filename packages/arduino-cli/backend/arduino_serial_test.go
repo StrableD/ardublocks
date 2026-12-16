@@ -289,14 +289,14 @@ func TestArduinoService_Serial_ConcurrentOperations(t *testing.T) {
 	}
 }
 
-// TestArduinoService_Serial_WailsEventEmission verifies that incoming serial data 
+// TestArduinoService_Serial_WailsEventEmission verifies that incoming serial data
 // from the hardware daemon successfully triggers a "serial-data" Wails event.
 func TestArduinoService_Serial_WailsEventEmission(t *testing.T) {
 	// Initialize a dummy Wails app so application.Get() works in the background
 	app := application.New(application.Options{
 		Name: "test-app",
 	})
-	
+
 	if application.Get() == nil {
 		t.Fatalf("Wails application singleton was not set")
 	}
