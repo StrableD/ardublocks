@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a bug, crash, or regression in ArduBlocks
+title: "[Bug]: "
+type: Bug
+body:
+    - type: checkboxes
+      id: prerequisites
+      attributes:
+          label: Prerequisites
+          options:
+              - label: I have searched the [existing issues](https://github.com/StrableD/ardublocks/issues) and confirmed that this bug has not already been reported.
+                required: true
+              - label: I have checked the [Troubleshooting Guide](https://github.com/StrableD/ardublocks/blob/main/docs/TROUBLESHOOTING.md) and [FAQ](https://github.com/StrableD/ardublocks/blob/main/docs/FAQ.md).
+                required: true
+    - type: textarea
+      id: description
+      attributes:
+          label: Describe the Bug
+          description: A clear and concise description of what the bug is.
+      validations:
+          required: true
+    - type: textarea
+      id: steps
+      attributes:
+          label: Steps to Reproduce
+          placeholder: |
+              1. Go to '...'
+              2. Click on '...'
+              3. See error
+      validations:
+          required: true
+    - type: textarea
+      id: expected
+      attributes:
+          label: Expected vs Actual Behavior
+          description: What you expected to happen and what actually happened.
+    - type: input
+      id: version
+      attributes:
+          label: ArduBlocks Version / Commit
+          placeholder: e.g., v1.0.0-alpha or commit hash
+      validations:
+          required: true
+    - type: dropdown
+      id: platform
+      attributes:
+          label: Target Platform
+          options:
+              - Desktop (Wails)
+              - Web Server / Browser
+      validations:
+          required: true
+    - type: input
+      id: os
+      attributes:
+          label: Operating System
+          placeholder: e.g., Ubuntu 26.04, Windows 11, macOS Sequoia
+      validations:
+          required: true
+    - type: input
+      id: hardware
+      attributes:
+          label: Target Board & Browser (if applicable)
+          placeholder: e.g., Arduino Uno R3, /dev/ttyUSB0, Chrome 130
+    - type: textarea
+      id: logs
+      attributes:
+          label: Logs, Screenshots, or Additional Context
+          description: Paste terminal output, console logs, or screenshots here.
+          render: text

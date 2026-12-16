@@ -24,18 +24,18 @@
 - [ ] Extension System & Manifests
 - [ ] Compiler & Arduino CLI Link
 - [ ] Serial Communication / Web Serial
-- [ ] Frontend GUI (Svelte / Monaco Editor)
+- [ ] Frontend GUI (Svelte / CodeMirror)
 - [ ] Backend Server / IPC
-- [ ] Desktop Packaging (Electron)
+- [ ] Desktop Packaging (Wails)
 - [ ] Documentation & Setup
 
 ## How Has This Been Tested?
 
 <!-- Describe the tests that you ran to verify your changes. Include details of test configurations and platforms. -->
 - [ ] Unit tests (`npm run test:unit`)
-- [ ] Integration / CI tests (`npm run test:ci`)
-- [ ] Manual test on Web target (`npm run start:web`)
-- [ ] Manual test on Desktop Electron target (`npm run start:electron`)
+- [ ] Full CI suite (`wails3 task test:ci`)
+- [ ] Manual test on Web target (`wails3 task dev:web`)
+- [ ] Manual test on Desktop target (`wails3 task dev:desktop`)
 - [ ] Hardware test on physical Arduino board (Board Model: _____________)
 
 ## Contributor Checklist

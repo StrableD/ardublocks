@@ -1,0 +1,27 @@
+name: Question
+description: Ask a question about using or developing with ArduBlocks
+title: "[Question]: "
+type: Task
+labels: ["question"]
+body:
+    - type: markdown
+      attributes:
+          value: |
+              > **Note**: For general questions and troubleshooting, consider asking in [GitHub Discussions](https://github.com/StrableD/ardublocks/discussions) for faster community responses.
+    - type: textarea
+      id: question
+      attributes:
+          label: Question
+          description: What would you like to know?
+      validations:
+          required: true
+    - type: textarea
+      id: tried
+      attributes:
+          label: What Have You Tried?
+          description: Describe what you have checked so far (docs, examples, configuration).
+    - type: input
+      id: env
+      attributes:
+          label: Environment
+          placeholder: e.g., v1.0.0-alpha, Desktop (Wails), Ubuntu 26.04, Arduino Uno
