@@ -2,7 +2,7 @@ name: Question
 description: Ask a question about using or developing with ArduBlocks
 title: "[Question]: "
 type: Task
-labels: ["question"]
+labels: [ "question" ]
 body:
     - type: markdown
       attributes:
