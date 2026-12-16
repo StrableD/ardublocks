@@ -15,10 +15,34 @@ permissions:
     contents: write
 
 jobs:
+    verify:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout Code
+              uses: actions/checkout@v7
+
+            - name: Setup Go
+              uses: actions/setup-go@v7
+              with:
+                  go-version: "1.27"
+                  check-latest: true
+                  cache-dependency-path: apps/ardublocks/go.sum
+
+            - name: Verify Release Version
+              shell: bash
+              run: |
+                  if [ "${{ github.ref_type }}" = "tag" ]; then
+                    go run ./scripts/version verify --tag "${{ github.ref_name }}"
+                  else
+                    go run ./scripts/version verify
+                  fi
+
     build-desktop:
+        needs: [ verify ]
         uses: ./.github/workflows/build-desktop.yml
 
     build-server:
+        needs: [ verify ]
         uses: ./.github/workflows/build-server.yml
 
     publish-release:
