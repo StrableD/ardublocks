@@ -1,17 +1,18 @@
 import { ArduinoRuntime, type ArduinoService } from '@ardublocks/arduino-cli/frontend';
-import type { DeviceService } from '@ardublocks/devices/frontend';
+import { DeviceRuntime, type DeviceService } from '@ardublocks/devices/frontend';
 import { ExtensionRuntime } from '@ardublocks/extensions/frontend';
 import { arduinoGenerator } from '@ardublocks/extensions/generators/builtin';
-import type * as Blockly from 'blockly';
+import * as Blockly from 'blockly';
 import { Events } from 'blockly';
 
 const extension = new ExtensionRuntime();
 const arduino = new ArduinoRuntime();
+const device = new DeviceRuntime();
 let currentWorkspace: Blockly.WorkspaceSvg | undefined;
 type CodeListener = (code: string) => void;
 const listeners: CodeListener[] = [];
 
-export function init(workspace: Blockly.WorkspaceSvg) {
+export async function init(workspace: Blockly.WorkspaceSvg) {
     currentWorkspace = workspace;
 
     currentWorkspace.addChangeListener((e: Blockly.Events.Abstract) => {
@@ -20,14 +21,35 @@ export function init(workspace: Blockly.WorkspaceSvg) {
         }
         updateCode();
     });
-    extension.init({
+
+    await arduino.init({});
+    await device.init({});
+
+    const arduinoService: ArduinoService = {
+        getVersion: arduino.getVersion.bind(arduino),
+        isSerialOpen: arduino.isSerialOpen.bind(arduino),
+        listBoards: arduino.listBoards.bind(arduino),
+        listInstalledDevices: arduino.listInstalledDevices.bind(arduino),
+        listLibraries: arduino.listLibraries.bind(arduino),
+        listPlatforms: arduino.listPlatforms.bind(arduino)
+    };
+
+    const deviceService: DeviceService = {
+        getDeviceByFQBN: device.getDeviceByFqbn.bind(device),
+        listDevices: device.listDevices.bind(device),
+        getCurrentDevice: device.getCurrentDevice.bind(device),
+        setCurrentDevice: device.setCurrentDevice.bind(device)
+    };
+
+    await extension.init({
         generators: {
             arduino: arduinoGenerator
         },
         services: {
-            arduino: {} as unknown as ArduinoService,
-            device: {} as unknown as DeviceService
-        }
+            arduino: arduinoService,
+            device: deviceService
+        },
+        blockly: Blockly
     });
 }
 
@@ -40,7 +62,7 @@ export const installExtension = async (id: string) => {
         return;
     }
     await extension.loadExtension(id);
-    return await extension.activateExtension(id, currentWorkspace);
+    await extension.activateExtension(id, currentWorkspace);
 };
 
 export const uninstallExtension = async (id: string) => {
@@ -48,7 +70,7 @@ export const uninstallExtension = async (id: string) => {
         return;
     }
     await extension.deactivateExtension(id, currentWorkspace);
-    return await extension.unloadExtension(id);
+    await extension.unloadExtension(id);
 };
 
 export const addListener = (listener: CodeListener) => listeners.push(listener);

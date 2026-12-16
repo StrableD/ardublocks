@@ -1,4 +1,4 @@
-<script>
+<script lang="ts">
 import BlocklyWorkspace from '$lib/components/BlocklyWorkspace.svelte';
 import CodeBlock from '$lib/components/CodeBlock.svelte';
 import ExtensionList from '$lib/components/ExtensionList.svelte';

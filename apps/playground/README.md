@@ -14,8 +14,9 @@ npx sv create my-app
 To recreate this project with the same configuration:
 
 ```sh
-# recreate this project
-npx sv@0.16.3 create --template minimal --types ts --add eslint prettier --install npm playground
+# run typechecking and Biome linting from repo root
+npm --workspace playground run check
+npm run lint
 ```
 
 ## Developing

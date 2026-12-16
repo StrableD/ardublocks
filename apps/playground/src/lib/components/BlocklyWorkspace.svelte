@@ -1,4 +1,5 @@
 <script lang="ts">
+import { lightTheme } from '@ardublocks/ui/theme';
 import * as Blockly from 'blockly';
 import { onMount } from 'svelte';
 import { init, installExtension, listExtensions } from '$lib/api/clients';
@@ -10,22 +11,21 @@ onMount(async () => {
         return;
     }
 
-    const { theme } = await import('@/platform/frontend/blockGui/theme');
     const workspace = Blockly.inject(workspaceHost, {
         toolbox: {
             kind: 'categoryToolbox',
             contents: []
         },
         renderer: 'zelos',
-        theme: theme,
+        theme: lightTheme,
         sounds: false
     });
-    init(workspace);
+    await init(workspace);
     await listExtensions();
     await installExtension('events');
 });
 
-const props = $props();
+const props: Record<string, unknown> = $props();
 </script>
 
 <div class="workspace-shell" {...props}>
@@ -56,7 +56,6 @@ const props = $props();
         width: 100%;
     }
 
-    :global(.workspace-host svg[display='none']),
     :global(.workspace-host svg[display='none']) {
         display: none !important;
     }
