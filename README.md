@@ -1,7 +1,10 @@
 # ArduBlocks
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Node.js CI](https://img.shields.io/badge/Node.js-20%2B-brightgreen.svg)](https://nodejs.org/)
+[![Test & Coverage](https://github.com/StrableD/ardublocks/actions/workflows/test.yml/badge.svg)](https://github.com/StrableD/ardublocks/actions/workflows/test.yml)
+[![Release](https://img.shields.io/github/v/release/StrableD/ardublocks?include_prereleases)](https://github.com/StrableD/ardublocks/releases)
+[![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg)](https://go.dev/)
+[![Node.js](https://img.shields.io/badge/Node.js-20%2B-brightgreen.svg)](https://nodejs.org/)
 
 **ArduBlocks** is an open-source visual block-based programming environment for Arduino development, primarily designed for beginners, educators, students, and makers.
 
@@ -29,7 +32,7 @@ If you have always looked for an intuitive way to program Arduino microcontrolle
 
 ### Prerequisites
 
-- **Go**: `1.26` or later
+- **Go**: `1.27` or later
 - **Node.js**: `v20.x` or later
 - **npm**: `v10.x` or later
 - **Task**: [Taskfile runner](https://taskfile.dev/) (`go install github.com/go-task/task/v3/cmd/task@latest` or package manager)
@@ -40,6 +43,7 @@ If you have always looked for an intuitive way to program Arduino microcontrolle
     ```
 
     _(Log out and log back in for changes to take effect.)_
+    On Ubuntu 24.04+ with AppArmor user-namespace restrictions, WebKitGTK's Bubblewrap (`bwrap`) sandbox may fail unless an AppArmor profile allows unprivileged user namespaces; otherwise ArduBlocks logs a warning and falls back to `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1`.
 
 ### Setup
 
@@ -93,10 +97,6 @@ If you have always looked for an intuitive way to program Arduino microcontrolle
 5. **Upload**: Connect your board via USB, choose the serial port, and click **Upload**.
 6. **Monitor**: Open the **Serial Monitor** to view runtime logs and transmit serial data.
 
-For a step-by-step walkthrough, see the [Getting Started Guide](docs/user/getting-started.md).
-
----
-
 ## 📁 Project Structure
 
 ```text
@@ -105,7 +105,7 @@ ardublocks/
 │   ├── ardublocks/          # Wails v3 desktop & server application entrypoint
 │   └── playground/          # Svelte UI test playground
 ├── devices/                 # Microcontroller definitions (AVR, ESP32, ESP8266)
-├── docs/                    # User guides, developer guides, and Wails API docs
+├── docs/                    # Documentation hub and Wails API docs
 ├── extensions/              # Modular block packs (builtin & first-party)
 ├── packages/
 │   ├── arduino-cli/         # Arduino CLI Go service & client
@@ -122,18 +122,10 @@ ardublocks/
 ## 📚 Documentation
 
 - [Documentation Hub](docs/README.md)
-- [Codebase Structure](STRUCTURE.md)
-- [System Architecture Guide](docs/developer/architecture.md)
-- [Getting Started Guide](docs/user/getting-started.md)
-- [Frequently Asked Questions (FAQ)](docs/FAQ.md)
-- [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
-- [Contributing Guidelines](.github/CONTRIBUTING.md)
-- [Extension Author Guide](docs/developer/extensions-authoring.md)
-- [Extension Manifest v1 Reference](docs/developer/extensions/extension-manifest-v1.md)
-- [Extension Activation Lifecycle](docs/developer/extensions/activation-lifecycle.md)
-- [Device Author Guide](docs/developer/devices-authoring.md)
 - [API Overview](docs/api/README.md)
-- [API Endpoints Reference](docs/api/api-endpoints.md)
+- [Extension Manifest v1 Schema](docs/developer/extensions/schema.json)
+- [Contributing Guidelines](.github/CONTRIBUTING.md)
+- [Security Policy](.github/SECURITY.md)
 
 ---
 
@@ -155,3 +147,4 @@ This project is licensed under the **Apache License 2.0**. See the [LICENSE](LIC
 - [Bug Reports](https://github.com/StrableD/ardublocks/issues/new?template=bug_report.md) — Report bugs, crashes, or regressions.
 - [Feature Requests](https://github.com/StrableD/ardublocks/issues/new?template=feature_request.md) — Propose new features or block additions.
 - [Support Guidelines](.github/SUPPORT.md) — Community support resources.
+- [Security Policy](.github/SECURITY.md) — Responsible vulnerability disclosure.

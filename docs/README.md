@@ -27,27 +27,9 @@ ArduBlocks uses a unified Wails v3 Go backend and a modern Svelte 5 frontend:
 
 ## 📚 Documentation Structure
 
-### 👤 User Guides
-
-- **[Getting Started](./user/getting-started.md)**: Connecting boards, building block programs, compiling, uploading, and using the serial monitor.
-- **[Frequently Asked Questions (FAQ)](./FAQ.md)**: Supported boards, extension requirements, and offline workflows.
-- **[Troubleshooting Guide](./TROUBLESHOOTING.md)**: Linux serial port permissions (`dialout`), Web Serial API connectivity, and upload error recovery.
-
----
-
-### 💻 Developer Guides
-
-- **[System Architecture Guide](./developer/architecture.md)**: Wails v3 Go backend, Svelte 5 frontend, and tri-domain architecture.
 - **[Contributing Guide](../.github/CONTRIBUTING.md)**: Development setup, coding conventions, testing workflows, and PR checklist.
-- **[Extension Author Guide](./developer/extensions-authoring.md)**: Authoring custom Blockly blocks, toolbox categories, and C++ code generators.
-- **[Extension Manifest v1 Specification](./developer/extensions/extension-manifest-v1.md)**: JSON schema, required/optional fields, and capabilities for `manifest.json`.
-- **[Extension Activation Lifecycle](./developer/extensions/activation-lifecycle.md)**: Lifecycle states, loading mechanisms, and error recovery.
-- **[Device Author Guide](./developer/devices-authoring.md)**: Adding support for new microcontrollers, pinouts, and FQBN mappings.
-
----
-
-### 🔌 API & Backend Bindings
-
+- **[Security Policy](../.github/SECURITY.md)**: Responsible vulnerability disclosure and supported versions.
+- **[Extension Manifest v1 Schema](./developer/extensions/schema.json)**: JSON schema for extension `manifest.json` files.
 - **[Wails Service Bindings](./api/README.md)**: Architecture of typed Go services and auto-generated TypeScript clients.
 
 ---
