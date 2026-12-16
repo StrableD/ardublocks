@@ -11,7 +11,7 @@
         "./generators": "./src/generators/index.ts",
         "./generators/builtin": "./src/generators/builtin/index.ts"
     },
-    "license": "MIT",
+    "license": "MPL-2.0",
     "contributors": [
         {
             "name": "StrableD",

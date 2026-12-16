@@ -1,6 +1,8 @@
 # ArduBlocks
 
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
+[![Extensions: MIT](https://img.shields.io/badge/Extensions%20%26%20Devices-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![Binary: GPL-3.0](https://img.shields.io/badge/Binary-GPL--3.0-orange.svg)](COPYING)
 [![Test & Coverage](https://github.com/StrableD/ardublocks/actions/workflows/test.yml/badge.svg)](https://github.com/StrableD/ardublocks/actions/workflows/test.yml)
 [![Release](https://img.shields.io/github/v/release/StrableD/ardublocks?include_prereleases)](https://github.com/StrableD/ardublocks/releases)
 [![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg)](https://go.dev/)
@@ -137,7 +139,9 @@ Contributions of all kinds are welcome! Please read the [Contributing Guidelines
 
 ## 📄 License
 
-This project is licensed under the **Apache License 2.0**. See the [LICENSE](LICENSE) file for complete details.
+- **Core Source (`apps/`, `packages/`)**: Licensed under the **Mozilla Public License 2.0 (MPL-2.0)**. See [LICENSE](LICENSE).
+- **Extensions & Devices (`extensions/`, `devices/`)**: Licensed under the **MIT License**.
+- **Compiled Binaries**: Because compiled binaries embed `arduino-cli` (GPL-3.0), distributed binaries as a whole are licensed under the **GNU General Public License v3.0 (GPL-3.0)**. See [COPYING](COPYING) and [NOTICE](NOTICE).
 
 ---
 

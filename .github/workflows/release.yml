@@ -54,6 +54,11 @@ jobs:
                   echo "tag=$TAG_NAME" >> $GITHUB_OUTPUT
                   echo "prerelease=$IS_PRERELEASE" >> $GITHUB_OUTPUT
 
+            - name: Include License & Notice Files
+              shell: bash
+              run: |
+                  cp LICENSE COPYING NOTICE release-assets/
+
             - name: Generate Checksums
               shell: bash
               run: |
