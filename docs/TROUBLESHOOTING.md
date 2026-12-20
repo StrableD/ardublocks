@@ -1,17 +1,17 @@
 # Troubleshooting Guide
 
-This guide covers common issues and solutions encountered when setting up, developing, or using ArduBlocks.
+Solutions to common issues when installing or running ArduBlocks.
 
 ---
 
-## Table of Contents
+## Contents
 
 - [Linux Serial Port Permission Denied (`dialout`)](#linux-serial-port-permission-denied-dialout)
+- [Ubuntu 24.04+: WebKitGTK Bubblewrap Sandbox Warning](#ubuntu-2404-webkitgtk-bubblewrap-sandbox-warning)
+- [macOS / Windows: Unsigned Binary Warnings](#macos--windows-unsigned-binary-warnings)
 - [Web Browser Serial Port Not Detected](#web-browser-serial-port-not-detected)
 - [Board Compilation Fails](#board-compilation-fails)
 - [Upload Errors (AVRDUDE / Timeout)](#upload-errors-avrdude--timeout)
-- [Arduino CLI Binary Missing or Not Found](#arduino-cli-binary-missing-or-not-found)
-- [Electron App Shows Blank Screen](#electron-app-shows-blank-screen)
 - [Getting Additional Support](#getting-additional-support)
 
 ---
@@ -19,13 +19,13 @@ This guide covers common issues and solutions encountered when setting up, devel
 ## Linux Serial Port Permission Denied (`dialout`)
 
 ### Symptom
-On Linux distributions (Ubuntu, Debian, Fedora, Arch), the serial monitor cannot connect to the board, or upload fails with `Permission denied: '/dev/ttyUSB0'` or `'/dev/ttyACM0'`.
 
-### Cause
-By default, standard user accounts on Linux do not have read/write access to serial devices (`/dev/tty*`). These devices belong to the `dialout` or `uucp` group.
+Board detection or upload fails with `Permission denied: '/dev/ttyUSB0'` or `'/dev/ttyACM0'`.
 
 ### Solution
-1. Add your user account to the `dialout` group (or `uucp` on Arch Linux):
+
+1. Add your user account to the `dialout` group (or `uucp` on Arch-based distributions):
+
    ```bash
    # Debian / Ubuntu / Fedora / Mint
    sudo usermod -a -G dialout $USER
@@ -33,93 +33,72 @@ By default, standard user accounts on Linux do not have read/write access to ser
    # Arch Linux / Manjaro
    sudo usermod -a -G uucp $USER
    ```
-2. **Log out of your Linux desktop session and log back in** (or restart your machine) for group permissions to take effect.
-3. Verify your group membership:
-   ```bash
-   groups
-   ```
-   *The output should include `dialout` (or `uucp`).*
+
+2. Log out of your session and log back in (or reboot) for group changes to apply.
+3. Confirm with `groups` that `dialout` (or `uucp`) is listed.
+
+---
+
+## Ubuntu 24.04+: WebKitGTK Bubblewrap Sandbox Warning
+
+### Symptom
+
+On Ubuntu 24.04+ with AppArmor user-namespace restrictions, WebKitGTK's `bwrap` sandbox may fail to start.
+
+### Behavior & Workaround
+
+ArduBlocks automatically detects this condition, logs a warning, and falls back to `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1` so the desktop window can still open. If you want sandboxing active, configure an AppArmor profile allowing unprivileged user namespaces for the ArduBlocks binary.
+
+---
+
+## macOS / Windows: Unsigned Binary Warnings
+
+Alpha desktop releases are not yet code-signed:
+
+- **macOS**: If Gatekeeper blocks `ardublocks.app`, right-click the app and choose **Open**.
+- **Windows**: If SmartScreen warns about an unknown publisher, click **More info** and then **Run anyway**.
 
 ---
 
 ## Web Browser Serial Port Not Detected
 
 ### Symptom
-The "Connect Device" or "Select Port" button in the web version does not open the browser port selector or shows "No compatible devices found".
+
+In Web Server mode, the browser shows an unsupported-browser warning or cannot list serial ports.
 
 ### Solutions
-1. **Ensure you are using a supported browser**:
-   - Google Chrome, Microsoft Edge, Opera, or Brave (Chromium-based browsers).
-   - Firefox and Safari do not support the Web Serial API.
-2. **Enable Web Serial in browser flags** (if disabled):
-   - Navigate to `chrome://flags/#enable-experimental-web-platform-features` and ensure it is set to **Enabled** or **Default**.
-3. **Check USB cable**: Ensure you are using a data-capable USB cable (some charging cables only have power lines).
-4. **Driver requirements**:
-   - On Windows, verify that the CH340 / CP2102 / FTDI driver is installed in Device Manager if using clones of Arduino Uno/Nano.
+
+1. **Use a supported desktop browser**: Chrome 89+, Edge 89+, Opera 75+, Brave (or Firefox 151+ Desktop when WebUSB gating is disabled). Safari and mobile browsers are not supported.
+2. **Use a Secure Context**: Browsers only expose Web Serial on `https://`, `http://localhost`, or `http://127.0.0.1`. If you access `ardublocks-server` over a LAN IP or hostname, put it behind an HTTPS reverse proxy.
+3. **Check USB cable and drivers**: Ensure you use a data-capable USB cable and have CH340/CP2102/FTDI drivers installed on Windows if using third-party boards.
 
 ---
 
 ## Board Compilation Fails
 
-### Symptom
-Clicking **Compile** produces an error such as `FQBN not found`, `missing core`, or syntax errors in generated C++.
-
 ### Solutions
-1. **Check FQBN and Board Selection**: Ensure you have selected a valid board profile (e.g. Arduino Uno: `arduino:avr:uno`).
-2. **Install Core Platforms**: If running the backend manually, ensure the AVR core is installed:
-   ```bash
-   ./dist/bin/arduino-cli core install arduino:avr
-   ```
-3. **Inspect Generated Code**: Toggle the Monaco code view to inspect the C++ code for any missing variables or mismatched block types.
+
+1. **Select a Board**: Open **Project Settings** and verify a target board is selected.
+2. **Internet on First Build**: On the first compile for a board family (e.g., `arduino:avr` or `esp32:esp32`), `arduino-cli` downloads the core toolchain and any extension libraries. Ensure internet access is available.
+3. **Inspect Generated Code**: Check the live C++ preview in the Code Editor for missing inputs or mismatched block types.
 
 ---
 
 ## Upload Errors (AVRDUDE / Timeout)
 
-### Symptom
-Upload hangs or returns `avrdude: ser_open(): can't open device` or `stk500_recv(): programmer is not responding`.
-
 ### Solutions
-1. **Serial Monitor Conflict**: Close the Serial Monitor before initiating an upload, as both cannot access the COM/tty port simultaneously.
-2. **Bootloader Selection (Nano)**: If using an Arduino Nano, determine whether your board uses the **Old Bootloader** (328P old bootloader) or the **New Bootloader**.
-3. **Reset Board**: Press the physical reset button on the board just as the upload begins.
-4. **Disconnect Pin 0 (RX) and Pin 1 (TX)**: If external modules (e.g. Bluetooth HC-05, GPS) are wired to hardware serial pins 0 and 1, disconnect them during upload.
 
----
-
-## Arduino CLI Binary Missing or Not Found
-
-### Symptom
-Backend fails to initialize with an error stating that `arduino-cli` binary is missing from `dist/bin/`.
-
-### Solution
-Run the project setup script from the root directory:
-```bash
-npm run postinstall
-# or
-tsx scripts/setup.ts
-```
-This script automatically downloads the correct `arduino-cli` release for your OS and CPU architecture.
-
----
-
-## Electron App Shows Blank Screen
-
-### Symptom
-Running `npm run start:electron` opens a blank Electron window.
-
-### Solution
-1. Ensure the frontend dev server is running and accessible:
-   ```bash
-   npm run start:web:frontend
-   ```
-2. Verify port `5173` is available and not blocked by a firewall or other running service.
-3. Check terminal logs for webpack compilation errors.
+1. **Use Desktop Mode for Flashing**: Browser-side upload in Web Server mode is not implemented yet.
+2. **Nano Bootloader**: For Arduino Nano clones, check whether your board uses the **Old Bootloader** or **New Bootloader**.
+3. **Disconnect RX/TX (Pins 0 and 1)**: Disconnect external modules wired to hardware serial pins 0 and 1 during upload.
+4. **Reset Timing**: Press the physical reset button on the board just as the upload begins if auto-reset fails.
 
 ---
 
 ## Getting Additional Support
 
-If your issue is not resolved:
-1. Search [GitHub Discussions](https://github.com/StrableD/ardublocks/discussions).
-2. Open an issue with full reproduction logs using our [Bug Report Template](../.github/ISSUE_TEMPLATE/bug_report.md).
+- [Getting Started Guide](./user/getting-started.md)
+- [Web Server Guide](./user/web-server.md)
+- [Frequently Asked Questions (FAQ)](./FAQ.md)
+- [GitHub Discussions](https://github.com/StrableD/ardublocks/discussions)
+- [Report a Bug](../.github/ISSUE_TEMPLATE/bug_report.yml)

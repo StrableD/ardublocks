@@ -1,6 +1,6 @@
 # ArduBlocks
 
-[![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
+[![License: MPL-2.0](https://img.shields.io/badge/License-MPL--2.0-brightgreen.svg)](LICENSE)
 [![Extensions: MIT](https://img.shields.io/badge/Extensions%20%26%20Devices-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Binary: GPL-3.0](https://img.shields.io/badge/Binary-GPL--3.0-orange.svg)](COPYING)
 [![Test & Coverage](https://github.com/StrableD/ardublocks/actions/workflows/test.yml/badge.svg)](https://github.com/StrableD/ardublocks/actions/workflows/test.yml)
@@ -8,136 +8,141 @@
 [![Go](https://img.shields.io/badge/Go-1.27%2B-00ADD8.svg)](https://go.dev/)
 [![Node.js](https://img.shields.io/badge/Node.js-20%2B-brightgreen.svg)](https://nodejs.org/)
 
-**ArduBlocks** is an open-source visual block-based programming environment for Arduino development, primarily designed for beginners, educators, students, and makers.
+**ArduBlocks** is an open-source visual block-based programming environment for Arduino development, designed for beginners, educators, students, and makers.
 
 ---
 
-## 📖 Description
+## Overview
 
-If you have always looked for an intuitive way to program Arduino microcontrollers without getting bogged down by C++ syntax, ArduBlocks bridges this gap. It provides a user-friendly, drag-and-drop block interface that generates clean Arduino C++ in real-time, compiles and verifies sketches using `arduino-cli`, and flashes them directly to connected hardware.
+ArduBlocks provides a drag-and-drop block interface built on Google Blockly that generates Arduino C++ in real time, compiles sketches using `arduino-cli`, and flashes them to connected hardware.
 
----
+### One Codebase, Two Targets (Powered by Wails v3)
 
-## ✨ Features
+Both the desktop application and the web server are built from the same **Wails v3** Go backend and **Svelte 5** frontend:
 
-- 🧩 **Visual Block Editor**: Intuitive drag-and-drop programming interface built on Google Blockly.
-- 🔌 **Hardware Support**: Out-of-the-box support for standard AVR boards (Uno, Nano) and extensible architecture for custom microcontrollers (ESP32, ESP8266, RP2040).
-- 🖥️ **Cross-Platform**: Available as a native desktop application powered by **Wails v3** and a web application server.
-- ⚡ **Real-Time Code Preview**: Live generated Arduino C++ code updates instantaneously alongside visual blocks in CodeMirror.
-- 📊 **Integrated Serial Monitor**: Direct serial communication for logging, debugging, and bidirectional data transmission.
-- 📦 **Extensible Ecosystem**: Robust manifest-based extension system for custom block packs, third-party libraries, and language code generators.
-- 🛠️ **Automated Toolchain**: Integrated backend compilation pipeline powered by `arduino-cli`.
+- **Desktop Application**: Packages the UI inside a native OS WebView window with direct Go service bindings. Compilation, flashing, and hardware access run natively on your machine.
+- **Web Server (`-tags server`)**: Compiles the exact same backend and UI into a standalone headless HTTP/WebSocket binary (`ardublocks-server`). Sketch compilation runs on the server host via `arduino-cli`, while browser-side hardware access uses Web APIs.
 
 ---
 
-## 🚀 Installation & Quick Start
+## Feature Availability (Alpha)
 
-### Prerequisites
-
-- **Go**: `1.27` or later
-- **Node.js**: `v20.x` or later
-- **npm**: `v10.x` or later
-- **Task**: [Taskfile runner](https://taskfile.dev/) (`go install github.com/go-task/task/v3/cmd/task@latest` or package manager)
-- **Linux Users**: Ensure your user account is in the `dialout` (or `uucp`) group to access serial ports:
-
-    ```bash
-    sudo usermod -a -G dialout $USER
-    ```
-
-    _(Log out and log back in for changes to take effect.)_
-    On Ubuntu 24.04+ with AppArmor user-namespace restrictions, WebKitGTK's Bubblewrap (`bwrap`) sandbox may fail unless an AppArmor profile allows unprivileged user namespaces; otherwise ArduBlocks logs a warning and falls back to `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1`.
-
-### Setup
-
-1. **Clone the repository**:
-
-    ```bash
-    git clone https://github.com/StrableD/ardublocks.git
-    cd ardublocks
-    ```
-2. **Install dependencies**:
-
-    ```bash
-    npm install
-    task bundle:assets
-    ```
-
-### Running the Application
-
-- **Desktop Application (Wails Dev Mode with Hot Reload)**:
-
-    ```bash
-    task dev:desktop
-    ```
-- **Desktop Application (Native Build)**:
-
-    ```bash
-    task build:desktop
-    ```
-- **Web Application Server (Live Development)**:
-
-    ```bash
-    task dev:web
-    ```
-- **Run Tests**:
-
-    ```bash
-    task test:unit
-    task test:integration
-    task test:coverage:backend
-    task test:ci
-    ```
+| Feature                                 | Desktop (Wails)       | Web / Server          | Notes                                                                                                                      |
+| :-------------------------------------- | :-------------------- | :-------------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| Visual Blockly Editor & Built-in Blocks | Available             | Available             | Events, Logic, Loops, Math, Text, Lists, Procedures, Variables, IO, Print, Serial, Servo, SPI, Stepper, Stream, Time, Wire |
+| Live Arduino C++ Preview (CodeMirror)   | Available (Read-only) | Available (Read-only) | Editable mode and code folding planned                                                                                     |
+| Board Selection (AVR, ESP32, ESP8266)   | Available             | Available             | Device descriptions, images, and initial picker planned                                                                    |
+| Project Save / Load (`.ab`)             | Available             | Available             | Save and restore Blockly workspace and board config                                                                        |
+| Sketch Compilation (`arduino-cli`)      | Available             | Available             | Requires internet on first core/library download                                                                           |
+| Sketch Upload / Flashing                | Available             | Planned               | WebSerial/WebUSB upload is not yet implemented                                                                             |
+| Serial Monitor                          | Planned               | Planned               | UI component present; live wiring in progress                                                                              |
+| Localization (i18n)                     | Partial (`en`, `de`)  | Partial (`en`, `de`)  | Additional languages and community translation planned                                                                     |
 
 ---
 
-## 🧭 Basic Workflow
+## Installation
 
-1. **Select Board**: Choose your target Arduino board from the device dropdown.
-2. **Assemble Blocks**: Drag and drop blocks from the category toolbox (Control, Logic, Math, IO, Time, Serial, etc.).
-3. **Inspect Code**: Review generated C++ code live in the code editor panel.
-4. **Compile**: Click **Compile** to verify and build the sketch with `arduino-cli`.
-5. **Upload**: Connect your board via USB, choose the serial port, and click **Upload**.
-6. **Monitor**: Open the **Serial Monitor** to view runtime logs and transmit serial data.
+### Prebuilt Releases (Recommended for End Users)
 
-## 📁 Project Structure
+Download the latest release archive or installer for your platform from [GitHub Releases](https://github.com/StrableD/ardublocks/releases):
 
-```text
-ardublocks/
-├── apps/
-│   ├── ardublocks/          # Wails v3 desktop & server application entrypoint
-│   └── playground/          # Svelte UI test playground
-├── devices/                 # Microcontroller definitions (AVR, ESP32, ESP8266)
-├── docs/                    # Documentation hub and Wails API docs
-├── extensions/              # Modular block packs (builtin & first-party)
-├── packages/
-│   ├── arduino-cli/         # Arduino CLI Go service & client
-│   ├── core/                # Core application engine & middleware
-│   ├── devices/             # Device catalog service & models
-│   ├── extensions/          # Extension bundling service & registry
-│   ├── logging/             # Structured logging service & client
-│   └── ui/                  # Svelte 5 GUI, Blockly workspace, and components
-└── tests/                   # Shared test harnesses and integration test suite
+- **Desktop**:
+    - **Linux**: AppImage / `.deb` / `.rpm`
+    - **Windows**: NSIS `.exe` installer
+    - **macOS**: `.app.zip`
+- **Web Server**:
+    - Standalone `ardublocks-server` binaries for Linux (`amd64`, `arm64`, `armv7`, `386`), Windows (`amd64`), and macOS (`amd64`, `arm64`).
+
+> **Alpha Notice:** Desktop binaries are currently unsigned. On macOS or Windows, you may need to allow the application explicitly in Gatekeeper or SmartScreen.
+
+### Linux Serial Port Permissions
+
+On Linux, add your user account to the `dialout` (or `uucp`) group to access USB serial ports, then log out and back in:
+
+```bash
+sudo usermod -a -G dialout $USER
 ```
 
 ---
 
-## 📚 Documentation
+## Quick Start
 
-- [Documentation Hub](docs/README.md)
-- [API Overview](docs/api/README.md)
-- [Extension Manifest v1 Schema](docs/developer/extensions/schema.json)
-- [Contributing Guidelines](.github/CONTRIBUTING.md)
-- [Security Policy](.github/SECURITY.md)
+### Desktop App
+
+1. Install and launch ArduBlocks.
+2. Open **Project Settings** and select your target board (e.g., Arduino Uno).
+3. Assemble blocks in the workspace and inspect the generated C++ on the right.
+4. Connect your board via USB, select the serial port, and click **Compile** or **Upload**.
+
+### Web Server
+
+1. Start the server binary:
+
+    ```bash
+    ./ardublocks-server
+    ```
+
+    By default, it binds to `127.0.0.1:8080` and generates an authentication token logged at startup. You can configure `HOST`, `PORT`, and `ARDUBLOCKS_SERVER_TOKEN` via environment variables (see [Server Mode Documentation](docs/api/README.md#server-mode-headless--web-deployment)).
+
+2. Open the printed URL in a supported browser.
+
+> **Browser Support & HTTPS:** Web hardware access checks for `navigator.serial` and `navigator.usb` in a **Secure Context** (`http://localhost`, `http://127.0.0.1`, or `https://`). Currently this requires a Chromium-based desktop browser (Chrome 89+, Edge 89+, Opera 75+, Brave). If you expose the server beyond localhost (`HOST=0.0.0.0`), place it behind an HTTPS reverse proxy.
+
+For a full walkthrough and troubleshooting tips, see the [Getting Started Guide](docs/user/getting-started.md), [FAQ](docs/FAQ.md), and [Troubleshooting Guide](docs/TROUBLESHOOTING.md).
 
 ---
 
-## 🤝 Contributing
+## Building from Source
 
-Contributions of all kinds are welcome! Please read the [Contributing Guidelines](.github/CONTRIBUTING.md) for details on our code style, TSDoc docstrings, linting, testing, and pull request procedures.
+### Prerequisites
+
+- **Go**: `1.27` or later
+- **Node.js**: `v20.x` or later (with `npm` `v10.x` or later)
+- **Wails v3 CLI (`wails3`)**: Required to execute project tasks (standalone `task` is not supported):
+
+    ```bash
+    go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+    ```
+
+### Build Commands
+
+```bash
+git clone https://github.com/StrableD/ardublocks.git
+cd ardublocks
+
+# Build native desktop binary
+wails3 task build:desktop
+
+# Build standalone headless web server binary
+wails3 task build:web
+```
+
+_(Note: `wails3 task build:desktop` and `build:web` automatically install npm dependencies and bundle embedded assets.)_
+
+For development mode, test suites, linting, and contribution guidelines, see the [Contributing Guidelines](.github/CONTRIBUTING.md).
 
 ---
 
-## 📄 License
+## Documentation
+
+- [Getting Started Guide](docs/user/getting-started.md) — End-user walkthrough for Desktop and Web Server
+- [FAQ](docs/FAQ.md) — Frequently asked questions
+- [Troubleshooting Guide](docs/TROUBLESHOOTING.md) — Serial permissions, sandbox, and browser notes
+- [Documentation Hub](docs/README.md) — Full documentation index and command reference
+- [Architecture Guide](docs/developer/architecture.md) — Wails v3 unified targets and tri-domain design
+- [Wails Service Bindings & Server Mode](docs/api/README.md) — Backend services and server configuration
+- [Extension Authoring Guide](docs/developer/extensions-authoring.md) — Creating block packs ([Schema](docs/developer/extensions/schema.json))
+- [Device Authoring Guide](docs/developer/devices-authoring.md) — Adding board definitions ([Schema](docs/developer/devices/schema.json))
+
+---
+
+## Contributing
+
+Contributions of all kinds are welcome. Please read the [Contributing Guidelines](.github/CONTRIBUTING.md) and [Code of Conduct](.github/CODE_OF_CONDUCT.md).
+
+---
+
+## License
 
 - **Core Source (`apps/`, `packages/`)**: Licensed under the **Mozilla Public License 2.0 (MPL-2.0)**. See [LICENSE](LICENSE).
 - **Extensions & Devices (`extensions/`, `devices/`)**: Licensed under the **MIT License**.
@@ -145,10 +150,10 @@ Contributions of all kinds are welcome! Please read the [Contributing Guidelines
 
 ---
 
-## 💬 Community & Support
+## Community and Support
 
-- [GitHub Discussions](https://github.com/StrableD/ardublocks/discussions) — Ask questions, share ideas, and showcase projects.
-- [Bug Reports](https://github.com/StrableD/ardublocks/issues/new?template=bug_report.md) — Report bugs, crashes, or regressions.
-- [Feature Requests](https://github.com/StrableD/ardublocks/issues/new?template=feature_request.md) — Propose new features or block additions.
-- [Support Guidelines](.github/SUPPORT.md) — Community support resources.
-- [Security Policy](.github/SECURITY.md) — Responsible vulnerability disclosure.
+- [GitHub Discussions](https://github.com/StrableD/ardublocks/discussions) — Questions, ideas, and project showcases
+- [Bug Reports](https://github.com/StrableD/ardublocks/issues/new?template=bug_report.yml) — Report bugs, crashes, or regressions
+- [Feature Requests](https://github.com/StrableD/ardublocks/issues/new?template=feature_request.yml) — Propose new features or blocks
+- [Support Guidelines](.github/SUPPORT.md) — Community support channels
+- [Security Policy](.github/SECURITY.md) — Responsible vulnerability disclosure

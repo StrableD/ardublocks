@@ -2,7 +2,7 @@
 
 This document describes the extension testing framework provided by Ardublocks for writing robust unit and integration tests for extensions.
 
-The testing utilities reside in [`tests/shared/extension-tester.ts`](../tests/shared/extension-tester.ts) and integrate directly with **Jest** and **Blockly**.
+The testing utilities reside in `tests/` and `packages/extensions/` and integrate with **Vitest** and **Blockly**.
 
 ---
 
@@ -203,12 +203,14 @@ expect(fullSketch).toContain('void loop()');
 
 ## Running Extension Tests
 
-Run all unit tests:
+Run all extension domain tests:
+
 ```bash
-npm run test:unit
+wails3 task test:extensions
 ```
 
-Run tests for a specific extension:
+Run tests for a specific extension file with Vitest:
+
 ```bash
-npm run test:unit -- --testPathPattern=serial.test.ts
+npx vitest run --project=extensions extensions/first-party/servo/
 ```

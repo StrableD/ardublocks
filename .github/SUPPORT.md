@@ -1,17 +1,16 @@
 # Support and Community Resources
 
-Welcome to the ArduBlocks community! If you need help, have questions, or want to discuss project ideas, here are the best channels to connect.
+Welcome to the ArduBlocks community. If you need help, have questions, or want to discuss project ideas, use the channels below.
 
 ---
 
 ## 1. Check the Documentation First
 
-Before asking for support, you may find quick answers in our documentation:
+Before asking for support, review the existing project documentation:
 
-- **[Getting Started Guide](../docs/user/getting-started.md)**: Introduction to running and using ArduBlocks.
-- **[Frequently Asked Questions (FAQ)](../docs/FAQ.md)**: Common questions about boards, browsers, and offline use.
-- **[Troubleshooting Guide](../docs/TROUBLESHOOTING.md)**: Solutions for common connection, compilation, and upload issues.
-- **[Developer Documentation](../docs/README.md)**: Guides on building extensions, adding device definitions, and contributing code.
+- **[Project README](../README.md)**: Prerequisites, setup, and basic workflow.
+- **[Documentation Hub](../docs/README.md)**: System architecture and command reference.
+- **[Wails Service Bindings & Server Mode](../docs/api/README.md)**: Backend services and headless server configuration.
 
 ---
 
@@ -28,15 +27,17 @@ For general questions, design discussions, and sharing projects:
 
 ## 3. Reporting Issues
 
-- If you found a confirmed bug or regression, please open a [Bug Report](https://github.com/StrableD/ardublocks/issues/new?template=bug_report.md).
-- If you have a concrete feature request with implementation details, open a [Feature Request](https://github.com/StrableD/ardublocks/issues/new?template=feature_request.md).
+- If you found a confirmed bug or regression, open a [Bug Report](https://github.com/StrableD/ardublocks/issues/new?template=bug_report.yml).
+- If you have a concrete feature request with implementation details, open a [Feature Request](https://github.com/StrableD/ardublocks/issues/new?template=feature_request.yml).
+- For anything else, see the [Issue Chooser](https://github.com/StrableD/ardublocks/issues/new/choose).
 
 ---
 
 ## 4. Hardware Support
 
 When asking for help with hardware connections or compilation issues, please specify:
-- Your target board model (e.g. Arduino Uno R3, Arduino Nano).
-- Your operating system.
-- Whether you are using the Web browser or Desktop (Electron) app.
-- Any error output shown in the console or serial monitor.
+
+- Your target board model (e.g., Arduino Uno R3, Arduino Nano, ESP32).
+- Your operating system and architecture.
+- Whether you are running the Desktop (Wails) app or the Web server.
+- Any error output shown in the application logs or serial console.

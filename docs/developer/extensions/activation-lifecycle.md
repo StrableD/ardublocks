@@ -1,6 +1,6 @@
 # Extension Activation Lifecycle
 
-This document defines the formal lifecycle states, allowed state transitions, execution hooks, and error-handling strategies for Ardublocks extensions. It serves as an architectural contract between the extension runtime orchestrator (`src/features/extensions/backend/orchestrator.ts`) and extension implementations.
+This document defines the lifecycle states, allowed state transitions, execution hooks, and error-handling strategies for ArduBlocks extensions across the extension runtime (`packages/extensions/src/frontend/`) and UI controller (`packages/ui/src/lib/controller/ExtensionController.ts`).
 
 ---
 
@@ -57,6 +57,6 @@ stateDiagram-v2
 
 When an extension transitions to `ERROR`:
 - It is disabled for the remainder of the session to prevent cascading failures.
-- Detailed diagnostic stack traces are written to the backend logger (`logs/error.log`).
-- Developers can invoke the `POST /api/extension/reload` endpoint (or restart the application) after correcting the underlying issue to reset the extension to `NOT_LOADED` and re-attempt discovery.
+- Detailed diagnostic traces are forwarded to the backend `LoggingService`.
+- Developers can invoke `ExtensionService.Reload()` (or restart the application) after correcting the underlying issue to re-discover and reload extensions.
 

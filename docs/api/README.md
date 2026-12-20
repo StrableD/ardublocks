@@ -1,10 +1,10 @@
-# Wails Service Bindings & Backend API
+# Wails Service Bindings and Backend API
 
-ArduBlocks uses **Wails v3** native service bindings for communication between the Svelte frontend and the Go backend. Unlike the deprecated Link/Electron IPC layer, Wails generates type-safe TypeScript bindings directly from Go service definitions.
+ArduBlocks uses **Wails v3** native service bindings for communication between the Svelte frontend and the Go backend. Wails generates type-safe TypeScript bindings directly from Go service definitions.
 
 ---
 
-## 🏛️ Architecture Overview
+## Architecture Overview
 
 Backend capabilities are implemented as Go services registered with `application.NewService()` in `packages/core/backend/app.go`:
 
@@ -17,13 +17,16 @@ Backend capabilities are implemented as Go services registered with `application
             application.NewService(devices.NewDeviceCatalogService()),
             application.NewService(arduino.NewArduinoService()),
             application.NewService(extensionService),
+            application.NewService(NewProjectService()),
         },
         // ...
     })
     ```
+
 2. **Auto-Generated TypeScript Bindings**:
-   Wails analyzes registered services during `task dev:desktop` or `wails3 generate` and outputs TypeScript modules into:
+   Wails analyzes registered services during `wails3 task dev:desktop` or `wails3 generate bindings` and outputs TypeScript modules into:
    `apps/ardublocks/frontend/bindings/ardublocks/packages/...`
+
 3. **Frontend Invocations**:
    Frontend controllers import the typed bindings directly without manual HTTP or IPC plumbing:
 
@@ -35,7 +38,7 @@ Backend capabilities are implemented as Go services registered with `application
 
 ---
 
-## 🔌 Core Backend Services
+## Core Backend Services
 
 ### 1. ArduinoService (`packages/arduino-cli/backend`)
 
@@ -73,9 +76,21 @@ Streams structured application events from the frontend to the backend logger.
 
 - `Log(entry LogEntry) error`: Writes frontend log entry (with level, timestamp, correlation metadata) to backend log outputs.
 
+### 5. ProjectService (`packages/core/backend`)
+
+Handles saving, loading, and validating `.ab` project files.
+
+- `SaveProject(content string) (*ProjectSaveResult, error)`: Prompts for a save location (in desktop mode) and writes a validated `.ab` project file.
+- `SaveProjectToPath(targetPath string, content string) (*ProjectSaveResult, error)`: Saves project content directly to a validated `.ab` path.
+- `LoadProject() (*ProjectLoadResult, error)`: Prompts for a `.ab` file and returns its validated contents.
+- `LoadProjectFromPath(chosen string) (*ProjectLoadResult, error)`: Loads and validates a `.ab` file from a given path.
+- `GetDocumentsDirectory() (string, error)`: Returns the user's Documents (or home) directory.
+- `WriteProjectFile(targetPath string, content string) error`: Writes validated project content to disk.
+- `ReadProjectFile(path string) (string, error)`: Reads and validates a `.ab` project file.
+
 ---
 
-## 🌐 Server Mode (Headless / Web Deployment)
+## Server Mode (Headless / Web Deployment)
 
 ArduBlocks can be built and deployed as a headless web application via Wails v3 Server Build mode (`-tags server`).
 
@@ -83,23 +98,21 @@ ArduBlocks can be built and deployed as a headless web application via Wails v3 
 
 ```bash
 # Build the standalone server binary
-task build:web
+wails3 task build:web
 # Binary output: apps/ardublocks/bin/ardublocks-server
 
 # Run the server in development mode
-task dev:web
-
-# Run via Docker
-task run:docker PORT=8080
+wails3 task dev:web
 ```
 
-### Host and Port Configuration
+### Host, Port, and Security Configuration
 
 The server binds using `application.ServerOptions` configured in `packages/core/backend/app.go`:
 
 - **Default Host**: `127.0.0.1` (localhost-only by default; set `HOST=0.0.0.0` explicitly for container/LAN exposure)
 - **Default Port**: `8080`
 - **Authentication**: Server mode requires a token (`ARDUBLOCKS_SERVER_TOKEN`, or a random token generated and logged at startup).
+- **TLS / HTTPS**: The server listens over plain HTTP. When exposing the server beyond `localhost`, place it behind a TLS-terminating reverse proxy (such as Caddy or Nginx) to protect auth tokens and satisfy browser Secure Context requirements for WebSerial.
 
 Override with environment variables:
 
@@ -115,15 +128,10 @@ Override with environment variables:
 PORT=3000 HOST=127.0.0.1 ./apps/ardublocks/bin/ardublocks-server
 ```
 
-### Runtime Behavior & Endpoints
+### Runtime Behavior and Endpoints
 
-1. **Startup Banner**: Prints structured log `Ardublocks web server listening host=... port=... url=http://...:port`.
+1. **Startup Banner**: Prints structured log `Ardublocks web server listening host=... port=...`.
 2. **Headless Execution**: Bypasses OS window and desktop menu creation, allowing execution on headless servers and minimal Docker containers without X11 or Wayland display servers.
 3. **Asset Serving**: Serves the embedded Svelte 5 single-page application at `/`.
-4. **Extension Middleware**: Serves compiled extension JavaScript bundles on-demand at `/extensions/:id/index.js`.
-5. **RPC & Events**: Exposes backend services and event streaming to web browser clients via Wails v3 HTTP/WebSocket protocol.
-
----
-
-> [!NOTE]
-> The previous `features/link` and `packages/link` REST/IPC layer is deprecated and replaced by these native Wails v3 service bindings.
+4. **Extension Middleware**: Serves compiled extension JavaScript bundles on demand at `/extensions/:id/index.js`.
+5. **RPC and Events**: Exposes backend services and event streaming to web browser clients via Wails v3 HTTP/WebSocket protocol.

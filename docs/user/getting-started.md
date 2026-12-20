@@ -1,96 +1,83 @@
-# Getting Started with Ardublocks
+# Getting Started with ArduBlocks
 
-Ardublocks is a visual block-based programming environment for Arduino development. It translates visual blocks into clean Arduino C++ code in real-time, compiles sketches using `arduino-cli`, and uploads them directly to connected hardware boards.
-
----
-
-## System Requirements & Prerequisites
-
-- **Node.js**: Version 20.x or higher
-- **npm**: Version 10.x or higher
-- **Operating System**: Linux, macOS, or Windows
-- **Hardware Access (Linux users)**:
-  To upload sketches or communicate via the Serial Monitor on Linux, your user account must have permissions to access serial ports (usually in the `dialout` or `uucp` group):
-  ```bash
-  sudo usermod -a -G dialout $USER
-  ```
-  *(Log out and log back in for changes to take effect).*
+This guide walks you through installing ArduBlocks, configuring your board, building your first sketch, and compiling/uploading to hardware.
 
 ---
 
-## Starting the Application
+## 1. Choose Your Target
 
-Ardublocks can be run in two modes:
+ArduBlocks runs in two modes powered by **Wails v3**:
 
-### 1. Desktop Application (Electron)
-
-The desktop version runs as a native application with direct local hardware access:
-
-```bash
-npm run start:electron
-```
-
-### 2. Web Application (Browser + Backend Service)
-
-The web version runs the Svelte/React web interface connected to a local backend compiler service:
-
-```bash
-npm run start:web
-```
-
-Once started, open your browser and navigate to:
-- Frontend GUI: `http://localhost:8080`
-- Backend API Server: `http://localhost:3000` (or configured API port)
+- **Desktop App**: Best for local use. Supports both compilation and USB flashing out of the box.
+- **Web Server (`ardublocks-server`)**: Best for running on a local or remote host and accessing via a web browser. Compilation runs on the server; browser-side upload is planned for a future release.
 
 ---
 
-## Basic Workflow
+## 2. First-Time Setup
 
-1. **Select a Target Board**:
-   Choose your Arduino board model (e.g., Arduino Uno, Arduino Mega 2560, Arduino Nano, ESP32) from the device selector.
+### Desktop App
 
-2. **Select Target Language**:
-   Choose the target programming language (currently, standard Arduino C++ is supported).
+1. Download the desktop installer or binary for your OS from [GitHub Releases](https://github.com/StrableD/ardublocks/releases).
+2. On Linux, ensure your user belongs to the `dialout` (or `uucp`) group for USB serial access:
 
-3. **Assemble Blocks**:
-   Drag and drop blocks from the category toolbox (Control, Logic, Math, Text, Variables, IO, Time, Serial, and custom Extensions) onto the Blockly workspace.
+   ```bash
+   sudo usermod -a -G dialout $USER
+   ```
 
-4. **Inspect Generated Code**:
-   Watch the generated Arduino C++ code update live in the integrated code editor panel.
+   Log out and log back in for the group change to take effect.
+3. Launch **ArduBlocks**.
 
-5. **Compile Code**:
-   Click **Compile** to verify and build your sketch using the underlying `arduino-cli` toolchain. Any compilation warnings or syntax issues will be reported in the console.
+### Web Server
 
-6. **Connect and Upload**:
-   Plug your board into a USB port, select the corresponding serial port in the device selector, and click **Upload** to flash the compiled binary onto the microcontroller.
+1. Download the `ardublocks-server` binary for your host OS and architecture.
+2. Start the server:
 
-7. **Serial Monitor**:
-   Open the built-in Serial Monitor, configure the baud rate (e.g., 9600 or 115200 baud), and monitor serial output or send input to your running sketch.
+   ```bash
+   ./ardublocks-server
+   ```
 
----
+   Or specify a custom host, port, and token:
 
-## Custom Extensions and Device Profiles
+   ```bash
+   HOST=127.0.0.1 PORT=8080 ARDUBLOCKS_SERVER_TOKEN=your-secret-token ./ardublocks-server
+   ```
 
-Ardublocks supports extending available blocks and board definitions via custom packages:
-
-- **Custom Extensions Directory**: `~/.ardublocks/extensions`
-- **Custom Devices Directory**: `~/.ardublocks/devices`
-
-### Package Validation & Security
-- Invalid packages are automatically skipped and logged with descriptive warnings.
-- Third-party packages run with the permissions of your environment. Always review third-party code and manifests before placing them into your extensions directory.
-- For authoring custom extensions, see the [Extension Author Guide](../developer/extensions-authoring.md).
-- For authoring custom device definitions, see the [Device Author Guide](../developer/devices-authoring.md).
+3. Open the URL in a supported desktop Chromium browser (Chrome 89+, Edge 89+, Opera 75+, Brave).
 
 ---
 
-## Troubleshooting
+## 3. Creating Your First Sketch (Blink)
 
-- **Serial Port Not Detected / Permission Denied**:
-  - On Linux, ensure your user is in the `dialout` or `uucp` group (`groups $USER`).
-  - Ensure no other serial monitor (such as Arduino IDE Serial Monitor or screen/minicom) is currently holding the serial port open.
-  - Reconnect the USB cable or click the refresh button in the device selector.
-- **Compilation Fails**:
-  - Check the output console for specific error messages from `arduino-cli`.
-  - Ensure any required libraries are included or installed for the selected board profile.
+1. **Select a Board**:
+   Open **Project Settings** from the top bar and choose your target board (for example, `Arduino Uno`).
+2. **Build Blocks**:
+   - From **Events**, drag the `setup` and `loop` blocks into the workspace.
+   - From **IO**, set your board's built-in LED pin (`HIGH`), wait using **Time** (`delay 1000 ms`), set the pin `LOW`, and wait `1000 ms`.
+3. **Inspect Generated Code**:
+   The right-hand **Code Editor** updates live with the generated Arduino C++ sketch.
+4. **Add More Blocks (Optional)**:
+   Open the **Extensions** page from the navigation bar to enable additional block packs (Servo, Wire, SPI, Stepper, etc.).
 
+---
+
+## 4. Compiling and Uploading
+
+1. **Compile**:
+   Click **Compile**. On first use for a board family (e.g. `arduino:avr` or `esp32:esp32`), `arduino-cli` downloads the required core and toolchain in the background, so an internet connection is required on first build.
+2. **Upload (Desktop)**:
+   Connect your board via USB, choose its serial port, and click **Upload**.
+
+---
+
+## 5. Saving and Loading Projects
+
+Use the **Project** menu to save your workspace as a `.ab` file and reload it later. The `.ab` file stores your Blockly workspace, selected board FQBN, and language preference.
+
+---
+
+## Related Documentation
+
+- [Web Server Guide](./web-server.md)
+- [Frequently Asked Questions (FAQ)](../FAQ.md)
+- [Troubleshooting Guide](../TROUBLESHOOTING.md)
+- [Documentation Hub](../README.md)

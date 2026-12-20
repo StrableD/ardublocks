@@ -1,55 +1,67 @@
 # Frequently Asked Questions (FAQ)
 
-## General Questions
+## General
 
 ### What is ArduBlocks?
-ArduBlocks is an open-source, visual block-based programming environment for Arduino development. It is built on Google Blockly and designed for beginners, students, makers, and educators who want to program Arduino microcontrollers intuitively without writing raw C++ code manually.
+
+ArduBlocks is an open-source, visual block-based programming environment for Arduino development built on Google Blockly, Svelte 5, and Wails v3. It lets beginners, students, makers, and educators build Arduino sketches visually without writing raw C++ manually.
 
 ### What platforms does ArduBlocks support?
-ArduBlocks supports two primary runtime environments:
-1. **Desktop Application**: Built with Electron for Windows, macOS, and Linux. It packages the `arduino-cli` binary and communicates directly with microcontrollers over native serial ports.
-2. **Web Application**: Accessible via modern web browsers (Chrome, Edge, Opera) that support the [Web Serial API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API) and [WebUSB API](https://developer.mozilla.org/en-US/docs/Web/API/WebUSB_API). The web client communicates with a backend compilation server or connects directly to hardware in the browser.
+
+ArduBlocks compiles from one unified Wails v3 codebase into two targets:
+
+1. **Desktop Application**: Native desktop app for Windows, macOS, and Linux. It bundles `arduino-cli` and communicates directly with microcontrollers over native serial ports.
+2. **Web Server (`ardublocks-server`)**: Headless HTTP/WebSocket server (`-tags server`). Compilation runs on the server host via `arduino-cli`, and browser-side serial access uses the [Web Serial API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Serial_API).
 
 ---
 
-## Hardware & Board Support
+## Hardware and Board Support
 
 ### What Arduino boards are supported?
-ArduBlocks natively supports standard AVR boards, including:
-- Arduino Uno (Rev 3)
-- Arduino Nano (ATmega328P)
 
-Support for additional architectures (e.g., Mega, ESP32, ESP8266, RP2040) can be added via first-party and third-party device definitions. See the [Device Author Guide](./developer/devices-authoring.md) for instructions on defining new boards.
+ArduBlocks includes built-in definitions for AVR (such as Arduino Uno, Nano, Mega, Leonardo), SAMD (Nano 33 IoT), ESP32, and ESP8266 boards.
+
+Additional boards can be added through device definitions. See the [Device Authoring Guide](./developer/devices-authoring.md).
 
 ### Can I use third-party Arduino libraries?
-Yes. Extensions can specify required library dependencies in their `manifest.json`. The backend package manager automatically installs these libraries using `arduino-cli`.
+
+Yes. Extensions can declare required library dependencies in their `manifest.json`. When an extension is activated, ArduBlocks installs the required libraries via `arduino-cli`.
 
 ---
 
-## Browser & Environment Requirements
+## Browser and Environment Requirements
 
-### Why does the Web version only work in Chrome/Edge/Opera?
-Direct hardware communication from a web browser requires the **Web Serial API** and **WebUSB API**. Currently, Chromium-based browsers (Google Chrome, Microsoft Edge, Opera, Brave) provide native support for these APIs. Firefox and Safari do not support Web Serial out of the box.
+### Which browsers are supported in Web Server mode?
+
+Direct hardware communication from the browser requires the **Web Serial API** (`navigator.serial`) in a **Secure Context** (`https://`, `http://localhost`, or `http://127.0.0.1`):
+
+- **Supported**: Chromium-based desktop browsers (Google Chrome 89+, Microsoft Edge 89+, Opera 75+, Brave) and Firefox 151+ Desktop (once WebUSB gating is removed).
+- **Not supported**: Safari (macOS and iOS) and mobile browsers.
+
+*(Note: Sketch upload/flashing in Web Server mode is not yet implemented; use the Desktop app for flashing hardware.)*
 
 ### Can I use ArduBlocks offline?
-Yes! The desktop Electron version works completely offline once installed. It contains all built-in core blocks, generators, board definitions, and the bundled `arduino-cli` executable.
+
+Yes. Once the required Arduino platform cores and libraries have been downloaded on first use, the Desktop application works completely offline.
 
 ---
 
-## Extensions & Custom Blocks
+## Extensions and Custom Blocks
 
-### Where are custom extensions stored?
-- Built-in extensions: `src/extensions/builtin/`
-- First-party extensions: `src/extensions/first-party/`
-- User third-party extensions: `~/.ardublocks/extensions/`
+### Where are extensions stored?
+
+- Built-in extensions: `extensions/builtin/`
+- First-party extensions: `extensions/first-party/`
 
 ### How do I build my own extension?
-Refer to the [Extension Author Guide](./developer/extensions-authoring.md) and [Extension Manifest v1](./developer/extensions/extension-manifest-v1.md) documentation for complete specifications and examples.
+
+See the [Extension Authoring Guide](./developer/extensions-authoring.md) and [Extension Manifest v1](./developer/extensions/extension-manifest-v1.md).
 
 ---
 
-## Still Need Help?
+## Related Documentation
 
-- Check the [Troubleshooting Guide](./TROUBLESHOOTING.md).
-- Join discussions or ask questions in [GitHub Discussions](https://github.com/StrableD/ardublocks/discussions).
-- Submit a bug report in [GitHub Issues](https://github.com/StrableD/ardublocks/issues).
+- [Getting Started Guide](./user/getting-started.md)
+- [Web Server Guide](./user/web-server.md)
+- [Troubleshooting Guide](./TROUBLESHOOTING.md)
+- [GitHub Discussions](https://github.com/StrableD/ardublocks/discussions)
