@@ -24,6 +24,8 @@ Board detection or upload fails with `Permission denied: '/dev/ttyUSB0'` or `'/d
 
 ### Solution
 
+The `.deb`, `.rpm`, and `.pkg.tar.zst` packages install udev rules for automatic USB serial access on desktop Linux. If you use the AppImage, standalone binary, or a headless system:
+
 1. Add your user account to the `dialout` group (or `uucp` on Arch-based distributions):
 
    ```bash

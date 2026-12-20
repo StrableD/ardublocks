@@ -47,17 +47,19 @@ Both the desktop application and the web server are built from the same **Wails 
 Download the latest release archive or installer for your platform from [GitHub Releases](https://github.com/StrableD/ardublocks/releases):
 
 - **Desktop**:
-    - **Linux**: AppImage / `.deb` / `.rpm`
-    - **Windows**: NSIS `.exe` installer
-    - **macOS**: `.app.zip`
+    - **Linux (`x86_64`)**: `.AppImage`, `.deb`, `.rpm`, `.pkg.tar.zst`, and standalone `ardublocks-linux-x86_64` binary
+    - **Windows (`x86_64`)**: NSIS installer (`ardublocks-windows-x86_64-setup.exe`) and standalone `.exe`
+    - **macOS (`arm64`)**: `.dmg`, `.app.zip`, and standalone `ardublocks-macos-arm64` binary
 - **Web Server**:
-    - Standalone `ardublocks-server` binaries for Linux (`amd64`, `arm64`, `armv7`, `386`), Windows (`amd64`), and macOS (`amd64`, `arm64`).
+    - Standalone `ardublocks-server` binaries for Linux (`amd64`, `arm64`, `armv7`, `386`), Windows (`amd64`), and macOS (`amd64`, `arm64`), plus `server-setup.sh` for Linux systemd deployment.
+- **Verification & Legal**:
+    - Every release includes `SHA256SUMS.txt`, `LICENSE`, `COPYING`, and `NOTICE`.
 
 > **Alpha Notice:** Desktop binaries are currently unsigned. On macOS or Windows, you may need to allow the application explicitly in Gatekeeper or SmartScreen.
 
 ### Linux Serial Port Permissions
 
-On Linux, add your user account to the `dialout` (or `uucp`) group to access USB serial ports, then log out and back in:
+The `.deb`, `.rpm`, and `.pkg.tar.zst` packages install udev rules for automatic USB serial access on desktop Linux. If you use the AppImage, standalone binary, or a headless system, add your user account to the `dialout` (or `uucp`) group and log out and back in:
 
 ```bash
 sudo usermod -a -G dialout $USER
