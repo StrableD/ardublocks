@@ -1,68 +1,37 @@
-# ArduBlocks Documentation Hub
+# ArduBlocks Documentation
 
-Welcome to the official documentation for **ArduBlocks**, a visual block-based programming environment for Arduino development built with **Wails v3**, **Go**, **Svelte 5**, and **Blockly**.
-
----
-
-## 🏛️ System Architecture
-
-ArduBlocks uses a unified Wails v3 Go backend and a modern Svelte 5 frontend:
-
-- **Desktop & Server Unified Target (`apps/ardublocks`)**:
-    - Desktop Mode: Spawns native OS webview window with direct Go-to-frontend bindings.
-    - Server Mode: Runs via `-tags server` as a standalone HTTP/WebSocket web service.
-- **Core Engine (`packages/core`)**:
-    - Configures services, asset servers, and HTTP middleware for extension bundling.
-    - Provides `core.CreateApp()` to power `apps/ardublocks` and future specialized targets (e.g., mobile or dedicated web entrypoints).
-- **Backend Services**:
-    - `packages/arduino-cli`: Go service interfacing with `arduino-cli` for sketch compilation, board detection, platform installation, and serial communication.
-    - `packages/devices`: Board definitions, pin layouts, and hardware metadata for AVR, ESP32, and ESP8266 devices.
-    - `packages/extensions`: Extension lifecycle manager, on-the-fly JavaScript bundling, and block registry.
-    - `packages/logging`: High-throughput structured log streaming from frontend UI to backend Go logger.
-- **Frontend & Extensions**:
-    - `packages/ui`: Svelte 5 UI components, Blockly workspace controller, code generator, and serial monitor.
-    - `extensions/`: Modular extensions (builtin blocks and first-party hardware libraries like Servo, Wire, SPI, Stepper).
+Welcome to the ArduBlocks documentation. Use the index below to find guides for end users, extension/device authors, and core contributors.
 
 ---
 
-## 📚 Documentation Structure
+## For End Users
 
-- **[Contributing Guide](../.github/CONTRIBUTING.md)**: Development setup, coding conventions, testing workflows, and PR checklist.
-- **[Security Policy](../.github/SECURITY.md)**: Responsible vulnerability disclosure and supported versions.
-- **[Extension Manifest v1 Schema](./developer/extensions/schema.json)**: JSON schema for extension `manifest.json` files.
-- **[Wails Service Bindings](./api/README.md)**: Architecture of typed Go services and auto-generated TypeScript clients.
+- **[Project README](../README.md)**: Overview, alpha feature matrix, downloads, and quick start.
+- **[Getting Started Guide](./user/getting-started.md)**: Step-by-step setup, first Blink sketch, compiling, and uploading.
+- **[Web Server Guide](./user/web-server.md)**: Running `ardublocks-server`, authentication tokens, HTTPS, and browser requirements.
+- **[Frequently Asked Questions (FAQ)](./FAQ.md)**: Supported boards, offline usage, browsers, and extensions.
+- **[Troubleshooting Guide](./TROUBLESHOOTING.md)**: Serial permissions, Linux WebKitGTK sandbox, unsigned binaries, and compile/upload fixes.
 
 ---
 
-## 🚀 Quick Reference Commands
+## For Contributors and Maintainers
 
-```bash
-# Start development (Wails Desktop target with live reload)
-task dev:desktop
+- **[Contributing Guidelines](../.github/CONTRIBUTING.md)**: Prerequisites, `wails3 task` commands, testing, and PR checklist.
+- **[Architecture Guide](./developer/architecture.md)**: Unified Wails v3 desktop/server model, tri-domain layout, and frontend controllers.
+- **[Wails Service Bindings & Server Mode](./api/README.md)**: Go service contracts, generated TypeScript bindings, and server configuration.
 
-# Start web server development (live reload on http://localhost:8080)
-task dev:web
+### Extending ArduBlocks
 
-# Build desktop binary
-task build:desktop
+- **[Extension Authoring Guide](./developer/extensions-authoring.md)**: Creating custom block packs and code generators.
+    - [Extension Manifest v1](./developer/extensions/extension-manifest-v1.md) ([JSON Schema](./developer/extensions/schema.json))
+    - [Extension Activation Lifecycle](./developer/extensions/activation-lifecycle.md)
+    - [Extension Testing Guide](./developer/extensions/extension-testing.md)
+- **[Device Authoring Guide](./developer/devices-authoring.md)**: Adding microcontroller definitions ([JSON Schema](./developer/devices/schema.json)).
 
-# Build headless web server binary
-task build:web
+---
 
-# Run full CI test pipeline (check, coverage, race, devices, extensions)
-task test:ci
+## Community and Policies
 
-# Run unit and integration tests
-task test:unit
-task test:integration
-
-# Run domain-specific suites
-task test:extensions
-task test:devices
-
-# Run backend tests with race detector and coverage
-task test:coverage:backend
-
-# Run Biome linter and TypeScript type checking
-task check
-```
+- **[Support Guidelines](../.github/SUPPORT.md)**: Discussions, issue reporting, and hardware support checklist.
+- **[Security Policy](../.github/SECURITY.md)**: Supported versions and private vulnerability reporting.
+- **[Code of Conduct](../.github/CODE_OF_CONDUCT.md)**: Community standards.
