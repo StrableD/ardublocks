@@ -9,6 +9,7 @@ includes:
 tasks:
     deps:npm:
         internal: true
+        run: once
         status:
             - test -d node_modules/blockly
         cmds:
@@ -91,6 +92,7 @@ tasks:
 
     test:unit:frontend:
         internal: true
+        deps: [ deps:npm ]
         cmds:
             - npm run test:unit
 
@@ -106,6 +108,7 @@ tasks:
 
     test:integration:frontend:
         internal: true
+        deps: [ deps:npm ]
         cmds:
             - npm run test:integration
 
@@ -121,11 +124,13 @@ tasks:
 
     test:extensions:
         desc: "Run extensions domain tests"
+        deps: [ deps:npm ]
         cmds:
             - npm run test:extensions
 
     test:devices:
         desc: "Run devices domain schema & definition tests"
+        deps: [ deps:npm ]
         cmds:
             - npm run test:devices
 
@@ -136,6 +141,7 @@ tasks:
 
     test:e2e:
         desc: "Run Playwright E2E tests"
+        deps: [ deps:npm ]
         cmds:
             - npm run test:e2e
 
@@ -153,6 +159,20 @@ tasks:
         desc: "Update application version across config.yml and build manifests"
         cmds:
             - go run ./scripts/version set "{{.VERSION}}"
+
+    format:
+        desc: "Format code and docs using Biome and gofmt"
+        deps: [ deps:npm ]
+        cmds:
+            - npm run format
+            - gofmt -w apps/ardublocks packages scripts
+
+    lint:fix:
+        desc: "Apply automatic Biome lint and format fixes"
+        deps: [ deps:npm ]
+        cmds:
+            - npm run lint:fix
+            - gofmt -w apps/ardublocks packages scripts
 
     lint:
         internal: true
@@ -182,11 +202,13 @@ tasks:
 
     test:coverage:frontend:
         internal: true
+        deps: [ deps:npm ]
         cmds:
             - npm run test:coverage
 
     test:coverage:extensions:
         internal: true
+        deps: [ deps:npm ]
         cmds:
             - npm run test:coverage:extensions
 

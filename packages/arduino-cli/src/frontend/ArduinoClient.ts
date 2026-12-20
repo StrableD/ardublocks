@@ -164,7 +164,7 @@ export class ArduinoClient {
         if (isDesktop) {
             return true;
         }
-        return typeof navigator !== 'undefined' && Boolean(navigator.serial) && Boolean(navigator.usb);
+        return typeof navigator !== 'undefined' && Boolean(navigator.serial);
     }
 
     async isSerialOpen() {
