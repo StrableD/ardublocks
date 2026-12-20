@@ -1,0 +1,28 @@
+# ArduBlocks udev rules for common Arduino and USB-serial development boards.
+# Grants immediate desktop session access (uaccess) without requiring logout/login.
+
+# Arduino SA / Arduino.org
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="2341", MODE="0660", TAG+="uaccess"
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="2a03", MODE="0660", TAG+="uaccess"
+
+# WCH CH340 / CH341 / CH9102
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1a86", MODE="0660", TAG+="uaccess"
+
+# Silicon Labs CP210x
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="10c4", MODE="0660", TAG+="uaccess"
+
+# FTDI
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="0403", MODE="0660", TAG+="uaccess"
+
+# Espressif (ESP32-S2/S3/C3/C6 native USB)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="303a", MODE="0660", TAG+="uaccess"
+
+# Raspberry Pi (RP2040 / Pico)
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="2e8a", MODE="0660", TAG+="uaccess"
+
+# Teensy / PJRC
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="16c0", MODE="0660", TAG+="uaccess"
+
+# Adafruit / SparkFun
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="239a", MODE="0660", TAG+="uaccess"
+SUBSYSTEMS=="usb", ATTRS{idVendor}=="1b4f", MODE="0660", TAG+="uaccess"
