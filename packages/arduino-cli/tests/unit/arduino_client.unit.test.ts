@@ -257,15 +257,15 @@ describe('ArduinoClient Unit Tests', () => {
             expect(await c2.isSerialSupported()).toBe(true);
         });
 
-        it('checks navigator.serial and navigator.usb on web environments', async () => {
+        it('checks navigator.serial on web environments without requiring navigator.usb', async () => {
             delete (globalThis as unknown as { window?: unknown }).window;
 
             Object.defineProperty(globalThis.navigator, 'serial', { value: {}, configurable: true });
-            Object.defineProperty(globalThis.navigator, 'usb', { value: {}, configurable: true });
+            Object.defineProperty(globalThis.navigator, 'usb', { value: undefined, configurable: true });
             const cWeb = new ArduinoClient();
             expect(await cWeb.isSerialSupported()).toBe(true);
 
-            Object.defineProperty(globalThis.navigator, 'usb', { value: undefined, configurable: true });
+            Object.defineProperty(globalThis.navigator, 'serial', { value: undefined, configurable: true });
             expect(await cWeb.isSerialSupported()).toBe(false);
         });
     });
