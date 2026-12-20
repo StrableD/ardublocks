@@ -99,15 +99,30 @@ func ServerAuthMiddleware(token string, next http.Handler) http.Handler {
 			next.ServeHTTP(w, r)
 			return
 		}
+		if r.Method == http.MethodOptions && strings.HasPrefix(r.URL.Path, "/extensions/") && isAllowedOrigin(r.Header.Get("Origin")) {
+			next.ServeHTTP(w, r)
+			return
+		}
 		if qTok := r.URL.Query().Get("token"); constantTimeEqual(qTok, token) {
+			isHTTPS := r.TLS != nil || strings.EqualFold(r.Header.Get("X-Forwarded-Proto"), "https")
 			http.SetCookie(w, &http.Cookie{
 				Name:     "ardublocks_token",
 				Value:    token,
 				Path:     "/",
 				HttpOnly: true,
+				Secure:   isHTTPS,
 				SameSite: http.SameSiteStrictMode,
 			})
-			next.ServeHTTP(w, r)
+			q := r.URL.Query()
+			q.Del("token")
+			target := r.URL.Path
+			if target == "" {
+				target = "/"
+			}
+			if encoded := q.Encode(); encoded != "" {
+				target += "?" + encoded
+			}
+			http.Redirect(w, r, target, http.StatusFound)
 			return
 		}
 		if auth := r.Header.Get("Authorization"); strings.HasPrefix(auth, "Bearer ") {
