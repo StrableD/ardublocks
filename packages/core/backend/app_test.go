@@ -177,14 +177,37 @@ func TestServerAuthMiddleware(t *testing.T) {
 		t.Errorf("Expected 200 with bearer token, got %d", recBearer.Code)
 	}
 
-	// Query token accepted and sets HttpOnly cookie
-	reqQuery := httptest.NewRequest(http.MethodGet, "/?token=secret-token", nil)
+	// Query token accepted, sets HttpOnly+Secure cookie, and redirects without token in URL
+	reqQuery := httptest.NewRequest(http.MethodGet, "/?token=secret-token&foo=bar", nil)
+	reqQuery.Header.Set("X-Forwarded-Proto", "https")
 	recQuery := httptest.NewRecorder()
 	protected.ServeHTTP(recQuery, reqQuery)
-	if recQuery.Code != http.StatusOK {
-		t.Errorf("Expected 200 with query token, got %d", recQuery.Code)
+	if recQuery.Code != http.StatusFound {
+		t.Errorf("Expected 302 redirect with query token, got %d", recQuery.Code)
 	}
-	if len(recQuery.Result().Cookies()) == 0 {
-		t.Errorf("Expected auth cookie to be set")
+	if loc := recQuery.Header().Get("Location"); loc != "/?foo=bar" {
+		t.Errorf("Expected redirect location '/?foo=bar', got %q", loc)
+	}
+	cookies := recQuery.Result().Cookies()
+	if len(cookies) == 0 || !cookies[0].HttpOnly || !cookies[0].Secure {
+		t.Errorf("Expected HttpOnly+Secure auth cookie to be set, got %+v", cookies)
+	}
+
+	// Allowed-origin OPTIONS preflight on /extensions/ passes without token
+	reqPreflight := httptest.NewRequest(http.MethodOptions, "/extensions/test-ext/index.js", nil)
+	reqPreflight.Header.Set("Origin", "http://localhost:5173")
+	recPreflight := httptest.NewRecorder()
+	protected.ServeHTTP(recPreflight, reqPreflight)
+	if recPreflight.Code != http.StatusOK {
+		t.Errorf("Expected 200 for allowed-origin OPTIONS preflight, got %d", recPreflight.Code)
+	}
+
+	// Disallowed-origin OPTIONS preflight on /extensions/ is rejected
+	reqEvilPreflight := httptest.NewRequest(http.MethodOptions, "/extensions/test-ext/index.js", nil)
+	reqEvilPreflight.Header.Set("Origin", "https://evil.example")
+	recEvilPreflight := httptest.NewRecorder()
+	protected.ServeHTTP(recEvilPreflight, reqEvilPreflight)
+	if recEvilPreflight.Code != http.StatusUnauthorized {
+		t.Errorf("Expected 401 for disallowed-origin OPTIONS preflight, got %d", recEvilPreflight.Code)
 	}
 }
