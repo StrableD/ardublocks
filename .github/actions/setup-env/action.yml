@@ -67,7 +67,7 @@ runs:
         - name: Cache Wails v3 CLI
           id: wails-cache
           if: inputs.install-wails == 'true'
-          uses: actions/cache@v4
+          uses: actions/cache@v6
           with:
               path: ~/go/bin/wails3*
               key: wails3-${{ runner.os }}-${{ runner.arch }}-${{ inputs.go-version }}-${{ inputs.wails-version }}-cgo${{ inputs.wails-cgo }}

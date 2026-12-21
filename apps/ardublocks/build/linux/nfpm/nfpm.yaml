@@ -6,29 +6,23 @@
 name: "ardublocks"
 arch: ${GOARCH}
 platform: "linux"
-version: "1.0.0"
+version: "1.0.0-alpha"
 section: "default"
 priority: "extra"
-maintainer: "Ardublocks Team <team@ardublocks.com>"
-description: "Visual block-based programming environment for Arduino development"
+maintainer: ${GIT_COMMITTER_NAME} <${GIT_COMMITTER_EMAIL}>
+description: "Visual block-based programming environment for Arduino"
 vendor: "Ardublocks"
-homepage: "https://github.com/StrableD/ardublocks"
-license: "GPL-3.0-only"
+homepage: "https://wails.io"
+license: "MIT"
 release: "1"
 
 contents:
   - src: "./bin/ardublocks"
-    dst: "/usr/bin/ardublocks"
+    dst: "/usr/local/bin/ardublocks"
   - src: "./build/appicon.png"
     dst: "/usr/share/icons/hicolor/128x128/apps/ardublocks.png"
   - src: "./build/linux/ardublocks.desktop"
     dst: "/usr/share/applications/ardublocks.desktop"
-  - src: "./build/linux/nfpm/99-ardublocks.rules"
-    dst: "/etc/udev/rules.d/99-ardublocks.rules"
-  - src: "./dist/devices"
-    dst: "/usr/share/ardublocks/devices"
-  - src: "./dist/extensions"
-    dst: "/usr/share/ardublocks/extensions"
 
 # Default dependencies for the GTK4 + WebKitGTK 6.0 stack (Ubuntu 24.04+ / Debian 13+)
 depends:

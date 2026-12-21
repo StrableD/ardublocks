@@ -18,9 +18,6 @@ jobs:
                   install-wails: "true"
                   wails-cgo: "0"
 
-            - name: Compile Paraglide Messages
-              run: npm --workspace @ardublocks/ui run prebuild
-
             - name: Bundle Assets
               run: go run scripts/bundle.go
 
