@@ -23,25 +23,27 @@ let {
 
 <DialogPortal {...portalProps}>
 	<Dialog.Overlay />
-	<DialogPrimitive.Content
-		bind:ref
-		data-slot="dialog-content"
-		class={cn(
-			"bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 ring-foreground/10 grid max-w-[calc(100%-2rem)] gap-4 rounded-none p-4 text-xs/relaxed ring-1 duration-100 sm:max-w-sm fixed inset-0 z-50 m-auto h-fit w-full outline-none",
-			className
-		)}
-		{...restProps}
-	>
-		{@render children?.()}
-		{#if showCloseButton}
-			<DialogPrimitive.Close data-slot="dialog-close">
-				{#snippet child({ props })}
-					<Button variant="ghost" class="absolute top-2 right-2" size="icon-sm" {...props}>
-						<XIcon  />
-						<span class="sr-only">Close</span>
-					</Button>
-				{/snippet}
-			</DialogPrimitive.Close>
-		{/if}
-	</DialogPrimitive.Content>
+	<div class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4">
+		<DialogPrimitive.Content
+			bind:ref
+			data-slot="dialog-content"
+			class={cn(
+				"bg-popover text-popover-foreground data-open:animate-in data-closed:animate-out data-closed:fade-out-0 data-open:fade-in-0 ring-foreground/10 pointer-events-auto relative grid max-h-full w-full max-w-full gap-4 overflow-y-auto rounded-none p-4 text-xs/relaxed ring-1 duration-100 outline-none sm:max-w-sm",
+				className
+			)}
+			{...restProps}
+		>
+			{@render children?.()}
+			{#if showCloseButton}
+				<DialogPrimitive.Close data-slot="dialog-close">
+					{#snippet child({ props })}
+						<Button variant="ghost" class="absolute top-2 right-2" size="icon-sm" {...props}>
+							<XIcon  />
+							<span class="sr-only">Close</span>
+						</Button>
+					{/snippet}
+				</DialogPrimitive.Close>
+			{/if}
+		</DialogPrimitive.Content>
+	</div>
 </DialogPortal>
