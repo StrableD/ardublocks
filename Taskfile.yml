@@ -7,6 +7,9 @@ includes:
         internal: true
 
 tasks:
+    # -------------------------------------------------------------------------
+    # Internal Helpers
+    # -------------------------------------------------------------------------
     deps:npm:
         internal: true
         run: once
@@ -24,6 +27,7 @@ tasks:
 
     bundle:assets:
         internal: true
+        run: once
         deps: [ deps:npm ]
         sources:
             - devices/**/*
@@ -36,6 +40,9 @@ tasks:
         cmds:
             - go run scripts/bundle.go
 
+    # -------------------------------------------------------------------------
+    # Build & Package
+    # -------------------------------------------------------------------------
     build:desktop:
         desc: "Build the Desktop (Native) target"
         deps: [ bundle:assets ]
@@ -52,6 +59,21 @@ tasks:
         desc: "Build all targets"
         deps: [ build:desktop, build:web ]
 
+    package:desktop:
+        desc: "Build and package the Desktop application (Installers/AppImages)"
+        deps: [ bundle:assets ]
+        cmds:
+            - task: app:package
+
+    package:web:
+        desc: "Build the Web (Server) binary for deployment"
+        deps: [ build:web ]
+        cmds:
+            - echo "Web server binary available at apps/ardublocks/bin/ardublocks-server"
+
+    # -------------------------------------------------------------------------
+    # Dev & Run
+    # -------------------------------------------------------------------------
     dev:desktop:
         desc: "Run the Desktop application in live development mode (Hot Reload)"
         deps: [ bundle:assets ]
@@ -66,18 +88,6 @@ tasks:
               vars:
                   DEV: "true"
 
-    package:desktop:
-        desc: "Build and package the Desktop application (Generates Installers/AppImages)"
-        deps: [ bundle:assets ]
-        cmds:
-            - task: app:package
-
-    package:web:
-        desc: "Package the Web (Server) target"
-        deps: [ build:web ]
-        cmds:
-            - echo "Web server binary has been built and is available at apps/ardublocks/bin/ardublocks-server"
-
     run:desktop:
         desc: "Run the Desktop application (Builds if needed)"
         deps: [ build:desktop ]
@@ -89,6 +99,15 @@ tasks:
         deps: [ build:web ]
         cmds:
             - task: app:run:server
+
+    # -------------------------------------------------------------------------
+    # Tests
+    # -------------------------------------------------------------------------
+    test:frontend:
+        desc: "Run all frontend Vitest suites in a single shared-cache run"
+        deps: [ deps:npm ]
+        cmds:
+            - npx vitest run
 
     test:unit:frontend:
         internal: true
@@ -135,31 +154,49 @@ tasks:
             - npm run test:devices
 
     test:stress:backend:
-        desc: "Run all Go backend concurrency and stress tests with race detector"
+        desc: "Run Go backend concurrency and stress tests with race detector"
         cmds:
             - go test -race -tags stress ardublocks/packages/...
 
     test:e2e:
         desc: "Run Playwright E2E tests"
-        deps: [ deps:npm ]
+        deps: [ bundle:assets ]
         cmds:
             - npm run test:e2e
 
     test:all:
-        desc: "Run all test suites (unit, integration, extensions, devices, stress, e2e)"
-        deps: [ test:unit, test:integration, test:extensions, test:devices, test:stress:backend, test:e2e ]
-
-    version:verify:
-        desc: "Verify application version consistency across build manifests"
+        desc: "Run all test suites (shared Vitest run, backend unit/integration/stress, then E2E)"
+        deps: [ test:frontend, test:unit:backend, test:integration:backend, test:stress:backend ]
         cmds:
-            - go test ./scripts/version
-            - go run ./scripts/version verify
+            # Run E2E sequentially because playwright.config.ts invokes vite build
+            - task: test:e2e
 
-    version:set:
-        desc: "Update application version across config.yml and build manifests"
+    test:coverage:backend:
+        internal: true
+        deps: [ build:ui ]
         cmds:
-            - go run ./scripts/version set "{{.VERSION}}"
+            - go test -race -coverprofile=coverage-backend.out -covermode=atomic ardublocks/packages/...
+            - go tool cover -func=coverage-backend.out
 
+    test:coverage:frontend:
+        internal: true
+        deps: [ deps:npm ]
+        cmds:
+            - npm run test:coverage
+
+    test:coverage:extensions:
+        internal: true
+        deps: [ deps:npm ]
+        cmds:
+            - npm run test:coverage:extensions
+
+    test:coverage:
+        desc: "Run all tests with coverage (Frontend + Backend)"
+        deps: [ test:coverage:frontend, test:coverage:backend ]
+
+    # -------------------------------------------------------------------------
+    # Quality, Checks & Version
+    # -------------------------------------------------------------------------
     format:
         desc: "Format code and docs using Biome and gofmt"
         deps: [ deps:npm ]
@@ -189,37 +226,28 @@ tasks:
             - npm --workspace playground run check
             - npx tsc --noEmit -p tsconfig.json
 
+    version:verify:
+        desc: "Verify application version consistency across build manifests"
+        cmds:
+            - go test ./scripts/version
+            - go run ./scripts/version verify
+
+    version:set:
+        desc: "Update application version across config.yml and build manifests"
+        cmds:
+            - go run ./scripts/version set "{{.VERSION}}"
+
     check:
-        desc: "Run linting and type checking across project"
+        desc: "Run linting, type checking, and version verification"
         deps: [ lint, typecheck, version:verify ]
 
-    test:coverage:backend:
-        internal: true
-        deps: [ build:ui ]
-        cmds:
-            - go test -race -coverprofile=coverage-backend.out -covermode=atomic ardublocks/packages/...
-            - go tool cover -func=coverage-backend.out
-
-    test:coverage:frontend:
-        internal: true
-        deps: [ deps:npm ]
-        cmds:
-            - npm run test:coverage
-
-    test:coverage:extensions:
-        internal: true
-        deps: [ deps:npm ]
-        cmds:
-            - npm run test:coverage:extensions
-
-    test:coverage:
-        desc: "Run all tests with coverage (Frontend + Backend)"
-        deps: [ test:coverage:frontend, test:coverage:backend ]
-
     test:ci:
-        desc: "Run full automated CI pipeline (check & coverage across all domains)"
+        desc: "Run full automated CI pipeline (check & coverage)"
         deps: [ check, test:coverage ]
 
+    # -------------------------------------------------------------------------
+    # Cleanup
+    # -------------------------------------------------------------------------
     clean:
         desc: "Remove all build outputs, temporary caches, and packaging artifacts"
         cmds:

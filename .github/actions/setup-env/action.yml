@@ -1,0 +1,80 @@
+name: Setup ArduBlocks Environment
+description: Shared Go, Node, npm cache, Linux GTK/WebKit deps, and cached Wails v3 CLI setup
+
+inputs:
+    go-version:
+        description: Go toolchain version
+        required: false
+        default: "1.27"
+    node-version:
+        description: Node.js version
+        required: false
+        default: "24"
+    install-node:
+        description: Whether to install Node.js
+        required: false
+        default: "true"
+    install-npm-deps:
+        description: Whether to run npm ci
+        required: false
+        default: "true"
+    install-linux-deps:
+        description: Whether to install Linux GTK4/WebKitGTK 6.0 dev dependencies
+        required: false
+        default: "false"
+    install-wails:
+        description: Whether to install and cache the Wails v3 CLI
+        required: false
+        default: "false"
+    wails-version:
+        description: Wails v3 CLI version to install
+        required: false
+        default: "v3.1.0"
+    wails-cgo:
+        description: CGO_ENABLED value when compiling Wails v3 CLI
+        required: false
+        default: "1"
+
+runs:
+    using: composite
+    steps:
+        - name: Setup Go
+          uses: actions/setup-go@v7
+          with:
+              go-version: ${{ inputs.go-version }}
+              check-latest: true
+              cache-dependency-path: "**/go.sum"
+
+        - name: Setup Node.js
+          if: inputs.install-node == 'true'
+          uses: actions/setup-node@v7
+          with:
+              node-version: ${{ inputs.node-version }}
+              cache: npm
+
+        - name: Install Linux System Dependencies
+          if: inputs.install-linux-deps == 'true' && runner.os == 'Linux'
+          shell: bash
+          run: |
+              sudo apt-get update
+              sudo apt-get install -y build-essential pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
+
+        - name: Install Node Dependencies
+          if: inputs.install-node == 'true' && inputs.install-npm-deps == 'true'
+          shell: bash
+          run: npm ci
+
+        - name: Cache Wails v3 CLI
+          id: wails-cache
+          if: inputs.install-wails == 'true'
+          uses: actions/cache@v4
+          with:
+              path: ~/go/bin/wails3*
+              key: wails3-${{ runner.os }}-${{ runner.arch }}-${{ inputs.go-version }}-${{ inputs.wails-version }}-cgo${{ inputs.wails-cgo }}
+
+        - name: Install Wails v3 CLI
+          if: inputs.install-wails == 'true' && steps.wails-cache.outputs.cache-hit != 'true'
+          shell: bash
+          env:
+              CGO_ENABLED: ${{ inputs.wails-cgo }}
+          run: go install github.com/wailsapp/wails/v3/cmd/wails3@${{ inputs.wails-version }}
