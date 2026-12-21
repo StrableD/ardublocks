@@ -23,8 +23,11 @@ InstallDir "$PROGRAMFILES64\Ardublocks"
 
 !insertmacro MUI_LANGUAGE "English"
 
-Section "Install"
+Section "-CheckArchitecture"
   !insertmacro wails.checkArchitecture
+SectionEnd
+
+Section "Install"
   !insertmacro wails.setShellContext
   !insertmacro wails.webview2runtime
 

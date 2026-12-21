@@ -61,7 +61,8 @@
         "vitest": "^4.1.10"
     },
     "overrides": {
-        "jsdom": "^30.0.1"
+        "jsdom": "^30.0.1",
+        "parse5": "^8.1.1"
     },
     "allowScripts": {
         "protobufjs@7.6.5": true,
