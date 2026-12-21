@@ -257,7 +257,7 @@ func setVersions(root, rawVersion string) error {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: version <verify [--tag vX.Y.Z] | set <X.Y.Z[-prerelease]>>")
+		return fmt.Errorf("usage: version <verify [--tag vX.Y.Z] | sync | set <X.Y.Z[-prerelease]>>")
 	}
 
 	switch args[0] {
@@ -273,6 +273,16 @@ func run(args []string) error {
 		v, _ := readConfigVersion(".")
 		fmt.Printf("Version %s verified across all build manifests.\n", v.full)
 		return nil
+	case "sync":
+		v, err := readConfigVersion(".")
+		if err != nil {
+			return err
+		}
+		if err := setVersions(".", v.full); err != nil {
+			return err
+		}
+		fmt.Printf("Synced version %s from config.yml across all build manifests.\n", v.full)
+		return nil
 	case "set":
 		if len(args) != 2 {
 			return fmt.Errorf("usage: version set <X.Y.Z[-prerelease]>")
@@ -284,7 +294,7 @@ func run(args []string) error {
 		fmt.Printf("Updated version to %s across all build manifests.\n", v.full)
 		return nil
 	default:
-		return fmt.Errorf("unknown subcommand %q (expected verify or set)", args[0])
+		return fmt.Errorf("unknown subcommand %q (expected verify, sync, or set)", args[0])
 	}
 }
 
