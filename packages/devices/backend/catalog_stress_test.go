@@ -28,6 +28,7 @@ func TestDeviceCatalogService_ConcurrentFreshInitAndReads(t *testing.T) {
 	// Instantiate fresh service with NO pre-loading
 	service := NewDeviceCatalogService()
 	service.roots = []string{tempDir}
+	service.skipEmbedded = true
 
 	var wg sync.WaitGroup
 	workers := 30
