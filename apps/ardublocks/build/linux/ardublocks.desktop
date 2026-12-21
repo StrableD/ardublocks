@@ -1,10 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=ardublocks
+Name=ArduBlocks
 Exec=ardublocks
 Icon=ardublocks
-Categories=Development;
+Categories=Development;Electronics;IDE;
+Comment=Visual block-based programming environment for Arduino
 Terminal=false
-Keywords=wails
+Keywords=Arduino;Blockly;Electronics;IDE;Microcontroller;
 Version=1.0
+GenericName=Arduino Block Editor
 StartupNotify=false

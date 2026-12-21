@@ -1,3 +1,9 @@
+!define INFO_PROJECTNAME "ardublocks"
+!define INFO_COMPANYNAME "Ardublocks"
+!define INFO_PRODUCTNAME "Ardublocks"
+!define INFO_PRODUCTVERSION "1.0.0"
+!define INFO_COPYRIGHT "© 2026, Ardublocks"
+
 !include "MUI2.nsh"
 !include "wails_tools.nsh"
 

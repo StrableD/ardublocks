@@ -40,13 +40,19 @@ func manifestFields() []manifestField {
 		},
 		{
 			path:     "apps/ardublocks/build/windows/info.json",
+			label:    "windows/info.json product_version",
+			pattern:  regexp.MustCompile(`("product_version":\s*")([^"]+)(")`),
+			expected: func(v versionParts) string { return v.base },
+		},
+		{
+			path:     "apps/ardublocks/build/windows/info.json",
 			label:    "windows/info.json ProductVersion",
 			pattern:  regexp.MustCompile(`("ProductVersion":\s*")([^"]+)(")`),
 			expected: func(v versionParts) string { return v.full },
 		},
 		{
-			path:     "apps/ardublocks/build/windows/nsis/wails_tools.nsh",
-			label:    "nsis/wails_tools.nsh INFO_PRODUCTVERSION",
+			path:     "apps/ardublocks/build/windows/nsis/project.nsi",
+			label:    "nsis/project.nsi INFO_PRODUCTVERSION",
 			pattern:  regexp.MustCompile(`(!define\s+INFO_PRODUCTVERSION\s+")([^"]+)(")`),
 			expected: func(v versionParts) string { return v.base },
 		},
@@ -69,8 +75,8 @@ func manifestFields() []manifestField {
 			expected: func(v versionParts) string { return v.quad },
 		},
 		{
-			path:     "apps/ardublocks/build/linux/nfpm/nfpm.yaml",
-			label:    "linux/nfpm/nfpm.yaml version",
+			path:     "apps/ardublocks/build/linux/nfpm/ardublocks.yaml",
+			label:    "linux/nfpm/ardublocks.yaml version",
 			pattern:  regexp.MustCompile(`(?m)(^version:\s*")([^"]+)(")`),
 			expected: func(v versionParts) string { return v.base },
 		},
