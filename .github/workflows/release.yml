@@ -95,7 +95,7 @@ jobs:
                   tag_name: ${{ steps.meta.outputs.tag }}
                   files: release-assets/*
                   prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
-                  draft: ${{ github.event_name == 'workflow_dispatch' || github.event.inputs.draft == 'true' }}
+                  draft: true
                   generate_release_notes: true
               env:
                   GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
