@@ -253,7 +253,10 @@ tasks:
         msg: "garble is required for obfuscated builds. Install it with: go install mvdan.cc/garble@v0.16.0 (requires Go 1.24+). See https://github.com/burrowers/garble/releases for version/toolchain compatibility."
     cmds:
       - '{{if eq .OBFUSCATED "true"}}garble {{.GARBLE_ARGS}} build{{else}}go build{{end}} {{.BUILD_FLAGS}} -o "{{.BIN_DIR}}/{{.APP_NAME}}-server{{exeExt}}"'
-      - cp "{{.BIN_DIR}}/{{.APP_NAME}}-server{{exeExt}}" "{{.BIN_DIR}}/{{.APP_NAME}}-server-{{.OS_NAME}}-{{.ARCH_NAME}}{{exeExt}}" 2>/dev/null || true
+      - cmd: cp "{{.BIN_DIR}}/{{.APP_NAME}}-server{{exeExt}}" "{{.BIN_DIR}}/{{.APP_NAME}}-server-{{.OS_NAME}}-{{.ARCH_NAME}}{{exeExt}}" 2>/dev/null || true
+        platforms: [linux, darwin]
+      - cmd: powershell -NoProfile -Command "Copy-Item -Force '{{.BIN_DIR}}/{{.APP_NAME}}-server{{exeExt}}' '{{.BIN_DIR}}/{{.APP_NAME}}-server-{{.OS_NAME}}-{{.ARCH_NAME}}{{exeExt}}'"
+        platforms: [windows]
     vars:
       OS_NAME: '{{if eq OS "darwin"}}macos{{else if eq OS "windows"}}windows{{else}}linux{{end}}'
       ARCH_NAME: '{{if eq ARCH "amd64"}}x86_64{{else if eq ARCH "386"}}x86{{else}}{{ARCH}}{{end}}'
@@ -334,11 +337,13 @@ tasks:
 
   ios:device:list:
     summary: Lists connected iOS devices (UDIDs)
+    platforms: [darwin]
     cmds:
       - xcrun xcdevice list
 
   ios:run:device:
     summary: Build, install, and launch on a physical iPhone using Apple tools (xcodebuild/devicectl)
+    platforms: [darwin]
     vars:
       PROJECT: '{{.PROJECT}}'   # e.g., build/ios/xcode/<YourProject>.xcodeproj
       SCHEME: '{{.SCHEME}}'     # e.g., ios.dev

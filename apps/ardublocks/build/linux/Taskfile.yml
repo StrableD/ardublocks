@@ -120,14 +120,22 @@ tasks:
     cmds:
       - cp "{{.APP_BINARY}}" "{{.APP_NAME}}"
       - cp ../../appicon.png "{{.APP_NAME}}.png"
-      - mkdir -p build/{{.APP_NAME}}-x86_64.AppDir/usr/share/ardublocks
-      - cp -r ../../../dist/devices build/{{.APP_NAME}}-x86_64.AppDir/usr/share/ardublocks/ 2>/dev/null || true
-      - cp -r ../../../dist/extensions build/{{.APP_NAME}}-x86_64.AppDir/usr/share/ardublocks/ 2>/dev/null || true
       - wails3 generate appimage -binary "{{.APP_NAME}}" -icon {{.ICON}} -desktopfile {{.DESKTOP_FILE}} -outputdir {{.OUTPUT_DIR}} -builddir build
-      - mv "{{.OUTPUT_DIR}}/{{.APP_NAME}}-{{.ARCH_NAME}}.AppImage" "{{.OUTPUT_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.AppImage" 2>/dev/null || true
+      # wails3 generate appimage wipes AppDir before deploying; inject bundled assets afterwards and repack
+      - mkdir -p "build/{{.APP_NAME}}-{{.APPIMAGE_ARCH}}.AppDir/usr/share/ardublocks"
+      - cp -r ../../../dist/devices "build/{{.APP_NAME}}-{{.APPIMAGE_ARCH}}.AppDir/usr/share/ardublocks/"
+      - cp -r ../../../dist/extensions "build/{{.APP_NAME}}-{{.APPIMAGE_ARCH}}.AppDir/usr/share/ardublocks/"
+      - |
+        OUTPUT="{{.APP_NAME}}-linux-{{.ARCH_NAME}}.AppImage" \
+          ./build/linuxdeploy-{{.APPIMAGE_ARCH}}.AppImage --appimage-extract-and-run \
+          --appdir "build/{{.APP_NAME}}-{{.APPIMAGE_ARCH}}.AppDir" \
+          --output appimage
+      - rm -f "{{.OUTPUT_DIR}}/{{.APP_NAME}}-{{.APPIMAGE_ARCH}}.AppImage"
+      - mv -f "{{.APP_NAME}}-linux-{{.ARCH_NAME}}.AppImage" "{{.OUTPUT_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.AppImage"
     vars:
       APP_NAME: '{{.APP_NAME}}'
       APP_BINARY: '../../../bin/{{.APP_NAME}}'
+      APPIMAGE_ARCH: '{{if eq (.ARCH | default ARCH) "arm64"}}aarch64{{else}}x86_64{{end}}'
       ICON: '{{.APP_NAME}}.png'
       DESKTOP_FILE: '../{{.APP_NAME}}.desktop'
       OUTPUT_DIR: '../../../bin'
@@ -160,21 +168,21 @@ tasks:
     summary: Creates a deb package
     cmds:
       - mkdir -p {{.BIN_DIR}}
-      - wails3 tool package -name "{{.APP_NAME}}" -format deb -config ./build/linux/nfpm/nfpm.yaml -out {{.BIN_DIR}}
+      - wails3 tool package -name "{{.APP_NAME}}" -format deb -config ./build/linux/nfpm/ardublocks.yaml -out {{.BIN_DIR}}
       - mv {{.BIN_DIR}}/{{.APP_NAME}}*.deb {{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.deb 2>/dev/null || true
 
   generate:rpm:
     summary: Creates a rpm package
     cmds:
       - mkdir -p {{.BIN_DIR}}
-      - wails3 tool package -name "{{.APP_NAME}}" -format rpm -config ./build/linux/nfpm/nfpm.yaml -out {{.BIN_DIR}}
+      - wails3 tool package -name "{{.APP_NAME}}" -format rpm -config ./build/linux/nfpm/ardublocks.yaml -out {{.BIN_DIR}}
       - mv {{.BIN_DIR}}/{{.APP_NAME}}*.rpm {{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.rpm 2>/dev/null || true
 
   generate:aur:
     summary: Creates a arch linux packager package
     cmds:
       - mkdir -p {{.BIN_DIR}}
-      - wails3 tool package -name "{{.APP_NAME}}" -format archlinux -config ./build/linux/nfpm/nfpm.yaml -out {{.BIN_DIR}}
+      - wails3 tool package -name "{{.APP_NAME}}" -format archlinux -config ./build/linux/nfpm/ardublocks.yaml -out {{.BIN_DIR}}
       - mv {{.BIN_DIR}}/{{.APP_NAME}}*.tar.zst {{.BIN_DIR}}/{{.APP_NAME}}-linux-{{.ARCH_NAME}}.pkg.tar.zst 2>/dev/null || true
 
   generate:dotdesktop:
@@ -182,12 +190,12 @@ tasks:
     dir: build
     cmds:
       - mkdir -p linux/appimage
-      - wails3 generate .desktop -name "{{.APP_NAME}}" -exec "{{.EXEC}}" -icon "{{.ICON}}" -outputfile "linux/{{.APP_NAME}}.desktop" -categories "{{.CATEGORIES}}"
+      - wails3 generate .desktop -name "ArduBlocks" -genericname "Arduino Block Editor" -comment "Visual block-based programming environment for Arduino" -keywords "Arduino;Blockly;Electronics;IDE;Microcontroller;" -exec "{{.EXEC}}" -icon "{{.ICON}}" -outputfile "linux/{{.APP_NAME}}.desktop" -categories "{{.CATEGORIES}}"
     vars:
       APP_NAME: '{{.APP_NAME}}'
       EXEC: '{{.APP_NAME}}'
       ICON: '{{.APP_NAME}}'
-      CATEGORIES: 'Development;'
+      CATEGORIES: 'Development;Electronics;IDE;'
       OUTPUTFILE: 'linux/{{.APP_NAME}}.desktop'
 
   run:

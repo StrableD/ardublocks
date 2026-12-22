@@ -64,6 +64,10 @@ tasks:
                     done
                     echo "Frontend dev server is ready!"
                   fi
+              platforms: [ linux, darwin ]
+            - cmd: |
+                  powershell -NoProfile -Command 'if ($env:FRONTEND_DEVSERVER_URL) { Write-Host ("Waiting for frontend dev server at " + $env:FRONTEND_DEVSERVER_URL + "..."); $count = 0; while ($count -lt 60) { wails3 tool checkport -u $env:FRONTEND_DEVSERVER_URL *> $null; if ($LASTEXITCODE -eq 0) { break }; Start-Sleep -Milliseconds 500; $count++ }; if ($count -ge 60) { Write-Warning "timeout waiting for frontend dev server" } else { Write-Host "Frontend dev server is ready!" } }'
+              platforms: [ windows ]
             - task: "{{.GOOS}}:run"
 
     dev:

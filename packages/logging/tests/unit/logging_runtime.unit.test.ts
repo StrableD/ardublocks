@@ -1,7 +1,7 @@
 /**
  * @vitest-environment jsdom
  */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as LoggingService from '../../src/bindings/ardublocks/packages/logging/backend/loggingservice';
 
 vi.mock('../../src/bindings/ardublocks/packages/logging/backend/loggingservice', () => ({
@@ -15,9 +15,17 @@ import { LoggingRuntime } from '../../src/frontend/LoggingRuntime';
 describe('LoggingRuntime Unit Tests', () => {
     let runtime: LoggingRuntime;
 
+    let cleanupHandlers: (() => void) | undefined;
+
     beforeEach(() => {
         vi.clearAllMocks();
         runtime = new LoggingRuntime();
+    });
+
+    afterEach(() => {
+        cleanupHandlers?.();
+        cleanupHandlers = undefined;
+        delete (window as unknown as { __ARDUBLOCKS_ENV__?: Record<string, string> }).__ARDUBLOCKS_ENV__;
     });
 
     it('logs info, warn, error, and debug messages', () => {
@@ -102,7 +110,7 @@ describe('LoggingRuntime Unit Tests', () => {
 
     it('LoggingClient handles unhandledrejection with Error, object, and primitive types', () => {
         const client = new LoggingClient();
-        client.setupGlobalHandlers();
+        cleanupHandlers = client.setupGlobalHandlers();
 
         // 1. Error instance
         const errorReason = new Error('Promise error');

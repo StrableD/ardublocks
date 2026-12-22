@@ -5,19 +5,19 @@
 !include "FileFunc.nsh"
 
 !ifndef INFO_PROJECTNAME
-    !define INFO_PROJECTNAME "temp"
+    !define INFO_PROJECTNAME "ardublocks"
 !endif
 !ifndef INFO_COMPANYNAME
-    !define INFO_COMPANYNAME "My Company"
+    !define INFO_COMPANYNAME "Ardublocks"
 !endif
 !ifndef INFO_PRODUCTNAME
-    !define INFO_PRODUCTNAME "My Product"
+    !define INFO_PRODUCTNAME "Ardublocks"
 !endif
 !ifndef INFO_PRODUCTVERSION
-    !define INFO_PRODUCTVERSION "1.0.0"
+    !define INFO_PRODUCTVERSION "1.0.0-alpha"
 !endif
 !ifndef INFO_COPYRIGHT
-    !define INFO_COPYRIGHT "© 2026, My Company"
+    !define INFO_COPYRIGHT "(c) 2026, Ardublocks"
 !endif
 !ifndef PRODUCT_EXECUTABLE
     !define PRODUCT_EXECUTABLE "${INFO_PROJECTNAME}.exe"
@@ -75,13 +75,13 @@ RequestExecutionLevel "${REQUEST_EXECUTION_LEVEL}"
     ${If} ${AtLeastWin10}
         !ifdef SUPPORTS_AMD64
             ${if} ${IsNativeAMD64}
-                Goto wails_arch_ok
+                Goto ok
             ${EndIf}
         !endif
 
         !ifdef SUPPORTS_ARM64
             ${if} ${IsNativeARM64}
-                Goto wails_arch_ok
+                Goto ok
             ${EndIf}
         !endif
 
@@ -102,7 +102,7 @@ RequestExecutionLevel "${REQUEST_EXECUTION_LEVEL}"
             Quit
     ${EndIf}
 
-    wails_arch_ok:
+    ok:
 !macroend
 
 !macro wails.files
@@ -170,6 +170,7 @@ RequestExecutionLevel "${REQUEST_EXECUTION_LEVEL}"
 # Install webview2 by launching the bootstrapper
 # See https://docs.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution#online-only-deployment
 !macro wails.webview2runtime
+    !ifndef WAILS_SKIP_WEBVIEW2
     !ifndef WAILS_INSTALL_WEBVIEW_DETAILPRINT
         !define WAILS_INSTALL_WEBVIEW_DETAILPRINT "Installing: WebView2 Runtime"
     !endif
@@ -178,14 +179,14 @@ RequestExecutionLevel "${REQUEST_EXECUTION_LEVEL}"
 	# If the admin key exists and is not empty then webview2 is already installed
 	ReadRegStr $0 HKLM "SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
     ${If} $0 != ""
-        Goto wails_webview2_ok
+        Goto ok
     ${EndIf}
 
     ${If} ${REQUEST_EXECUTION_LEVEL} == "user"
         # If the installer is run in user level, check the user specific key exists and is not empty then webview2 is already installed
 	    ReadRegStr $0 HKCU "Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" "pv"
         ${If} $0 != ""
-            Goto wails_webview2_ok
+            Goto ok
         ${EndIf}
      ${EndIf}
     
@@ -200,7 +201,8 @@ RequestExecutionLevel "${REQUEST_EXECUTION_LEVEL}"
     ExecWait '"$pluginsdir\webview2bootstrapper\MicrosoftEdgeWebview2Setup.exe" /silent /install'
     
     SetDetailsPrint both
-    wails_webview2_ok:
+    ok:
+    !endif
 !macroend
 
 # Copy of APP_ASSOCIATE and APP_UNASSOCIATE macros from here https://gist.github.com/nikku/281d0ef126dbc215dd58bfd5b3a5cd5b

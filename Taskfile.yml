@@ -1,5 +1,11 @@
 version: "3"
 
+vars:
+    GO_VET_PKGS: "ardublocks/apps/ardublocks/... ardublocks/packages/... ardublocks/scripts/version/..."
+    GOFMT_DIRS: "apps/ardublocks packages scripts"
+    CLEAN_DIRS: "apps/ardublocks/bin apps/ardublocks/dist packages/ui/build packages/ui/.svelte-kit apps/ardublocks/build/linux/appimage/build .task apps/ardublocks/.task packages/devices/backend/embedded/devices/*/ packages/extensions/backend/embedded/extensions/*/"
+    CLEAN_DIRS_WIN: "'apps/ardublocks/bin','apps/ardublocks/dist','packages/ui/build','packages/ui/.svelte-kit','apps/ardublocks/build/linux/appimage/build','.task','apps/ardublocks/.task','packages/devices/backend/embedded/devices/*','packages/extensions/backend/embedded/extensions/*'"
+
 includes:
     app:
         taskfile: ./apps/ardublocks/Taskfile.yml
@@ -7,11 +13,17 @@ includes:
         internal: true
 
 tasks:
+    # -------------------------------------------------------------------------
+    # Internal Helpers
+    # -------------------------------------------------------------------------
     deps:npm:
         internal: true
         run: once
-        status:
-            - test -d node_modules/blockly
+        method: checksum
+        sources:
+            - package-lock.json
+        generates:
+            - node_modules/.package-lock.json
         cmds:
             - npm ci
 
@@ -19,12 +31,32 @@ tasks:
         internal: true
         run: once
         deps: [ deps:npm ]
+        method: checksum
+        sources:
+            - package-lock.json
+            - packages/ui/package.json
+            - packages/ui/tsconfig.json
+            - packages/ui/vite.config.ts
+            - packages/ui/messages/**/*
+            - packages/ui/project.inlang/**/*
+            - packages/ui/static/**/*
+            - packages/ui/src/**/*
+            - exclude: packages/ui/src/lib/paraglide/**/*
+            - exclude: packages/ui/src/**/*.test.ts
+            - packages/arduino-cli/src/**/*
+            - packages/devices/src/**/*
+            - packages/extensions/src/**/*
+            - packages/logging/src/**/*
+        generates:
+            - packages/ui/build/**/*
         cmds:
             - npm run build --workspace @ardublocks/ui
 
     bundle:assets:
         internal: true
+        run: once
         deps: [ deps:npm ]
+        method: checksum
         sources:
             - devices/**/*
             - extensions/**/*
@@ -36,6 +68,9 @@ tasks:
         cmds:
             - go run scripts/bundle.go
 
+    # -------------------------------------------------------------------------
+    # Build, Package & Assets
+    # -------------------------------------------------------------------------
     build:desktop:
         desc: "Build the Desktop (Native) target"
         deps: [ bundle:assets ]
@@ -52,6 +87,37 @@ tasks:
         desc: "Build all targets"
         deps: [ build:desktop, build:web ]
 
+    package:desktop:
+        desc: "Build and package the Desktop application (Installers/AppImages)"
+        deps: [ bundle:assets ]
+        cmds:
+            - task: app:package
+
+    package:web:
+        desc: "Build the Web (Server) binary (and stage server-setup.sh on Linux)"
+        deps: [ build:web ]
+        cmds:
+            - cmd: cp apps/ardublocks/scripts/server-setup.sh apps/ardublocks/bin/server-setup.sh && chmod +x apps/ardublocks/bin/server-setup.sh
+              platforms: [ linux ]
+            - echo "Web server artifacts available in apps/ardublocks/bin/"
+
+    assets:update:
+        desc: "Update Wails build asset templates and re-sync version metadata"
+        summary: |
+            Runs 'wails3 update build-assets' inside apps/ardublocks/build using config.yml.
+            Custom files (nfpm/ardublocks.yaml, 99-ardublocks.rules, postinstall.sh, project.nsi,
+            ardublocks.desktop) are preserved. Automatically runs version:set (when VERSION is set)
+            or version:sync (using config.yml info.version) afterwards.
+        prompt: "This overwrites Wails-managed build asset templates (custom overrides stay safe). Continue?"
+        cmds:
+            - task: app:common:update:build-assets
+            - task: "{{if .VERSION}}version:set{{else}}version:sync{{end}}"
+              vars:
+                  VERSION: "{{.VERSION}}"
+
+    # -------------------------------------------------------------------------
+    # Dev & Run
+    # -------------------------------------------------------------------------
     dev:desktop:
         desc: "Run the Desktop application in live development mode (Hot Reload)"
         deps: [ bundle:assets ]
@@ -66,18 +132,6 @@ tasks:
               vars:
                   DEV: "true"
 
-    package:desktop:
-        desc: "Build and package the Desktop application (Generates Installers/AppImages)"
-        deps: [ bundle:assets ]
-        cmds:
-            - task: app:package
-
-    package:web:
-        desc: "Package the Web (Server) target"
-        deps: [ build:web ]
-        cmds:
-            - echo "Web server binary has been built and is available at apps/ardublocks/bin/ardublocks-server"
-
     run:desktop:
         desc: "Run the Desktop application (Builds if needed)"
         deps: [ build:desktop ]
@@ -89,6 +143,15 @@ tasks:
         deps: [ build:web ]
         cmds:
             - task: app:run:server
+
+    # -------------------------------------------------------------------------
+    # Tests
+    # -------------------------------------------------------------------------
+    test:frontend:
+        desc: "Run all frontend Vitest suites in a single shared-cache run"
+        deps: [ deps:npm ]
+        cmds:
+            - npx vitest run
 
     test:unit:frontend:
         internal: true
@@ -135,63 +198,25 @@ tasks:
             - npm run test:devices
 
     test:stress:backend:
-        desc: "Run all Go backend concurrency and stress tests with race detector"
+        desc: "Run Go backend concurrency and stress tests with race detector"
         cmds:
             - go test -race -tags stress ardublocks/packages/...
 
     test:e2e:
         desc: "Run Playwright E2E tests"
-        deps: [ deps:npm ]
+        deps: [ bundle:assets, build:ui ]
+        env:
+            PLAYWRIGHT_SKIP_BUILD: "1"
         cmds:
             - npm run test:e2e
 
     test:all:
-        desc: "Run all test suites (unit, integration, extensions, devices, stress, e2e)"
-        deps: [ test:unit, test:integration, test:extensions, test:devices, test:stress:backend, test:e2e ]
-
-    version:verify:
-        desc: "Verify application version consistency across build manifests"
-        cmds:
-            - go test ./scripts/version
-            - go run ./scripts/version verify
-
-    version:set:
-        desc: "Update application version across config.yml and build manifests"
-        cmds:
-            - go run ./scripts/version set "{{.VERSION}}"
-
-    format:
-        desc: "Format code and docs using Biome and gofmt"
-        deps: [ deps:npm ]
-        cmds:
-            - npm run format
-            - gofmt -w apps/ardublocks packages scripts
-
-    lint:fix:
-        desc: "Apply automatic Biome lint and format fixes"
-        deps: [ deps:npm ]
-        cmds:
-            - npm run lint:fix
-            - gofmt -w apps/ardublocks packages scripts
-
-    lint:
-        internal: true
-        deps: [ build:ui ]
-        cmds:
-            - npm run lint
-            - go vet ardublocks/apps/ardublocks/... ardublocks/packages/... ardublocks/scripts/version/...
-
-    typecheck:
-        internal: true
-        deps: [ build:ui ]
-        cmds:
-            - npm --workspace @ardublocks/ui run check
-            - npm --workspace playground run check
-            - npx tsc --noEmit -p tsconfig.json
-
-    check:
-        desc: "Run linting and type checking across project"
-        deps: [ lint, typecheck, version:verify ]
+        desc: "Run all test suites in parallel (shared Vitest run, backend unit/integration/stress, E2E)"
+        summary: |
+            Runs Vitest across all projects in one shared-cache process alongside Go unit,
+            integration, race-detector stress tests, and Playwright E2E (reusing the single
+            checksum-cached build:ui output via PLAYWRIGHT_SKIP_BUILD=1).
+        deps: [ test:frontend, test:unit:backend, test:integration:backend, test:stress:backend, test:e2e ]
 
     test:coverage:backend:
         internal: true
@@ -216,11 +241,78 @@ tasks:
         desc: "Run all tests with coverage (Frontend + Backend)"
         deps: [ test:coverage:frontend, test:coverage:backend ]
 
-    test:ci:
-        desc: "Run full automated CI pipeline (check & coverage across all domains)"
-        deps: [ check, test:coverage ]
-
-    clean:
-        desc: "Remove all build outputs, temporary caches, and packaging artifacts"
+    # -------------------------------------------------------------------------
+    # Quality, Checks & Version
+    # -------------------------------------------------------------------------
+    format:all:
+        desc: "Format code and docs using Biome and gofmt"
+        aliases: [ format ]
+        deps: [ deps:npm ]
         cmds:
-            - rm -rf apps/ardublocks/bin apps/ardublocks/dist packages/ui/build packages/ui/.svelte-kit apps/ardublocks/build/linux/appimage/build .task apps/ardublocks/.task packages/devices/backend/embedded/devices/*/ packages/extensions/backend/embedded/extensions/*/
+            - npm run format
+            - gofmt -w {{.GOFMT_DIRS}}
+
+    lint:fix:
+        desc: "Apply automatic Biome lint and format fixes"
+        deps: [ deps:npm ]
+        cmds:
+            - npm run lint:fix
+            - gofmt -w {{.GOFMT_DIRS}}
+
+    lint:
+        internal: true
+        deps: [ build:ui ]
+        cmds:
+            - npm run lint
+            - go vet {{.GO_VET_PKGS}}
+
+    typecheck:
+        internal: true
+        deps: [ build:ui ]
+        cmds:
+            - npm --workspace @ardublocks/ui run check
+            - npm --workspace playground run check
+            - npx tsc --noEmit -p tsconfig.json
+
+    version:verify:
+        desc: "Verify application version consistency across build manifests"
+        run: once
+        cmds:
+            - go test ./scripts/version
+            - go run ./scripts/version verify
+
+    version:sync:
+        desc: "Sync build manifests to the current version in config.yml"
+        cmds:
+            - go run ./scripts/version sync
+
+    version:set:
+        desc: "Update application version across config.yml and build manifests"
+        summary: "Usage: wails3 task version:set VERSION=1.0.0-alpha"
+        requires:
+            vars: [ VERSION ]
+        cmds:
+            - go run ./scripts/version set "{{.VERSION}}"
+
+    check:all:
+        desc: "Run linting, type checking, and version verification"
+        aliases: [ check ]
+        deps: [ lint, typecheck, version:verify ]
+
+    test:ci:
+        desc: "Run full automated CI pipeline (check & coverage)"
+        deps: [ check:all, test:coverage ]
+        cmds:
+            - defer: 'echo "CI pipeline finished — coverage artifacts (if generated): coverage-backend.out, coverage/"'
+
+    # -------------------------------------------------------------------------
+    # Cleanup
+    # -------------------------------------------------------------------------
+    clean:all:
+        desc: "Remove all build outputs, temporary caches, and packaging artifacts"
+        aliases: [ clean ]
+        cmds:
+            - cmd: rm -rf {{.CLEAN_DIRS}}
+              platforms: [ linux, darwin ]
+            - cmd: powershell -NoProfile -Command "Remove-Item -Recurse -Force -ErrorAction SilentlyContinue {{.CLEAN_DIRS_WIN}}"
+              platforms: [ windows ]

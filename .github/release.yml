@@ -1,24 +1,42 @@
 changelog:
+    exclude:
+        labels:
+            - ignore-for-release
+            - chore
+            - refactor
+            - ci
+            - docs
+            - test
+        authors:
+            - dependabot
+            - dependabot[bot]
+            - renovate
+            - renovate[bot]
+            - Copilot
+            - copilot-swe-agent[bot]
     categories:
-        - title: "Features"
+        - title: "Breaking Changes"
+          labels:
+              - "breaking-change"
+              - "breaking"
+        - title: "New Features"
           labels:
               - "feat"
               - "feature"
               - "enhancement"
+        - title: "Improvements"
+          labels:
+              - "improvement"
+              - "performance"
+              - "ui"
         - title: "Bug Fixes"
           labels:
               - "fix"
               - "bug"
               - "bugfix"
-        - title: "Dependencies"
+        - title: "Security"
           labels:
-              - "type: dependencies"
-              - "dependencies"
-        - title: "Maintenance, Testing & Docs"
+              - "security"
+        - title: "Other Changes"
           labels:
-              - "chore"
-              - "refactor"
-              - "ci"
-              - "docs"
-              - "documentation"
-              - "test"
+              - "*"

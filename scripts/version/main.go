@@ -40,13 +40,19 @@ func manifestFields() []manifestField {
 		},
 		{
 			path:     "apps/ardublocks/build/windows/info.json",
+			label:    "windows/info.json product_version",
+			pattern:  regexp.MustCompile(`("product_version":\s*")([^"]+)(")`),
+			expected: func(v versionParts) string { return v.base },
+		},
+		{
+			path:     "apps/ardublocks/build/windows/info.json",
 			label:    "windows/info.json ProductVersion",
 			pattern:  regexp.MustCompile(`("ProductVersion":\s*")([^"]+)(")`),
 			expected: func(v versionParts) string { return v.full },
 		},
 		{
-			path:     "apps/ardublocks/build/windows/nsis/wails_tools.nsh",
-			label:    "nsis/wails_tools.nsh INFO_PRODUCTVERSION",
+			path:     "apps/ardublocks/build/windows/nsis/project.nsi",
+			label:    "nsis/project.nsi INFO_PRODUCTVERSION",
 			pattern:  regexp.MustCompile(`(!define\s+INFO_PRODUCTVERSION\s+")([^"]+)(")`),
 			expected: func(v versionParts) string { return v.base },
 		},
@@ -69,8 +75,8 @@ func manifestFields() []manifestField {
 			expected: func(v versionParts) string { return v.quad },
 		},
 		{
-			path:     "apps/ardublocks/build/linux/nfpm/nfpm.yaml",
-			label:    "linux/nfpm/nfpm.yaml version",
+			path:     "apps/ardublocks/build/linux/nfpm/ardublocks.yaml",
+			label:    "linux/nfpm/ardublocks.yaml version",
 			pattern:  regexp.MustCompile(`(?m)(^version:\s*")([^"]+)(")`),
 			expected: func(v versionParts) string { return v.base },
 		},
@@ -251,7 +257,7 @@ func setVersions(root, rawVersion string) error {
 
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: version <verify [--tag vX.Y.Z] | set <X.Y.Z[-prerelease]>>")
+		return fmt.Errorf("usage: version <verify [--tag vX.Y.Z] | sync | set <X.Y.Z[-prerelease]>>")
 	}
 
 	switch args[0] {
@@ -267,6 +273,16 @@ func run(args []string) error {
 		v, _ := readConfigVersion(".")
 		fmt.Printf("Version %s verified across all build manifests.\n", v.full)
 		return nil
+	case "sync":
+		v, err := readConfigVersion(".")
+		if err != nil {
+			return err
+		}
+		if err := setVersions(".", v.full); err != nil {
+			return err
+		}
+		fmt.Printf("Synced version %s from config.yml across all build manifests.\n", v.full)
+		return nil
 	case "set":
 		if len(args) != 2 {
 			return fmt.Errorf("usage: version set <X.Y.Z[-prerelease]>")
@@ -278,7 +294,7 @@ func run(args []string) error {
 		fmt.Printf("Updated version to %s across all build manifests.\n", v.full)
 		return nil
 	default:
-		return fmt.Errorf("unknown subcommand %q (expected verify or set)", args[0])
+		return fmt.Errorf("unknown subcommand %q (expected verify, sync, or set)", args[0])
 	}
 }
 

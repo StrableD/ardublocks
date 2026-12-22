@@ -61,19 +61,19 @@ export class LoggingClient {
         }
     }
 
-    setupGlobalHandlers() {
+    setupGlobalHandlers(): () => void {
         if (typeof window === 'undefined') {
-            return;
+            return () => {};
         }
 
-        window.addEventListener('error', (event: ErrorEvent) => {
+        const onError = (event: ErrorEvent) => {
             this.error('Unhandled UI Exception', {
                 message: event.message,
                 stack: event.error?.stack || event.error?.message
             });
-        });
+        };
 
-        window.addEventListener('unhandledrejection', (event: PromiseRejectionEvent) => {
+        const onUnhandledRejection = (event: PromiseRejectionEvent) => {
             const reason = event.reason;
             let reasonMeta: Record<string, unknown>;
             if (reason instanceof Error) {
@@ -90,7 +90,15 @@ export class LoggingClient {
                 reasonMeta = { message: String(reason) };
             }
             this.error('Unhandled Promise Rejection', { reason: reasonMeta });
-        });
+        };
+
+        window.addEventListener('error', onError);
+        window.addEventListener('unhandledrejection', onUnhandledRejection);
+
+        return () => {
+            window.removeEventListener('error', onError);
+            window.removeEventListener('unhandledrejection', onUnhandledRejection);
+        };
     }
 
     error(message: string, meta?: Record<string, unknown>) {

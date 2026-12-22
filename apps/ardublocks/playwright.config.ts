@@ -29,7 +29,9 @@ export default defineConfig({
         }
     ],
     webServer: {
-        command: 'npm run build --workspace @ardublocks/ui && go run -tags server ./apps/ardublocks',
+        command: process.env.PLAYWRIGHT_SKIP_BUILD
+            ? 'go run -tags server ./apps/ardublocks'
+            : 'go run scripts/bundle.go && npm run build --workspace @ardublocks/ui && go run -tags server ./apps/ardublocks',
         cwd: resolve(import.meta.dirname, '../..'),
         port: 8080,
         reuseExistingServer: !process.env.CI,

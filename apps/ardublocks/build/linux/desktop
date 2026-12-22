@@ -1,13 +1,13 @@
 [Desktop Entry]
 Version=1.0
-Name=My Product
-Comment=A temp application
+Name=Ardublocks
+Comment=Visual block-based programming environment for Arduino
 # The Exec line includes %u to pass the URL to the application
-Exec=/usr/local/bin/temp %u
+Exec=/usr/local/bin/ardublocks %u
 Terminal=false
 Type=Application
-Icon=temp
+Icon=ardublocks
 Categories=Utility;
-StartupWMClass=temp
+StartupWMClass=ardublocks
 
  
