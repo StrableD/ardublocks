@@ -47,7 +47,7 @@
         "@microsoft/tsdoc": "^0.17.1",
         "@octokit/core": "^7.0.8",
         "@octokit/plugin-rest-endpoint-methods": "^17.0.0",
-        "@playwright/test": "^1.66.0",
+        "@playwright/test": "^1.66.1",
         "@types/jsdom": "^30.0.0",
         "@types/node": "^26.6.6",
         "@types/w3c-web-serial": "^1.0.9",
