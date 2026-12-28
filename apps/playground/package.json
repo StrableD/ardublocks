@@ -20,20 +20,20 @@
         "@ardublocks/devices": "",
         "@ardublocks/extensions": "",
         "@ardublocks/ui": "",
-        "@wailsio/runtime": "^3.1.0",
+        "@wailsio/runtime": "^3.2.0",
         "blockly": "^13.5.1"
     },
     "devDependencies": {
-        "@biomejs/biome": "^2.6.11",
-        "@sveltejs/adapter-static": "^4.0.0",
-        "@sveltejs/kit": "^3.5.2",
-        "@sveltejs/vite-plugin-svelte": "^7.3.3",
+        "@biomejs/biome": "^2.6.12",
+        "@sveltejs/adapter-static": "^4.0.2",
+        "@sveltejs/kit": "^3.7.0",
+        "@sveltejs/vite-plugin-svelte": "^7.4.0",
         "@types/node": "^26.6.6",
         "concurrently": "^10.1.0",
-        "svelte": "^5.60.2",
-        "svelte-check": "^4.8.0",
+        "svelte": "^5.63.0",
+        "svelte-check": "^4.8.2",
         "typescript": "^6.0.3",
-        "vite": "^8.4.2",
+        "vite": "^8.4.6",
         "vite-plugin-static-copy": "^4.1.1"
     },
     "imports": {
